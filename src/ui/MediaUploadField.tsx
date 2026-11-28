@@ -9,6 +9,7 @@ type Props = {
   label: string;
   value: string;
   hint: string;
+  accept?: string | undefined;
   maxLength?: number | undefined;
   error?: string | undefined;
   disabled?: boolean | undefined;
@@ -30,7 +31,7 @@ function uploadError(error: unknown): string {
   return 'The image could not be uploaded. Try again.';
 }
 
-export function MediaUploadField({ id, label, value, hint, maxLength = 1024, error, disabled = false, onChange, onUploadingChange, onPreviewChange, onOpenFilePickerChange }: Props) {
+export function MediaUploadField({ id, label, value, hint, accept = 'image/png,image/jpeg,image/webp', maxLength = 1024, error, disabled = false, onChange, onUploadingChange, onPreviewChange, onOpenFilePickerChange }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -86,8 +87,9 @@ export function MediaUploadField({ id, label, value, hint, maxLength = 1024, err
       if (input.current) input.current.value = '';
       return;
     }
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(selected.type)) {
-      setUploadFailure('Choose a PNG, JPEG, or WebP image.');
+    const allowedTypes = accept.split(',').map(type => type.trim()).filter(Boolean);
+    if (!allowedTypes.includes(selected.type)) {
+      setUploadFailure('Choose one of the supported image formats for this field.');
       if (input.current) input.current.value = '';
       return;
     }
@@ -119,7 +121,7 @@ export function MediaUploadField({ id, label, value, hint, maxLength = 1024, err
         className={styles.fileInput}
         id={`${id}-file`}
         type="file"
-        accept="image/png,image/jpeg,image/webp"
+        accept={accept}
         onChange={event => selectFile(event.currentTarget.files?.[0])}
         disabled={disabled || uploading}
         aria-describedby={`${id}-upload-hint`}

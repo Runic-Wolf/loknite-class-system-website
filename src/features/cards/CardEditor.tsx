@@ -94,7 +94,12 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
   const [posterError, setPosterError] = useState('');
   const saving = savingRecord || bakingPoster;
   const sceneSettingsChanged = JSON.stringify(sceneSettings) !== JSON.stringify(item?.sceneSettings ?? {});
-  const selectedSettings = selectedLayer ? sceneSettings[selectedLayer] ?? defaultSceneLayer(selectedLayer) : null;
+  const posterSettingsChanged = sceneLayers.some(({ id }) => {
+    const current = { ...defaultSceneLayer(id), ...sceneSettings[id] };
+    const original = { ...defaultSceneLayer(id), ...item?.sceneSettings?.[id] };
+    return (['x', 'y', 'zoom', 'opacity', 'visible'] as const).some(key => current[key] !== original[key]);
+  });
+  const selectedSettings: SceneLayerSettings | null = selectedLayer ? sceneSettings[selectedLayer] ?? defaultSceneLayer(selectedLayer) : null;
 
   function changeLayer(layer: SceneLayer, patch: Partial<SceneLayerSettings>) {
     setSceneSettings(current => ({ ...current, [layer]: { ...defaultSceneLayer(layer), ...current[layer], ...patch } }));
@@ -173,7 +178,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
     const completeScene = Boolean(values.sceneBackPath && values.sceneMidPath && values.sceneFrontPath);
     const layersChanged = sceneLayers.some(({ field }) => (values[field] || null) !== (item?.[field] ?? null));
     setPosterError('');
-    if (completeScene && (!scenePosterPath || layersChanged || sceneSettingsChanged)) {
+    if (completeScene && (!scenePosterPath || layersChanged || posterSettingsChanged)) {
       setBakingPoster(true);
       try {
         scenePosterPath = await uploadScenePoster({
@@ -325,6 +330,23 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
                   ))}
                 </div>
                 <label><input type="checkbox" checked={selectedSettings.visible} onChange={event => changeLayer(selectedLayer, { visible: event.currentTarget.checked })} /> Show selected layer</label>
+                <Field label="Foil material">
+                  <select value={selectedSettings.foilMaterial ?? ''} onChange={event => changeLayer(selectedLayer, { foilMaterial: (event.currentTarget.value || null) as 'metallic' | 'prism' | null })}>
+                    <option value="">No foil</option>
+                    <option value="metallic">Tier metal · bronze, silver, or gold</option>
+                    <option value="prism">Prism foil</option>
+                  </select>
+                </Field>
+                {selectedSettings.foilMaterial && <MediaUploadField
+                  key={selectedLayer}
+                  id={'card-' + selectedLayer + '-foil-mask'}
+                  label="Foil mask"
+                  hint="Use a transparent PNG or WebP on the same canvas as this layer. Opaque areas receive the foil."
+                  accept="image/png,image/webp"
+                  value={selectedSettings.foilMaskPath ?? ''}
+                  onChange={path => changeLayer(selectedLayer, { foilMaskPath: path || null })}
+                  onUploadingChange={active => markUpload(selectedLayer + '-foilMask', active)}
+                />}
                 <button type="button" className="button button-quiet" onClick={() => {
                   setSceneSettings(current => {
                     const next = { ...current };

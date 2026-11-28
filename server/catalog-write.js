@@ -153,7 +153,15 @@ function changeCard(sql, before, input, id, action, revision) {
   if ((planeCount || next.sceneSmokePath) && planeCount !== 3) throw new HttpError(422, 'Envie os três planos da cena juntos.');
   if (Object.hasOwn(input, 'sceneSettings')) {
     if (!validSceneSettings(input.sceneSettings)) throw new HttpError(422, 'Ajustes de camadas inválidos.');
-    next.sceneSettings = input.sceneSettings;
+    next.sceneSettings = input.sceneSettings == null ? input.sceneSettings : Object.fromEntries(
+      Object.entries(input.sceneSettings).map(([layer, settings]) => {
+        const nextSettings = { ...settings };
+        if (nextSettings.foilMaskPath) {
+          nextSettings.foilMaskPath = mediaPathFor(sql, { maskPath: nextSettings.foilMaskPath }, 'maskPath', null);
+        }
+        return [layer, nextSettings];
+      }),
+    );
   }
   if (!planeCount) next.sceneSettings = null;
   const sceneChanged = Object.values(sceneLayerPaths).some(field => (next[field] ?? null) !== (previous?.[field] ?? null))

@@ -10,6 +10,8 @@ export type SceneLayerSettings = {
   opacity: number;
   depth: number;
   visible: boolean;
+  foilMaterial?: 'metallic' | 'prism' | null;
+  foilMaskPath?: string | null;
 };
 
 export type SceneSettings = Partial<Record<SceneLayer, SceneLayerSettings>>;

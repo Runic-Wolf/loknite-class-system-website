@@ -291,6 +291,9 @@ function validateCardBody(body, id, allowEmptyEnums = false) {
     if (!body.artPath || !mediaPath(body[field], `cards[${id}].${field}`)) fail('INVALID_CARD', `Máscara sem arte em ${id}.`);
   }
   if (!validSceneSettings(body.sceneSettings)) fail('INVALID_CARD', `Ajustes de camadas inválidos em ${id}.`);
+  for (const [layer, settings] of Object.entries(body.sceneSettings ?? {})) {
+    if (settings.foilMaskPath) mediaPath(settings.foilMaskPath, 'cards[' + id + '].sceneSettings.' + layer + '.foilMaskPath');
+  }
   const planes = [body.sceneBackPath, body.sceneMidPath, body.sceneFrontPath];
   if (body.scenePosterPath != null || body.sceneSmokePath != null || planes.some(path => path != null)) {
     if ((!body.artPath && !body.scenePosterPath) || !planes.every(path => path != null && mediaPath(path, `cards[${id}].scene`))) {

@@ -219,7 +219,7 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
       >
         {art ? <img data-artwork-poster src={art} alt="" draggable={false} loading="lazy" decoding="async" /> : <span className={styles.cardPlaceholder} aria-hidden="true">◇</span>}
         {sceneBack && sceneMid && sceneFront
-          ? <CardParallax key={`${sceneBack}|${sceneMid}|${sceneFront}|${row.sceneSmokePath ?? ''}`} back={sceneBack} mid={sceneMid} front={sceneFront} smoke={mediaUrl(row.sceneSmokePath)} settings={row.sceneSettings} selectedLayer={selectedLayer} preview={previewScene} motionPreview={previewSceneMotion} />
+          ? <CardParallax key={`${sceneBack}|${sceneMid}|${sceneFront}|${row.sceneSmokePath ?? ''}`} back={sceneBack} mid={sceneMid} front={sceneFront} smoke={mediaUrl(row.sceneSmokePath)} settings={row.sceneSettings} selectedLayer={selectedLayer} tier={tier === 'SPEC' ? 'C3' : tier ?? 'C1'} preview={previewScene} motionPreview={previewSceneMotion} />
           : (goldMask || prismMask) && <ArtworkMaterials gold={goldMask} prism={prismMask} reactive={animatedMana} />}
         {editable && <button className={styles.artPickerButton} type="button" onClick={onChooseArtwork} aria-label={hasArtwork ? 'Replace card artwork' : 'Add card artwork'}><span>{hasArtwork ? 'Replace artwork' : 'Add artwork'}</span></button>}
       </div>
