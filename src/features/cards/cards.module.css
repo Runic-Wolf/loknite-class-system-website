@@ -889,6 +889,7 @@
 .layerTile strong { overflow: hidden; color: var(--ink); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .layerTile small { color: var(--muted); font-size: 9px; line-height: 1.3; }
 .layerTile[data-missing='true'] small, .layerTile[data-missing='true'] .layerTileMark { color: var(--gold-bright); }
+.layerTile[data-unavailable='true'] small, .layerTile[data-unavailable='true'] .layerTileMark { color: var(--danger-bright, #f08d7e); }
 .layerTile[data-linked='true'] .layerTileMark { color: var(--accent-bright); }
 .layerTileMark { color: var(--subtle); font-size: 10px; text-align: center; }
 .addLayerTile { border-style: dashed; background: color-mix(in srgb, var(--accent) 4%, var(--panel-inset)); }

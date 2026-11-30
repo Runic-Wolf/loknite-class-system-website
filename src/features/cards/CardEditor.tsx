@@ -207,6 +207,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   const [plannedPlaneCount, setPlannedPlaneCount] = useState(() => item?.artBrief?.planeCount ?? defaultPlaneCount);
   const [discardPrompt, setDiscardPrompt] = useState(false);
   const [uploadStates, setUploadStates] = useState<Record<string, boolean>>({});
+  const [planeImageChecks, setPlaneImageChecks] = useState<Record<string, { path: string; available: boolean }>>({});
   const uploading = Object.values(uploadStates).some(Boolean);
   function markUpload(field: string, active: boolean) {
     setUploadStates(current => ({ ...current, [field]: active }));
@@ -688,9 +689,9 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       && values.type !== 'Class Mechanic' && <section className={styles.artworkProgress} aria-label="Artwork checklist">
         <div>
           <strong>Artwork checklist</strong>
-          <span role="status">{linkedArtworkCount} of {artworkChecklist.length} files linked</span>
+          <span role="status">{linkedArtworkCount} of {artworkChecklist.length} paths assigned</span>
         </div>
-        <progress value={linkedArtworkCount} max={artworkChecklist.length} aria-label="Planned artwork files linked" />
+        <progress value={linkedArtworkCount} max={artworkChecklist.length} aria-label="Planned artwork paths assigned" />
         {nextArtwork && (!visualOnly || nextArtwork.layer) && <button className="button button-quiet" type="button"
           onClick={() => openArtworkSlot(nextArtwork)} disabled={saving || uploading || Boolean(finishTrial)}>Add {nextArtwork.label.toLowerCase()}</button>}
       </section>}
@@ -869,17 +870,22 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                   const source = planePath(id, activeStep !== 'artwork');
                   const required = plannedLayerIds.includes(id);
                   const sourceStatus = source
-                    ? demoPreview && !isCustomSceneLayer(id) ? 'Veyr demo layer' : 'Image path linked'
+                    ? planeImageChecks[id]?.path === source
+                      ? planeImageChecks[id].available ? demoPreview && !isCustomSceneLayer(id) ? 'Veyr demo image ready' : 'Image ready' : 'Image unavailable · replace path'
+                      : 'Checking image…'
                     : required ? 'Image missing · required' : 'Optional · no image';
                   return <button key={id} type="button" className={styles.layerTile}
                     data-selected={selectedLayer === id} data-planned={required} data-linked={Boolean(source)}
+                    data-unavailable={Boolean(source && planeImageChecks[id]?.path === source && !planeImageChecks[id].available) || undefined}
                     data-missing={required && !source || undefined} aria-pressed={selectedLayer === id}
                     onClick={() => {
                       setSelectedLayer(activeStep === 'finish' ? id : selectedLayer === id ? null : id);
                       setShowScene(true);
                       if (!demoPreview) setShowSceneMotion(false);
                     }}>
-                    <span className={styles.layerTileIndex}>{source ? <img src={sceneMediaUrl(source) ?? undefined} alt="" /> : String(index + 1).padStart(2, '0')}</span>
+                    <span className={styles.layerTileIndex}>{source ? <img src={sceneMediaUrl(source) ?? undefined} alt=""
+                      onLoad={() => setPlaneImageChecks(current => current[id]?.path === source && current[id]?.available ? current : { ...current, [id]: { path: source, available: true } })}
+                      onError={() => setPlaneImageChecks(current => current[id]?.path === source && current[id]?.available === false ? current : { ...current, [id]: { path: source, available: false } })} /> : String(index + 1).padStart(2, '0')}</span>
                     <span><strong>{label}</strong><small>{id === focusLayerId ? 'Focus anchor · ' : ''}{sourceStatus}</small></span>
                     <span className={styles.layerTileMark} aria-hidden="true">{source ? '●' : '＋'}</span>
                   </button>;
