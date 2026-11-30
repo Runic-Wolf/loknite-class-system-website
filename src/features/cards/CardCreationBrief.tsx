@@ -228,7 +228,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
             <span>Plano {String(planeNumber).padStart(2, '0')}</span>
             <input maxLength={extraPlaneNameLimit} value={extraPlaneNames[planeIndex] ?? ''}
               onChange={event => {
-                const names = [...extraPlaneNames];
+                const names = Array.from({ length: Math.max(extraPlaneNames.length, planeIndex + 1) }, (_, index) => extraPlaneNames[index] ?? '');
                 names[planeIndex] = event.target.value;
                 onDirectionChange({ extraPlaneNames: names });
               }}

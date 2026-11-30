@@ -82,7 +82,7 @@ describe('card art briefing', () => {
     const storage = makeStorage();
     const id = 'card-movable';
     const legacyBrief = { planeCount: 6, scene: 'A lantern guard watches the bridge.', gesture: 'Katana tip', subject: 'Left hand', palette: 'Plum and brass', finishFocus: 'Blade edge' };
-    const brief = { ...legacyBrief, extraPlaneNames: ['A few petals close to camera', 'Loose scarf between subject and background'] };
+    const brief = { ...legacyBrief, extraPlaneNames: ['', '', 'A few petals close to camera'] };
     expect(validCardArtBrief(legacyBrief)).toBe(true);
     expect(validCardArtBrief(brief)).toBe(true);
     expect(validCardArtBrief({ ...brief, extraPlaneNames: ['x'.repeat(101)] })).toBe(false);
