@@ -12,11 +12,15 @@ import { layerFoilPasses, sceneLayers, scenePlanesFor, type SceneLayer, type Sce
 import { CardBreakoutPlane, CardParallax } from './CardParallax';
 import { CardParticleField } from './CardParticleField';
 import { useCardMotion } from './useCardMotion';
+import bronzeCrystal from './rarity-bronze.svg';
+import silverCrystal from './rarity-silver.svg';
+import goldCrystal from './rarity-gold.svg';
 import { defaultCardParticleColor, defaultCardParticleTexture } from '../../../shared/card-particles.js';
 
 const classNames = ['FIGHTER', 'BARBARIAN', 'NATURALIST', 'ROGUE', 'ARCANIST', 'CLERIC', 'INNOVATOR', 'SORCERER', 'ACOLYTE', 'DISCIPLE', 'BUSHI', 'SPIRITUALIST', 'ARTIST', 'OUTLAW', 'SWORDSMAN'];
 const tierFolders: Record<string, string> = { C1: '01_C1_BRONZE', C2: '02_C2_PRATA', C3: '03_C3_OURO' };
 const tierMetals = { C1: 'Bronze', C2: 'Silver', C3: 'Gold' } as const;
+const tierCrystals = { Bronze: bronzeCrystal, Silver: silverCrystal, Gold: goldCrystal };
 
 function mediaUrl(path: string | null | undefined): string | null {
   return path ? '/media/' + path.split('/').map(encodeURIComponent).join('/') : null;
@@ -268,21 +272,8 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
 
   const rules = fullRule ?? row.ruleTextPreview;
   const flavour = fullFlavour ?? row.flavourTextPreview;
-  const tierCrystal = fullArt && tierMetal && <svg className={styles.fullArtTierCrystal} data-tier={tier}
-    viewBox="0 0 52 44" role="img" aria-label={`${tier} ${tierMetal}`} focusable="false">
-    <title>{tierMetal}</title>
-    <path d="M1 24L12 20L26 3L40 20L51 24L40 29L26 42L12 29Z"
-      fill="#1b1620" stroke="var(--crystal-rim)" strokeWidth="1.4" />
-    <path d="M26 6L38 22L34 32L26 39L18 32L14 22Z"
-      fill="var(--crystal-core)" stroke="var(--crystal-glint)" strokeWidth="1.15" />
-    <path d="M26 6L21 21L14 22ZM26 6L38 22L30 18Z" fill="var(--crystal-glint)" />
-    <path d="M26 6L30 18L26 24L21 21Z" fill="var(--crystal-light)" />
-    <path d="M38 22L34 32L26 39L26 24L30 18Z" fill="var(--crystal-shadow)" />
-    <path d="M14 22L21 21L26 24L26 39L18 32Z" fill="var(--crystal-light)" opacity=".54" />
-    <path d="M14 22L21 21L26 24L30 18L38 22M26 24V39"
-      fill="none" stroke="var(--crystal-glint)" strokeWidth=".7" opacity=".65" />
-    <path d="M6 24H12M40 24H46" fill="none" stroke="var(--crystal-rim)" strokeWidth="1.4" />
-  </svg>;
+  const tierCrystal = fullArt && tierMetal && <img className={styles.fullArtTierCrystal} data-tier={tier}
+    src={tierCrystals[tierMetal]} alt={`${tier} ${tierMetal}`} width="72" height="48" draggable={false} />;
 
   const compactRules = Boolean(rules && rules.length <= 100 && !rules.includes('\n'));
   const copyContent = fullArt && <>

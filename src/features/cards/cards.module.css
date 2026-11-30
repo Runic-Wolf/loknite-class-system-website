@@ -501,33 +501,14 @@
 .fullArtFooter { position: relative; display: grid; place-items: center; min-height: 5.3cqi; }
 .fullArtEmblem { position: absolute; right: 0; height: 100%; max-width: 8cqi; object-fit: contain; pointer-events: none; }
 .fullArtTierCrystal {
-  --crystal-rim: #c58c65;
-  --crystal-glint: #ffe0b9;
-  --crystal-light: #db9256;
-  --crystal-core: #9b4e31;
-  --crystal-shadow: #692e21;
   position: absolute;
   left: 50%;
   bottom: 0;
-  width: 11cqi;
+  width: 14cqi;
   height: auto;
   transform: translate(-50%, 48%);
-  filter: drop-shadow(0 .35cqi .5cqi #0b080bde);
+  filter: drop-shadow(0 .35cqi .45cqi #0b080bde);
   pointer-events: none;
-}
-.fullArtTierCrystal[data-tier='C2'] {
-  --crystal-rim: #a3b8ca;
-  --crystal-glint: #f2fcff;
-  --crystal-light: #a7c4dc;
-  --crystal-core: #54809d;
-  --crystal-shadow: #2c4a64;
-}
-.fullArtTierCrystal[data-tier='C3'] {
-  --crystal-rim: #e4bd62;
-  --crystal-glint: #fffaad;
-  --crystal-light: #f7d15c;
-  --crystal-core: #bf8128;
-  --crystal-shadow: #88501b;
 }
 .cardFace[data-frame='fighter'] .fullArtTierCrystal { bottom: .45cqi; }
 .cardFace[data-layout='full-art'][data-frame='arcanist'] .printTitle {

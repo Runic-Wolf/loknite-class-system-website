@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 48">
+  <defs>
+    <linearGradient id="metal" x2=".24" y2="1"><stop stop-color="#f4feff"/><stop offset=".43" stop-color="#acbaca"/><stop offset="1" stop-color="#384d69"/></linearGradient>
+    <linearGradient id="gem" x2=".78" y2="1"><stop stop-color="#d7f8ff"/><stop offset=".52" stop-color="#78a7c5"/><stop offset="1" stop-color="#2b4568"/></linearGradient>
+  </defs>
+  <path fill="#142034" stroke="url(#metal)" stroke-width="2" d="M6 25l10-8 9 2 4-12 7-4 7 4 4 12 9-2 10 8-10 8-9-2-5 9-6 5-6-5-5-9-9 2z"/>
+  <path fill="url(#metal)" d="M8 25l8-6 8 1-7 5-1 5zm56 0l-8-6-8 1 7 5 1 5z"/>
+  <path fill="url(#gem)" stroke="#cce5f5" stroke-width="1.3" d="M31 9h10l8 13-3 10-10 10-10-10-3-10z"/>
+  <path fill="#dff9ff" d="M31 9h10l-3 7h-6zM31 9l1 7-9 6z"/>
+  <path fill="#4b7198" d="M38 16l11 6-3 10-8-2zm-6 14 4 12-10-10z"/>
+  <path fill="#96bed6" d="M32 16h6l4 9-4 5h-6l-5-5z"/>
+  <path fill="#304963" d="M32 30h6l8 2-10 10z" opacity=".78"/>
+  <path fill="none" stroke="#effaff" stroke-width=".75" d="M23 22l9-6m6 0 11 6M26 32l6-2h6l8 2"/>
+</svg>

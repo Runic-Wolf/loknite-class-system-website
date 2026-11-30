@@ -68,9 +68,9 @@
   letter-spacing: .045em;
 }
 
-[data-frame='arcanist'] .book > svg[data-tier] {
-  bottom: 3.3cqi;
-  width: 9cqi;
+[data-frame='arcanist'] .book > img[data-tier] {
+  bottom: 2.7cqi;
+  width: 13cqi;
 }
 
 [data-frame='arcanist'] .book > div:empty {
