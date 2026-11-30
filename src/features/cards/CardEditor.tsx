@@ -43,6 +43,11 @@ function sceneUploadId(layer: SceneLayerDescriptor) {
   return layer.field ? `card-${layer.field}` : `card-${layer.id}-path`;
 }
 
+function RuntimeSupportBadge({ support }: { support: string | undefined }) {
+  const label = support === 'prototype' ? 'Unity prototype' : support === 'partial' ? 'Unity partial' : 'Unity pending';
+  return <small className={styles.effectSupportStatus} data-support={support ?? 'pending'}>{label}</small>;
+}
+
 function defaultSettingsFor(layer: SceneLayer, current?: SceneLayerSettings): SceneLayerSettings {
   return {
     ...defaultSceneLayer(layer),
@@ -266,7 +271,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
       const passes = layerFoilPasses(settings);
       return { ...current, [layer]: {
         ...settings, foilMaterial: null, foilMaskPath: null,
-        foilPasses: { ...passes, [material]: { maskPath: null, ...passes[material], intensity, ...patch } },
+        foilPasses: { ...passes, [material]: { maskPath: null, ...passes[material], ...patch, intensity } },
       } };
     });
     setPosterError('');
@@ -759,7 +764,8 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
             </>}
             {activeStep === 'finish' && finishScope === 'frame' && <div className={styles.frameFoilControl}>
               <div className={styles.frameFoilCopy}><span className={styles.effectSwatch} data-effect-swatch="frame" aria-hidden="true"><i /><i /><i /></span>
-                <span><strong>Frame-only foil</strong><small>Uses the selected frame geometry as its mask.</small></span></div>
+                <span><strong>Frame-only foil</strong><small>Uses the selected frame geometry as its mask.</small>
+                  <RuntimeSupportBadge support={cardFrameEffect.availability?.unity} /></span></div>
               <VisualControl label="Frame reflection" min={0} max={100} suffix="%" value={activeSceneSettings.back?.frameFoil ?? 0}
                 onChange={value => changeLayer('back', { frameFoil: value })} />
               <details className={styles.engineNotes}><summary>Availability in game</summary>
@@ -772,7 +778,8 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
                 <input type="checkbox" checked={activeSceneSettings.back?.framePetals ?? activeSceneSettings.front?.flair ?? false}
                   onChange={event => changeLayer('back', { framePetals: event.currentTarget.checked })} />
                 <span className={styles.flairGlyph} aria-hidden="true">✿</span>
-                <span><strong>Animate Bushi ornaments</strong><small>Moves the petals drawn on this frame.</small></span>
+                <span><strong>Animate Bushi ornaments</strong><small>Moves the petals drawn on this frame.</small>
+                  <RuntimeSupportBadge support="pending" /></span>
               </label>}
             {activeStep === 'finish' && finishScope === 'flairs' && mageFullArt &&
               <div className={styles.frameFoilControl}>
@@ -783,7 +790,8 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
                       changeLayer('back', { arcaneFlairSpeed: event.currentTarget.checked ? 45 : 0 });
                     }} />
                   <span className={styles.flairGlyph} aria-hidden="true">✧</span>
-                  <span><strong>Arcane circles</strong><small>Orbits the art and mana. Mage Full Art only.</small></span>
+                  <span><strong>Arcane circles</strong><small>Orbits the art and mana. Mage Full Art only.</small>
+                    <RuntimeSupportBadge support="pending" /></span>
                 </label>
                 {(activeSceneSettings.back?.arcaneFlairSpeed ?? 0) > 0 &&
                   <VisualControl label="Orbit speed" min={1} max={100} suffix="%" value={activeSceneSettings.back?.arcaneFlairSpeed ?? 45}
@@ -833,7 +841,8 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
               <button type="button" className={styles.allParticlePlanes} data-active={allParticlePlanesActive}
                 aria-pressed={allParticlePlanesActive} onClick={toggleParticleFlight}>
                 <span className={styles.particleFlightGlyph} aria-hidden="true">✦</span>
-                <span><strong>Flight across loaded planes</strong><small>Toggle the stream on each available art plane.</small></span>
+                <span><strong>Flight across loaded planes</strong><small>Toggle the stream on each available art plane.</small>
+                  <RuntimeSupportBadge support={cardMotionEffect.availability?.unity} /></span>
                 <i aria-hidden="true">{allParticlePlanesActive ? 'ON' : 'ADD'}</i>
               </button>
               </>}

@@ -18,6 +18,12 @@ type Pass = {
 };
 type LinkedMask = { path: string; label: string };
 
+function unitySupportLabel(support: string | undefined) {
+  if (support === 'prototype') return 'Unity prototype';
+  if (support === 'partial') return 'Unity partial';
+  return 'Unity pending';
+}
+
 export function CardEffectsStudio({
   target, targetLabel, passes, linkedMasks, disabled = false, onToggleEffect, onApplyPreset, onChooseMask, onChoosePhaseTexture, onIntensityChange, onToneChange, onPassChange, onUploadMask, onUploadingChange,
 }: {
@@ -81,7 +87,7 @@ export function CardEffectsStudio({
       <div><span className="eyebrow">EFFECT LIBRARY</span><h4>{targetLabel} finishes</h4></div>
       <span>{activeEffects.length} on this plane</span>
     </header>
-    <p className={styles.studioIntro}>Every choice updates the card preview. Start with one finish; combine effects only when you want another layer.</p>
+    <p className={styles.studioIntro}>Every finish previews on this target. The collection uses the saved poster; each tile shows Unity support.</p>
 
     <div className={styles.studioSectionHead}><strong>Quick looks</strong><small>Each look replaces the current finishes on this plane.</small></div>
     <div className={styles.presetRail} aria-label="Effect combinations">
@@ -108,12 +114,15 @@ export function CardEffectsStudio({
       {visibleEffects.map(effect => {
         const active = Boolean(passes[effect.id]);
         const focused = selectedId === effect.id;
+        const unitySupport = effect.availability?.unity ?? 'pending';
         return <div key={effect.id} className={styles.effectTile} data-active={active} data-focused={focused}>
           <button type="button" className={styles.effectTileSelect} aria-pressed={focused}
-            aria-label={`${effect.label}, ${active ? 'active on this plane; select to configure' : 'click to apply and preview'}`}
+            aria-label={`${effect.label}, ${active ? 'active on this plane; select to configure' : 'click to apply and preview'}, ${unitySupportLabel(unitySupport)}`}
             onClick={() => selectEffect(effect.id)} disabled={disabled}>
             <span className={styles.effectSwatch} data-effect-swatch={effect.id} aria-hidden="true"><i /><i /><i /></span>
-            <span className={styles.effectTileCopy}><strong>{effect.label}</strong><small>{effect.category}</small></span>
+            <span className={styles.effectTileCopy}><strong>{effect.label}</strong><small>{effect.category}</small>
+              <small className={styles.effectSupportStatus} data-support={unitySupport}>{unitySupportLabel(unitySupport)}</small>
+            </span>
             <span className={styles.effectState} aria-hidden="true">{active ? '✓' : '+'}</span>
           </button>
           {active && <button type="button" className={styles.effectTileRemove} aria-label={`Remove ${effect.label} from this plane`}

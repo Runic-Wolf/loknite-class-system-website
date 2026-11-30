@@ -159,9 +159,11 @@ const effectPlacement = new Map([
 ]);
 const unityMaterialPreview = new Map([
   ['metallic', 'Prototype metal sweep with independent alpha coverage and bronze, silver, or gold tint.'],
+  ['shadow', 'Prototype cutout shadow with tint, softness, distance, and direction.'],
   ['aura', 'Prototype rim from the plane alpha or warm light within a custom alpha mask.'],
   ['glint', 'Prototype glint with alpha coverage.'],
 ]);
+const unityMaterialSupport = new Set(unityMaterialPreview.keys());
 const skippedInUnity = 'The current Unity renderer omits this effect.';
 const posterFallback = 'Collection uses the saved poster without a live effect.';
 
@@ -169,6 +171,7 @@ export const cardEffectCatalog = artEffects.map(effect => ({
   ...effect,
   ...(effectPlacement.get(effect.id) ?? { defaultTarget: 'mid', allowedTargets: allArtPlanes }),
   status: 'experimental',
+  availability: { studio: 'live', collection: 'poster', unity: unityMaterialSupport.has(effect.id) ? 'prototype' : 'pending' },
   runtime: { web: 'Live Studio preview', collection: posterFallback, unity: unityMaterialPreview.get(effect.id) ?? skippedInUnity },
 }));
 
@@ -234,6 +237,7 @@ export const cardFrameEffect = {
   authorInputs: ['No image mask; the selected card frame supplies its own trim mask.'],
   promptHints: ['foil frame', 'holographic trim', 'frame-only reflection'],
   defaultTarget: 'frame', allowedTargets: ['frame'], status: 'experimental',
+  availability: { studio: 'live', collection: 'poster', unity: 'prototype' },
   runtime: { web: 'Live Studio preview', collection: posterFallback, unity: 'Prototype foil on the generic Unity frame.' },
 };
 
@@ -248,14 +252,15 @@ export const cardMotionEffect = {
   presets: cardParticlePresets,
   planes: ['back', 'smoke', 'mid', 'front'],
   defaultTarget: 'front', allowedTargets: allArtPlanes, status: 'experimental',
-  runtime: { web: 'Live Studio preview', collection: posterFallback, unity: skippedInUnity },
+  availability: { studio: 'live', collection: 'poster', unity: 'partial' },
+  runtime: { web: 'Live Studio preview', collection: posterFallback, unity: 'The inspection prototype draws procedural streams by depth. Bushi frame petals and arcane circles are pending.' },
 };
 
 export function retrieveCardEffects(query = '') {
   const terms = String(query).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   if (!terms.length) return cardEffectCatalog;
   return [...cardEffectCatalog, cardFrameEffect, cardMotionEffect]
-    .map(effect => ({ effect, score: [effect.id, effect.label, effect.category, effect.summary, ...effect.promptHints, ...effect.authorInputs, ...(effect.referenceFamilies ?? [])]
+    .map(effect => ({ effect, score: [effect.id, effect.label, effect.category, effect.summary, ...effect.promptHints, ...effect.authorInputs, ...(effect.referenceFamilies ?? []), effect.availability?.unity, ...Object.values(effect.runtime ?? {})]
       .join(' ').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)
       .reduce((score, word) => score + (terms.includes(word) ? 1 : 0), 0) }))
     .filter(result => result.score > 0)
