@@ -3,7 +3,7 @@ import type { CardRow } from './types';
 import styles from './cards.module.css';
 import { ManaSlot } from './ManaSlot';
 import { FullArtFrame } from './FullArtFrame';
-import { CardRarityCrystal, FullArtPlate } from './FullArtPlate';
+import { FullArtPlate } from './FullArtPlate';
 import { BushiFrame } from './BushiFrame';
 import { ArcaneArtOrbit, ArcanistFrame } from './ArcanistFrame';
 import { ArtworkMaterials } from './ArtworkMaterials';
@@ -305,7 +305,7 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
         : <FullArtFrame fighter={fighter} reactive={motionActive} bronze={tier === 'C1'} foilIntensity={frameFoilIntensity} />)}
       {frame && <img className={styles.cardFrame} src={frame} alt="" loading="lazy" decoding="async" />}
       {!mechanic && <ManaSlot cost={row.cost || '0'} animated={animatedMana && motionActive} editable={editable && Boolean(onSelectField)} frameSrc={frame} backgroundSrc={fullArt ? null : background} aboveArt={fullArt} onSelectCost={() => onSelectField?.('cost')} />}
-      {fullArt ? <FullArtPlate frame={fullArtFrame} title={title} compact={compactRules}
+      {fullArt ? <FullArtPlate frame={fullArtFrame} title={title} compact={compactRules} rarity={tier === 'SPEC' ? null : tier}
         metadata={<>{text('type', 'printType', row.type || 'Other', row.typeFontSize ?? 6)}{text('element', 'printElement', row.element || 'Neutral', row.elementFontSize ?? 6)}</>}
         rules={(rules || editable) && text('ruleText', 'printRules', rules || 'Write the card rules…', row.ruleFontSize ?? 10)}
         flavour={flavour && text('flavourText', 'printFlavour', flavour, row.flavourFontSize ?? 7)} /> : <>
@@ -315,7 +315,6 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
       {!mechanic && (fullFlavour || (editable && fullFlavour !== undefined) || (!fullArt && fullFlavour !== undefined)) && text('flavourText', 'printFlavour', fullFlavour || 'Flavour text', row.flavourFontSize ?? 7, { top: `calc(var(--flavour-top, 85%) + ${(row.flavourTextOffsetY ?? 0) / 14.84}%)` })}
       {!mechanic && text('element', 'printElement', row.element || 'Neutral', row.elementFontSize ?? 6)}
       </>}
-      {fullArt && tier && tier !== 'SPEC' && <CardRarityCrystal tier={tier} />}
       {fullArt && row.ownerIcon && <img className={styles.fullArtEmblem} src={row.ownerIcon} alt="" loading="lazy" decoding="async" />}
     </div>
     {breakoutPlanes.map(({ id, source, settings }, index) => <div key={id} className={styles.breakoutWindow}

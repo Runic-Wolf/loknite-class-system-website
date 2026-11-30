@@ -506,17 +506,19 @@
 .fullArtCopy[data-compact-rules='true'] .printRules { text-align: center; text-wrap: balance; }
 .fullArtCopy .printFlavour { -webkit-line-clamp: 2; font-size: min(calc(var(--preview-font-size, 7px) * 1.35), 3.7cqi); }
 .fullArtEmblem { position: absolute; z-index: 5; bottom: 2.6%; right: 9%; height: 5.5cqi; max-width: 8cqi; object-fit: contain; pointer-events: none; }
-.fullArtTierCrystal {
+.fullArtTierSocket {
   position: absolute;
-  z-index: 5;
+  z-index: 1;
   left: 50%;
-  bottom: 1.5%;
-  width: 13cqi;
-  height: auto;
+  bottom: -7.1cqi;
+  width: 16cqi;
+  aspect-ratio: 3 / 2;
   transform: translateX(-50%);
-  filter: drop-shadow(0 .35cqi .45cqi #0b080bde);
+  filter: drop-shadow(0 .3cqi .45cqi #0b080bbd);
   pointer-events: none;
 }
+.fullArtTierSocket > img { display: block; width: 100%; height: 100%; }
+.fullArtTierCrystal { position: absolute; inset: 0; }
 .cardFace[data-frame='arcanist'] .printTitle { color: #fff0dc; }
 .arcanistPanelSeal {
   position: absolute;

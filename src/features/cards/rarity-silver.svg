@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 48">
   <defs>
-    <linearGradient id="metal" x2=".24" y2="1"><stop stop-color="#f4feff"/><stop offset=".43" stop-color="#acbaca"/><stop offset="1" stop-color="#384d69"/></linearGradient>
-    <linearGradient id="gem" x2=".78" y2="1"><stop stop-color="#d7f8ff"/><stop offset=".52" stop-color="#78a7c5"/><stop offset="1" stop-color="#2b4568"/></linearGradient>
+    <linearGradient id="wings" x2=".45" y2="1"><stop offset="0" stop-color="#fafbff"/><stop offset="0.32" stop-color="#9eaebb"/><stop offset="0.49" stop-color="#434c5b"/><stop offset="0.59" stop-color="#c0ccd2"/><stop offset="1" stop-color="#202731"/></linearGradient>
+    <linearGradient id="point" x2=".22" y2="1"><stop offset="0" stop-color="#f4f7f9"/><stop offset="0.32" stop-color="#9da6b3"/><stop offset="0.49" stop-color="#5a697c"/><stop offset="0.59" stop-color="#e1e8ef"/><stop offset="1" stop-color="#444d5d"/></linearGradient>
   </defs>
-  <path fill="#142034" stroke="url(#metal)" stroke-width="2" d="M6 25l10-8 9 2 4-12 7-4 7 4 4 12 9-2 10 8-10 8-9-2-5 9-6 5-6-5-5-9-9 2z"/>
-  <path fill="url(#metal)" d="M8 25l8-6 8 1-7 5-1 5zm56 0l-8-6-8 1 7 5 1 5z"/>
-  <path fill="url(#gem)" stroke="#cce5f5" stroke-width="1.3" d="M31 9h10l8 13-3 10-10 10-10-10-3-10z"/>
-  <path fill="#dff9ff" d="M31 9h10l-3 7h-6zM31 9l1 7-9 6z"/>
-  <path fill="#4b7198" d="M38 16l11 6-3 10-8-2zm-6 14 4 12-10-10z"/>
-  <path fill="#96bed6" d="M32 16h6l4 9-4 5h-6l-5-5z"/>
-  <path fill="#304963" d="M32 30h6l8 2-10 10z" opacity=".78"/>
-  <path fill="none" stroke="#effaff" stroke-width=".75" d="M23 22l9-6m6 0 11 6M26 32l6-2h6l8 2"/>
+  <path d="M9 6 17 12 28 18 36 11 44 18 55 12 63 6 59 21 55 28 46 33 36 41 26 33 17 28 13 21Z"
+    fill="url(#wings)" stroke="#606b7c" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="m10 8 8 6 12 7-1 5-13-8Zm52 0-8 6-12 7 1 5 13-8Z" fill="#ffffff" opacity=".83"/>
+  <path d="m16 20 13 7 7 12-12-7-5-5Zm40 0-13 7-7 12 12-7 5-5Z" fill="#606b7c"/>
+  <path d="m36 11 9 10-3 11-6 8-6-8-3-11Z" fill="url(#point)" stroke="#a9b7c8" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M33 17h6l5 8-8 10-8-10Z" fill="#ffffff" opacity=".47"/>
+  <path d="m36 13-8 8 2 8m6-16 8 8M36 28v10" fill="none" stroke="#ffffff" stroke-width=".9" stroke-linecap="round"/>
+  <path d="m36 28 6 3-6 7Z" fill="#606b7c" opacity=".68"/>
+<path d="m24 20 9 4 1 4-8-3zm24 0-9 4-1 4 8-3z" fill="#140f14" opacity=".9"/>
 </svg>
