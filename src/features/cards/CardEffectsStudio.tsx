@@ -25,6 +25,12 @@ function unitySupportLabel(support: string | undefined) {
   return 'Unity pending';
 }
 
+function catalogReviewLabel(status: string | undefined) {
+  if (status === 'approved') return 'Catalog · approved';
+  if (status === 'unavailable') return 'Catalog · unavailable';
+  return 'Catalog · experimental';
+}
+
 export function CardEffectsStudio({
   target, targetLabel, passes, linkedMasks, disabled = false, previewOnly = false, onToggleEffect, onApplyPreset, onChooseMask, onChoosePhaseTexture, onIntensityChange, onToneChange, onPassChange, onUploadMask, onUploadingChange,
 }: {
@@ -93,7 +99,7 @@ export function CardEffectsStudio({
       <div><span className="eyebrow">EFFECT LIBRARY</span><h4>{targetLabel} finishes</h4></div>
       <span>{activeEffects.length} on this plane</span>
     </header>
-    <p className={styles.studioIntro}>Every finish previews on this target. The collection uses the saved poster; each tile shows Unity support.</p>
+    <p className={styles.studioIntro}>Every finish previews on this target. Catalog status is visual review; Unity status is game support.</p>
 
       <div className={styles.studioSectionHead}><strong>Quick looks</strong><small>Preview a look · it replaces finishes on {targetLabel}.</small></div>
     <div className={styles.presetRail} aria-label="Effect combinations">
@@ -125,13 +131,17 @@ export function CardEffectsStudio({
         const active = Boolean(passes[effect.id]);
         const focused = selectedId === effect.id;
         const unitySupport = effect.availability?.unity ?? 'pending';
+        const reviewStatus = effect.status ?? 'experimental';
         return <div key={effect.id} className={styles.effectTile} data-active={active} data-focused={focused}>
           <button type="button" className={styles.effectTileSelect} aria-pressed={focused}
-            aria-label={`${effect.label}, ${active ? 'active on this plane; select to configure' : 'click to apply and preview'}, ${unitySupportLabel(unitySupport)}`}
+            aria-label={`${effect.label}, ${active ? 'active on this plane; select to configure' : 'click to apply and preview'}, ${catalogReviewLabel(reviewStatus)}, ${unitySupportLabel(unitySupport)}`}
             onClick={() => selectEffect(effect.id)} disabled={disabled}>
             <span className={styles.effectSwatch} data-effect-swatch={effect.id} aria-hidden="true"><i /><i /><i /></span>
             <span className={styles.effectTileCopy}><strong>{effect.label}</strong><small>{effect.category}</small>
-              <small className={styles.effectSupportStatus} data-support={unitySupport}>{unitySupportLabel(unitySupport)}</small>
+              <span className={styles.effectStatusRow}>
+                <small className={styles.effectReviewStatus} data-review={reviewStatus}>{catalogReviewLabel(reviewStatus)}</small>
+                <small className={styles.effectSupportStatus} data-support={unitySupport}>{unitySupportLabel(unitySupport)}</small>
+              </span>
             </span>
             <span className={styles.effectState} aria-hidden="true">{active ? '✓' : '+'}</span>
           </button>
@@ -149,7 +159,7 @@ export function CardEffectsStudio({
       <p>{selectedEffect.summary}</p>
       {!availableIds.has(selectedId) && <p role="note">This saved finish is outside the current catalog placement for {targetLabel}.</p>}
       <details className={styles.engineNotes}>
-        <summary><strong>Availability in game</strong><small>{selectedEffect.runtime.web} · {selectedEffect.status}</small></summary>
+        <summary><strong>Availability in game</strong><small>{selectedEffect.runtime.web} · {catalogReviewLabel(selectedEffect.status)} · {unitySupportLabel(selectedEffect.availability?.unity)}</small></summary>
         <p>{selectedEffect.runtime.collection}</p>
         <p>{selectedEffect.runtime.unity}</p>
       </details>
