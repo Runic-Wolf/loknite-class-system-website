@@ -1,4 +1,5 @@
-import { layerFoilPasses, type SceneLayer, type SceneSettings } from './card-scene';
+import { foilOptions, layerFoilPasses, type SceneLayer, type SceneSettings } from './card-scene';
+import { cardParticleTextures, defaultCardParticleTexture } from '../../../shared/card-particles.js';
 import styles from './CardFinishTargets.module.css';
 
 export type FinishTargetScope = 'art' | 'frame' | 'flairs';
@@ -17,19 +18,36 @@ export function CardFinishTargets({
   onSelectFlairs: () => void;
 }) {
   const frameFinishCount = Number((settings.back?.frameFoil ?? 0) > 0) + Number(Boolean(settings.back?.framePetals));
-  const frameFinishSummary = frameFinishCount === 0 ? 'No effects yet'
-    : `${frameFinishCount} active effect${frameFinishCount === 1 ? '' : 's'}`;
-  const activeParticlePlaneCount = planes.filter(({ id }) => settings[id]?.particles).length;
+  const frameEffectNames = [
+    (settings.back?.frameFoil ?? 0) > 0 ? 'Frame foil' : '',
+    settings.back?.framePetals ? 'Bushi petals' : '',
+  ].filter(Boolean);
+  const frameFinishSummary = summarizeNames(frameEffectNames, 'No effects yet');
+  const activeParticlePlanes = planes.filter(({ id }) => settings[id]?.particles);
+  const activeParticlePlaneCount = activeParticlePlanes.length;
   const arcaneCirclesActive = mageFullArt && (settings.back?.arcaneFlairSpeed ?? 0) > 0;
   const activeFlairCount = activeParticlePlaneCount + Number(arcaneCirclesActive);
-  const flairSummary = [
-    arcaneCirclesActive ? 'Arcane circles' : '',
-    activeParticlePlaneCount ? `${activeParticlePlaneCount} particle plane${activeParticlePlaneCount === 1 ? '' : 's'}` : '',
-  ].filter(Boolean).join(' · ') || 'No motion yet';
+  const activeParticleNames = [...new Set(activeParticlePlanes.map(({ id }) => {
+    return particleTextureLabel(settings[id]?.particleTexture);
+  }))];
+  const flairNames = [
+    ...(arcaneCirclesActive ? ['Arcane circles'] : []),
+    ...activeParticleNames,
+  ];
+  const flairSummary = flairNames.length
+    ? `${summarizeNames(flairNames, '')}${activeParticlePlaneCount ? ` · ${activeParticlePlaneCount} plane${activeParticlePlaneCount === 1 ? '' : 's'}` : ''}`
+    : 'No motion yet';
+  const fullFlairSummary = [
+    ...(arcaneCirclesActive ? ['Arcane circles'] : []),
+    ...activeParticlePlanes.map(({ id }) => {
+      return `${particleTextureLabel(settings[id]?.particleTexture)} on ${planes.find(plane => plane.id === id)?.label ?? id}`;
+    }),
+  ].join(', ') || 'No motion yet';
 
-  function finishCountFor(layer: SceneLayer) {
+  function finishNamesFor(layer: SceneLayer) {
     const layerSettings = settings[layer];
-    return layerSettings ? Object.keys(layerFoilPasses(layerSettings)).length : 0;
+    if (!layerSettings) return [];
+    return Object.keys(layerFoilPasses(layerSettings)).map(id => foilOptions.find(effect => effect.id === id)?.label ?? id);
   }
 
   return <div className={styles.finishTargets} role="group" aria-label="Finish target">
@@ -39,19 +57,32 @@ export function CardFinishTargets({
       <span className={styles.finishTargetCount} aria-hidden="true">{frameFinishCount}</span>
     </button>
     {planes.map(({ id, label }) => {
-      const count = finishCountFor(id);
-      const summary = count === 0 ? 'No finishes yet' : `${count} active finish${count === 1 ? '' : 'es'}`;
+      const names = finishNamesFor(id);
+      const count = names.length;
+      const summary = summarizeNames(names, 'No finishes yet');
       return <button key={id} type="button" data-active={count > 0}
         aria-pressed={scope === 'art' && selectedLayer === id}
-        aria-label={`${label}, ${summary}`} onClick={() => onSelectPlane(id)}>
+        aria-label={`${label}, ${count ? `${count} active finish${count === 1 ? '' : 'es'}: ${names.join(', ')}` : summary}`}
+        onClick={() => onSelectPlane(id)}>
         <span className={styles.finishTargetCopy}><strong>{label}</strong><small>{summary}</small></span>
         <span className={styles.finishTargetCount} aria-hidden="true">{count}</span>
       </button>;
     })}
     {(planes.length > 1 || mageFullArt) && <button type="button" data-active={activeFlairCount > 0}
-      aria-pressed={scope === 'flairs'} aria-label={`Living Flairs, ${flairSummary}`} onClick={onSelectFlairs}>
+      aria-pressed={scope === 'flairs'} aria-label={`Living Flairs, ${fullFlairSummary}`} onClick={onSelectFlairs}>
       <span className={styles.finishTargetCopy}><strong>Living Flairs</strong><small>{flairSummary}</small></span>
       <span className={styles.finishTargetCount} aria-hidden="true">{activeFlairCount}</span>
     </button>}
   </div>;
+}
+
+function summarizeNames(names: string[], emptyLabel: string) {
+  if (!names.length) return emptyLabel;
+  const visible = names.slice(0, 2).join(' · ');
+  return names.length > 2 ? `${visible} +${names.length - 2}` : visible;
+}
+
+function particleTextureLabel(textureId: string | undefined) {
+  const resolvedId = textureId ?? defaultCardParticleTexture;
+  return cardParticleTextures.find(texture => texture.id === resolvedId)?.label ?? 'Sakura petals';
 }
