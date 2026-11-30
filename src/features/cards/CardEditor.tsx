@@ -868,15 +868,19 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                 {(activeStep === 'artwork' ? editableSceneLayers : finishPlanes).map(({ id, label }, index) => {
                   const source = planePath(id, activeStep !== 'artwork');
                   const required = plannedLayerIds.includes(id);
+                  const sourceStatus = source
+                    ? demoPreview && !isCustomSceneLayer(id) ? 'Veyr demo layer' : 'Image path linked'
+                    : required ? 'Image missing · required' : 'Optional · no image';
                   return <button key={id} type="button" className={styles.layerTile}
-                    data-selected={selectedLayer === id} data-planned={required} data-loaded={Boolean(source)} aria-pressed={selectedLayer === id}
+                    data-selected={selectedLayer === id} data-planned={required} data-linked={Boolean(source)}
+                    data-missing={required && !source || undefined} aria-pressed={selectedLayer === id}
                     onClick={() => {
                       setSelectedLayer(activeStep === 'finish' ? id : selectedLayer === id ? null : id);
                       setShowScene(true);
                       if (!demoPreview) setShowSceneMotion(false);
                     }}>
                     <span className={styles.layerTileIndex}>{source ? <img src={sceneMediaUrl(source) ?? undefined} alt="" /> : String(index + 1).padStart(2, '0')}</span>
-                    <span><strong>{label}</strong><small>{id === focusLayerId ? 'Focus anchor · ' : ''}{source ? demoPreview && !isCustomSceneLayer(id) ? 'Veyr demo layer' : 'Source ready' : required ? 'Required by this plan' : 'Optional depth plane'}</small></span>
+                    <span><strong>{label}</strong><small>{id === focusLayerId ? 'Focus anchor · ' : ''}{sourceStatus}</small></span>
                     <span className={styles.layerTileMark} aria-hidden="true">{source ? '●' : '＋'}</span>
                   </button>;
                 })}
