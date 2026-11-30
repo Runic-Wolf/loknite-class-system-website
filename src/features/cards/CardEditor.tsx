@@ -11,7 +11,7 @@ import { CardFace } from './CardFace';
 import { defaultSceneLayer, hasLayeredScene, hasSceneSources, isCustomSceneLayer, maxScenePlanes, sceneLayerBounds } from '../../../shared/card-scene.js';
 import { cardMasks } from '../../../shared/card-masks.js';
 import { cardFrameEffect, cardMotionEffect } from '../../../shared/card-effects.js';
-import { foilOptions, isolateSceneFinish, layerFoilPasses, sceneLayerId, sceneLayers, sceneLayersFor, sceneMediaUrl, scenePlanLayerIds, uploadScenePoster, type SceneFoil, type SceneFoilPass, type SceneLayer, type SceneLayerSettings, type SceneSettings } from './card-scene';
+import { foilOptions, isolateSceneFinish, layerFoilPasses, sceneLayerId, sceneLayers, sceneLayersFor, sceneMediaUrl, scenePlanLayerIds, uploadScenePoster, type SceneFoil, type SceneFoilPass, type SceneLayer, type SceneLayerDescriptor, type SceneLayerSettings, type SceneSettings } from './card-scene';
 import { CardCreationBrief } from './CardCreationBrief';
 import { emptyArtBrief } from '../../../shared/card-art-brief.js';
 import { ArtworkPlanePreview } from './ArtworkPlanePreview';
@@ -38,6 +38,10 @@ const materialMasks = [
   { field: 'prismMaskPath', label: 'Prism foil mask', hint: 'Use opacity to choose where the prism foil appears.' },
 ] as const;
 const emptyScene = { sceneBackPath: '', sceneMidPath: '', sceneFrontPath: '', sceneSmokePath: '' };
+
+function sceneUploadId(layer: SceneLayerDescriptor) {
+  return layer.field ? `card-${layer.field}` : `card-${layer.id}-path`;
+}
 
 function defaultSettingsFor(layer: SceneLayer, current?: SceneLayerSettings): SceneLayerSettings {
   return {
@@ -165,7 +169,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
   const steps = visualOnly ? editorSteps.filter(step => step.id === 'artwork' || step.id === 'finish') : editorSteps;
   const [activeStep, setActiveStep] = useState<EditorStep>(visualOnly ? 'artwork' : 'brief');
   const stepIndex = steps.findIndex(step => step.id === activeStep);
-  const defaultPlaneCount = sceneLayersFor(item?.sceneSettings ?? {}).length;
+  const defaultPlaneCount = item?.artPath && !hasSceneSources(item) ? 1 : sceneLayersFor(item?.sceneSettings ?? {}).length;
   const [artBrief, setArtBrief] = useState<typeof emptyArtBrief>(() => item?.artBrief ?? emptyArtBrief);
   const [plannedPlaneCount, setPlannedPlaneCount] = useState(() => item?.artBrief?.planeCount ?? defaultPlaneCount);
   const [discardPrompt, setDiscardPrompt] = useState(false);
@@ -371,6 +375,26 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
     }
     const descriptor = editableSceneLayers.find(layer => layer.id === id);
     return descriptor?.field ? values[descriptor.field]?.trim() : activeSceneSettings[id]?.sourcePath?.trim();
+  }
+  const artworkChecklist = plannedPlaneCount === 1
+    ? [{ layer: null, label: 'Illustration', id: 'card-artwork-path', linked: Boolean(values.artPath?.trim()) }]
+    : plannedLayerIds.map(id => {
+      const layer = editableSceneLayers.find(entry => entry.id === id)!;
+      return {
+        layer: id, label: layer.label, id: `${sceneUploadId(layer)}-path`,
+        linked: Boolean(planePath(id, false)),
+      };
+    });
+  const linkedArtworkCount = artworkChecklist.filter(entry => entry.linked).length;
+  const nextArtwork = artworkChecklist.find(entry => !entry.linked);
+  function openArtworkSlot(entry: typeof artworkChecklist[number]) {
+    setActiveStep('artwork');
+    setSelectedLayer(entry.layer);
+    setShowScene(true);
+    requestAnimationFrame(() => {
+      if (entry.layer && sceneControls.current) sceneControls.current.open = true;
+      document.getElementById(entry.id)?.focus();
+    });
   }
   const finishPlanes = singleArtwork
     ? editableSceneLayers.filter(layer => layer.id === 'back').map(layer => ({ ...layer, label: 'Illustration' }))
@@ -622,6 +646,16 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
     {activeStep === 'brief' && <CardCreationBrief key={item?.id ?? 'new'} card={previewRow} rules={values.ruleText ?? ''} flavour={values.flavourText ?? ''}
       sceneSettings={sceneSettingsToSave} planeCount={plannedPlaneCount} onPlaneCountChange={setPlannedPlaneCount}
       direction={artBrief} onDirectionChange={patch => setArtBrief(current => ({ ...current, ...patch }))} />}
+    {(activeStep === 'artwork' || activeStep === 'finish') && values.visualProfile === 'full-art-v1'
+      && values.type !== 'Class Mechanic' && <section className={styles.artworkProgress} aria-label="Artwork checklist">
+        <div>
+          <strong>Artwork checklist</strong>
+          <span role="status">{linkedArtworkCount} of {artworkChecklist.length} files linked</span>
+        </div>
+        <progress value={linkedArtworkCount} max={artworkChecklist.length} aria-label="Planned artwork files linked" />
+        {nextArtwork && (!visualOnly || nextArtwork.layer) && <button className="button button-quiet" type="button"
+          onClick={() => openArtworkSlot(nextArtwork)} disabled={saving || uploading || Boolean(finishTrial)}>Add {nextArtwork.label.toLowerCase()}</button>}
+      </section>}
     <div className={styles.formGrid}>
       {activeStep === 'card' && <>
       {!item && <Field label="Category" error={form.formState.errors.category?.message}><select {...form.register('category')}>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>}
@@ -813,7 +847,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
                     </label>}
                     <MediaUploadField
                       key={selectedLayer}
-                      id={layer.field ? `card-${layer.field}` : `card-${selectedLayer}-path`}
+                      id={sceneUploadId(layer)}
                       label={`${layer.label} image`}
                       hint={layer.hint + ' Use a transparent PNG for cutout planes; keep the full 1000 × 1400 canvas.'}
                       artworkRole={selectedLayer === 'back' ? 'background' : 'cutout'}
