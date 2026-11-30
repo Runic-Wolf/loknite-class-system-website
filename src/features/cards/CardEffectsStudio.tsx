@@ -45,7 +45,7 @@ export function CardEffectsStudio({
   onUploadingChange: (effect: SceneFoil, active: boolean) => void;
 }) {
   const [category, setCategory] = useState('All');
-  const [combineEffects, setCombineEffects] = useState(false);
+  const [combineEffects, setCombineEffects] = useState(true);
   const [focusedEffect, setFocusedEffect] = useState<SceneFoil | null>(null);
   const availableIds = new Set(foilOptions.filter(effect => cardEffectSupportsPlane(effect, target)).map(effect => effect.id));
   const targetEffects = foilOptions.filter(effect => availableIds.has(effect.id) || passes[effect.id]);
@@ -95,7 +95,7 @@ export function CardEffectsStudio({
     </header>
     <p className={styles.studioIntro}>Every finish previews on this target. The collection uses the saved poster; each tile shows Unity support.</p>
 
-      <div className={styles.studioSectionHead}><strong>Quick looks</strong><small>Scroll to compare all looks · replaces finishes on this plane.</small></div>
+      <div className={styles.studioSectionHead}><strong>Quick looks</strong><small>Scroll to compare · each look replaces finishes on {targetLabel}.</small></div>
     <div className={styles.presetRail} aria-label="Effect combinations">
       {targetPresets.map(preset => <button key={preset.id} type="button" className={styles.effectPreset}
         aria-pressed={appliedPreset?.id === preset.id} data-applied={appliedPreset?.id === preset.id}
@@ -107,11 +107,13 @@ export function CardEffectsStudio({
       </button>)}
     </div>
 
-    <div className={styles.studioSectionHead}><strong>Individual finishes</strong><small>{combineEffects ? 'New finishes join the current stack.' : 'Choosing a finish replaces the current stack.'}</small></div>
+    <div className={styles.studioSectionHead}><strong>Individual finishes</strong><small>Target: {targetLabel}.</small></div>
     <div className={styles.effectMode} role="group" aria-label="How individual finishes behave">
-      <button type="button" aria-pressed={!combineEffects} onClick={() => setCombineEffects(false)}>One at a time</button>
-      <button type="button" aria-pressed={combineEffects} onClick={() => setCombineEffects(true)}>Combine</button>
-      <span>{combineEffects ? 'Click × to remove a layer.' : 'Click an active finish to tune it; use × to remove it.'}</span>
+      <button type="button" aria-pressed={combineEffects} onClick={() => setCombineEffects(true)}>Add a layer</button>
+      <button type="button" aria-pressed={!combineEffects} onClick={() => setCombineEffects(false)}>Replace stack</button>
+      <span>{combineEffects
+        ? 'New finishes keep the other layers on this target.'
+        : 'Choosing a new finish clears every other layer on this target.'}</span>
     </div>
     <div className={styles.effectCategories} aria-label="Filter effects">
       {categories.map(value => <button key={value} type="button" aria-pressed={category === value}
