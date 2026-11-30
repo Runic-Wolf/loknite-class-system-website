@@ -51,7 +51,7 @@ export function CardParticleField({ layer, texture, color, layerSettings, focusD
     '--particle-color': color,
     '--stack-fan-x': `${fan.x}%`,
     '--stack-fan-y': `${fan.y}%`,
-    ...(breakout ? { zIndex: stackOrder } : {}),
+    zIndex: stackOrder,
     ...(layerSettings ? {
       '--layer-x': `${layerSettings.x}%`, '--layer-y': `${layerSettings.y}%`,
       '--layer-scale': layerSettings.zoom / 100,
