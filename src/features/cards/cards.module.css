@@ -1122,6 +1122,7 @@
 @keyframes foil-swatch-sweep { 0%, 100% { transform: translateX(-30%); } 50% { transform: translateX(30%); } }
 @media (max-width: 480px) {
   .effectMode > span { flex-basis: 100%; margin: 2px 7px 4px; }
+  .effectCategories { flex-wrap: wrap; overflow: visible; padding-bottom: 1px; }
   .frameFoilControl { grid-template-columns: minmax(0, 1fr); }
   .layerLibraryHead, .maskGalleryHead { align-items: flex-start; flex-direction: column; }
   .layerTileGrid { grid-template-columns: minmax(0, 1fr); }

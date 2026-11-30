@@ -95,7 +95,7 @@ export function CardEffectsStudio({
     </header>
     <p className={styles.studioIntro}>Every finish previews on this target. The collection uses the saved poster; each tile shows Unity support.</p>
 
-    <div className={styles.studioSectionHead}><strong>Quick looks</strong><small>Each look replaces the current finishes on this plane.</small></div>
+      <div className={styles.studioSectionHead}><strong>Quick looks</strong><small>Scroll to compare all looks · replaces finishes on this plane.</small></div>
     <div className={styles.presetRail} aria-label="Effect combinations">
       {targetPresets.map(preset => <button key={preset.id} type="button" className={styles.effectPreset}
         aria-pressed={appliedPreset?.id === preset.id} data-applied={appliedPreset?.id === preset.id}
