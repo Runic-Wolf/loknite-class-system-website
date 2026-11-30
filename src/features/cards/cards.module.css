@@ -891,22 +891,22 @@
 .studioHeading > div { display: grid; gap: 3px; }
 .studioHeading h4 { margin: 0; color: var(--ink); font-size: 13px; }
 .studioHeading > span { padding: 4px 7px; border: 1px solid var(--line-soft); border-radius: 99px; color: var(--gold-bright); font: 9px var(--mono); }
-.studioIntro { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.studioIntro { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .studioSectionHead { display: flex; align-items: baseline; justify-content: space-between; gap: 9px; padding-top: 3px; }
-.studioSectionHead strong { color: var(--ink-soft); font-size: 9px; }
-.studioSectionHead small { color: var(--muted); font-size: 8px; text-align: end; }
+.studioSectionHead strong { color: var(--ink-soft); font-size: 11px; }
+.studioSectionHead small { color: var(--muted); font-size: 10px; text-align: end; }
 .effectMode { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel-inset); }
-.effectMode button { min-height: 29px; padding: 0 10px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); font-size: 8px; cursor: pointer; }
+.effectMode button { min-height: 32px; padding: 0 11px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); font-size: 10px; cursor: pointer; }
 .effectMode button[aria-pressed='true'] { border-color: color-mix(in srgb, var(--gold) 45%, var(--line-soft)); background: color-mix(in srgb, var(--gold) 10%, var(--panel-raised)); color: var(--ink); }
-.effectMode > span { margin-inline-start: auto; padding: 0 7px; color: var(--muted); font-size: 8px; }
+.effectMode > span { margin-inline-start: auto; padding: 0 7px; color: var(--muted); font-size: 9px; }
 .presetRail { min-width: 0; display: grid; grid-auto-columns: minmax(168px, 210px); grid-auto-flow: column; gap: 6px; overflow-x: auto; padding: 1px 1px 4px; scroll-snap-type: x proximity; scrollbar-width: thin; }
 .effectPreset { min-width: 0; min-height: 67px; display: grid; grid-template-columns: 39px minmax(0, 1fr); align-items: center; gap: 8px; padding: 7px; border: 1px solid var(--line-soft); border-radius: 8px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 7%, var(--panel-raised)), var(--panel-raised)); color: inherit; text-align: start; cursor: pointer; scroll-snap-align: start; transition: border-color 140ms ease, background 140ms ease; }
 .effectPreset:hover { border-color: var(--gold); }
 .effectPreset[data-applied='true'] { border-color: var(--gold); background: linear-gradient(120deg, color-mix(in srgb, var(--gold) 14%, var(--panel-raised)), var(--panel-raised)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 26%, transparent); }
 .effectPreset > span:last-child { min-width: 0; display: grid; gap: 3px; }
-.effectPreset strong { overflow: hidden; color: var(--ink); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-.effectPreset small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 8px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.effectPreset .presetState { color: var(--gold-bright); font: 7px var(--mono); letter-spacing: .03em; }
+.effectPreset strong { overflow: hidden; color: var(--ink); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.effectPreset small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 9px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.effectPreset .presetState { color: var(--gold-bright); font: 8px var(--mono); letter-spacing: .03em; }
 .presetGlyph { position: relative; height: 34px; overflow: hidden; border: 1px solid #bba26c73; border-radius: 6px; background: #10131c; }
 .presetGlyph i { position: absolute; inset: 0; }
 .presetGlyph[data-preset='bronze-reflection'] i:first-child { background: linear-gradient(128deg, #43251d, #a96540 38%, #ebb18a 52%, #72402c 65%, #312018); }
@@ -921,9 +921,9 @@
 .presetGlyph[data-preset='shimmer'] i:first-child { background: radial-gradient(ellipse at 30% 35%, #d58bff, transparent 38%), radial-gradient(ellipse at 70% 68%, #ffd178, transparent 42%), #211629; filter: blur(2px); }
 .presetGlyph[data-preset='living-full-art'] i:first-child { background: radial-gradient(ellipse at 50% 35%, #fff8dc, #f7cb7180 14%, transparent 42%), repeating-linear-gradient(115deg, #8ce8df25 0 4px, #b47be640 6px, #ffd27754 9px, transparent 15px); filter: drop-shadow(0 0 5px #d4a1ff); }
 .effectCategories { display: flex; gap: 5px; overflow-x: auto; padding: 1px 1px 3px; scrollbar-width: thin; }
-.effectCategory { flex: 0 0 auto; min-height: 29px; padding: 0 9px; border: 1px solid var(--line-soft); border-radius: 99px; background: var(--panel-raised); color: var(--muted); font-size: 8px; cursor: pointer; }
+.effectCategory { flex: 0 0 auto; min-height: 32px; padding: 0 11px; border: 1px solid var(--line-soft); border-radius: 99px; background: var(--panel-raised); color: var(--muted); font-size: 10px; cursor: pointer; }
 .effectCategory[aria-pressed='true'] { border-color: var(--line-accent); background: color-mix(in srgb, var(--accent) 13%, var(--panel-raised)); color: var(--accent-bright); }
-.effectGrid { min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr)); gap: 6px; }
+.effectGrid { min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 7px; }
 .effectTile { min-width: 0; min-height: 62px; display: grid; grid-template-columns: minmax(0, 1fr) 22px; align-items: center; gap: 2px; padding: 6px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel-raised); transition: border-color 140ms ease, background 140ms ease; }
 .effectTile:hover { border-color: var(--line-accent); }
 .effectTile[data-active='true'] { border-color: color-mix(in srgb, var(--accent) 80%, var(--gold)); background: linear-gradient(115deg, color-mix(in srgb, var(--accent) 11%, var(--panel-raised)), var(--panel-raised)); }
@@ -932,9 +932,9 @@
 .effectTileSelect:disabled, .effectTileRemove:disabled { cursor: not-allowed; }
 .effectTileRemove { width: 22px; height: 26px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--muted); font-size: 17px; line-height: 1; cursor: pointer; }
 .effectTileRemove:hover { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
-.effectTileCopy strong { overflow: hidden; color: var(--ink); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-.effectTileCopy small { color: var(--muted); font-size: 9px; }
-.effectTileCopy small.effectSupportStatus, .frameFoilCopy .effectSupportStatus, .flairOption .effectSupportStatus, .allParticlePlanes .effectSupportStatus { width: fit-content; max-width: 100%; display: inline-flex; padding: 1px 4px; border: 1px solid var(--line-soft); border-radius: 99px; color: var(--ink-soft); font-size: 8px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.effectTileCopy strong { overflow: hidden; color: var(--ink); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.effectTileCopy small { color: var(--muted); font-size: 10px; }
+.effectTileCopy small.effectSupportStatus, .frameFoilCopy .effectSupportStatus, .flairOption .effectSupportStatus, .allParticlePlanes .effectSupportStatus { width: fit-content; max-width: 100%; display: inline-flex; padding: 2px 5px; border: 1px solid var(--line-soft); border-radius: 99px; color: var(--ink-soft); font-size: 9px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
 .effectSupportStatus[data-support='prototype'] { border-color: color-mix(in srgb, var(--gold) 48%, var(--line-soft)); color: var(--gold) !important; }
 .effectSupportStatus[data-support='partial'] { border-color: color-mix(in srgb, var(--accent-bright) 48%, var(--line-soft)); color: var(--accent-bright) !important; }
 .effectState { color: var(--subtle); font-size: 13px; text-align: center; }
