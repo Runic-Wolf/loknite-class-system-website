@@ -864,16 +864,16 @@
 .frameFoilCopy strong { color: var(--ink); font-size: 11px; }
 .frameFoilCopy small { color: var(--muted); font-size: 9px; line-height: 1.4; }
 .layerLibraryHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.layerLibraryHead strong { color: var(--ink-soft); font-size: 10px; }
-.layerLibraryHead small { color: var(--muted); font-size: 9px; text-align: end; }
+.layerLibraryHead strong { color: var(--ink-soft); font-size: .75rem; }
+.layerLibraryHead small { color: var(--muted); font-size: .6875rem; text-align: end; }
 .layerTileGrid { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-.layerTile { min-width: 0; min-height: 56px; display: grid; grid-template-columns: 28px minmax(0, 1fr) 16px; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--line-soft); border-radius: 8px; background: linear-gradient(135deg, var(--panel-raised), var(--panel-inset)); color: var(--ink-soft); text-align: start; cursor: pointer; transition: border-color 140ms ease, background 140ms ease, transform 140ms ease; }
+.layerTile { min-width: 0; min-height: 64px; display: grid; grid-template-columns: 28px minmax(0, 1fr) 16px; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--line-soft); border-radius: 8px; background: linear-gradient(135deg, var(--panel-raised), var(--panel-inset)); color: var(--ink-soft); text-align: start; cursor: pointer; transition: border-color 140ms ease, background 140ms ease, transform 140ms ease; }
 .layerTile:hover { border-color: var(--line-accent); transform: translateY(-1px); }
 .layerTile[data-selected='true'] { border-color: var(--gold); background: linear-gradient(115deg, color-mix(in srgb, var(--gold) 14%, var(--panel-raised)), var(--panel-inset)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 22%, transparent), 0 0 20px color-mix(in srgb, var(--gold) 8%, transparent); }
 .focusPlaneControl { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px; border: 1px solid color-mix(in oklab, #b89bdb 26%, var(--line-soft)); border-radius: 8px; background: linear-gradient(115deg, color-mix(in srgb, #8668a7 10%, var(--panel-raised)), var(--panel-inset)); }
 .focusPlaneControl > span { display: grid; gap: 3px; }
-.focusPlaneControl strong { color: var(--ink-soft); font-size: 9px; }
-.focusPlaneControl small { color: var(--muted); font-size: 8px; line-height: 1.4; }
+.focusPlaneControl strong { color: var(--ink-soft); font-size: .75rem; }
+.focusPlaneControl small { color: var(--muted); font-size: .6875rem; line-height: 1.4; }
 .layerTile:focus-visible, .effectTileSelect:focus-visible, .effectTileRemove:focus-visible, .effectPreset:focus-visible, .effectCategory:focus-visible, .maskTile:focus-visible, .removeEffect:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .layerTileIndex { color: var(--gold-bright); font: 10px var(--mono); }
 .layerTileIndex img { display: block; width: 28px; aspect-ratio: 5/7; object-fit: cover; border-radius: 4px; background: var(--panel-inset); }
@@ -886,8 +886,8 @@
 .planeThumbnail img { width: 100%; height: 100%; object-fit: contain; }
 .planeStatus p { margin: 5px 0 0; color: var(--ink-soft); font-size: 11px; }
 .layerTile > span:nth-child(2) { min-width: 0; display: grid; gap: 3px; }
-.layerTile strong { overflow: hidden; color: var(--ink); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-.layerTile small { color: var(--muted); font-size: 9px; line-height: 1.3; }
+.layerTile strong { min-width: 0; color: var(--ink); font-size: .75rem; line-height: 1.25; }
+.layerTile small { color: var(--muted); font-size: .6875rem; line-height: 1.4; overflow-wrap: anywhere; }
 .layerTile[data-missing='true'] small, .layerTile[data-missing='true'] .layerTileMark { color: var(--gold-bright); }
 .layerTile[data-unavailable='true'] small, .layerTile[data-unavailable='true'] .layerTileMark { color: var(--danger-bright, #f08d7e); }
 .layerTile[data-linked='true'] .layerTileMark { color: var(--accent-bright); }
