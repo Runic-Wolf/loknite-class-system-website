@@ -225,6 +225,10 @@ export const cardEffectEngineNotes = [
     summary: 'Procedural particles are interleaved with the back, atmosphere, subject and front planes. A separate overflow pass crosses the ornamental frame; reduced-motion preferences keep the particles still.',
   },
   {
+    id: 'arcanist-runic-orbits', label: 'Arcanist runic orbits', status: 'CSS live',
+    summary: 'The Arcanist frame draws a rune ring around the fixed mana-crystal socket and separate rear/front orbital passes around the art. Orbit speed is controllable; no image or mask upload is required, and reduced-motion preferences stop the animation.',
+  },
+  {
     id: 'plane-shadow', label: 'Per-plane cutout shadow', status: 'CSS live',
     summary: 'A directional drop shadow reads the source PNG alpha, so every cutout plane can cast its own restrained contact shadow without asking the artist for a duplicate mask.',
   },
