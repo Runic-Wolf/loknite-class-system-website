@@ -5,18 +5,25 @@ import { foilOptions, layerFoilPasses, sceneMediaUrl, type SceneFoil, type Scene
 import { CardParticleField } from './CardParticleField';
 import styles from './card-parallax.module.css';
 
-function foilPassStyle(material: SceneFoil, pass: SceneFoilPass, source: string): CSSProperties {
+function foilPassStyle(pass: SceneFoilPass, source: string): CSSProperties {
   const mask = sceneMediaUrl(pass.maskPath);
-  const radians = (pass.shadowAngle ?? 135) * Math.PI / 180;
-  const distance = pass.shadowDistance ?? 8;
   return {
     '--foil-mask': `url("${mask ?? source}")`,
     '--foil-art-mask': `url("${source}")`,
     '--foil-phase-map': pass.phasePath ? `url("${sceneMediaUrl(pass.phasePath)}")` : 'none',
-    '--foil-shadow-color': pass.shadowColor ?? '#17111f',
-    '--foil-shadow-blur': `${pass.shadowBlur ?? 9}px`,
-    '--foil-shadow-x': `${Math.cos(radians) * distance}px`,
-    '--foil-shadow-y': `${Math.sin(radians) * distance}px`,
+    opacity: pass.intensity / 100,
+  } as CSSProperties;
+}
+
+function shadowSourceStyle(pass: SceneFoilPass): CSSProperties {
+  const hex = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(pass.shadowColor ?? '#17111f');
+  const [, red = '17', green = '11', blue = '1f'] = hex ?? [];
+  const radians = (pass.shadowAngle ?? 135) * Math.PI / 180;
+  const distance = pass.shadowDistance ?? 8;
+  const x = Math.cos(radians) * distance;
+  const y = Math.sin(radians) * distance;
+  return {
+    filter: `brightness(0) drop-shadow(${x.toFixed(2)}px ${y.toFixed(2)}px ${pass.shadowBlur ?? 9}px rgba(${parseInt(red, 16)}, ${parseInt(green, 16)}, ${parseInt(blue, 16)}, 1))`,
     opacity: pass.intensity / 100,
   } as CSSProperties;
 }
@@ -188,11 +195,13 @@ export function CardParallax({ planes, settings, selectedLayer, tier = 'C1', mot
       } as CSSProperties;
       const passes = layerFoilPasses(layer);
       const auraOnSilhouette = Boolean(passes.aura && !passes.aura.maskPath && passes.aura.intensity > 0);
+      const shadow = passes.shadow;
       return <Fragment key={id}>
         {source && <div className={styles.layer} data-scene-layer={id} data-selected-layer={selectedLayer === id}
           data-parallax-pinned={pinned} data-parallax-shift-x={pinned ? 0 : Math.max(-12, Math.min(12, depthOffset * .035))}
           data-parallax-shift-y={pinned ? 0 : Math.max(-6, Math.min(6, depthOffset * .0175))} style={style}>
           <div className={styles.layerContents} data-aura-edge={auraOnSilhouette ? 'true' : undefined} style={auraEdgeStyle(passes)}>
+            {shadow && shadow.intensity > 0 && <img className={styles.shadowSource} src={source} alt="" style={shadowSourceStyle(shadow)} />}
             <img src={source} alt="" />
             {foilOptions.map(({ id: material }) => {
               const pass = passes[material];
@@ -203,7 +212,7 @@ export function CardParallax({ planes, settings, selectedLayer, tier = 'C1', mot
                 data-metal-tone={material === 'metallic' ? pass.tone ?? 'tier' : undefined}
                 data-whole-plane={!pass.maskPath || undefined}
                 data-foil-mask="true"
-                style={foilPassStyle(material, pass, source)}
+                style={foilPassStyle(pass, source)}
               /> : null;
             })}
           </div>
@@ -250,10 +259,12 @@ export function CardBreakoutPlane({ source, settings, layerId, anchorSettings, a
   } as CSSProperties;
   const passes = layerFoilPasses(settings);
   const auraOnSilhouette = Boolean(passes.aura && !passes.aura.maskPath && passes.aura.intensity > 0);
+  const shadow = passes.shadow;
   return <div className={styles.breakoutPlane} data-scene-layer={layerId} data-selected-layer={selected} data-tier={tier}
     data-linked-aura={linkedAura ? 'true' : undefined} style={style}>
     <div className={styles.breakoutAnchor} style={focusStyle}>
       <div className={styles.layerContents} data-aura-edge={auraOnSilhouette ? 'true' : undefined} style={auraEdgeStyle(passes)}>
+        {shadow && shadow.intensity > 0 && <img className={styles.shadowSource} src={source} alt="" draggable={false} style={shadowSourceStyle(shadow)} />}
         <img src={source} alt="" draggable={false} />
         {foilOptions.map(({ id: material }) => {
           const pass = passes[material];
@@ -262,7 +273,7 @@ export function CardBreakoutPlane({ source, settings, layerId, anchorSettings, a
             data-metal-tone={material === 'metallic' ? pass.tone ?? 'tier' : undefined}
             data-whole-plane={!pass.maskPath || undefined}
             data-foil-mask="true"
-            style={foilPassStyle(material, pass, source)} /> : null;
+            style={foilPassStyle(pass, source)} /> : null;
         })}
       </div>
     </div>

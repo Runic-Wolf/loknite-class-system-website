@@ -57,7 +57,8 @@
 .breakoutPlane .layerContents { transform: translate3d(var(--x, 0%), var(--y, 0%), 0) scale(var(--layer-scale, 1)); transform-origin: center; }
 .breakoutPlane img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .breakoutPlane img { object-fit: cover; z-index: 1; filter: drop-shadow(0 0 2px #f4d59e9c); }
-.breakoutPlane[data-linked-aura='true'] img { filter: sepia(.14) saturate(.92) drop-shadow(0 0 1px #fff0c9a6) drop-shadow(0 0 5px #ffc65370); }
+.breakoutPlane[data-linked-aura='true'] img:not(.shadowSource) { filter: sepia(.14) saturate(.92) drop-shadow(0 0 1px #fff0c9a6) drop-shadow(0 0 5px #ffc65370); }
+.layer img.shadowSource, .breakoutPlane img.shadowSource { z-index: 0; }
 .layer[data-selected-layer='true'] {
   --x: var(--layer-drag-x, var(--layer-x, 0%));
   --y: var(--layer-drag-y, var(--layer-y, 0%));
@@ -75,7 +76,7 @@
   inset: 0;
   isolation: isolate;
 }
-.layerContents[data-aura-edge='true'] > img { filter: var(--aura-filter); }
+.layerContents[data-aura-edge='true'] > img:not(.shadowSource) { filter: var(--aura-filter); }
 .foil { display: none; }
 @supports (mask-image: url("mask.png")) or (-webkit-mask-image: url("mask.png")) {
   .foil[data-foil-mask='true'] {
@@ -110,14 +111,7 @@
       linear-gradient(var(--foil-angle, 120deg), #30203765, #bc8da75c 48%, #251b2c60 63%);
     mix-blend-mode: soft-light;
   }
-  .foil[data-foil='shadow'] {
-    z-index: 0;
-    background: var(--foil-shadow-color, #17111f);
-    filter: blur(var(--foil-shadow-blur, 9px));
-    transform: translate(var(--foil-shadow-x, -5.7px), var(--foil-shadow-y, 5.7px));
-    mix-blend-mode: multiply;
-  }
-  .foil[data-foil-mask='true']:not([data-foil='shadow']) { z-index: 2; }
+  .foil[data-foil-mask='true'] { z-index: 2; }
   .foil[data-foil='metallic'][data-metal-tone='bronze'] {
     --foil-metal-shadow: #5d3822;
     --foil-metal-mid: #b67845;
