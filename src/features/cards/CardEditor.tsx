@@ -192,6 +192,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
   const [finishTrial, setFinishTrial] = useState<SceneSettings | null>(null);
   const [showOriginal, setShowOriginal] = useState(false);
   const [bakingPoster, setBakingPoster] = useState(false);
+  const [rebuildPoster, setRebuildPoster] = useState(false);
   const [posterError, setPosterError] = useState('');
   const saving = savingRecord || bakingPoster;
   const sceneSettingsChanged = JSON.stringify(sceneSettings) !== JSON.stringify(item?.sceneSettings ?? {})
@@ -334,7 +335,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
     },
   });
   const values = useWatch({ control: form.control });
-  const hasUnsavedChanges = form.formState.isDirty || briefChanged || sceneSettingsChanged || Boolean(finishTrial);
+  const hasUnsavedChanges = form.formState.isDirty || briefChanged || sceneSettingsChanged || Boolean(finishTrial) || rebuildPoster;
   const demoPreview = !item && !artPreview && !values.artPath?.trim()
     && sceneLayers.every(({ field }) => !values[field]?.trim())
     && ![sceneSettings, demoSceneSettings].some(settings => Object.entries(settings).some(([id, layer]) => isCustomSceneLayer(id) && layer?.sourcePath?.trim()));
@@ -515,7 +516,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
     }
     const layersChanged = sceneLayers.some(({ field }) => (values[field] || null) !== (item?.[field] ?? null));
     setPosterError('');
-    if (completeScene && (!scenePosterPath || layersChanged || posterSettingsChanged)) {
+    if (completeScene && (!scenePosterPath || layersChanged || posterSettingsChanged || rebuildPoster)) {
       setBakingPoster(true);
       try {
         scenePosterPath = await uploadScenePoster({
@@ -566,6 +567,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
       setActiveStep('brief');
       setPlannedPlaneCount(4);
       setArtBrief(emptyArtBrief);
+      setRebuildPoster(false);
       form.reset({ ...values, name: '', ruleText: '', flavourText: '', artPath: '', goldMaskPath: '', prismMaskPath: '', ...emptyScene, tags: [], artZoomPercent: 100, artOffsetXPercent: 0, artOffsetYPercent: 0, artFlipX: false });
       requestAnimationFrame(() => nameInput.current?.focus());
     }
@@ -1011,6 +1013,10 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
         <div><strong>Artwork framing</strong><p>{canFrameArtwork ? 'Drag the image in the preview, or adjust zoom and position here.' : 'Add artwork to enable zoom and position controls.'}</p></div>
         <button className="button button-quiet" type="button" aria-pressed={values.artFlipX ?? false} disabled={saving || !canFrameArtwork}
           onClick={() => form.setValue('artFlipX', !values.artFlipX, { shouldDirty: true })}>Mirror artwork horizontally</button>
+        {hasScene && <label className={styles.guideToggle}>
+          <input type="checkbox" checked={rebuildPoster} disabled={saving || uploading} onChange={event => setRebuildPoster(event.currentTarget.checked)} />
+          Rebuild scene poster on save
+        </label>}
         <div className={styles.visualGrid}>
           <VisualControl label="Zoom" min={50} max={200} suffix="%" value={values.artZoomPercent ?? 100} disabled={!canFrameArtwork} onChange={value => form.setValue('artZoomPercent', value, { shouldDirty: true })} />
           <VisualControl label="Horizontal position" min={-50} max={50} suffix="%" value={values.artOffsetXPercent ?? 0} disabled={!canFrameArtwork} onChange={value => form.setValue('artOffsetXPercent', value, { shouldDirty: true })} />

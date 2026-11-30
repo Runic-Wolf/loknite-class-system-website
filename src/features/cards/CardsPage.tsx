@@ -407,6 +407,10 @@ function CardDetail({ id, creating, record, pending, error, onRetry, lineages, c
   const editable = item?.status !== 'CONFIRMADO';
   const canEditVisual = !editable && item?.visualProfile === 'full-art-v1' && item.type !== 'Class Mechanic';
   const deletable = item?.status === 'RASCUNHO' && item.source.kind !== 'skill' && item.type !== 'Class Mechanic';
+  function openEditor(mode: '1' | 'visual') {
+    setSaveError('');
+    setParams(current => { const next = new URLSearchParams(current); next.set('edit', mode); next.delete('saved'); return next; });
+  }
 
   useEffect(() => {
     const dialog = confirmationDialog.current;
@@ -473,8 +477,8 @@ function CardDetail({ id, creating, record, pending, error, onRetry, lineages, c
         <div className={styles.detailActions}>
           {item.visualProfile === 'full-art-v1' && (item.artPath || item.scenePosterPath) && <VisualPackageButton key={record.version}
             record={record} ownerSlot={[...lineages, ...classOptions].find(option => option.id === (item.ownerId ?? item.layoutClassId))?.slot} />}
-          {editable && <button className="button button-primary" type="button" onClick={() => { setSaveError(''); setParams(current => { const next = new URLSearchParams(current); next.set('edit', '1'); next.delete('saved'); return next; }); }}>Edit card</button>}
-          {canEditVisual && <button className="button button-primary" type="button" onClick={() => { setSaveError(''); setParams(current => { const next = new URLSearchParams(current); next.set('edit', 'visual'); next.delete('saved'); return next; }); }}>Edit appearance</button>}
+          {editable && <button className="button button-primary" type="button" onClick={() => openEditor('1')}>Edit card</button>}
+          {canEditVisual && <button className="button button-primary" type="button" onClick={() => openEditor('visual')}>Edit appearance</button>}
           {editable ? <button className="button button-quiet" type="button" aria-haspopup="dialog" onClick={() => { setActionError(''); setConfirmationPrompt('confirm'); }}>Confirm</button> : <button className="button button-quiet" type="button" aria-haspopup="dialog" onClick={() => { setActionError(''); setConfirmationPrompt('unconfirm'); }}>Reopen</button>}
         </div>
       </div>
@@ -507,7 +511,7 @@ function CardDetail({ id, creating, record, pending, error, onRetry, lineages, c
       <DetailCopy label="RULE TEXT" text={item.ruleText} fallback="No rule text yet." />
       <DetailCopy label="FLAVOUR TEXT" text={item.flavourText} fallback="No flavour text yet." />
       {(item.visualProfile === 'full-art-v1' || item.status === 'CONFIRMADO') && item.type !== 'Class Mechanic' &&
-        <VisualPublicationHistory key={item.id} record={record} onRefresh={onRefresh} />}
+        <VisualPublicationHistory key={item.id} record={record} onRefresh={onRefresh} onEditVisual={() => openEditor(canEditVisual ? 'visual' : '1')} />}
       <div className={styles.tags} aria-label="Card tags">{item.tags.length ? item.tags.map(tag => <span className={styles.tag} key={tag}>{tag}</span>) : <span className={styles.mutedCopy}>No tags assigned</span>}</div>
       <CardMoveControl item={item} version={record.version} roots={lineages} onMove={(destination, rootSlot, idempotencyKey) => onMove(id!, record.version, destination, rootSlot, idempotencyKey)} />
       <section className={styles.cardMeta}><span>Category</span><strong>{item.category}</strong><span>Slot</span><strong>{item.slot}</strong><span>Workflow</span><strong>{item.workflowStatus || 'Draft'}</strong><span>Version</span><strong>{record.version.slice(0, 12)}</strong></section>

@@ -74,14 +74,25 @@ it('backs up visual media references, restores an active revision atomically, an
     const media = path => ({ sceneBackPath: path, sceneMidPath: path, scenePosterPath: path });
     const created = await api('catalog/cards', { method: 'POST', status: 201, input: {
       category: 'neutral', name: 'Backup fixture', type: 'Skill', element: 'Neutral', cost: '1', ruleText: 'Gain 4 Block.',
-      visualProfile: 'full-art-v1', ...media(original.path),
+      visualProfile: 'full-art-v1', artPath: original.path, ...media(original.path), scenePosterPath: null,
     } });
     const card = 'catalog/cards/' + created.item.id;
     const history = card + '/visual-revisions';
     const publish = (record, expectedActiveRevision) => api(history, { method: 'POST', version: record.version, input: { expectedActiveRevision } });
     const confirmed = await api(card + '/confirm', { method: 'POST', version: created.version, input: {} });
-    expect(await publish(confirmed, null)).toEqual({ revision: 1 });
-    const replacementDraft = await api(card, { method: 'PATCH', version: confirmed.version, input: media(replacement.path) });
+    expect((await api(history)).draftIssues).toEqual([{ code: 'poster-required' }]);
+    expect((await api(history, { method: 'POST', status: 422, version: confirmed.version,
+      input: { expectedActiveRevision: null } })).code).toBe('poster-required');
+    const repaired = await api(card, { method: 'PATCH', version: confirmed.version, input: { scenePosterPath: original.path } });
+    expect((await api(history)).draftIssues).toEqual([]);
+    expect(await publish(repaired, null)).toEqual({ revision: 1 });
+    const originalKey = 'media/' + original.sha256;
+    database.prepare('DELETE FROM objects WHERE key = ?').run(originalKey);
+    const missing = [{ code: 'media-missing', labels: ['Background', 'Subjects', 'Scene poster'], locked: false }];
+    expect(await api(history)).toMatchObject({ draftIssues: missing, activeIssues: missing });
+    expect((await api(history + '/active', { status: 422 })).code).toBe('media-missing');
+    await env.OBJECTS.put(originalKey, originalBytes);
+    const replacementDraft = await api(card, { method: 'PATCH', version: repaired.version, input: media(replacement.path) });
     expect(await publish(replacementDraft, 1)).toEqual({ revision: 2 });
 
     const backup = await api('backups', { method: 'POST', status: 201, input: {} });

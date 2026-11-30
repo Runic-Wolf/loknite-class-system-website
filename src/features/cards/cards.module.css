@@ -77,6 +77,8 @@
 .visualHistory li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--line-soft); }
 .visualHistory li small { display: block; margin-top: 3px; color: var(--muted); }
 .visualHistory .formError { color: var(--red); }
+.publicationIssues { padding: 10px; border: 1px solid var(--line-accent); border-radius: 7px; background: var(--panel-inset); }
+.publicationIssues li { min-height: 35px; padding-block: 6px; align-items: start; color: var(--ink-soft); overflow-wrap: anywhere; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 16px 14px; }
 .tag { min-height: 23px; display: inline-flex; align-items: center; padding: 0 8px; border: 1px solid var(--line-muted); border-radius: 99px; background: var(--tag-surface); color: var(--tag-ink); font-size: 9px; }
 .mutedCopy { color: var(--muted); font-size: 10px; }

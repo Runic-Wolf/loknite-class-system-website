@@ -26,9 +26,13 @@ export function getCard(id: string, signal?: AbortSignal): Promise<CardRecord> {
   return apiRequest<CardRecord>(recordPath('cards', id), { signal });
 }
 
+type VisualIssue = { code: 'scene-incomplete' | 'poster-required' | 'art-required' | 'recipe-invalid' }
+  | { code: 'media-missing'; labels: string[]; locked: boolean };
 type VisualHistory = {
   activeRevision: number | null;
   activeMatchesGameplay: boolean;
+  draftIssues: VisualIssue[];
+  activeIssues: VisualIssue[];
   items: { revision: number; frameId: string; restoredFrom: number | null; createdAt: string; actor: string }[];
   next: number | null;
 };

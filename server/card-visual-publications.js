@@ -1,4 +1,5 @@
 import { cardFrameId } from '../shared/card-frame-id.js';
+import { cardEffectCatalog } from '../shared/card-effects.js';
 import { hasLayeredScene, hasSceneSources } from '../shared/card-scene.js';
 import { normalizeCardVisualRecipe } from '../shared/card-visual-recipe.js';
 import { writeAudit } from './audit.js';
@@ -36,38 +37,86 @@ function publicationHistory(sql, id, card, before) {
   const activeRevision = activeFor(sql, id);
   const active = activeRevision === null ? null : getRevision(sql, id, activeRevision);
   const hash = gameplayHash(card);
+  const frameId = currentFrameId(sql, card);
+  const activeMatchesGameplay = Boolean(active && card.status === 'CONFIRMADO' &&
+    active.gameplay_hash === hash && active.frame_id === frameId);
   const result = sql.exec(`SELECT revision, frame_id AS frameId, restored_from AS restoredFrom, created_at AS createdAt, actor
     FROM card_visual_revisions WHERE card_id = ? AND revision < ? ORDER BY revision DESC LIMIT 21`,
   id, before).toArray();
   return {
     activeRevision,
-    activeMatchesGameplay: Boolean(active && card.status === 'CONFIRMADO' && active.gameplay_hash === hash &&
-      active.frame_id === currentFrameId(sql, card)),
+    activeMatchesGameplay,
+    activeIssues: activeMatchesGameplay
+      ? visualIssues(sql, { ...card, ...JSON.parse(active.visual_json) }, frameId, { historical: true }) : [],
+    draftIssues: card.visualProfile === 'full-art-v1' ? visualIssues(sql, card, frameId) : [],
     items: result.slice(0, 20),
     next: result.length > 20 ? result[19].revision : null,
   };
 }
 
-function validateAssets(sql, item, frameId) {
-  if (hasSceneSources(item) && !hasLayeredScene(item)) {
-    throw new HttpError(422, 'Complete a cena com um fundo e outro plano antes de publicar.');
+const planeNames = { back: 'Background', smoke: 'Atmosphere', mid: 'Subjects', front: 'Foreground' };
+const effectNames = new Map(cardEffectCatalog.map(effect => [effect.id, effect.label]));
+
+function visualIssues(sql, item, frameId, { historical = false } = {}) {
+  const layered = hasLayeredScene(item);
+  if (hasSceneSources(item) && !layered) {
+    return [{ code: 'scene-incomplete' }];
   }
+  const issues = [];
+  if (!item.scenePosterPath && !layered && !item.artPath) return [{ code: 'art-required' }];
+  if (!item.scenePosterPath && layered && (!historical || !item.artPath)) issues.push({ code: 'poster-required' });
   let recipe;
   try {
     recipe = normalizeCardVisualRecipe(item, { frameId, visualRevision: 1 });
   } catch {
-    throw new HttpError(422, 'O visual precisa de uma composição e imagens válidas antes de publicar.');
+    return [{ code: 'recipe-invalid' }];
   }
-  if (!recipe.posterAssetId) throw new HttpError(422, 'Salve o pôster da composição antes de publicar.');
-  const paths = new Set([...recipe.assets.map(asset => asset.sourcePath), item.goldMaskPath, item.prismMaskPath].filter(Boolean));
-  for (const value of paths) {
+  const labelForPlane = id => planeNames[id] ?? item.sceneSettings?.[id]?.label ?? id;
+  const uses = new Map();
+  const pathsById = new Map(recipe.assets.map(asset => [asset.id, asset.sourcePath]));
+  function addUse(path, label) {
+    if (!path) return;
+    if (!uses.has(path)) uses.set(path, new Set());
+    uses.get(path).add(label);
+  }
+  for (const plane of recipe.planes) {
+    addUse(pathsById.get(plane.assetId), plane.id === 'back' && !item.sceneBackPath ? 'Illustration' : labelForPlane(plane.id));
+  }
+  for (const effect of recipe.effects) {
+    const label = effectNames.get(effect.materialId) ?? effect.materialId;
+    const target = labelForPlane(effect.target);
+    addUse(pathsById.get(effect.coverage.assetId), `${target} · ${label} mask`);
+    addUse(pathsById.get(effect.phaseAssetId), `${target} · ${label} texture`);
+  }
+  addUse(item.scenePosterPath, 'Scene poster');
+  if (historical && !item.scenePosterPath) addUse(pathsById.get(recipe.posterAssetId), 'Illustration');
+  addUse(item.goldMaskPath, 'Gold outline mask');
+  addUse(item.prismMaskPath, 'Prism foil mask');
+  for (const [value, labels] of uses) {
     const path = mediaPath(value);
     if (!Object.hasOwn(catalog.metadata, path) &&
         !sql.exec(`SELECT 1 FROM media_objects m JOIN objects o ON o.key = 'media/' || m.sha256
           WHERE m.path = ? AND o.size = m.size`, path).toArray().length) {
-      throw new HttpError(422, 'Uma imagem do visual está indisponível. Substitua a mídia antes de publicar.');
+      issues.push({ code: 'media-missing', labels: [...labels], locked: value === item.artPath && labels.has('Illustration') });
     }
   }
+  return issues;
+}
+
+const issueMessages = {
+  'scene-incomplete': 'Complete a cena com um fundo e outro plano antes de publicar.',
+  'poster-required': 'Salve o pôster da composição antes de publicar.',
+  'art-required': 'Envie a ilustração antes de publicar.',
+  'recipe-invalid': 'Confira a composição e os ajustes de arte antes de publicar.',
+};
+
+function checkVisualAssets(sql, item, frameId, historical) {
+  const [issue] = visualIssues(sql, item, frameId, { historical });
+  if (!issue) return;
+  const message = issue.code === 'media-missing'
+    ? `Mídia indisponível no visual: ${issue.labels.join(', ')}.`
+    : issueMessages[issue.code];
+  throw new HttpError(422, message, issue.code);
 }
 
 function publish(storage, id, expected, input, actor) {
@@ -91,7 +140,7 @@ function publish(storage, id, expected, input, actor) {
     if (record.item.type === 'Class Mechanic' || visual.visualProfile !== 'full-art-v1') {
       throw new HttpError(422, 'O histórico visual está disponível para cartas Full Art.');
     }
-    validateAssets(sql, { ...record.item, artFlipX: false, ...visual }, frameId);
+    checkVisualAssets(sql, { ...record.item, artFlipX: false, ...visual }, frameId, Boolean(previous));
     const hash = gameplayHash(record.item);
     const serialized = JSON.stringify(visual);
     const active = activeRevision === null ? null : getRevision(sql, id, activeRevision);
@@ -149,8 +198,10 @@ export async function handleCardVisualPublications({ request, storage, identity,
       published.frame_id !== currentFrameId(sql, record.item)) {
     throw new HttpError(409, 'Esta revisão foi publicada para outra confirmação da carta.');
   }
+  const publishedItem = { ...record.item, artFlipX: false, ...JSON.parse(published.visual_json) };
+  checkVisualAssets(sql, publishedItem, published.frame_id, true);
   return json({
     revision: published.revision, frameId: published.frame_id,
-    record: { ...record, item: { ...record.item, artFlipX: false, ...JSON.parse(published.visual_json) }, version: published.source_record_version },
+    record: { ...record, item: publishedItem, version: published.source_record_version },
   });
 }
