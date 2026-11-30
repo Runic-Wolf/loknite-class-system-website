@@ -191,7 +191,7 @@ export function CardEffectsStudio({
             <span><strong>Whole plane</strong><small>Use its PNG transparency</small></span>
           </button>
         </div>
-        <MediaUploadField id={`card-effect-${selectedId}-mask`} label="Import your mask" hint={selectedEffect.hint}
+        <MediaUploadField key={selectedId} id={`card-effect-${selectedId}-mask`} label="Import your mask" hint={selectedEffect.hint} artworkRole="mask"
           accept="image/png,image/webp" value={selectedPass.maskPath ?? ''} onChange={path => onUploadMask(selectedId, path)}
           onUploadingChange={active => onUploadingChange(selectedId, active)} disabled={disabled} />
         {selectedPass.maskPath && !cardMasks.some(({ path }) => path === selectedPass.maskPath) &&

@@ -1,4 +1,5 @@
 import { useState, type SyntheticEvent } from 'react';
+import { inspectArtwork } from '../../ui/artwork-files';
 import { sceneMediaUrl } from './card-scene';
 import styles from './cards.module.css';
 
@@ -17,25 +18,8 @@ export function ArtworkPlanePreview({ path, cutout, label, mask = false }: {
   if (!source) return <p className={styles.inlineHint}>Add an image to check its size and transparency.</p>;
 
   function inspect(event: SyntheticEvent<HTMLImageElement>) {
-    const image = event.currentTarget;
-    const { naturalWidth: width, naturalHeight: height } = image;
-    let alpha: boolean | null = null;
-    let empty: boolean | null = null;
-    try {
-      const sample = document.createElement('canvas');
-      sample.width = 96;
-      sample.height = 134;
-      const context = sample.getContext('2d');
-      if (context) {
-        context.drawImage(image, 0, 0, sample.width, sample.height);
-        const rgba = context.getImageData(0, 0, sample.width, sample.height).data;
-        alpha = rgba.some((channel, index) => index % 4 === 3 && channel < 250);
-        empty = !rgba.some((channel, index) => index % 4 === 3 && channel > 0);
-      }
-    } catch {
-      // Image dimensions remain available if the browser cannot sample pixels.
-    }
-    setInspection({ width, height, alpha, empty });
+    const { width, height, pixels } = inspectArtwork(event.currentTarget);
+    setInspection({ width, height, alpha: pixels?.alpha ?? null, empty: pixels?.empty ?? null });
     setFailed(false);
   }
 

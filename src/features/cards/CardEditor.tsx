@@ -666,6 +666,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
                 id={`card-${field}`}
                 label={label}
                 hint={hint}
+                artworkRole="mask"
                 value={values[field] ?? ''}
                 error={form.formState.errors[field]?.message}
                 disabled={saving || Boolean(uploadStates.artPath)}
@@ -811,9 +812,11 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
                       })} placeholder="Ex.: Katana, folhas próximas, partículas de fogo" />
                     </label>}
                     <MediaUploadField
+                      key={selectedLayer}
                       id={layer.field ? `card-${layer.field}` : `card-${selectedLayer}-path`}
                       label={`${layer.label} image`}
                       hint={layer.hint + ' Use a transparent PNG for cutout planes; keep the full 1000 × 1400 canvas.'}
+                      artworkRole={selectedLayer === 'back' ? 'background' : 'cutout'}
                       value={layer.field ? values[layer.field] ?? '' : selectedSettings.sourcePath ?? ''}
                       error={layer.field ? form.formState.errors[layer.field]?.message : undefined}
                       onChange={path => {

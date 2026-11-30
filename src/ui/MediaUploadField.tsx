@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, uploadMedia } from '../app/api';
+import { checkArtwork, convertGrayscaleMask, loadSelectedArtwork, type ArtworkFileRole } from './artwork-files';
 import styles from './media-upload.module.css';
 
 const maxFileSize = 12 * 1024 * 1024;
@@ -9,6 +10,7 @@ type Props = {
   label: string;
   value: string;
   hint: string;
+  artworkRole?: ArtworkFileRole | undefined;
   accept?: string | undefined;
   maxLength?: number | undefined;
   error?: string | undefined;
@@ -31,12 +33,13 @@ function uploadError(error: unknown): string {
   return 'The image could not be uploaded. Try again.';
 }
 
-export function MediaUploadField({ id, label, value, hint, accept = 'image/png,image/jpeg,image/webp', maxLength = 1024, error, disabled = false, onChange, onUploadingChange, onPreviewChange, onOpenFilePickerChange }: Props) {
+export function MediaUploadField({ id, label, value, hint, artworkRole, accept = 'image/png,image/jpeg,image/webp', maxLength = 1024, error, disabled = false, onChange, onUploadingChange, onPreviewChange, onOpenFilePickerChange }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [status, setStatus] = useState('');
   const [uploadFailure, setUploadFailure] = useState('');
+  const [canConvertMask, setCanConvertMask] = useState(false);
   const previewUrl = useRef<string | null>(null);
 
   useEffect(() => {
@@ -58,9 +61,21 @@ export function MediaUploadField({ id, label, value, hint, accept = 'image/png,i
     if (!file || uploading || disabled) return;
     setUploading(true);
     onUploadingChange?.(true);
-    setStatus('Uploading artwork…');
+    setStatus(artworkRole ? 'Checking the selected image…' : 'Uploading artwork…');
     setUploadFailure('');
+    setCanConvertMask(false);
     try {
+      if (artworkRole) {
+        if (!previewUrl.current) throw new Error('Choose the image again before uploading.');
+        const issue = checkArtwork(await loadSelectedArtwork(previewUrl.current), artworkRole);
+        if (issue) {
+          setStatus('');
+          setUploadFailure(issue.message);
+          setCanConvertMask(issue.canConvert === true);
+          return;
+        }
+        setStatus('Uploading artwork…');
+      }
       const result = await uploadMedia(file);
       onChange(result.path);
       setFile(null);
@@ -76,11 +91,32 @@ export function MediaUploadField({ id, label, value, hint, accept = 'image/png,i
     }
   }
 
+  async function convertMask() {
+    if (!canConvertMask || !file || !previewUrl.current || uploading || disabled) return;
+    setUploading(true);
+    onUploadingChange?.(true);
+    setStatus('Converting brightness to transparency…');
+    setUploadFailure('');
+    try {
+      const pixels = await convertGrayscaleMask(await loadSelectedArtwork(previewUrl.current));
+      const filename = file.name.replace(/\.[^.]+$/, '') + '-alpha.png';
+      selectFile(new File([pixels], filename, { type: 'image/png' }));
+      if (pixels.size <= maxFileSize) setStatus('PNG mask ready. Upload it to link it to this draft.');
+    } catch (reason) {
+      setStatus('');
+      setUploadFailure(uploadError(reason));
+    } finally {
+      setUploading(false);
+      onUploadingChange?.(false);
+    }
+  }
+
   function selectFile(selected: File | undefined) {
     clearPreview();
     setFile(null);
     setStatus('');
     setUploadFailure('');
+    setCanConvertMask(false);
     if (!selected) return;
     if (selected.size > maxFileSize) {
       setUploadFailure('Choose an image up to 12 MiB.');
@@ -103,7 +139,7 @@ export function MediaUploadField({ id, label, value, hint, accept = 'image/png,i
     <input
       id={`${id}-path`}
       value={value}
-      onChange={event => { clearPreview(); setFile(null); onChange(event.target.value); setStatus(''); }}
+      onChange={event => { selectFile(undefined); onChange(event.target.value); }}
       autoComplete="off"
       maxLength={maxLength}
       disabled={disabled || uploading}
@@ -113,7 +149,7 @@ export function MediaUploadField({ id, label, value, hint, accept = 'image/png,i
     {value && <div className={styles.preview}>
       <img src={mediaUrl(value)} alt="" loading="lazy" />
       <code title={value}>{value}</code>
-      <button className="button button-quiet" type="button" onClick={() => { clearPreview(); setFile(null); onChange(''); setStatus(''); }} disabled={disabled || uploading}>Clear path</button>
+      <button className="button button-quiet" type="button" onClick={() => { selectFile(undefined); onChange(''); }} disabled={disabled || uploading}>Clear path</button>
     </div>}
     <div className={styles.uploadRow}>
       <input
@@ -122,20 +158,25 @@ export function MediaUploadField({ id, label, value, hint, accept = 'image/png,i
         id={`${id}-file`}
         type="file"
         accept={accept}
-        onChange={event => selectFile(event.currentTarget.files?.[0])}
+        onChange={event => {
+          selectFile(event.currentTarget.files?.[0]);
+          event.currentTarget.value = '';
+        }}
         disabled={disabled || uploading}
-        aria-describedby={`${id}-upload-hint`}
+        aria-invalid={Boolean(uploadFailure)}
+        aria-describedby={uploadFailure ? `${id}-upload-error` : `${id}-upload-hint`}
       />
       <label className="button button-quiet" htmlFor={`${id}-file`}>Choose artwork</label>
       <button className="button button-primary" type="button" onClick={() => void upload()} disabled={!file || disabled || uploading}>
-        {uploading ? 'Uploading…' : 'Upload to vault'}
+        {uploading ? 'Working…' : 'Upload to vault'}
       </button>
+      {canConvertMask && <button className="button button-quiet" type="button" onClick={() => void convertMask()} disabled={disabled || uploading}>Convert to alpha mask</button>}
       {file && <span className={styles.fileName} title={file.name}>{file.name}</span>}
     </div>
     {hint && <small id={`${id}-hint`}>{hint}</small>}
     <small id={`${id}-upload-hint`}>PNG, JPEG, or WebP · up to 12 MiB. Uploads are stored immediately in the vault and remain there if this form is canceled.</small>
     {error && <small id={`${id}-error`} className={styles.error} role="alert">{error}</small>}
     {status && <small className={styles.status} role="status" aria-live="polite">{status}</small>}
-    {uploadFailure && <small className={styles.error} role="alert">{uploadFailure}</small>}
+    {uploadFailure && <small id={`${id}-upload-error`} className={styles.error} role="alert">{uploadFailure}</small>}
   </div>;
 }
