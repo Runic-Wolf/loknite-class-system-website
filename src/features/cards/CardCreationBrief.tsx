@@ -76,6 +76,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
   const sceneLabelId = useId();
   const plan = planForCount(planeCount, sceneSettings, extraPlaneNames);
   const activeExtraPlanes = plan.ids.filter(({ id }) => id.startsWith('extra-'));
+  const activeExtraPlaneNames = activeExtraPlanes.map(({ id }) => extraPlaneNames[Number(id.slice(-2)) - 5]?.trim() ?? '').filter(Boolean);
   const selectedEffects = cardEffectCatalog.flatMap(effect => {
     const layers = Object.entries(sceneSettings).flatMap(([id, settings]) => settings && layerFoilPasses(settings)[effect.id] ? [id] : []);
     return layers.length ? [{ ...effect, layers }] : [];
@@ -88,7 +89,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
   const frameFoil = (sceneSettings.back?.frameFoil ?? 0) > 0;
   const arcanist = card.ownerSlot ? card.ownerSlot.split('/')[0] === 'C1_4' : card.category === 'class' && card.slot === 4;
   const arcaneFlairSpeed = sceneSettings.back?.arcaneFlairSpeed ?? 0;
-  const retrievalQuery = `${card.ownerSlot ?? ''} ${card.name} ${card.type} ${card.element} ${rules} ${flavour} ${scene} ${gesture} ${subject} ${palette} ${finishFocus} ${extraPlaneNames.join(' ')} ${planeCount > 1 ? 'planes layers parallax depth focus multiple 11-layer stack signed depth' : ''} ${selectedEffects.map(effect => effect.id).join(' ')} ${particlePlanes.map(effect => effect.texture).join(' ')}`;
+  const retrievalQuery = `${card.ownerSlot ?? ''} ${card.name} ${card.type} ${card.element} ${rules} ${flavour} ${scene} ${gesture} ${subject} ${palette} ${finishFocus} ${activeExtraPlaneNames.join(' ')} ${planeCount > 1 ? 'planes layers parallax depth focus multiple 11-layer stack signed depth' : ''} ${selectedEffects.map(effect => effect.id).join(' ')} ${particlePlanes.map(effect => effect.texture).join(' ')}`;
   const retrieved = retrieveCardEffects(retrievalQuery).slice(0, 6);
   const retrievedKnowledge = retrieveCardKnowledge(retrievalQuery, 6);
   const missingChoices = [
