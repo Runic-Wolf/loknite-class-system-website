@@ -1010,7 +1010,7 @@
 .maskTile[aria-pressed='true'] { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 8%, var(--panel-inset)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 24%, transparent); }
 .maskTile[data-suggested='true'] { border-color: color-mix(in srgb, var(--gold) 45%, var(--line-soft)); }
 .maskTileImage { display: grid; width: 42px; height: 42px; place-items: center; overflow: hidden; border: 1px solid var(--line-soft); border-radius: 5px; background: repeating-conic-gradient(#3c3542 0 25%, #27232d 0 50%) 0 0/8px 8px; }
-.maskTileImage img { width: 100%; height: 100%; object-fit: contain; }
+.maskTileImage img { width: 100%; height: 100%; object-fit: contain; filter: brightness(0) invert(1); }
 .maskTile > span:last-child { gap: 3px; }
 .maskTile strong { overflow: hidden; color: var(--ink); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
 .maskTile small { overflow: hidden; color: var(--muted); font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }

@@ -191,7 +191,7 @@ export function CardEffectsStudio({
         </label>)}
         <p className={styles.authorMaskNeeded}>Follows the alpha of this plane. No extra mask upload needed.</p>
       </fieldset> : <>
-        <div className={styles.maskGalleryHead}><strong>{selectedId === 'reverse-field' ? 'Protect an area (optional)' : 'Limit the effect (optional)'}</strong><small>Only affects {targetLabel}. Imported masks align to this artwork plane.</small></div>
+        <div className={styles.maskGalleryHead}><strong>{selectedId === 'reverse-field' ? 'Protect an area (optional)' : 'Limit the effect (optional)'}</strong><small>Only affects {targetLabel}. Tiles show alpha on transparency; imported masks must align to this artwork plane.</small></div>
         {suggestedMaskLabel && <p className={styles.maskRecommendation}>Suggested for {selectedEffect.label}: <strong>{suggestedMaskLabel}</strong>. Other catalog shapes remain available.</p>}
         {!selectedPass.maskPath && <p className={styles.authorMaskNeeded} role="note">{selectedId === 'aura'
           ? 'The rim glow follows this image’s alpha and leaves its colors intact. Add a mask to confine the light further.'
