@@ -10,11 +10,16 @@
 .queryPanel h2 { margin: 4px 0 3px; font-size: 14px; }
 .queryPanel header p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .queryPanel header .button { min-height: 36px; flex: 0 0 auto; }
-.queryControls { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 8px; }
-.queryField { min-width: 0; display: grid; gap: 5px; color: var(--muted); font-size: 10px; line-height: 1.4; }
-.queryField :is(select, details > summary) { width: 100%; min-height: 44px; font-size: 11px; }
-.queryField > select { padding: 0 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-raised); color: var(--ink-soft); }
+.queryControls { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.queryField { min-width: 0; display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 5px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.queryField > :is(details, select) { min-width: 0; grid-area: 2 / 1; }
+.queryField > select, .queryField > details > summary { inline-size: 100%; min-block-size: 44px; padding-inline: 10px; font-size: 11px; }
+.queryField > select { appearance: none; padding-inline-end: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-raised); color: var(--ink-soft); }
 .queryField > details > summary small { margin-inline-start: auto; }
+.queryField > details > div { max-inline-size: 100%; }
+label.queryField::after, .queryField > details > summary::after { content: ''; inline-size: 6px; block-size: 6px; flex: 0 0 auto; border: solid currentColor; border-width: 0 1px 1px 0; color: var(--muted); transform: translateY(-2px) rotate(45deg); }
+label.queryField::after { grid-area: 2 / 1; place-self: center end; margin-inline-end: 12px; pointer-events: none; }
+.queryField > details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
 .queryBuilder, .savedQueries, .presetDisclosure, .ruleDisclosure { min-width: 0; grid-column: 1 / -1; }
 .ruleDisclosure { overflow: clip; border: 1px solid var(--line-soft); border-radius: 8px; background: color-mix(in srgb, var(--panel) 80%, transparent); }
 .ruleDisclosure > summary { min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; cursor: pointer; list-style: none; }
@@ -133,6 +138,9 @@
 @media (min-width: 1720px) { .classGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tierContent { gap: 24px; } }
 @media (max-width: 1100px) { .lineageGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .analyticsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tierContent { grid-template-columns: 1fr; } .donut { width: min(150px, 72%); } }
 @media (max-width: 820px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lineageGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .queryControls { grid-template-columns: minmax(0, 1fr); } .queryBuilder, .savedQueries, .presetDisclosure, .ruleDisclosure { grid-column: auto; } }
+@media (max-width: 820px) {
+  .queryField > details > div { inset-inline: 0; inline-size: auto; transform: none; }
+}
 @media (max-width: 560px) {
   .overview { gap: 11px; }
   .pageHeading { align-items: start; }
