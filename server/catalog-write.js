@@ -1,4 +1,4 @@
-import { hasLayeredScene, sceneLayerPaths, validSceneSettings } from '../shared/card-scene.js';
+import { hasLayeredScene, hasSceneSources, sceneLayerPaths, validSceneSettings } from '../shared/card-scene.js';
 import { validCardArtBrief } from '../shared/card-art-brief.js';
 import { HttpError } from './http.js';
 import { createHash } from 'node:crypto';
@@ -22,6 +22,10 @@ const cardVisualBounds = {
 
 function visualFields(input) {
   const result = {};
+  if (Object.hasOwn(input, 'artFlipX')) {
+    if (typeof input.artFlipX !== 'boolean') throw new HttpError(422, 'Orientação da arte inválida.');
+    result.artFlipX = input.artFlipX;
+  }
   if (Object.hasOwn(input, 'visualProfile')) {
     const profile = input.visualProfile;
     if (profile !== 'framed' && profile !== 'full-art-v1') throw new HttpError(422, 'Composição de carta inválida.');
@@ -179,10 +183,7 @@ function changeCard(sql, before, input, id, action, revision) {
     );
   }
   const layered = hasLayeredScene(next);
-  if (!layered && Object.values(sceneLayerPaths).some(field => next[field])) {
-    throw new HttpError(422, 'Envie um fundo e pelo menos mais um plano.');
-  }
-  if (!layered) {
+  if (!hasSceneSources(next)) {
     const back = next.sceneSettings?.back;
     const hasSingleArtwork = Boolean(next.artPath && next.visualProfile === 'full-art-v1');
     next.sceneSettings = back && (hasSingleArtwork || back.frameFoil > 0 || back.framePetals === true)
@@ -196,13 +197,14 @@ function changeCard(sql, before, input, id, action, revision) {
   next.tags = tagsFor(sql, input, next.tags);
   syncElementTag(next, previous);
   const isNote = Boolean(next.noteOwnerId && next.noteTier);
-  validateCardBody(next, id, isNote && action !== 'confirm' && next.status !== 'CONFIRMADO');
+  const confirming = action === 'confirm' && next.status !== 'CONFIRMADO';
+  if (confirming && !next.ruleText.trim()) throw new HttpError(422, 'Preencha o texto de regra antes de confirmar.');
+  validateCardBody(confirming ? { ...next, status: 'CONFIRMADO' } : next, id, isNote && !confirming && next.status !== 'CONFIRMADO');
   if (previous?.status === 'CONFIRMADO' && gameplayHash(previous) !== gameplayHash(next)) {
     throw new HttpError(409, 'Reabra a carta antes de editar seus campos de gameplay.');
   }
   if (!previous || previous.name !== next.name) next.legacyName = next.name;
-  if (action === 'confirm' && next.status !== 'CONFIRMADO') {
-    if (!next.ruleText.trim()) throw new HttpError(422, 'Preencha o texto de regra antes de confirmar.');
+  if (confirming) {
     Object.assign(next, { status: 'CONFIRMADO', confirmedAt: now, confirmedRevision: revision, confirmedGameplayHash: gameplayHash(next) });
   }
   if (action === 'unconfirm' && next.status === 'CONFIRMADO') {

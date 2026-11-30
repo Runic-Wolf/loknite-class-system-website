@@ -55,6 +55,7 @@
 .cardHero { min-width: 0; display: flex; align-items: center; gap: 12px; padding: 17px 16px 14px; }
 .cardArtwork { width: 78px; aspect-ratio: 5 / 7; flex: 0 0 auto; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--line-soft); border-radius: 9px; background: radial-gradient(circle at 50% 35%, var(--surface-hover), var(--panel-inset)); color: var(--gold); font-size: 24px; }
 .cardArtwork img { width: 100%; height: 100%; object-fit: contain; }
+.cardArtwork[data-art-mirrored='true'] img { scale: -1 1; }
 .cardTitle { min-width: 0; flex: 1; }
 .cardTitle h2 { overflow-wrap: anywhere; margin: 4px 0 3px; font-size: clamp(20px, 2vw, 26px); font-weight: 720; letter-spacing: -.045em; line-height: 1.12; }
 .cardTitle p { margin: 0; color: var(--muted); font-size: 10px; text-transform: capitalize; }
@@ -433,7 +434,9 @@
 .cardBackground { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .86; }
 .cardFace::after { position: absolute; z-index: 1; inset: 0; background: linear-gradient(180deg, #07131d10 0%, #07131d08 34%, #07131dbd 100%); content: ''; pointer-events: none; }
 .cardArt { position: absolute; z-index: 2; inset: 17% 10% 37%; display: grid; place-items: center; overflow: hidden; }
-.cardArt > img { width: 100%; height: 100%; object-fit: contain; transform: translate3d(var(--art-drag-x, var(--art-offset-x, 0%)), var(--art-drag-y, var(--art-offset-y, 0%)), 0) scale(var(--art-zoom, 1)); transform-origin: center; }
+.artSurface { position: absolute; inset: 0; display: grid; place-items: center; }
+.artSurface > img { width: 100%; height: 100%; object-fit: contain; transform: translate3d(var(--art-drag-x, var(--art-offset-x, 0%)), var(--art-drag-y, var(--art-offset-y, 0%)), 0) scale(var(--art-zoom, 1)); transform-origin: center; }
+.cardStack[data-art-mirrored='true'] :is(.artSurface, [data-art-breakout]) { scale: -1 1; }
 .artAdjustable { cursor: grab; touch-action: none; }
 .artAdjustable:active { cursor: grabbing; }
 .cardArt.hasArtwork { inset: 17% 10% 37%; }
@@ -455,9 +458,10 @@
 .cardFace[data-layout='full-art']::after { content: none; }
 .fullArtFrame { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .cardFace[data-layout='full-art'] .artPickerButton { inset: 17% 5% auto auto; }
-.cardFace[data-layout='full-art'] .printTitle {
-  top: 4.7%; left: 22%; width: 64%; height: 6.1%;
-  justify-content: center; text-align: center; white-space: nowrap;
+.fullArtTitle { position: absolute; z-index: 4; inset: 4.7% 22% auto; height: 6.1%; }
+.fullArtTitle .printTitle {
+  position: static; display: block; width: 100%; height: 100%;
+  align-content: center; text-align: center; white-space: nowrap;
   font-family: Georgia, serif;
 }
 .fullArtCopy {
@@ -830,7 +834,7 @@
   .scopeDisclosure[open]::details-content { block-size: auto; }
 }
 
-.cardArt:has([data-parallax][data-ready='true']) > [data-artwork-poster] { visibility: hidden; }
+.artSurface:has([data-parallax][data-ready='true']) > [data-artwork-poster] { visibility: hidden; }
 .scenePreviewControls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; font-size: .85rem; }
 .sceneStackButton { display: inline-flex; min-height: 30px; align-items: center; gap: 7px; padding: 5px 10px; border: 1px solid rgba(205, 181, 126, .36); border-radius: 999px; background: rgba(17, 22, 31, .86); color: #e9debd; font: inherit; font-size: 11px; font-weight: 650; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease; }
 .sceneStackButton:hover:not(:disabled), .sceneStackButton[aria-pressed='true'] { border-color: rgba(234, 204, 137, .78); background: rgba(91, 68, 37, .45); color: #fff1c7; }

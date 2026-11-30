@@ -23,6 +23,7 @@ function rowFromRecord(record: CardRecord | undefined, classOptions: ClassRow[])
     ruleFontSize: item.ruleFontSize ?? 10, flavourFontSize: item.flavourFontSize ?? 7,
     ruleTextOffsetY: item.ruleTextOffsetY ?? 0, flavourTextOffsetY: item.flavourTextOffsetY ?? 0,
     artZoomPercent: item.artZoomPercent ?? 100, artOffsetXPercent: item.artOffsetXPercent ?? 0, artOffsetYPercent: item.artOffsetYPercent ?? 0,
+    artFlipX: item.artFlipX ?? false,
     visualProfile: item.visualProfile ?? null, scenePosterPath: item.scenePosterPath ?? null,
     flavourTextPreview: item.flavourText.slice(0, 240),
   };
@@ -156,6 +157,7 @@ function CardFocus({ row, item, loading, onClose, onInspect }: {
   const visualRow = row && item?.id === row.id
     ? {
         ...row,
+        artFlipX: item.artFlipX ?? false,
         goldMaskPath: item.goldMaskPath ?? null, prismMaskPath: item.prismMaskPath ?? null,
         sceneSettings: item.sceneSettings ?? null, scenePosterPath: item.scenePosterPath ?? null,
         sceneBackPath: item.sceneBackPath ?? null, sceneMidPath: item.sceneMidPath ?? null,

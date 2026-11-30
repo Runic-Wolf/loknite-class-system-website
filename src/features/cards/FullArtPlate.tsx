@@ -29,7 +29,7 @@ export function FullArtPlate({ frame, title, metadata, rules, flavour, compact }
   compact: boolean;
 }) {
   return <>
-    {title}
+    <div className={styles.fullArtTitle} data-full-art-title>{title}</div>
     <div className={frame === 'arcanist' ? `${styles.fullArtCopy} ${arcanistBookClass}` : styles.fullArtCopy}
       data-full-art-plate data-compact-rules={compact}>
       {frame === 'arcanist' && <ArcanistGrimoire />}

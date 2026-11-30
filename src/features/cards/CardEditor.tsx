@@ -8,7 +8,7 @@ import styles from './cards.module.css';
 import { MediaUploadField } from '../../ui/MediaUploadField';
 import { TagPickerField } from '../tags/TagPickerField';
 import { CardFace } from './CardFace';
-import { defaultSceneLayer, hasLayeredScene, isCustomSceneLayer, maxScenePlanes, sceneLayerBounds } from '../../../shared/card-scene.js';
+import { defaultSceneLayer, hasLayeredScene, hasSceneSources, isCustomSceneLayer, maxScenePlanes, sceneLayerBounds } from '../../../shared/card-scene.js';
 import { cardMasks } from '../../../shared/card-masks.js';
 import { cardFrameEffect, cardMotionEffect } from '../../../shared/card-effects.js';
 import { foilOptions, isolateSceneFinish, layerFoilPasses, sceneLayerId, sceneLayers, sceneLayersFor, sceneMediaUrl, scenePlanLayerIds, uploadScenePoster, type SceneFoil, type SceneFoilPass, type SceneLayer, type SceneLayerSettings, type SceneSettings } from './card-scene';
@@ -137,13 +137,11 @@ const schema = z.object({
   ruleTextOffsetY: z.number().int().min(-50).max(50),
   flavourTextOffsetY: z.number().int().min(-50).max(50),
   artZoomPercent: z.number().int().min(50).max(200),
+  artFlipX: z.boolean(),
   artOffsetXPercent: z.number().int().min(-50).max(50),
   artOffsetYPercent: z.number().int().min(-50).max(50),
 }).superRefine((values, context) => {
   if (new Set(values.tags).size !== values.tags.length) context.addIssue({ code: 'custom', path: ['tags'], message: 'Tags must be unique.' });
-  if ([values.sceneSmokePath, values.sceneMidPath, values.sceneFrontPath].some(Boolean) && !values.sceneBackPath) {
-    context.addIssue({ code: 'custom', path: ['sceneBackPath'], message: 'Add a complete background plate behind the other scene planes.' });
-  }
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -328,6 +326,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
       ruleFontSize: item?.ruleFontSize ?? 10, flavourFontSize: item?.flavourFontSize ?? 7,
       ruleTextOffsetY: item?.ruleTextOffsetY ?? 0, flavourTextOffsetY: item?.flavourTextOffsetY ?? 0,
       artZoomPercent: item?.artZoomPercent ?? 100, artOffsetXPercent: item?.artOffsetXPercent ?? 0, artOffsetYPercent: item?.artOffsetYPercent ?? 0,
+      artFlipX: item?.artFlipX ?? false,
     },
   });
   const values = useWatch({ control: form.control });
@@ -339,6 +338,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
   const activeSceneSettings = activeStep === 'finish' ? finishTrial ?? appliedScene : appliedScene;
   const comparedScene = showOriginal ? appliedScene : activeSceneSettings;
   const hasScene = hasLayeredScene({ ...values, sceneSettings: activeSceneSettings });
+  const hasPartialScene = !hasScene && hasSceneSources({ ...values, sceneSettings: activeSceneSettings });
   const focusLayerId = activeSceneSettings.back?.focusLayer ?? 'mid';
   const plannedLayerIds = scenePlanLayerIds(plannedPlaneCount);
   useEffect(() => {
@@ -442,6 +442,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
     ruleFontSize: values.ruleFontSize ?? 10, flavourFontSize: values.flavourFontSize ?? 7,
     ruleTextOffsetY: values.ruleTextOffsetY ?? 0, flavourTextOffsetY: values.flavourTextOffsetY ?? 0,
     artZoomPercent: values.artZoomPercent ?? 100, artOffsetXPercent: values.artOffsetXPercent ?? 0, artOffsetYPercent: values.artOffsetYPercent ?? 0,
+    artFlipX: values.artFlipX ?? false,
   };
   const mageFullArt = previewRow.visualProfile === 'full-art-v1' && (previewRow.ownerSlot
     ? /^C1_4(?:\/|$)/.test(previewRow.ownerSlot) : previewRow.category === 'class' && previewRow.slot === 4);
@@ -483,10 +484,8 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
     submitNext.current = 'close';
     let scenePosterPath = item?.scenePosterPath ?? null;
     const completeScene = hasLayeredScene({ ...values, sceneSettings: sceneSettingsToSave });
-    const hasSceneSource = sceneLayers.some(({ field }) => values[field]?.trim())
-      || Object.entries(sceneSettingsToSave).some(([id, layer]) => isCustomSceneLayer(id) && layer?.sourcePath?.trim());
-    if (hasSceneSource && !completeScene) {
-      form.setError('sceneBackPath', { type: 'custom', message: 'Add a complete background and at least one additional visual plane.' });
+    if (visualOnly && !completeScene && hasSceneSources({ ...values, sceneSettings: sceneSettingsToSave })) {
+      setPosterError('Add a background and another plane, or remove the unfinished scene before saving this confirmed card.');
       setActiveStep('artwork');
       return;
     }
@@ -533,6 +532,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
       ruleFontSize: values.ruleFontSize, flavourFontSize: values.flavourFontSize,
       ruleTextOffsetY: values.ruleTextOffsetY, flavourTextOffsetY: values.flavourTextOffsetY,
       artZoomPercent: values.artZoomPercent, artOffsetXPercent: values.artOffsetXPercent, artOffsetYPercent: values.artOffsetYPercent,
+      ...(values.artFlipX !== (item?.artFlipX ?? false) ? { artFlipX: values.artFlipX } : {}),
       ...(!item ? { category: values.category, ownerId: values.ownerId || null, ...(initialSlot !== undefined ? { slot: initialSlot } : {}) } : {}),
     }, next, originalVersion.current);
     if (saved && next === 'another') {
@@ -542,7 +542,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
       setActiveStep('brief');
       setPlannedPlaneCount(4);
       setArtBrief(emptyArtBrief);
-      form.reset({ ...values, name: '', ruleText: '', flavourText: '', artPath: '', goldMaskPath: '', prismMaskPath: '', ...emptyScene, tags: [], artZoomPercent: 100, artOffsetXPercent: 0, artOffsetYPercent: 0 });
+      form.reset({ ...values, name: '', ruleText: '', flavourText: '', artPath: '', goldMaskPath: '', prismMaskPath: '', ...emptyScene, tags: [], artZoomPercent: 100, artOffsetXPercent: 0, artOffsetYPercent: 0, artFlipX: false });
       requestAnimationFrame(() => nameInput.current?.focus());
     }
   }, errors => {
@@ -569,7 +569,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
         </div>
       </div>
       <div className={styles.previewMat} data-view-width={previewWidth}>
-      <div className={styles.livePreview}><CardFace row={livePreviewRow} fullRule={values.ruleText || (demoPreview ? veyrLivingFullArt.ruleText : '')} fullFlavour={values.flavourText || (demoPreview ? veyrLivingFullArt.flavourText : '')} artPreview={artPreview} editable={!saving && activeStep !== 'finish'} fitText previewScene={showScene && (hasScene || demoPreview || (singleArtwork && activeStep === 'finish'))} previewSceneMotion={showSceneMotion} freezeMotion={!showSceneMotion} fanLayers={fanSceneLayers} selectedLayer={selectedLayer} onSceneLayerMove={(layer, x, y) => changeLayer(layer, { x, y })} onSelectField={visualOnly ? undefined : selectPreviewField} onChooseArtwork={visualOnly ? undefined : () => filePicker.current?.()} onArtworkOffsetChange={(x, y) => {
+      <div className={styles.livePreview}><CardFace row={livePreviewRow} fullRule={values.ruleText || (demoPreview ? veyrLivingFullArt.ruleText : '')} fullFlavour={values.flavourText || (demoPreview ? veyrLivingFullArt.flavourText : '')} artPreview={artPreview} editable={!saving && activeStep !== 'finish'} fitText previewScene={showScene && (hasScene || Boolean(values.sceneBackPath) || demoPreview || (singleArtwork && activeStep === 'finish'))} previewSceneMotion={showSceneMotion} freezeMotion={!showSceneMotion} fanLayers={fanSceneLayers} selectedLayer={selectedLayer} onSceneLayerMove={(layer, x, y) => changeLayer(layer, { x, y })} onSelectField={visualOnly ? undefined : selectPreviewField} onChooseArtwork={visualOnly ? undefined : () => filePicker.current?.()} onArtworkOffsetChange={(x, y) => {
         form.setValue('artOffsetXPercent', x, { shouldDirty: true });
         form.setValue('artOffsetYPercent', y, { shouldDirty: true });
       }} />{showGuides && <div className={styles.compositionGuides} aria-hidden="true"><span /><i /><b /></div>}</div>
@@ -682,6 +682,10 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
           <summary><strong>Full art studio</strong></summary>
           <fieldset className={styles.visualFields} disabled={saving}>
             {activeStep === 'artwork' && <p className={styles.studioRule}>Build from aligned 1000 × 1400 planes. Select one plane to upload it and adjust its crop; optional effects stay separate from the source art.</p>}
+            {hasPartialScene && <p className={styles.studioRule} role="status">
+              {values.sceneBackPath ? 'Add another plane to preview the full scene.' : 'Add the background to preview the full scene.'}
+              {!visualOnly && ' You can save this draft and finish the uploads later.'}
+            </p>}
             {activeStep === 'finish' && <>
               <div className={styles.finishReview} role="group" aria-label="Finish draft controls">
                 <span role="status">{finishTrial ? 'Proof awaiting your decision' : 'Choose a finish to preview it'}</span>
@@ -815,7 +819,6 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
                       onChange={path => {
                         if (layer.field) {
                           form.setValue(layer.field, path, { shouldDirty: true, shouldValidate: true });
-                          if (form.formState.isSubmitted) void form.trigger('sceneBackPath');
                         } else {
                           changeLayer(selectedLayer, { custom: true, label: selectedSettings.label ?? layer.label, sourcePath: path.trim() || null });
                         }
@@ -962,7 +965,6 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
                 setPlannedPlaneCount(4);
                 setSelectedLayer(null);
                 setPosterError('');
-                void form.trigger('sceneBackPath');
               }}>Clear all scene layers</button>
             )}
           </fieldset>
@@ -970,6 +972,8 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
       )}
       {activeStep === 'artwork' && <section className={`${styles.artworkFraming} ${styles.fieldWide}`} aria-label="Artwork framing">
         <div><strong>Artwork framing</strong><p>{canFrameArtwork ? 'Drag the image in the preview, or adjust zoom and position here.' : 'Add artwork to enable zoom and position controls.'}</p></div>
+        <button className="button button-quiet" type="button" aria-pressed={values.artFlipX ?? false} disabled={saving || !canFrameArtwork}
+          onClick={() => form.setValue('artFlipX', !values.artFlipX, { shouldDirty: true })}>Mirror artwork horizontally</button>
         <div className={styles.visualGrid}>
           <VisualControl label="Zoom" min={50} max={200} suffix="%" value={values.artZoomPercent ?? 100} disabled={!canFrameArtwork} onChange={value => form.setValue('artZoomPercent', value, { shouldDirty: true })} />
           <VisualControl label="Horizontal position" min={-50} max={50} suffix="%" value={values.artOffsetXPercent ?? 0} disabled={!canFrameArtwork} onChange={value => form.setValue('artOffsetXPercent', value, { shouldDirty: true })} />

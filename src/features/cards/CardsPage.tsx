@@ -466,7 +466,9 @@ function CardDetail({ id, creating, record, pending, error, onRetry, lineages, c
           onCancel={() => { if (creating) createAttempt.clear(); onCancel(); }} />}
     </> : item && record ? <>
       <div className={styles.cardHero}>
-        <div className={styles.cardArtwork}>{mediaUrl(item.artPath) ? <img src={mediaUrl(item.artPath)!} alt="" /> : <span aria-hidden="true">◇</span>}</div>
+        <div className={styles.cardArtwork} data-art-mirrored={item.artFlipX || undefined}>
+          {mediaUrl(item.scenePosterPath ?? item.artPath) ? <img src={mediaUrl(item.scenePosterPath ?? item.artPath)!} alt="" /> : <span aria-hidden="true">◇</span>}
+        </div>
         <div className={styles.cardTitle}><span className="eyebrow">{item.category} <i aria-hidden="true">·</i> {item.type || (item.noteOwnerId ? 'Free Note' : 'Unassigned')}</span><h2 id="card-detail-title">{item.name || '?'}</h2><p>{item.element || 'Unassigned element'} <i aria-hidden="true">·</i> Cost {item.cost || 'Unassigned'}</p></div>
         <div className={styles.detailActions}>
           {item.visualProfile === 'full-art-v1' && (item.artPath || item.scenePosterPath) && <VisualPackageButton key={record.version}

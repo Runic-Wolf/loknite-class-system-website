@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { hasLayeredScene, validSceneSettings } from '../shared/card-scene.js';
+import { hasLayeredScene, hasSceneSources, sceneLayerPaths, validSceneSettings } from '../shared/card-scene.js';
 import { validCardArtBrief } from '../shared/card-art-brief.js';
 import { tagCatalog as TAG_CATALOG } from '../shared/tag-catalog.js';
 
@@ -296,6 +296,7 @@ function validateCardBody(body, id, allowEmptyEnums = false) {
   if (typeof body.ruleText !== 'string' || typeof body.flavourText !== 'string') fail('INVALID_CARD', `Textos inválidos em ${id}.`);
   if (body.visualProfile != null && !['framed', 'full-art-v1'].includes(body.visualProfile)) fail('INVALID_CARD', `Composição inválida em ${id}.`);
   if (!validCardArtBrief(body.artBrief)) fail('INVALID_CARD', `Briefing de arte inválido em ${id}.`);
+  if (body.artFlipX != null && typeof body.artFlipX !== 'boolean') fail('INVALID_CARD', `Orientação da arte inválida em ${id}.`);
   for (const field of ['goldMaskPath', 'prismMaskPath']) {
     if (body[field] == null) continue;
     if (!body.artPath || !mediaPath(body[field], `cards[${id}].${field}`)) fail('INVALID_CARD', `Máscara sem arte em ${id}.`);
@@ -309,14 +310,12 @@ function validateCardBody(body, id, allowEmptyEnums = false) {
       if (pass.phasePath) mediaPath(pass.phasePath, 'cards[' + id + '].sceneSettings.' + layer + '.foilPasses');
     }
   }
-  const planes = [body.sceneBackPath, body.sceneSmokePath, body.sceneMidPath, body.sceneFrontPath];
-  if (body.scenePosterPath != null || body.sceneSmokePath != null || planes.some(path => path != null)) {
-    if (planes.some(path => path != null && !mediaPath(path, `cards[${id}].scene`))
-      || !hasLayeredScene(body) || (!body.artPath && !body.scenePosterPath)) {
-      fail('INVALID_CARD', `Cena incompleta em ${id}.`);
-    }
-    if (body.scenePosterPath != null) mediaPath(body.scenePosterPath, `cards[${id}].scenePosterPath`);
-    if (body.sceneSmokePath != null) mediaPath(body.sceneSmokePath, `cards[${id}].sceneSmokePath`);
+  for (const field of [...Object.values(sceneLayerPaths), 'scenePosterPath']) {
+    if (body[field] != null && !mediaPath(body[field], `cards[${id}].${field}`)) fail('INVALID_CARD', `Mídia inválida em ${id}.`);
+  }
+  if (body.scenePosterPath && !hasLayeredScene(body)) fail('INVALID_CARD', `O pôster precisa de uma cena completa em ${id}.`);
+  if (body.status === 'CONFIRMADO' && hasSceneSources(body) && (!hasLayeredScene(body) || (!body.artPath && !body.scenePosterPath))) {
+    fail('INVALID_CARD', 'Complete a cena com um fundo e outro plano, ou remova as camadas iniciadas. Salve a aparência antes de confirmar.');
   }
   for (const [field, min, max] of [['nameFontSize', 8, 32], ['typeFontSize', 4, 24], ['elementFontSize', 4, 24], ['ruleFontSize', 4, 32], ['flavourFontSize', 4, 32], ['ruleTextOffsetY', -50, 50], ['flavourTextOffsetY', -50, 50]]) {
     const value = body[field];
@@ -850,7 +849,7 @@ function createVaultService({ repository, media }) {
     if (!card) fail('CARD_NOT_FOUND', `Carta não encontrada: ${cardId}`);
     if (card.status === 'CONFIRMADO') return { ...resultFor(current.vault, current.cardvault), card: clone(card), unchanged: true };
     const noteDraft = card.noteOwnerId != null && card.noteTier != null;
-    validateCardBody(card, card.id, noteDraft);
+    validateCardBody({ ...card, status: 'CONFIRMADO' }, card.id, noteDraft);
     if (noteDraft && (!TYPES.has(card.type) || !ELEMENTS.has(card.element) || !/^(?:X|[0-5])$/.test(card.cost))) fail('CARD_FIELDS_REQUIRED', 'Escolha tipo, elemento e custo antes de confirmar esta carta.');
     if (!card.ruleText.trim()) fail('CARD_RULE_TEXT_REQUIRED', `Preencha Rule Text antes de confirmar ${card.id}.`);
     if (card.artPath) await resolveMedia(card.artPath, true);

@@ -98,8 +98,10 @@ it('backs up visual media references, restores an active revision atomically, an
     expect(archived.visualHistory.publications).toEqual([{ card_id: created.item.id, active_revision: 2 }]);
     expect(archived.cardvault.cards[0].scenePosterPath).toBe(replacement.path);
 
-    const zoomed = await api(card, { method: 'PATCH', version: replacementDraft.version, input: { artZoomPercent: 114 } });
+    const zoomed = await api(card, { method: 'PATCH', version: replacementDraft.version, input: { artZoomPercent: 114, artFlipX: true } });
     expect(await publish(zoomed, 2)).toEqual({ revision: 3 });
+    expect((await api(history + '/3')).record.item.artFlipX).toBe(true);
+    expect((await api(history + '/2')).record.item.artFlipX).toBe(false);
     const restore = status => api('backups/restore', {
       method: 'POST', status, version: '"' + database.prepare('SELECT revision FROM workspace').get().revision + '"', input: { id: backup.id },
     });

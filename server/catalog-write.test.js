@@ -99,6 +99,35 @@ describe('card art briefing', () => {
   });
 });
 
+describe('card artwork drafts', () => {
+  it('keeps a cutout saved before its background and confirms only after completing the scene', () => {
+    const storage = makeStorage();
+    const id = 'card-movable';
+    const asset = 'media_vault/imported/draft-art.png';
+    database.prepare("INSERT INTO media_objects VALUES (?, 'draft-art', 'image/png', 1)").run(asset);
+    const write = (input, action = 'update') => mutateCatalog(storage, {
+      table: 'cards', id, expected: recordFor(storage.sql, 'cards', id).version, input,
+      owner: 'artist@example.test', action,
+    });
+    const sceneSettings = { mid: { x: 9, y: 0, zoom: 110, depth: 160, opacity: 100, visible: true } };
+    write({ visualProfile: 'full-art-v1', sceneMidPath: asset, sceneSettings, artFlipX: true });
+    expect(recordFor(storage.sql, 'cards', id).item).toMatchObject({
+      status: 'RASCUNHO', sceneMidPath: asset, scenePosterPath: null, sceneSettings, artFlipX: true,
+    });
+    expect(() => write({}, 'confirm')).toThrow('Complete a cena');
+    expect(() => write({ artFlipX: 'true' })).toThrow('Orientação da arte inválida.');
+    write({ sceneBackPath: asset });
+    expect(() => write({}, 'confirm')).toThrow('Salve a aparência');
+    write({ scenePosterPath: asset });
+    const confirmed = write({}, 'confirm');
+    expect(confirmed.item.status).toBe('CONFIRMADO');
+    const reoriented = write({ artFlipX: false });
+    expect(reoriented.item.artFlipX).toBe(false);
+    expect(reoriented.item.confirmedGameplayHash).toBe(confirmed.item.confirmedGameplayHash);
+    expect(() => write({ sceneBackPath: null })).toThrow('Complete a cena');
+  });
+});
+
 describe('catalog skill duplication', () => {
   it('returns the canonical progression slot in a class detail record and its version', async () => {
     const storage = makeStorage();

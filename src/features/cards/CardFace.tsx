@@ -7,7 +7,7 @@ import { CardRarityCrystal, FullArtPlate } from './FullArtPlate';
 import { BushiFrame } from './BushiFrame';
 import { ArcaneArtOrbit, ArcanistFrame } from './ArcanistFrame';
 import { ArtworkMaterials } from './ArtworkMaterials';
-import { defaultSceneLayer } from '../../../shared/card-scene.js';
+import { defaultSceneLayer, hasLayeredScene } from '../../../shared/card-scene.js';
 import { layerFoilPasses, sceneLayers, scenePlanesFor, type SceneLayer, type SceneLayerSettings, type ScenePlaneSource } from './card-scene';
 import { CardBreakoutPlane, CardParallax } from './CardParallax';
 import { CardParticleField } from './CardParticleField';
@@ -53,11 +53,13 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
   onArtworkOffsetChange?: ((x: number, y: number) => void) | undefined;
 }) {
   const poster = row.visualProfile === 'full-art-v1' && row.type !== 'Class Mechanic' ? row.scenePosterPath : null;
-  const art = artPreview ?? mediaUrl(poster || row.artPath) ?? row.ownerIcon;
+  const previewBackground = previewScene && row.visualProfile === 'full-art-v1' && row.type !== 'Class Mechanic' ? row.sceneBackPath : null;
+  const art = artPreview ?? mediaUrl(poster || row.artPath || previewBackground) ?? row.ownerIcon;
   const background = mediaUrl(row.ownerArtwork);
   const hasArtwork = Boolean(row.artPath || poster || artPreview || previewScene);
   const mechanic = row.type === 'Class Mechanic';
   const fullArt = !mechanic && row.visualProfile === 'full-art-v1';
+  const mirrored = Boolean(row.artFlipX);
   const fighter = row.ownerSlot ? /^C1_0(?:\/|$)/.test(row.ownerSlot) : row.category === 'class' && row.slot === 0;
   const bushi = row.ownerSlot ? /^C1_10(?:\/|$)/.test(row.ownerSlot) : row.category === 'class' && row.slot === 10;
   const frame = fullArt ? null : layoutPath(row);
@@ -78,16 +80,17 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
   const goldMask = fullArt && hasArtwork && !artPreview ? mediaUrl(row.goldMaskPath) : null;
   const prismMask = fullArt && hasArtwork && !artPreview ? mediaUrl(row.prismMaskPath) : null;
   const sceneEnabled = fullArt && hasArtwork && !artPreview && (animatedMana || previewScene);
-  const layeredPlanes = sceneEnabled ? scenePlanesFor(row, row.sceneSettings ?? {}).map(plane => ({
+  const hasScene = sceneEnabled && hasLayeredScene(row);
+  const layeredPlanes = hasScene ? scenePlanesFor(row, row.sceneSettings ?? {}).map(plane => ({
     ...plane,
     source: plane.source ? mediaUrl(plane.source) : null,
   })) : [];
   const flatSettings = row.sceneSettings?.back;
-  const flatSource = sceneEnabled && !row.sceneBackPath && flatSettings
+  const flatSource = sceneEnabled && !hasScene && flatSettings
     && Object.values(layerFoilPasses(flatSettings)).some(pass => pass && pass.intensity > 0) ? mediaUrl(row.artPath) : null;
-  const scenePlanes: ScenePlaneSource[] = flatSource ? layeredPlanes.map(plane => plane.id === 'back' ? {
-    ...plane, source: flatSource, settings: { ...defaultSceneLayer('back'), foilPasses: layerFoilPasses(flatSettings!) },
-  } : plane) : layeredPlanes;
+  const scenePlanes: ScenePlaneSource[] = flatSource && flatSettings ? [{
+    ...sceneLayers[0]!, source: flatSource, settings: { ...defaultSceneLayer('back'), foilPasses: layerFoilPasses(flatSettings) },
+  }] : layeredPlanes;
   const sceneBack = scenePlanes.find(({ id }) => id === 'back')?.source ?? null;
   const sceneMid = scenePlanes.find(({ id }) => id === 'mid')?.source ?? null;
   const sceneFront = scenePlanes.find(({ id }) => id === 'front')?.source ?? null;
@@ -143,7 +146,7 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
     const bounds = event.currentTarget.getBoundingClientRect();
     drag.moved ||= Math.abs(event.clientX - drag.startX) > 2 || Math.abs(event.clientY - drag.startY) > 2;
     const zoom = drag.layer ? artZoom / 100 : 1;
-    drag.offsetX = Math.max(-50, Math.min(50, drag.startOffsetX + (event.clientX - drag.startX) / Math.max(1, bounds.width * zoom) * 100));
+    drag.offsetX = Math.max(-50, Math.min(50, drag.startOffsetX + (event.clientX - drag.startX) / Math.max(1, bounds.width * zoom) * (mirrored ? -100 : 100)));
     drag.offsetY = Math.max(-50, Math.min(50, drag.startOffsetY + (event.clientY - drag.startY) / Math.max(1, bounds.height * zoom) * 100));
     if (drag.moved) {
       drag.root.style.setProperty(drag.layer ? '--layer-drag-x' : '--art-drag-x', `${drag.offsetX}%`);
@@ -271,7 +274,8 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
 
   return <div className={styles.cardStack} data-card-stack="true" style={framing} data-breakout={sceneBreakout || undefined}
     data-particle-breakout={hasParticleScene && particlePlanes.length ? 'true' : undefined}
-    data-scene-motion={previewSceneMotion && motionActive ? 'true' : undefined} data-card-motion={motionActive ? 'active' : 'idle'}>
+    data-scene-motion={previewSceneMotion && motionActive ? 'true' : undefined} data-card-motion={motionActive ? 'active' : 'idle'}
+    data-art-mirrored={mirrored || undefined}>
     <div ref={faceRef} className={styles.cardFace} data-generic={!frame ? 'true' : undefined} data-layout={fullArt ? 'full-art' : mechanic ? 'mechanic' : 'standard'} data-frame={fullArt ? fullArtFrame : undefined}>
       {background && <img className={styles.cardBackground} src={background} alt="" loading="lazy" decoding="async" />}
       <div
@@ -283,6 +287,7 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
         onPointerCancel={editable && hasArtwork ? endArtworkDrag : undefined}
         onLostPointerCapture={editable && hasArtwork ? endArtworkDrag : undefined}
       >
+        <div className={styles.artSurface}>
         {art ? <img data-artwork-poster src={art} alt="" draggable={false} loading="lazy" decoding="async" /> : <span className={styles.cardPlaceholder} aria-hidden="true">◇</span>}
         {compositedScene
           ? <CardParallax key={scenePlanes.map(({ id, source }) => `${id}:${source ?? ''}`).join('|')}
@@ -291,6 +296,7 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
             behindSubject={orbit('rear')} overSubject={orbit('front')}
             motionActive={motionActive} fanLayers={fanLayers} />
           : (goldMask || prismMask) && <ArtworkMaterials gold={goldMask} prism={prismMask} reactive={motionActive} />}
+        </div>
         {editable && onChooseArtwork && <button className={styles.artPickerButton} type="button" onClick={onChooseArtwork} aria-label={hasArtwork ? 'Replace card artwork' : 'Add card artwork'}><span>{hasArtwork ? 'Replace artwork' : 'Add artwork'}</span></button>}
       </div>
       {!compositedScene && <>{orbit('rear')}{orbit('front')}</>}
@@ -313,6 +319,7 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
       {fullArt && row.ownerIcon && <img className={styles.fullArtEmblem} src={row.ownerIcon} alt="" loading="lazy" decoding="async" />}
     </div>
     {breakoutPlanes.map(({ id, source, settings }, index) => <div key={id} className={styles.breakoutWindow}
+      data-art-breakout
       data-over-rules={settings.breakoutOverRules || undefined} style={{ zIndex: 3 + index }}>
       <CardBreakoutPlane layerId={id} source={source!} settings={settings}
       anchorSettings={focusLayer === id ? undefined : focusPlaneSettings}

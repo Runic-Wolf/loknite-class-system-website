@@ -87,6 +87,7 @@ export function normalizeCardVisualRecipe(card, { frameId, visualRevision }) {
       offsetX: (card.artOffsetXPercent ?? 0) / 100,
       offsetY: (card.artOffsetYPercent ?? 0) / 100,
       scale: (card.artZoomPercent ?? 100) / 100,
+      ...(card.artFlipX ? { flipX: true } : {}),
     },
     focusPlaneId, planes, effects, emitters,
     framePetals: settings.back?.framePetals ?? Boolean(card.sceneFrontPath && settings.front?.flair && settings.front.visible),

@@ -35,11 +35,23 @@ const depths = { back: 0, smoke: 75, mid: 160, front: 340 };
 
 export const sceneFoilMaterials = cardEffectCatalog.map(({ id }) => id);
 
-/** @param {{ sceneBackPath?: string | null, sceneSmokePath?: string | null, sceneMidPath?: string | null, sceneFrontPath?: string | null, sceneSettings?: object | null }} paths */
-export function hasLayeredScene({ sceneBackPath, sceneSmokePath, sceneMidPath, sceneFrontPath, sceneSettings }) {
+/** @typedef {{ sceneBackPath?: string | null, sceneSmokePath?: string | null, sceneMidPath?: string | null, sceneFrontPath?: string | null, sceneSettings?: object | null }} SceneSourcePaths */
+
+/** @param {SceneSourcePaths} paths */
+function hasCutoutSource({ sceneSmokePath, sceneMidPath, sceneFrontPath, sceneSettings }) {
   const hasExtra = Object.entries(sceneSettings ?? {}).some(([id, settings]) =>
     isCustomSceneLayer(id) && typeof settings?.sourcePath === 'string' && settings.sourcePath.trim());
-  return Boolean(sceneBackPath?.trim() && ([sceneSmokePath, sceneMidPath, sceneFrontPath].some(path => path?.trim()) || hasExtra));
+  return hasExtra || [sceneSmokePath, sceneMidPath, sceneFrontPath].some(path => path?.trim());
+}
+
+/** @param {SceneSourcePaths} paths */
+export function hasSceneSources(paths) {
+  return Boolean(paths.sceneBackPath?.trim()) || hasCutoutSource(paths);
+}
+
+/** @param {SceneSourcePaths} paths */
+export function hasLayeredScene(paths) {
+  return Boolean(paths.sceneBackPath?.trim()) && hasCutoutSource(paths);
 }
 
 function validMaskPath(path) {

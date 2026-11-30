@@ -1,4 +1,5 @@
 import { cardFrameId } from '../shared/card-frame-id.js';
+import { hasLayeredScene, hasSceneSources } from '../shared/card-scene.js';
 import { normalizeCardVisualRecipe } from '../shared/card-visual-recipe.js';
 import { writeAudit } from './audit.js';
 import { ancestry, recordFor, validateId } from './catalog-read.js';
@@ -14,7 +15,10 @@ const visualFields = [
   'ruleTextOffsetY', 'flavourTextOffsetY',
 ];
 
-const snapshot = item => Object.fromEntries(visualFields.map(key => [key, item[key] ?? null]));
+const snapshot = item => ({
+  ...Object.fromEntries(visualFields.map(key => [key, item[key] ?? null])),
+  ...(item.artFlipX ? { artFlipX: true } : {}),
+});
 const activeFor = (sql, id) => sql.exec(
   'SELECT active_revision AS revision FROM card_visual_publications WHERE card_id = ?', id,
 ).toArray()[0]?.revision ?? null;
@@ -45,6 +49,9 @@ function publicationHistory(sql, id, card, before) {
 }
 
 function validateAssets(sql, item, frameId) {
+  if (hasSceneSources(item) && !hasLayeredScene(item)) {
+    throw new HttpError(422, 'Complete a cena com um fundo e outro plano antes de publicar.');
+  }
   let recipe;
   try {
     recipe = normalizeCardVisualRecipe(item, { frameId, visualRevision: 1 });
@@ -84,7 +91,7 @@ function publish(storage, id, expected, input, actor) {
     if (record.item.type === 'Class Mechanic' || visual.visualProfile !== 'full-art-v1') {
       throw new HttpError(422, 'O histórico visual está disponível para cartas Full Art.');
     }
-    validateAssets(sql, { ...record.item, ...visual }, frameId);
+    validateAssets(sql, { ...record.item, artFlipX: false, ...visual }, frameId);
     const hash = gameplayHash(record.item);
     const serialized = JSON.stringify(visual);
     const active = activeRevision === null ? null : getRevision(sql, id, activeRevision);
@@ -144,6 +151,6 @@ export async function handleCardVisualPublications({ request, storage, identity,
   }
   return json({
     revision: published.revision, frameId: published.frame_id,
-    record: { ...record, item: { ...record.item, ...JSON.parse(published.visual_json) }, version: published.source_record_version },
+    record: { ...record, item: { ...record.item, artFlipX: false, ...JSON.parse(published.visual_json) }, version: published.source_record_version },
   });
 }

@@ -15,7 +15,7 @@ export const skillKinds = ['Passive', 'Active', 'Signature', 'Ultimate'];
 const supported = {
   classes: { columns: 't.id, t.name, t.tier, t.slot, t.parent_id AS parentId, t.concept, t.position', filters: { tier: tiers, parent_id: 'parent', id: 'id' }, tags: 'class_tags' },
   cards: {
-    columns: "t.id, t.name, t.category, t.type, t.element, t.cost, t.status, t.workflow_status AS workflowStatus, substr(t.rule_text, 1, 280) AS ruleTextPreview, CASE WHEN t.visual_profile = 'full-art-v1' THEN substr(t.flavour_text, 1, 240) ELSE '' END AS flavourTextPreview, t.art_path AS artPath, json_extract(t.details, '$[0].scenePosterPath') AS scenePosterPath, t.name_font_size AS nameFontSize, t.type_font_size AS typeFontSize, t.element_font_size AS elementFontSize, t.rule_font_size AS ruleFontSize, t.flavour_font_size AS flavourFontSize, t.rule_text_offset_y AS ruleTextOffsetY, t.flavour_text_offset_y AS flavourTextOffsetY, t.art_zoom_percent AS artZoomPercent, t.art_offset_x_percent AS artOffsetXPercent, t.art_offset_y_percent AS artOffsetYPercent, t.visual_profile AS visualProfile, t.owner_id AS ownerId, t.slot, c.id AS layoutClassId, COALESCE(c.name, rootClass.name) AS ownerName, COALESCE(c.tier, rootClass.tier) AS ownerTier, COALESCE(c.slot, rootClass.slot) AS ownerSlot",
+    columns: "t.id, t.name, t.category, t.type, t.element, t.cost, t.status, t.workflow_status AS workflowStatus, substr(t.rule_text, 1, 280) AS ruleTextPreview, CASE WHEN t.visual_profile = 'full-art-v1' THEN substr(t.flavour_text, 1, 240) ELSE '' END AS flavourTextPreview, t.art_path AS artPath, json_extract(t.details, '$[0].scenePosterPath') AS scenePosterPath, json_extract(t.details, '$[0].artFlipX') AS artFlipX, t.name_font_size AS nameFontSize, t.type_font_size AS typeFontSize, t.element_font_size AS elementFontSize, t.rule_font_size AS ruleFontSize, t.flavour_font_size AS flavourFontSize, t.rule_text_offset_y AS ruleTextOffsetY, t.flavour_text_offset_y AS flavourTextOffsetY, t.art_zoom_percent AS artZoomPercent, t.art_offset_x_percent AS artOffsetXPercent, t.art_offset_y_percent AS artOffsetYPercent, t.visual_profile AS visualProfile, t.owner_id AS ownerId, t.slot, c.id AS layoutClassId, COALESCE(c.name, rootClass.name) AS ownerName, COALESCE(c.tier, rootClass.tier) AS ownerTier, COALESCE(c.slot, rootClass.slot) AS ownerSlot",
     join: "LEFT JOIN skills s ON t.skill_id = s.id LEFT JOIN classes c ON c.id = COALESCE(json_extract(t.details, '$[0].layoutClassId'), t.owner_id, s.class_id) LEFT JOIN classes rootClass ON rootClass.id = 'base_' || t.slot AND t.category = 'class'",
     filters: { category: categories, status: statuses, type: cardTypes, cost: ['0', '1', '2', '3', '4', '5', 'X'], element: elements, owner_id: 'owner' }, tags: 'card_tags'
   },
@@ -307,6 +307,7 @@ export function listRecords(sql, table, params, { maxLimit = 50 } = {}) {
   const selectedRows = results.slice(0, limit);
   const rows = selectedRows.map(row => {
     const item = { ...row };
+    if (table === 'cards') item.artFlipX = row.artFlipX === 1;
     if (requestedOrder || galleryOrder || collectionOrder) for (let index = 0; index < sortExpressions.length; index++) delete item['__sort' + index];
     return item;
   });

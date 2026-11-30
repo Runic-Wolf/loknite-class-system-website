@@ -27,6 +27,7 @@ export type CardVisualSettings = {
   ruleTextOffsetY?: number;
   flavourTextOffsetY?: number;
   artZoomPercent?: number;
+  artFlipX?: boolean | null;
   artOffsetXPercent?: number;
   artOffsetYPercent?: number;
 };
@@ -84,6 +85,7 @@ export type CardRecord = { item: CardItem; version: string; position: number };
 export type CardWriteResult = CardRecord & { revision: number; unchanged?: boolean };
 
 export type CardWrite = {
+  artFlipX?: boolean;
   artBrief?: CardArtBrief | null;
   sceneSettings?: SceneSettings | null;
   scenePosterPath?: string | null;
