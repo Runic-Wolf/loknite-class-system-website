@@ -66,6 +66,28 @@ export function defaultSceneLayer(layer) {
   return { x: 0, y: 0, zoom: 100, opacity: 100, depth, visible: true, ...(layer === 'front' ? { followFocusPlane: true } : {}) };
 }
 
+/**
+ * Split the retired front.flair flag into its two historical meanings.
+ * A legacy card keeps its foreground breakout, and Bushi artwork keeps its
+ * frame petals when both were visible before the fields became independent.
+ * New writes should use breakout and back.framePetals explicitly.
+ */
+export function normalizeLegacySceneFlair(settings, { hasFrontSource = false, bushiFrame = false } = {}) {
+  if (!settings || typeof settings !== 'object' || Array.isArray(settings)) return settings;
+  const legacyFront = settings.front;
+  if (!legacyFront || typeof legacyFront !== 'object' || !Object.hasOwn(legacyFront, 'flair')) return settings;
+
+  const legacyFlair = legacyFront.flair === true;
+  const front = { ...legacyFront, breakout: legacyFront.breakout ?? legacyFlair };
+  delete front.flair;
+  const next = { ...settings, front };
+  if (legacyFlair && hasFrontSource && bushiFrame && legacyFront.visible
+    && !Object.hasOwn(settings.back ?? {}, 'framePetals')) {
+    next.back = { ...defaultSceneLayer('back'), ...settings.back, framePetals: true };
+  }
+  return next;
+}
+
 export function validSceneSettings(settings) {
   if (settings == null) return true;
   if (typeof settings !== 'object' || Array.isArray(settings) || Object.keys(settings).length > maxScenePlanes) return false;

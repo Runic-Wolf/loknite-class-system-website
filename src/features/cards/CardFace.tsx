@@ -7,7 +7,7 @@ import { FullArtPlate } from './FullArtPlate';
 import { BushiFrame } from './BushiFrame';
 import { ArcaneArtOrbit, ArcanistFrame } from './ArcanistFrame';
 import { ArtworkMaterials } from './ArtworkMaterials';
-import { defaultSceneLayer, hasLayeredScene } from '../../../shared/card-scene.js';
+import { defaultSceneLayer, hasLayeredScene, normalizeLegacySceneFlair } from '../../../shared/card-scene.js';
 import { layerFoilPasses, sceneLayers, scenePlanesFor, type SceneLayer, type SceneLayerSettings, type ScenePlaneSource } from './card-scene';
 import { CardBreakoutPlane, CardParallax } from './CardParallax';
 import { CardParticleField } from './CardParticleField';
@@ -62,6 +62,9 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
   const mirrored = Boolean(row.artFlipX);
   const fighter = row.ownerSlot ? /^C1_0(?:\/|$)/.test(row.ownerSlot) : row.category === 'class' && row.slot === 0;
   const bushi = row.ownerSlot ? /^C1_10(?:\/|$)/.test(row.ownerSlot) : row.category === 'class' && row.slot === 10;
+  const sceneSettings = normalizeLegacySceneFlair(row.sceneSettings ?? {}, {
+    hasFrontSource: Boolean(row.sceneFrontPath?.trim()), bushiFrame: bushi,
+  });
   const frame = fullArt ? null : layoutPath(row);
   const arcanist = row.ownerSlot ? row.ownerSlot.split('/')[0] === 'C1_4' : row.category === 'class' && row.slot === 4;
   const fullArtFrame = arcanist ? 'arcanist' : bushi ? 'bushi' : fighter ? 'fighter' : undefined;
@@ -81,11 +84,11 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
   const prismMask = fullArt && hasArtwork && !artPreview ? mediaUrl(row.prismMaskPath) : null;
   const sceneEnabled = fullArt && hasArtwork && !artPreview && (animatedMana || previewScene);
   const hasScene = sceneEnabled && hasLayeredScene(row);
-  const layeredPlanes = hasScene ? scenePlanesFor(row, row.sceneSettings ?? {}).map(plane => ({
+  const layeredPlanes = hasScene ? scenePlanesFor(row, sceneSettings).map(plane => ({
     ...plane,
     source: plane.source ? mediaUrl(plane.source) : null,
   })) : [];
-  const flatSettings = row.sceneSettings?.back;
+  const flatSettings = sceneSettings.back;
   const flatSource = sceneEnabled && !hasScene && flatSettings
     && Object.values(layerFoilPasses(flatSettings)).some(pass => pass && pass.intensity > 0) ? mediaUrl(row.artPath) : null;
   const scenePlanes: ScenePlaneSource[] = flatSource && flatSettings ? [{
@@ -94,18 +97,17 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
   const sceneBack = scenePlanes.find(({ id }) => id === 'back')?.source ?? null;
   const sceneMid = scenePlanes.find(({ id }) => id === 'mid')?.source ?? null;
   const sceneFront = scenePlanes.find(({ id }) => id === 'front')?.source ?? null;
-  const frontSettings = (row.sceneSettings?.front ?? defaultSceneLayer('front')) as SceneLayerSettings;
   const breakoutPlanes = scenePlanes.filter(({ id, source, settings }) => source && settings.visible
-    && (settings.breakout ?? (id === 'front' ? settings.flair ?? false : false)));
-  const arcaneFlairSpeed = fullArt && arcanist ? row.sceneSettings?.back?.arcaneFlairSpeed ?? 0 : 0;
+    && (settings.breakout ?? false));
+  const arcaneFlairSpeed = fullArt && arcanist ? sceneSettings.back?.arcaneFlairSpeed ?? 0 : 0;
   const sceneBreakout = breakoutPlanes.length > 0;
-  const frameFoilIntensity = row.sceneSettings?.back?.frameFoil ?? 0;
-  const focusLayer = row.sceneSettings?.back?.focusLayer ?? 'mid';
-  const focusDepth = row.sceneSettings?.[focusLayer]?.depth ?? defaultSceneLayer(focusLayer).depth;
+  const frameFoilIntensity = sceneSettings.back?.frameFoil ?? 0;
+  const focusLayer = sceneSettings.back?.focusLayer ?? 'mid';
+  const focusDepth = sceneSettings[focusLayer]?.depth ?? defaultSceneLayer(focusLayer).depth;
   const focusPlaneSettings = scenePlanes.find(({ id }) => id === focusLayer)?.settings ?? defaultSceneLayer(focusLayer) as SceneLayerSettings;
   const focusAura = layerFoilPasses(focusPlaneSettings).aura;
   const particlePlanes = scenePlanes.filter(({ id, settings }) => settings.particles && settings.visible
-    && (settings.breakout ?? (id === 'front' ? settings.flair ?? false : false)));
+    && (settings.breakout ?? false));
   const hasParticleScene = Boolean(sceneBack && scenePlanes.some(({ id, source }) => id !== 'back' && source) && particlePlanes.length);
   const orbit = (half: 'rear' | 'front') => arcaneFlairSpeed > 0
     ? <ArcaneArtOrbit half={half} speed={arcaneFlairSpeed} animate={motionActive} /> : null;
@@ -132,7 +134,7 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
   function startArtworkDrag(event: ReactPointerEvent<HTMLDivElement>) {
     if (!editable || !hasArtwork || !event.isPrimary || event.button !== 0 || (event.target instanceof Element && event.target.closest('button'))) return;
     const layer = previewScene && selectedLayer ? selectedLayer : null;
-    const position = layer ? row.sceneSettings?.[layer] ?? defaultSceneLayer(layer) : { x: artOffsetX, y: artOffsetY };
+    const position = layer ? sceneSettings[layer] ?? defaultSceneLayer(layer) : { x: artOffsetX, y: artOffsetY };
     const root = event.currentTarget.closest<HTMLElement>('[data-card-stack]') ?? event.currentTarget;
     const drag = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY,
       startOffsetX: position.x, startOffsetY: position.y, offsetX: position.x, offsetY: position.y, moved: false, layer, root };
@@ -292,7 +294,7 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
         {compositedScene
           ? <CardParallax key={scenePlanes.map(({ id, source }) => `${id}:${source ?? ''}`).join('|')}
             planes={scenePlanes.filter(({ id }) => !breakoutPlanes.some(plane => plane.id === id))}
-            settings={row.sceneSettings} selectedLayer={selectedLayer} tier={tier === 'SPEC' ? 'C3' : tier ?? 'C1'}
+            settings={sceneSettings} selectedLayer={selectedLayer} tier={tier === 'SPEC' ? 'C3' : tier ?? 'C1'}
             behindSubject={orbit('rear')} overSubject={orbit('front')}
             motionActive={motionActive} fanLayers={fanLayers} />
           : (goldMask || prismMask) && <ArtworkMaterials gold={goldMask} prism={prismMask} reactive={motionActive} />}
@@ -301,7 +303,7 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
       </div>
       {!compositedScene && <>{orbit('rear')}{orbit('front')}</>}
       {fullArt && (arcanist ? <ArcanistFrame reactive={motionActive} flairSpeed={arcaneFlairSpeed} foilIntensity={frameFoilIntensity} /> : bushi
-        ? <BushiFrame reactive={motionActive} animateFlair={Boolean((row.sceneSettings?.back?.framePetals ?? (sceneFront && frontSettings.flair && frontSettings.visible)) && motionActive)} foilIntensity={frameFoilIntensity} />
+        ? <BushiFrame reactive={motionActive} animateFlair={Boolean(sceneSettings.back?.framePetals && motionActive)} foilIntensity={frameFoilIntensity} />
         : <FullArtFrame fighter={fighter} reactive={motionActive} bronze={tier === 'C1'} foilIntensity={frameFoilIntensity} />)}
       {frame && <img className={styles.cardFrame} src={frame} alt="" loading="lazy" decoding="async" />}
       {!mechanic && <ManaSlot cost={row.cost || '0'} animated={animatedMana && motionActive} editable={editable && Boolean(onSelectField)} frameSrc={frame} backgroundSrc={fullArt ? null : background} aboveArt={fullArt} onSelectCost={() => onSelectField?.('cost')} />}

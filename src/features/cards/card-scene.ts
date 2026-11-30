@@ -1,4 +1,4 @@
-import { defaultSceneLayer, isCustomSceneLayer, maxScenePlanes } from '../../../shared/card-scene.js';
+import { defaultSceneLayer, isCustomSceneLayer, maxScenePlanes, normalizeLegacySceneFlair } from '../../../shared/card-scene.js';
 import { cardEffectCatalog, cardEffectPresets } from '../../../shared/card-effects.js';
 import { cardParticleTextures } from '../../../shared/card-particles.js';
 import { uploadMedia } from '../../app/api';
@@ -28,6 +28,7 @@ export type SceneLayerSettings = {
   foilPasses?: Partial<Record<SceneFoil, SceneFoilPass>>;
   breakout?: boolean;
   breakoutOverRules?: boolean;
+  /** @deprecated Read only for migrating legacy card records; write breakout instead. */
   flair?: boolean;
   followFocusPlane?: boolean;
   particles?: boolean;
@@ -141,11 +142,12 @@ export function sceneMediaUrl(path: string | null | undefined) {
 }
 
 export async function uploadScenePoster(sources: SceneSources, settings: SceneSettings) {
-  const focusLayerId = settings.back?.focusLayer ?? 'mid';
-  const focusLayer = settings[focusLayerId] ?? defaultSceneLayer(focusLayerId) as SceneLayerSettings;
-  const planes = await Promise.all(sceneLayersFor(settings).map(async ({ id, label, field }) => {
-    const source = field ? sources[id] : settings[id]?.sourcePath ? sceneMediaUrl(settings[id].sourcePath) : null;
-    const layer: SceneLayerSettings = settings[id] ?? defaultSceneLayer(id);
+  const scene = normalizeLegacySceneFlair(settings) as SceneSettings;
+  const focusLayerId = scene.back?.focusLayer ?? 'mid';
+  const focusLayer = scene[focusLayerId] ?? defaultSceneLayer(focusLayerId) as SceneLayerSettings;
+  const planes = await Promise.all(sceneLayersFor(scene).map(async ({ id, label, field }) => {
+    const source = field ? sources[id] : scene[id]?.sourcePath ? sceneMediaUrl(scene[id].sourcePath) : null;
+    const layer: SceneLayerSettings = scene[id] ?? defaultSceneLayer(id);
     if (!source || !layer.visible || !layer.opacity) return null;
     const image = new Image();
     image.src = source;
@@ -168,7 +170,7 @@ export async function uploadScenePoster(sources: SceneSources, settings: SceneSe
     const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
     const width = image.naturalWidth * scale;
     const height = image.naturalHeight * scale;
-    const isBreakout = layer.breakout ?? (id === 'front' ? layer.flair ?? false : false);
+    const isBreakout = layer.breakout ?? false;
     const followsFocus = isBreakout && (layer.followFocusPlane ?? true) && id !== focusLayerId;
     ctx.save();
     ctx.translate(canvas.width / 2, canvas.height / 2);

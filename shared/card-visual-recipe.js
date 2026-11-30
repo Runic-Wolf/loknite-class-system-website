@@ -1,17 +1,21 @@
 import { cardEffectCatalog } from './card-effects.js';
 import { defaultCardParticleColor, defaultCardParticleTexture } from './card-particles.js';
-import { defaultSceneLayer, isCustomSceneLayer, sceneLayerPaths, validSceneSettings } from './card-scene.js';
+import { defaultSceneLayer, isCustomSceneLayer, normalizeLegacySceneFlair, sceneLayerPaths, validSceneSettings } from './card-scene.js';
 
 export const visualRecipeVersion = 1;
 const roles = { back: 'background', smoke: 'atmosphere', mid: 'subject', front: 'foreground' };
 
 /** Normalize stored card presentation without bringing browser URLs or CSS into the recipe. */
 export function normalizeCardVisualRecipe(card, { frameId, visualRevision }) {
-  const settings = card.sceneSettings ?? {};
-  if (!validSceneSettings(settings)) throw new Error('Invalid card scene settings.');
+  const storedSettings = card.sceneSettings ?? {};
+  if (!validSceneSettings(storedSettings)) throw new Error('Invalid card scene settings.');
   if (!card.id || typeof frameId !== 'string' || !frameId || !Number.isInteger(visualRevision) || visualRevision < 1) {
     throw new Error('The visual recipe needs a card ID, frame ID and revision.');
   }
+  const settings = normalizeLegacySceneFlair(storedSettings, {
+    hasFrontSource: Boolean(card.sceneFrontPath?.trim()),
+    bushiFrame: frameId === 'bushi.v1',
+  });
 
   const ids = [...Object.keys(roles), ...Object.keys(settings).filter(isCustomSceneLayer).sort()];
   const layers = ids.flatMap(id => {
@@ -40,7 +44,7 @@ export function normalizeCardVisualRecipe(card, { frameId, visualRevision }) {
   const effects = [];
   const emitters = [];
   const planes = layers.map(({ id, asset, layer }, order) => {
-    const breakout = layer.breakout ?? (id === 'front' && Boolean(layer.flair));
+    const breakout = layer.breakout ?? false;
     const anchorTo = breakout && layer.followFocusPlane !== false && id !== focusPlaneId ? focusPlaneId : null;
     const coverage = layer.foilPasses ?? (layer.foilMaterial ? {
       [layer.foilMaterial]: {
@@ -90,7 +94,7 @@ export function normalizeCardVisualRecipe(card, { frameId, visualRevision }) {
       ...(card.artFlipX ? { flipX: true } : {}),
     },
     focusPlaneId, planes, effects, emitters,
-    framePetals: settings.back?.framePetals ?? Boolean(card.sceneFrontPath && settings.front?.flair && settings.front.visible),
+    framePetals: settings.back?.framePetals ?? false,
     ...(frameId === 'arcanist.v1' && settings.back?.arcaneFlairSpeed > 0
       ? { arcaneFlair: { speed: settings.back.arcaneFlairSpeed / 100 } } : {}),
     posterAssetId, assets: [...sources.values()],

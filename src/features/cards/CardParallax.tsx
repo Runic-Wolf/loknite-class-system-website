@@ -208,7 +208,7 @@ export function CardParallax({ planes, settings, selectedLayer, tier = 'C1', mot
             })}
           </div>
         </div>}
-        {layer.particles && !layer.breakout && !(id === 'front' && layer.flair) && <CardParticleField layer={id}
+        {layer.particles && !layer.breakout && <CardParticleField layer={id}
           texture={layer.particleTexture ?? defaultCardParticleTexture}
           color={layer.particleColor ?? defaultCardParticleColor}
           layerSettings={layer} focusDepth={focusDepth} exploded={fanLayers}

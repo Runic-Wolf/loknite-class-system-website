@@ -8,7 +8,7 @@ import styles from './cards.module.css';
 import { MediaUploadField } from '../../ui/MediaUploadField';
 import { TagPickerField } from '../tags/TagPickerField';
 import { CardFace } from './CardFace';
-import { defaultSceneLayer, hasLayeredScene, hasSceneSources, isCustomSceneLayer, maxScenePlanes, sceneLayerBounds } from '../../../shared/card-scene.js';
+import { defaultSceneLayer, hasLayeredScene, hasSceneSources, isCustomSceneLayer, maxScenePlanes, normalizeLegacySceneFlair, sceneLayerBounds } from '../../../shared/card-scene.js';
 import { cardMasks } from '../../../shared/card-masks.js';
 import { cardFrameEffect, cardMotionEffect } from '../../../shared/card-effects.js';
 import { foilOptions, isolateSceneFinish, layerFoilPasses, sceneLayerId, sceneLayers, sceneLayersFor, sceneMediaUrl, scenePlanLayerIds, uploadScenePoster, type SceneFoil, type SceneFoilPass, type SceneLayer, type SceneLayerDescriptor, type SceneLayerSettings, type SceneSettings } from './card-scene';
@@ -174,6 +174,10 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
   const steps = visualOnly ? editorSteps.filter(step => step.id === 'artwork' || step.id === 'finish') : editorSteps;
   const [activeStep, setActiveStep] = useState<EditorStep>(visualOnly ? 'artwork' : 'brief');
   const stepIndex = steps.findIndex(step => step.id === activeStep);
+  const originalSceneSettings = normalizeLegacySceneFlair(item?.sceneSettings ?? {}, {
+    hasFrontSource: Boolean(item?.sceneFrontPath?.trim()),
+    bushiFrame: item?.category === 'class' && item.slot === 10,
+  });
   const defaultPlaneCount = item?.artPath && !hasSceneSources(item) ? 1 : sceneLayersFor(item?.sceneSettings ?? {}).length;
   const [artBrief, setArtBrief] = useState<typeof emptyArtBrief>(() => item?.artBrief ?? emptyArtBrief);
   const [plannedPlaneCount, setPlannedPlaneCount] = useState(() => item?.artBrief?.planeCount ?? defaultPlaneCount);
@@ -191,7 +195,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
   const [isolateFinish, setIsolateFinish] = useState(false);
   const [finishUndo, setFinishUndo] = useState<{ before: SceneSettings; after: SceneSettings } | null>(null);
   const [planeSelection, setSelectedLayer] = useState<SceneLayer | null>(item ? null : 'mid');
-  const [sceneSettings, setSceneSettings] = useState<SceneSettings>(item?.sceneSettings ?? {});
+  const [sceneSettings, setSceneSettings] = useState<SceneSettings>(() => originalSceneSettings);
   const [demoSceneSettings, setDemoSceneSettings] = useState<SceneSettings>(veyrLivingFullArt.settings as SceneSettings);
   const [finishScope, setFinishScope] = useState<'art' | 'frame' | 'flairs'>('art');
   const [finishTrial, setFinishTrial] = useState<SceneSettings | null>(null);
@@ -200,16 +204,16 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
   const [rebuildPoster, setRebuildPoster] = useState(false);
   const [posterError, setPosterError] = useState('');
   const saving = savingRecord || bakingPoster;
-  const sceneSettingsChanged = JSON.stringify(sceneSettings) !== JSON.stringify(item?.sceneSettings ?? {})
+  const sceneSettingsChanged = JSON.stringify(sceneSettings) !== JSON.stringify(originalSceneSettings)
     || (!item && JSON.stringify(demoSceneSettings) !== JSON.stringify(veyrLivingFullArt.settings));
   const briefChanged = plannedPlaneCount !== (item?.artBrief?.planeCount ?? defaultPlaneCount)
     || (Object.keys(emptyArtBrief) as (keyof typeof emptyArtBrief)[]).some(field => artBrief[field] !== (item?.artBrief?.[field] ?? ''));
   const posterFingerprint = (settings: SceneSettings) => JSON.stringify(sceneLayersFor(settings).map(({ id }) => {
     const layer = { ...defaultSceneLayer(id), ...settings[id] };
     return [id, layer.sourcePath ?? null, layer.x, layer.y, layer.zoom, layer.opacity, layer.depth, layer.visible,
-      layer.breakout ?? (id === 'front' && layer.flair), layer.followFocusPlane, layer.focusLayer];
+      layer.breakout ?? false, layer.followFocusPlane, layer.focusLayer];
   }));
-  const posterSettingsChanged = posterFingerprint(sceneSettings) !== posterFingerprint(item?.sceneSettings ?? {});
+  const posterSettingsChanged = posterFingerprint(sceneSettings) !== posterFingerprint(originalSceneSettings);
   function changeLayer(layer: SceneLayer, patch: Partial<SceneLayerSettings>) {
     updateActiveSceneSettings(current => ({ ...current, [layer]: { ...defaultSettingsFor(layer, current[layer]), ...patch } }));
     setPosterError('');
@@ -775,7 +779,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
             {activeStep === 'finish' && finishScope === 'frame' && (previewRow.ownerSlot
               ? /^C1_10(?:\/|$)/.test(previewRow.ownerSlot) : previewRow.category === 'class' && previewRow.slot === 10) &&
               <label className={styles.flairOption}>
-                <input type="checkbox" checked={activeSceneSettings.back?.framePetals ?? activeSceneSettings.front?.flair ?? false}
+                <input type="checkbox" checked={activeSceneSettings.back?.framePetals ?? false}
                   onChange={event => changeLayer('back', { framePetals: event.currentTarget.checked })} />
                 <span className={styles.flairGlyph} aria-hidden="true">✿</span>
                 <span><strong>Animate Bushi ornaments</strong><small>Moves the petals drawn on this frame.</small>
@@ -896,11 +900,11 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
                   </button>
                 </div>
                 {(selectedLayer === 'front' || isCustomSceneLayer(selectedLayer)) && <label className={styles.flairOption}>
-                  <input type="checkbox" checked={selectedSettings.breakout ?? (selectedLayer === 'front' ? selectedSettings.flair : false) ?? false} onChange={event => changeLayer(selectedLayer, { breakout: event.currentTarget.checked, ...(event.currentTarget.checked ? { followFocusPlane: selectedSettings.followFocusPlane ?? true } : {}) })} />
+                  <input type="checkbox" checked={selectedSettings.breakout ?? false} onChange={event => changeLayer(selectedLayer, { breakout: event.currentTarget.checked, ...(event.currentTarget.checked ? { followFocusPlane: selectedSettings.followFocusPlane ?? true } : {}) })} />
                   <span className={styles.flairGlyph} aria-hidden="true">↗</span><span><strong>Cross the card frame</strong><small>This cutout stays anchored; particles can move around it.</small></span>
                 </label>}
                 {(selectedLayer === 'front' || isCustomSceneLayer(selectedLayer))
-                  && (selectedSettings.breakout ?? (selectedLayer === 'front' ? selectedSettings.flair : false) ?? false)
+                  && (selectedSettings.breakout ?? false)
                   && <label className={styles.flairOption}>
                     <input type="checkbox" checked={selectedSettings.followFocusPlane ?? true}
                       onChange={event => changeLayer(selectedLayer, { followFocusPlane: event.currentTarget.checked })} />
@@ -908,7 +912,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
                     <span><strong>Anchor to focus plane</strong><small>Follow its position and zoom. This cutout’s controls become fine offsets, so it stays attached as the composition changes.</small></span>
                   </label>}
                 {(selectedLayer === 'front' || isCustomSceneLayer(selectedLayer))
-                  && (selectedSettings.breakout ?? (selectedLayer === 'front' && selectedSettings.flair))
+                  && (selectedSettings.breakout ?? false)
                   && <label className={styles.flairOption}>
                     <input type="checkbox" checked={selectedSettings.breakoutOverRules ?? false}
                       onChange={event => changeLayer(selectedLayer, { breakoutOverRules: event.currentTarget.checked })} />
@@ -981,7 +985,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
                     layerFoilPasses(selectedSettings)[material]?.intensity ?? 50, { phasePath: path.trim() || null })}
                   onUploadingChange={(material, active) => markUpload(selectedLayer + '-' + material, active)}
                 />}
-                {finishScope === 'art' && (selectedSettings.breakout ?? (selectedLayer === 'front' && selectedSettings.flair)) &&
+                {finishScope === 'art' && (selectedSettings.breakout ?? false) &&
                   selectedLayer !== focusLayerId && <label className={styles.flairOption}>
                     <input type="checkbox" checked={selectedSettings.inheritFocusAura ?? false}
                       onChange={event => changeLayer(selectedLayer, { inheritFocusAura: event.currentTarget.checked })} />

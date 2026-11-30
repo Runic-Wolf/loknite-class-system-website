@@ -61,7 +61,7 @@ export const veyrLivingFullArt = {
     },
     front: {
       x: 0, y: 0, zoom: 100, opacity: 100, depth: 430, visible: true,
-      breakout: true, flair: true, followFocusPlane: true,
+      breakout: true, followFocusPlane: true,
       particles: true, particleTexture: 'crystals', particleColor: '#f2d78b',
       foilPasses: {},
     },
