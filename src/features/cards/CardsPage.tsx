@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { hrefWithParams, withoutRecordParams } from '../../app/urls';
+import { ApiError } from '../../app/api';
 import { apiErrorMessage } from '../../ui/feedback';
 import { getClassLineage, getClassOptions, getOverview } from '../classes/api';
 import { buildClassProgression } from '../classes/progression';
@@ -105,6 +106,12 @@ export function CardsPage() {
     ...progression.branches.flatMap(branch => [branch.item, ...branch.classes.flatMap(path => [path.item, ...path.specializations])]),
   ] : [];
   const lineages = overview.data?.lineages ?? [];
+  const vaultNotImported = overview.error instanceof ApiError
+    && overview.error.status === 409
+    && overview.error.message === 'Importe o Vault para começar.';
+  const classCatalogState = overview.isPending || (overview.isFetching && overview.isError) ? 'loading'
+    : vaultNotImported || (!overview.isError && lineages.length === 0) ? 'empty'
+      : overview.isError ? 'error' : 'ready';
   const activeRoot = lineages.find(item => item.slot === familySlot);
   const initialOwnerId = comparisonIds.length ? null : exactClassId ?? (activeRoot && params.get('classId') === null && params.has('family') ? activeRoot.id : null);
 
@@ -260,6 +267,8 @@ export function CardsPage() {
       error={detail.isError ? apiErrorMessage(detail.error) : undefined}
       onRetry={() => void detail.refetch()}
       lineages={lineages}
+      classCatalogState={classCatalogState}
+      onRetryClassCatalog={() => void overview.refetch()}
       initialCategory={appliedCategory}
       initialOwnerId={initialOwnerId}
       initialSlot={groupCategory && groupSlot !== null && /^\d{1,2}$/.test(groupSlot) ? Number(groupSlot) : undefined}
@@ -374,7 +383,7 @@ export function CardsPage() {
   </section>;
 }
 
-function CardDetail({ id, creating, record, pending, error, onRetry, lineages, classOptions, initialCategory, initialOwnerId, initialSlot, onSave, onMove, onCancel, onRefresh }: {
+function CardDetail({ id, creating, record, pending, error, onRetry, lineages, classOptions, classCatalogState, onRetryClassCatalog, initialCategory, initialOwnerId, initialSlot, onSave, onMove, onCancel, onRefresh }: {
   id: string | null;
   creating: boolean;
   record?: CardRecord | undefined;
@@ -383,6 +392,8 @@ function CardDetail({ id, creating, record, pending, error, onRetry, lineages, c
   onRetry: () => void;
   lineages: ClassLineageRoot[];
   classOptions: ClassRow[];
+  classCatalogState: 'loading' | 'error' | 'empty' | 'ready';
+  onRetryClassCatalog: () => void;
   initialCategory: CardFilters['category'];
   initialOwnerId: string | null;
   initialSlot: number | undefined;
@@ -465,7 +476,7 @@ function CardDetail({ id, creating, record, pending, error, onRetry, lineages, c
       {creating && saved && <p className={styles.successNotice} role="status">Draft created. Your category and collection slot are ready for the next card.</p>}
       {editing && (visualEditing ? !canEditVisual : !editable) ? <div className={styles.collectionError} role="alert"><p>{visualEditing ? 'Visual editing requires a confirmed Full Art card.' : 'Reopen this confirmed card before editing gameplay fields.'}</p><button className="button button-quiet" type="button" onClick={() => setParams(current => { const next = new URLSearchParams(current); next.delete('edit'); return next; })}>Return to card details</button></div>
         : <CardEditor key={`${item?.id ?? 'new'}:${visualEditing ? 'visual' : 'card'}`} visualOnly={visualEditing} recordVersion={record?.version}
-          item={editing ? item : undefined} lineages={lineages} classOptions={classOptions} initialCategory={initialCategory || 'class'} initialOwnerId={initialOwnerId}
+          item={editing ? item : undefined} lineages={lineages} classOptions={classOptions} classCatalogState={classCatalogState} onRetryClassCatalog={onRetryClassCatalog} initialCategory={initialCategory || 'class'} initialOwnerId={initialOwnerId}
           initialSlot={initialSlot} saving={saving} onSave={(input, next, version) => save(input, next === 'another', version)}
           onCancel={() => { if (creating) createAttempt.clear(); onCancel(); }} />}
     </> : item && record ? <>

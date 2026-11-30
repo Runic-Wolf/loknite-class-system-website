@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { Link } from 'react-router';
 import type { ClassLineageRoot, ClassRow } from '../classes/types';
 import type { CardItem, CardRow, CardWrite } from './types';
 import styles from './cards.module.css';
@@ -160,6 +161,8 @@ type Props = {
   item?: CardItem | undefined;
   lineages: ClassLineageRoot[];
   classOptions?: ClassRow[] | undefined;
+  classCatalogState?: 'loading' | 'error' | 'empty' | 'ready';
+  onRetryClassCatalog?: (() => void) | undefined;
   initialCategory?: CardItem['category'] | undefined;
   initialOwnerId?: string | null | undefined;
   initialSlot?: number | undefined;
@@ -170,7 +173,7 @@ type Props = {
   onCancel: () => void;
 };
 
-export function CardEditor({ item, lineages, classOptions = [], initialCategory, initialOwnerId, initialSlot, visualOnly = false, recordVersion, saving: savingRecord, onSave, onCancel }: Props) {
+export function CardEditor({ item, lineages, classOptions = [], classCatalogState = 'ready', onRetryClassCatalog, initialCategory, initialOwnerId, initialSlot, visualOnly = false, recordVersion, saving: savingRecord, onSave, onCancel }: Props) {
   const originalVersion = useRef(recordVersion);
   const steps = visualOnly ? editorSteps.filter(step => step.id === 'artwork' || step.id === 'finish') : editorSteps;
   const [activeStep, setActiveStep] = useState<EditorStep>(visualOnly ? 'artwork' : 'brief');
@@ -688,7 +691,21 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
     <div className={styles.formGrid}>
       {activeStep === 'card' && <>
       {!item && <Field label="Category" error={form.formState.errors.category?.message}><select {...form.register('category')}>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>}
-      {!item && <Field label="Class lineage" hint="Optional. Links this card to a class slot." error={form.formState.errors.ownerId?.message}><select {...form.register('ownerId')}><option value="">Independent card</option>{ownerOptions.map(owner => <option value={owner.id} key={owner.id}>{owner.tier} · {owner.name || '?'} · {owner.slot}</option>)}</select></Field>}
+      {!item && <div className={styles.field}>
+        <label htmlFor="card-owner-id">Class lineage</label>
+        <select id="card-owner-id" {...form.register('ownerId')} aria-invalid={Boolean(form.formState.errors.ownerId)}
+          aria-describedby={`card-owner-hint${form.formState.errors.ownerId ? ' card-owner-error' : ''}`}>
+          <option value="">Independent card</option>
+          {ownerOptions.map(owner => <option value={owner.id} key={owner.id}>{owner.tier} · {owner.name || '?'} · {owner.slot}</option>)}
+        </select>
+        <small id="card-owner-hint">
+          {classCatalogState === 'empty' ? <>No class slots are in this Vault yet. Create an independent card, or import the Vault in <Link to="/?view=settings">Data &amp; backups</Link> to link a class.</>
+            : classCatalogState === 'loading' ? <span role="status">Loading class slots…</span>
+              : classCatalogState === 'error' ? <span className={styles.catalogLoadError}><span role="alert">Class slots could not be loaded.</span><button className="button button-quiet" type="button" onClick={onRetryClassCatalog}>Retry</button></span>
+                : 'Optional. Links this card to a class slot.'}
+        </small>
+        {form.formState.errors.ownerId?.message && <small id="card-owner-error" className={styles.fieldError} role="alert">{form.formState.errors.ownerId.message}</small>}
+      </div>}
       <Field label="Name" error={form.formState.errors.name?.message}><input {...nameRegistration} ref={node => { nameRegistration.ref(node); nameInput.current = node; }} autoComplete="off" maxLength={160} autoFocus={!item} /></Field>
       <Field label="Type" error={form.formState.errors.type?.message}><select {...form.register('type')} disabled={item?.type === 'Class Mechanic'}><option value="">Unassigned type</option>{cardTypes.map(value => <option key={value} value={value}>{value}</option>)}</select></Field>
       <Field label="Element" error={form.formState.errors.element?.message}><select {...form.register('element')}><option value="">Unassigned element</option>{cardElements.map(value => <option key={value} value={value}>{value}</option>)}</select></Field>

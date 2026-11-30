@@ -195,6 +195,8 @@
 .stepActions > span { flex: 1; color: var(--muted); font: 9px var(--mono); }
 .stepActions .button { min-height: 40px; }
 .inlineHint { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.catalogLoadError { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--red); }
+.catalogLoadError .button { min-height: 30px; padding: 5px 9px; font-size: 10px; }
 .creationBrief > summary,
 .foilPasses summary { cursor: pointer; padding: .7rem .85rem; }
 .creationBrief > summary small,
