@@ -1,4 +1,6 @@
 export type ArtworkFileRole = 'background' | 'cutout' | 'mask';
+export type ArtworkIssueCode = 'ratio' | 'unreadable' | 'empty' | 'background-alpha' | 'cutout-alpha' | 'mask-opacity' | 'opaque-grayscale-mask';
+export type ArtworkIssue = { code: ArtworkIssueCode; message: string; canConvert?: boolean };
 
 export function inspectArtwork(image: HTMLImageElement) {
   const { naturalWidth: width, naturalHeight: height } = image;
@@ -30,18 +32,19 @@ export function inspectArtwork(image: HTMLImageElement) {
   }
 }
 
-export function checkArtwork(image: HTMLImageElement, role: ArtworkFileRole) {
+export function checkArtwork(image: HTMLImageElement, role: ArtworkFileRole): ArtworkIssue | null {
   const { width, height, pixels } = inspectArtwork(image);
   if (width * 7 !== height * 5) return {
+    code: 'ratio',
     message: `This file is ${width} × ${height}. Export it on a 5:7 canvas, such as 1000 × 1400, to keep the planes aligned.`,
   };
-  if (!pixels) return { message: 'The browser could not check transparency. Re-export as PNG and try again.' };
-  if (pixels.empty) return { message: 'The file is entirely transparent. Export the visible shape and try again.' };
-  if (role === 'background' && pixels.alpha) return { message: 'Fill the transparent areas of the background so it covers the full scene.' };
-  if (role === 'cutout' && !pixels.alpha) return { message: 'Remove the background and export the cutout with transparency, so the planes behind it stay visible.' };
+  if (!pixels) return { code: 'unreadable', message: 'The browser could not check transparency. Re-export as PNG and try again.' };
+  if (pixels.empty) return { code: 'empty', message: 'The file is entirely transparent. Export the visible shape and try again.' };
+  if (role === 'background' && pixels.alpha) return { code: 'background-alpha', message: 'Fill the transparent areas of the background so it covers the full scene.' };
+  if (role === 'cutout' && !pixels.alpha) return { code: 'cutout-alpha', message: 'Remove the background and export the cutout with transparency, so the planes behind it stay visible.' };
   if (role === 'mask' && !pixels.alpha) return pixels.grayscaleWithContrast
-    ? { message: 'This is an opaque grayscale image. Convert its brightness to transparency first. White reveals the effect and black hides it.', canConvert: true }
-    : { message: 'This mask is opaque. Export white over the target and transparent pixels everywhere else.' };
+    ? { code: 'opaque-grayscale-mask', message: 'This is an opaque grayscale image. Convert its brightness to transparency first. White reveals the effect and black hides it.', canConvert: true }
+    : { code: 'mask-opacity', message: 'This mask is opaque. Export white over the target and transparent pixels everywhere else.' };
   return null;
 }
 

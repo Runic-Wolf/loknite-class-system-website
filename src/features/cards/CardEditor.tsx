@@ -7,6 +7,7 @@ import type { ClassLineageRoot, ClassRow } from '../classes/types';
 import type { CardItem, CardRow, CardWrite } from './types';
 import styles from './cards.module.css';
 import { MediaUploadField } from '../../ui/MediaUploadField';
+import { checkArtwork } from '../../ui/artwork-files';
 import { TagPickerField } from '../tags/TagPickerField';
 import { CardFace } from './CardFace';
 import { defaultSceneLayer, hasLayeredScene, hasSceneSources, isCustomSceneLayer, maxScenePlanes, normalizeLegacySceneFlair, sceneLayerBounds } from '../../../shared/card-scene.js';
@@ -207,7 +208,9 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   const [plannedPlaneCount, setPlannedPlaneCount] = useState(() => item?.artBrief?.planeCount ?? defaultPlaneCount);
   const [discardPrompt, setDiscardPrompt] = useState(false);
   const [uploadStates, setUploadStates] = useState<Record<string, boolean>>({});
-  const [planeImageChecks, setPlaneImageChecks] = useState<Record<string, { path: string; available: boolean }>>({});
+  const [planeImageChecks, setPlaneImageChecks] = useState<Record<string, {
+    path: string; available: boolean; issue: ReturnType<typeof checkArtwork>;
+  }>>({});
   const uploading = Object.values(uploadStates).some(Boolean);
   function markUpload(field: string, active: boolean) {
     setUploadStates(current => ({ ...current, [field]: active }));
@@ -869,23 +872,40 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                 {(activeStep === 'artwork' ? editableSceneLayers : finishPlanes).map(({ id, label }, index) => {
                   const source = planePath(id, activeStep !== 'artwork');
                   const required = plannedLayerIds.includes(id);
+                  const imageCheck = planeImageChecks[id]?.path === source ? planeImageChecks[id] : undefined;
+                  const imageIssue = imageCheck?.issue;
                   const sourceStatus = source
-                    ? planeImageChecks[id]?.path === source
-                      ? planeImageChecks[id].available ? demoPreview && !isCustomSceneLayer(id) ? 'Veyr demo image ready' : 'Image ready' : 'Image unavailable · replace path'
+                    ? imageCheck
+                      ? !imageCheck.available ? 'Image unavailable · replace path'
+                        : imageIssue?.code === 'ratio' ? 'Canvas ratio · open file check'
+                          : imageIssue?.code === 'empty' ? 'Empty image · replace'
+                            : imageIssue?.code === 'background-alpha' ? 'Fill background gaps'
+                              : imageIssue?.code === 'cutout-alpha' ? 'Transparency needed'
+                                : imageIssue ? 'File check needed'
+                                  : demoPreview && !isCustomSceneLayer(id) ? 'Veyr demo image ready' : 'Image ready'
                       : 'Checking image…'
                     : required ? 'Image missing · required' : 'Optional · no image';
                   return <button key={id} type="button" className={styles.layerTile}
                     data-selected={selectedLayer === id} data-planned={required} data-linked={Boolean(source)}
-                    data-unavailable={Boolean(source && planeImageChecks[id]?.path === source && !planeImageChecks[id].available) || undefined}
+                    data-unavailable={Boolean(imageCheck && !imageCheck.available) || undefined}
+                    data-invalid={Boolean(imageIssue) || undefined}
                     data-missing={required && !source || undefined} aria-pressed={selectedLayer === id}
+                    aria-label={`${label}${id === focusLayerId ? ', focus anchor' : ''}: ${sourceStatus}${imageIssue ? `. ${imageIssue.message}` : ''}`}
                     onClick={() => {
                       setSelectedLayer(activeStep === 'finish' ? id : selectedLayer === id ? null : id);
                       setShowScene(true);
                       if (!demoPreview) setShowSceneMotion(false);
                     }}>
                     <span className={styles.layerTileIndex}>{source ? <img src={sceneMediaUrl(source) ?? undefined} alt=""
-                      onLoad={() => setPlaneImageChecks(current => current[id]?.path === source && current[id]?.available ? current : { ...current, [id]: { path: source, available: true } })}
-                      onError={() => setPlaneImageChecks(current => current[id]?.path === source && current[id]?.available === false ? current : { ...current, [id]: { path: source, available: false } })} /> : String(index + 1).padStart(2, '0')}</span>
+                      onLoad={event => {
+                        const issue = checkArtwork(event.currentTarget, id === 'back' ? 'background' : 'cutout');
+                        setPlaneImageChecks(current => {
+                          if (current[id]?.path === source && current[id]?.available) return current;
+                          return { ...current, [id]: { path: source, available: true, issue } };
+                        });
+                      }}
+                      onError={() => setPlaneImageChecks(current => current[id]?.path === source && !current[id]?.available
+                        ? current : { ...current, [id]: { path: source, available: false, issue: null } })} /> : String(index + 1).padStart(2, '0')}</span>
                     <span><strong>{label}</strong><small>{id === focusLayerId ? 'Focus anchor · ' : ''}{sourceStatus}</small></span>
                     <span className={styles.layerTileMark} aria-hidden="true">{source ? '●' : '＋'}</span>
                   </button>;

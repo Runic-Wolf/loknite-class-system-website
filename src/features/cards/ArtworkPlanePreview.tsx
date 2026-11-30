@@ -1,9 +1,9 @@
 import { useState, type SyntheticEvent } from 'react';
-import { inspectArtwork } from '../../ui/artwork-files';
+import { checkArtwork, inspectArtwork } from '../../ui/artwork-files';
 import { sceneMediaUrl } from './card-scene';
 import styles from './cards.module.css';
 
-type Inspection = { width: number; height: number; alpha: boolean | null; empty: boolean | null };
+type Inspection = { width: number; height: number; alpha: boolean | null; empty: boolean | null; issue: string | null };
 
 export function ArtworkPlanePreview({ path, cutout, label, mask = false }: {
   path: string | undefined;
@@ -18,8 +18,11 @@ export function ArtworkPlanePreview({ path, cutout, label, mask = false }: {
   if (!source) return <p className={styles.inlineHint}>Add an image to check its size and transparency.</p>;
 
   function inspect(event: SyntheticEvent<HTMLImageElement>) {
-    const { width, height, pixels } = inspectArtwork(event.currentTarget);
-    setInspection({ width, height, alpha: pixels?.alpha ?? null, empty: pixels?.empty ?? null });
+    const image = event.currentTarget;
+    const { width, height, pixels } = inspectArtwork(image);
+    const role = mask ? 'mask' : cutout ? 'cutout' : 'background';
+    const issue = checkArtwork(image, role)?.message ?? null;
+    setInspection({ width, height, alpha: pixels?.alpha ?? null, empty: pixels?.empty ?? null, issue });
     setFailed(false);
   }
 
@@ -40,14 +43,9 @@ export function ArtworkPlanePreview({ path, cutout, label, mask = false }: {
         {failed ? <p className={styles.formError}>This image could not be opened. Check its path or replace it.</p>
           : inspection ? <>
             <p>{inspection.width} × {inspection.height} · {inspection.alpha === null ? 'Transparency unavailable' : inspection.alpha ? 'Transparency detected' : 'Opaque image'}</p>
-            {inspection.width * 7 !== inspection.height * 5 && <p>Expected 5:7. The preview crops the edges. Export every plane on the same 1000 × 1400 canvas to keep them aligned.</p>}
-            {inspection.width * 7 === inspection.height * 5 && (inspection.width !== 1000 || inspection.height !== 1400) &&
-              <p>The aspect ratio matches. The authoring canvas is 1000 × 1400. Use the same dimensions and crop for the artwork and its masks.</p>}
-            {inspection.empty && <p>The image is entirely transparent. Export the visible shape and try again.</p>}
-            {cutout && inspection.alpha === false && <p>{mask
-              ? 'This mask is opaque and applies the effect everywhere. Export white over the target with genuine transparency elsewhere.'
-              : 'This file covers the planes behind it. Remove its background and export with real transparency.'}</p>}
-            {!cutout && inspection.alpha === true && <p>The background has transparent areas. Fill them so the composition stays solid when it moves.</p>}
+            {inspection.issue && <p>{inspection.issue}</p>}
+            {!inspection.issue && inspection.width * 7 === inspection.height * 5 && (inspection.width !== 1000 || inspection.height !== 1400) &&
+              <p>Valid 5:7 canvas. Keep this exact canvas and registration for its matching artwork planes and masks.</p>}
           </> : <p>Reading image…</p>}
       </div>
     </div>

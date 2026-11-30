@@ -889,6 +889,7 @@
 .layerTile strong { min-width: 0; color: var(--ink); font-size: .75rem; line-height: 1.25; }
 .layerTile small { color: var(--muted); font-size: .6875rem; line-height: 1.4; overflow-wrap: anywhere; }
 .layerTile[data-missing='true'] small, .layerTile[data-missing='true'] .layerTileMark { color: var(--gold-bright); }
+.layerTile[data-invalid='true'] small, .layerTile[data-invalid='true'] .layerTileMark { color: var(--gold-bright); }
 .layerTile[data-unavailable='true'] small, .layerTile[data-unavailable='true'] .layerTileMark { color: var(--danger-bright, #f08d7e); }
 .layerTile[data-linked='true'] .layerTileMark { color: var(--accent-bright); }
 .layerTileMark { color: var(--subtle); font-size: 10px; text-align: center; }
