@@ -702,10 +702,17 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
       </Field>}
       </>}
       {activeStep === 'artwork' && <>
-      {visualOnly ? <p className={styles.inlineHint}>The confirmed artwork source is locked. You can adjust framing and upload scene planes.</p> : <MediaUploadField
+      {visualOnly ? <p className={styles.inlineHint}>The confirmed artwork source is locked. You can adjust framing and upload scene planes.</p>
+        : values.visualProfile === 'full-art-v1' && plannedPlaneCount > 1 && !values.artPath?.trim()
+          ? <p className={styles.studioRule}><strong>Layered scene selected.</strong> Upload each aligned piece in Full art studio below; this scene does not need a single-image artwork file.</p>
+          : <MediaUploadField
         id="card-artwork"
-        label="Artwork path"
-        hint="Paste an existing media vault path or upload a new piece of art."
+        label={values.visualProfile === 'full-art-v1' && plannedPlaneCount === 1 ? 'Full illustration' : values.visualProfile === 'full-art-v1' && plannedPlaneCount > 1 ? 'Fallback artwork (optional)' : 'Artwork path'}
+        hint={values.visualProfile === 'full-art-v1' && plannedPlaneCount === 1
+          ? 'One finished 1000 × 1400 illustration. Choose 2+ planes here or add aligned planes below for parallax.'
+          : values.visualProfile === 'full-art-v1' && plannedPlaneCount > 1
+            ? 'Optional still image used only as a fallback while the layered scene is incomplete.'
+            : 'Paste an existing media vault path or upload a new piece of art.'}
         value={form.watch('artPath')}
         error={form.formState.errors.artPath?.message}
         disabled={saving || Boolean(uploadStates.goldMaskPath || uploadStates.prismMaskPath)}
