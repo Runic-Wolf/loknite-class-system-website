@@ -3,24 +3,19 @@ import type { CardRow } from './types';
 import styles from './cards.module.css';
 import { ManaSlot } from './ManaSlot';
 import { FullArtFrame } from './FullArtFrame';
-import { FighterRulesPanel } from './FighterRulesPanel';
+import { CardRarityCrystal, FullArtPlate } from './FullArtPlate';
 import { BushiFrame } from './BushiFrame';
-import { ArcaneArtOrbit, ArcanistFrame, ArcanistGrimoire, arcanistBookClass } from './ArcanistFrame';
+import { ArcaneArtOrbit, ArcanistFrame } from './ArcanistFrame';
 import { ArtworkMaterials } from './ArtworkMaterials';
 import { defaultSceneLayer } from '../../../shared/card-scene.js';
 import { layerFoilPasses, sceneLayers, scenePlanesFor, type SceneLayer, type SceneLayerSettings, type ScenePlaneSource } from './card-scene';
 import { CardBreakoutPlane, CardParallax } from './CardParallax';
 import { CardParticleField } from './CardParticleField';
 import { useCardMotion } from './useCardMotion';
-import bronzeCrystal from './rarity-bronze.svg';
-import silverCrystal from './rarity-silver.svg';
-import goldCrystal from './rarity-gold.svg';
 import { defaultCardParticleColor, defaultCardParticleTexture } from '../../../shared/card-particles.js';
 
 const classNames = ['FIGHTER', 'BARBARIAN', 'NATURALIST', 'ROGUE', 'ARCANIST', 'CLERIC', 'INNOVATOR', 'SORCERER', 'ACOLYTE', 'DISCIPLE', 'BUSHI', 'SPIRITUALIST', 'ARTIST', 'OUTLAW', 'SWORDSMAN'];
 const tierFolders: Record<string, string> = { C1: '01_C1_BRONZE', C2: '02_C2_PRATA', C3: '03_C3_OURO' };
-const tierMetals = { C1: 'Bronze', C2: 'Silver', C3: 'Gold' } as const;
-const tierCrystals = { Bronze: bronzeCrystal, Silver: silverCrystal, Gold: goldCrystal };
 
 function mediaUrl(path: string | null | undefined): string | null {
   return path ? '/media/' + path.split('/').map(encodeURIComponent).join('/') : null;
@@ -69,7 +64,6 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
   const arcanist = row.ownerSlot ? row.ownerSlot.split('/')[0] === 'C1_4' : row.category === 'class' && row.slot === 4;
   const fullArtFrame = arcanist ? 'arcanist' : bushi ? 'bushi' : fighter ? 'fighter' : undefined;
   const tier = row.ownerTier ?? (row.category === 'class' ? 'C1' : null);
-  const tierMetal = tier && tier !== 'SPEC' ? tierMetals[tier] : null;
   const faceRef = useRef<HTMLDivElement>(null);
   const motionActive = useCardMotion(faceRef, !freezeMotion && (animatedMana || previewSceneMotion));
   const artDragRef = useRef<{ pointerId: number; startX: number; startY: number; startOffsetX: number; startOffsetY: number; offsetX: number; offsetY: number; moved: boolean; layer: SceneLayer | null; root: HTMLElement } | null>(null);
@@ -119,7 +113,7 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
     if (!overflowActive) return;
     const face = faceRef.current;
     const stack = face?.parentElement;
-    const panel = face?.querySelector<HTMLElement>('.' + styles.fullArtCopy);
+    const panel = face?.querySelector<HTMLElement>('[data-full-art-plate]');
     if (!face || !stack || !panel) return;
     const syncSafeArea = () => {
       if (!face.clientHeight) return;
@@ -272,21 +266,8 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
 
   const rules = fullRule ?? row.ruleTextPreview;
   const flavour = fullFlavour ?? row.flavourTextPreview;
-  const tierCrystal = fullArt && tierMetal && <img className={styles.fullArtTierCrystal} data-tier={tier}
-    src={tierCrystals[tierMetal]} alt={`${tier} ${tierMetal}`} width="72" height="48" draggable={false} />;
-
   const compactRules = Boolean(rules && rules.length <= 100 && !rules.includes('\n'));
-  const copyContent = fullArt && <>
-    <div className={styles.fullArtMeta}>
-      {text('type', 'printType', row.type || 'Other', row.typeFontSize ?? 6)}
-      {text('element', 'printElement', row.element || 'Neutral', row.elementFontSize ?? 6)}
-    </div>
-    {(rules || editable) && text('ruleText', 'printRules', rules || 'Write the card rules…', row.ruleFontSize ?? 10)}
-    {flavour && text('flavourText', 'printFlavour', flavour, row.flavourFontSize ?? 7)}
-    {(tierCrystal || row.ownerIcon) && <div className={styles.fullArtFooter}>
-      {row.ownerIcon && <img className={styles.fullArtEmblem} src={row.ownerIcon} alt="" loading="lazy" decoding="async" />}
-    </div>}
-  </>;
+  const title = text('name', mechanic ? 'mechanicTitle' : 'printTitle', row.name || '?', row.nameFontSize ?? 17);
 
   return <div className={styles.cardStack} data-card-stack="true" style={framing} data-breakout={sceneBreakout || undefined}
     data-particle-breakout={hasParticleScene && particlePlanes.length ? 'true' : undefined}
@@ -318,19 +299,18 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
         : <FullArtFrame fighter={fighter} reactive={motionActive} bronze={tier === 'C1'} foilIntensity={frameFoilIntensity} />)}
       {frame && <img className={styles.cardFrame} src={frame} alt="" loading="lazy" decoding="async" />}
       {!mechanic && <ManaSlot cost={row.cost || '0'} animated={animatedMana && motionActive} editable={editable && Boolean(onSelectField)} frameSrc={frame} backgroundSrc={fullArt ? null : background} aboveArt={fullArt} onSelectCost={() => onSelectField?.('cost')} />}
-      {text('name', mechanic ? 'mechanicTitle' : 'printTitle', row.name || '?', row.nameFontSize ?? 17)}
-      {fullArt ? fighter ? <FighterRulesPanel compact={compactRules} ornament={tierCrystal}>
-        {copyContent}
-      </FighterRulesPanel> : <div className={arcanist ? `${styles.fullArtCopy} ${arcanistBookClass}` : styles.fullArtCopy} data-compact-rules={compactRules}>
-        {arcanist && <ArcanistGrimoire />}
-        {copyContent}
-        {tierCrystal}
-      </div> : <>
+      {fullArt ? <FullArtPlate frame={fullArtFrame} title={title} compact={compactRules}
+        metadata={<>{text('type', 'printType', row.type || 'Other', row.typeFontSize ?? 6)}{text('element', 'printElement', row.element || 'Neutral', row.elementFontSize ?? 6)}</>}
+        rules={(rules || editable) && text('ruleText', 'printRules', rules || 'Write the card rules…', row.ruleFontSize ?? 10)}
+        flavour={flavour && text('flavourText', 'printFlavour', flavour, row.flavourFontSize ?? 7)} /> : <>
+      {title}
       {!mechanic && text('type', 'printType', row.type || 'Other', row.typeFontSize ?? 6)}
       {text('ruleText', mechanic ? 'mechanicRules' : 'printRules', fullRule ?? (row.ruleTextPreview || 'Write the card rules…'), row.ruleFontSize ?? 10, { top: `calc(var(--rules-top, ${mechanic ? 72 : 64}%) + ${(row.ruleTextOffsetY ?? 0) / 14.84}%)` })}
       {!mechanic && (fullFlavour || (editable && fullFlavour !== undefined) || (!fullArt && fullFlavour !== undefined)) && text('flavourText', 'printFlavour', fullFlavour || 'Flavour text', row.flavourFontSize ?? 7, { top: `calc(var(--flavour-top, 85%) + ${(row.flavourTextOffsetY ?? 0) / 14.84}%)` })}
       {!mechanic && text('element', 'printElement', row.element || 'Neutral', row.elementFontSize ?? 6)}
       </>}
+      {fullArt && tier && tier !== 'SPEC' && <CardRarityCrystal tier={tier} />}
+      {fullArt && row.ownerIcon && <img className={styles.fullArtEmblem} src={row.ownerIcon} alt="" loading="lazy" decoding="async" />}
     </div>
     {overflowActive && <div className={styles.breakoutWindow}>
     {sceneBreakout && breakoutPlanes.map(({ id, source, settings }, index) => <CardBreakoutPlane key={id} layerId={id} source={source!} settings={settings}

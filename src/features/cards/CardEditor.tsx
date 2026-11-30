@@ -20,6 +20,14 @@ import { ParticleMaterialPicker } from './ParticleMaterialPicker';
 import { CardParticlePresetPicker } from './CardParticlePresetPicker';
 import { CardArtMapShelf } from './CardArtMapShelf';
 import { veyrLivingFullArt } from '../../../shared/card-demo.js';
+import { cardFrameId } from '../../../shared/card-frame-id.js';
+
+const livingPresets = [
+  { id: 'sakura-crosswind', title: 'Moonlit Sakura', note: 'Violet petals, animated ornaments and soft frame foil.', color: '#e6acd8', frame: 'bushi.v1', foil: 24, framePetals: true },
+  { id: 'ash-and-embers', title: 'Last Bastion', note: 'Drifting cinders, rising embers and aged metal.', color: '#efab76', frame: 'fighter.v1', foil: 32 },
+  { id: 'crystal-snowfall', title: 'Celestial Gate', note: 'Pale crystal, frame foil and orbiting arcane circles.', color: '#c7b4ff', frame: 'arcanist.v1', foil: 38, arcaneFlairSpeed: 38 },
+  { id: 'gilded-aura', title: 'Golden Hour', note: 'Gold motes on every art plane and a warm frame reflection.', color: '#eac76d', frame: null, foil: 44 },
+] as const;
 
 const cardTypes = ['Attack', 'Skill', 'Power', 'Other', 'Class Mechanic'] as const;
 const cardElements = ['Neutral', 'Fire', 'Earth', 'Water', 'Wind', 'Nature', 'Spiritual', 'Arcane', 'Profane', 'Holy'] as const;
@@ -210,21 +218,38 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
     if (enabled) setShowSceneMotion(true);
     setPosterError('');
   }
-  function applyParticlePreset(presetId: string) {
+  function applyParticlePreset(presetId: string, living?: typeof livingPresets[number]) {
     const preset = cardParticlePresets.find(option => option.id === presetId);
     if (!preset) return;
-    updateActiveSceneSettings(current => ({
-      ...current,
-      ...Object.fromEntries(finishPlanes.map(({ id }) => {
+    updateActiveSceneSettings(current => {
+      const next: SceneSettings = { ...current };
+      for (const { id } of finishPlanes) {
         const material = preset.layers[id as keyof typeof preset.layers] ?? preset.layers.front;
-        return [id, {
-          ...defaultSettingsFor(id, current[id]),
+        const layer = defaultSettingsFor(id, current[id]);
+        next[id] = {
+          ...layer,
           particles: true,
           particleTexture: material.texture,
           particleColor: material.color,
-        }];
-      })),
-    }));
+        };
+        if (living && id === 'mid') {
+          const passes = layerFoilPasses(layer);
+          next[id] = { ...next[id], foilMaterial: null, foilMaskPath: null, foilPasses: {
+            ...passes, shadow: passes.shadow ?? { intensity: 32, maskPath: null },
+          } };
+        }
+      }
+      if (living) next.back = {
+        ...defaultSettingsFor('back', next.back), frameFoil: living.foil,
+        ...('framePetals' in living ? { framePetals: living.framePetals } : {}),
+        ...('arcaneFlairSpeed' in living ? { arcaneFlairSpeed: living.arcaneFlairSpeed } : {}),
+      };
+      return next;
+    });
+    if (living) {
+      setIsolateFinish(false);
+      setShowScene(true);
+    }
     setShowSceneMotion(true);
     setPosterError('');
   }
@@ -415,6 +440,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
   };
   const mageFullArt = previewRow.visualProfile === 'full-art-v1' && (previewRow.ownerSlot
     ? /^C1_4(?:\/|$)/.test(previewRow.ownerSlot) : previewRow.category === 'class' && previewRow.slot === 4);
+  const previewFrameId = cardFrameId(previewRow.ownerSlot);
   const livePreviewRow: CardRow = demoPreview ? {
     ...previewRow,
     name: values.name || veyrLivingFullArt.title,
@@ -659,6 +685,16 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
                   <button className="button button-primary" type="button" disabled={uploading} onClick={() => closeFinishTrial(true)}>Apply to draft</button>
                 </>}
               </div>
+              {finishPlanes.length > 1 && previewRow.visualProfile === 'full-art-v1' && <div className={styles.livingPresetShelf}>
+                <div className={styles.layerLibraryHead}><strong>Living Full Art presets</strong><small>Preview coordinated flairs, frame foil and subject depth.</small></div>
+                <div className={styles.livingPresetGrid} role="group" aria-label="Living Full Art presets">
+                  {livingPresets.filter(preset => !preset.frame || preset.frame === previewFrameId).map(preset =>
+                    <button key={preset.id} type="button" onClick={() => applyParticlePreset(preset.id, preset)}>
+                      <i style={{ backgroundColor: preset.color }} aria-hidden="true">✦</i>
+                      <span><strong>{preset.title}</strong><small>{preset.note}</small></span>
+                    </button>)}
+                </div>
+              </div>}
               <div className={styles.finishTargets} role="group" aria-label="Finish target">
                 <button type="button" aria-pressed={finishScope === 'frame'} onClick={() => setFinishScope('frame')}>Frame</button>
                 {finishPlanes.map(({ id, label }) => <button key={id} type="button"

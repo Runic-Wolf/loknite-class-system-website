@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 61">
+  <defs>
+    <linearGradient id="roof" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#96748e"/><stop offset=".3" stop-color="#3d2c47"/><stop offset=".68" stop-color="#20192d"/><stop offset="1" stop-color="#100d19"/>
+    </linearGradient>
+    <linearGradient id="wood" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#b17b8d"/><stop offset=".27" stop-color="#754056"/><stop offset="1" stop-color="#41253c"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#927081"/><stop offset=".48" stop-color="#f6cfaa"/><stop offset=".66" stop-color="#c49186"/><stop offset="1" stop-color="#927081"/>
+    </linearGradient>
+  </defs>
+  <path d="M246 21h8v24h-8z" fill="url(#wood)" stroke="#321e32" stroke-width="2"/>
+  <path d="M24 43h452l-8 8H32z" fill="url(#wood)" stroke="#211424" stroke-width="3"/>
+  <path d="M30 44h440M39 49h422" fill="none" stroke="url(#metal)" stroke-width="1.25"/>
+  <path d="M24 17q50 13 226 13t226-13l-9 14q-44 9-217 9T33 31z" fill="url(#wood)" stroke="#231626" stroke-width="2.5"/>
+  <path d="M8 4q49 20 242 20T492 4l-17 18q-45 11-225 11T25 22Z" fill="url(#roof)" stroke="#160e20" stroke-linejoin="round" stroke-width="3"/>
+  <path d="M14 8q51 18 236 18T486 8M27 21q42 10 223 10t223-10" fill="none" stroke="url(#metal)" stroke-width="1.25"/>
+  <path d="m250 43 6 4-6 4-6-4z" fill="#edbf9c" stroke="#5a374e"/>
+</svg>

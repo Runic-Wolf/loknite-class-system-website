@@ -1,7 +1,6 @@
 import { useId } from 'react';
 import { useFrameFoil } from './useFrameFoil';
 import styles from './cards.module.css';
-import './bushi-frame.css';
 
 const roof = 'M115 9Q172 24 251 23Q327 24 391 9L384 22Q336 38 252 36Q169 38 122 22Z';
 const plaque = 'M62 34H455Q467 35 479 53Q474 69 458 80H325Q316 80 307 91H193Q184 80 174 80H62Z';

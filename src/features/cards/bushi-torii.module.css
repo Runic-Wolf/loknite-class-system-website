@@ -1,0 +1,31 @@
+.torii { position: absolute; z-index: -1; inset: -8cqi -6.3% -3.5cqi; pointer-events: none; }
+.panel {
+  position: absolute;
+  inset: 9cqi 7% 1.8cqi;
+  border: .3cqi solid #927587;
+  border-radius: .7cqi;
+  background: linear-gradient(140deg, #402947b8, #140d20e6 72%);
+  box-shadow: inset 0 0 0 .5cqi #181020, 0 .65cqi 2cqi #1009179e;
+}
+.lintel { position: absolute; inset: 0 0 auto; display: block; width: 100%; }
+.post {
+  position: absolute;
+  inset: 6.8cqi auto 1.7cqi 7.15%;
+  width: 5.3%;
+  border: .34cqi solid #1e101f;
+  border-radius: .7cqi;
+  background: linear-gradient(90deg, #25132b, #74405b 22%, #a06173 34%, #6a354e 48%, #432239 78%, #261528);
+  box-shadow: inset .2cqi 0 #d7939340, 0 .6cqi 1.15cqi #11091399;
+}
+.post + .post { left: auto; right: 7.15%; transform: scaleX(-1); }
+.post::before, .post::after {
+  content: '';
+  position: absolute;
+  inset-inline: -.75cqi;
+  height: 2.35cqi;
+  border: .28cqi solid #30212d;
+  border-radius: .42cqi;
+  background: linear-gradient(#f2c7a0 2%, #957080 15%, #573c5a 56%, #292036 75%, #a67c83 93%);
+}
+.post::before { top: 2cqi; }
+.post::after { bottom: -.65cqi; height: 3.1cqi; }
