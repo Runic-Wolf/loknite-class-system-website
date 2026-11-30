@@ -64,13 +64,16 @@ function QueryControls({
       {query.rules.length > 0 && <button className="button button-quiet" type="button" onClick={() => onQueryChange(current => ({ ...current, rules: [] }))}>Clear rules</button>}
     </header>
     <div className={styles.queryControls}>
-      <TagFilter scope="classes" logic={query.logic} values={selectedTags} onChange={tags => onQueryChange(current => {
-        const otherRules = current.rules.filter(rule => rule.field !== 'tag');
-        const previous = new Map(current.rules.filter(rule => rule.field === 'tag').map(rule => [rule.value, rule]));
-        const tagRules = tags.map(tag => previous.get(tag) ?? { field: 'tag' as const, value: tag, enabled: true, exclude: false });
-        return { ...current, rules: [...otherRules, ...tagRules] };
-      })} />
-      <label className={styles.tagSource}><span>Class tag source</span><select aria-label="Dashboard class tag source" value={query.source} onChange={event => onQueryChange(current => ({ ...current, source: event.currentTarget.value as ClassQuery['source'] }))}>
+      <div className={styles.queryField}>
+        <span>Class tags</span>
+        <TagFilter scope="classes" logic={query.logic} values={selectedTags} onChange={tags => onQueryChange(current => {
+          const otherRules = current.rules.filter(rule => rule.field !== 'tag');
+          const previous = new Map(current.rules.filter(rule => rule.field === 'tag').map(rule => [rule.value, rule]));
+          const tagRules = tags.map(tag => previous.get(tag) ?? { field: 'tag' as const, value: tag, enabled: true, exclude: false });
+          return { ...current, rules: [...otherRules, ...tagRules] };
+        })} />
+      </div>
+      <label className={styles.queryField}><span>Class tag source</span><select aria-label="Dashboard class tag source" value={query.source} onChange={event => onQueryChange(current => ({ ...current, source: event.currentTarget.value as ClassQuery['source'] }))}>
         <option value="effective">Effective · class and available skills</option><option value="direct">Direct · tags on this class</option>
       </select></label>
       <details className={styles.ruleDisclosure}>
