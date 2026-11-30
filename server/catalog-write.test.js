@@ -126,6 +126,58 @@ describe('card artwork drafts', () => {
     expect(reoriented.item.confirmedGameplayHash).toBe(confirmed.item.confirmedGameplayHash);
     expect(() => write({ sceneBackPath: null })).toThrow('Complete a cena');
   });
+
+  it('rejects new effect passes on unsupported planes while allowing compatible assignments', () => {
+    const storage = makeStorage();
+    const id = 'card-movable';
+    const asset = 'media_vault/imported/effect-plane.png';
+    database.prepare("INSERT INTO media_objects VALUES (?, 'effect-plane', 'image/png', 1)").run(asset);
+    const sources = { sceneBackPath: asset, sceneMidPath: asset };
+    const write = input => mutateCatalog(storage, {
+      table: 'cards', id, expected: recordFor(storage.sql, 'cards', id).version, input,
+      owner: 'artist@example.test', action: 'update',
+    });
+    const back = { x: 0, y: 0, zoom: 100, opacity: 100, depth: 0, visible: true };
+    const mid = { x: 0, y: 0, zoom: 100, opacity: 100, depth: 160, visible: true };
+
+    expect(() => write({ ...sources, sceneSettings: {
+      back: { ...back, foilPasses: { shadow: { maskPath: null, intensity: 38 } } },
+    } })).toThrow('Esse acabamento não pode ser aplicado a esse plano.');
+    expect(recordFor(storage.sql, 'cards', id).item.sceneSettings).toBeUndefined();
+
+    const saved = write({ ...sources, sceneSettings: {
+      mid: { ...mid, foilPasses: { shadow: { maskPath: null, intensity: 38 } } },
+    } });
+    expect(saved.item.sceneSettings.mid.foilPasses.shadow.intensity).toBe(38);
+  });
+
+  it('preserves unchanged legacy passes on unrelated card edits until the author removes them', () => {
+    const storage = makeStorage();
+    const id = 'card-movable';
+    const asset = 'media_vault/imported/legacy-effect-plane.png';
+    database.prepare("INSERT INTO media_objects VALUES (?, 'legacy-effect-plane', 'image/png', 1)").run(asset);
+    const currentRow = database.prepare('SELECT details FROM cards WHERE id = ?').get(id);
+    const [extra, nulls] = JSON.parse(currentRow.details);
+    const legacyPass = { maskPath: null, intensity: 38 };
+    const legacySettings = { back: { x: 0, y: 0, zoom: 100, opacity: 100, depth: 0, visible: true,
+      foilPasses: { shadow: legacyPass } } };
+    database.prepare('UPDATE cards SET details = ? WHERE id = ?')
+      .run(JSON.stringify([{ ...extra, sceneSettings: legacySettings }, nulls]), id);
+    database.prepare('UPDATE cards SET scene_back_path = ?, scene_mid_path = ? WHERE id = ?')
+      .run(asset, asset, id);
+    const write = input => mutateCatalog(storage, {
+      table: 'cards', id, expected: recordFor(storage.sql, 'cards', id).version, input,
+      owner: 'artist@example.test', action: 'update',
+    });
+
+    const unrelatedEdit = write({ flavourText: 'A saved legacy finish remains intact.' });
+    expect(unrelatedEdit.item.sceneSettings.back.foilPasses.shadow).toEqual(legacyPass);
+    expect(() => write({ sceneSettings: { ...legacySettings, back: { ...legacySettings.back,
+      foilPasses: { shadow: { ...legacyPass, intensity: 42 } } } } }))
+      .toThrow('Esse acabamento não pode ser aplicado a esse plano.');
+    const removed = write({ sceneSettings: { back: { ...legacySettings.back, foilPasses: {} } } });
+    expect(removed.item.sceneSettings.back.foilPasses).toEqual({});
+  });
 });
 
 describe('catalog skill duplication', () => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { normalizeLegacySceneFlair, defaultSceneLayer } from './card-scene.js';
+import { normalizeLegacySceneFlair, defaultSceneLayer, validNewSceneEffectTargets } from './card-scene.js';
 import { normalizeCardVisualRecipe } from './card-visual-recipe.js';
 
 const legacyScene = (patch = {}) => ({
@@ -63,4 +63,28 @@ test('Unity recipe uses explicit plane breakout and independent Bushi petals', (
   assert.equal(foreground.clip, 'breakout');
   assert.equal(foreground.anchorTo, 'mid');
   assert.equal(recipe.framePetals, true);
+});
+
+test('new effect passes must use catalog-supported planes', () => {
+  const unsupported = {
+    back: { ...defaultSceneLayer('back'), foilPasses: { shadow: { maskPath: null, intensity: 38 } } },
+  };
+  const supported = {
+    mid: { ...defaultSceneLayer('mid'), foilPasses: { shadow: { maskPath: null, intensity: 38 } } },
+  };
+
+  assert.equal(validNewSceneEffectTargets(unsupported), false);
+  assert.equal(validNewSceneEffectTargets(supported), true);
+});
+
+test('unchanged legacy effect passes remain editable but cannot be retuned off target', () => {
+  const legacy = {
+    back: { ...defaultSceneLayer('back'), foilPasses: { shadow: { maskPath: null, intensity: 38 } } },
+  };
+  const changed = structuredClone(legacy);
+  changed.back.foilPasses.shadow.intensity = 42;
+
+  assert.equal(validNewSceneEffectTargets(legacy, legacy), true);
+  assert.equal(validNewSceneEffectTargets(changed, legacy), false);
+  assert.equal(validNewSceneEffectTargets({ back: defaultSceneLayer('back') }, legacy), true);
 });

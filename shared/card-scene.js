@@ -1,4 +1,4 @@
-import { cardEffectCatalog } from './card-effects.js';
+import { cardEffectCatalog, cardEffectSupportsPlane } from './card-effects.js';
 import { isCardParticleColor, isCardParticleTexture } from './card-particles.js';
 
 export const sceneLayerPaths = {
@@ -34,6 +34,7 @@ export function sceneStackFanOffset(depthOffset, pinned = false) {
 const depths = { back: 0, smoke: 75, mid: 160, front: 340 };
 
 export const sceneFoilMaterials = cardEffectCatalog.map(({ id }) => id);
+const cardEffectsById = new Map(cardEffectCatalog.map(effect => [effect.id, effect]));
 
 /** @typedef {{ sceneBackPath?: string | null, sceneSmokePath?: string | null, sceneMidPath?: string | null, sceneFrontPath?: string | null, sceneSettings?: object | null }} SceneSourcePaths */
 
@@ -86,6 +87,23 @@ export function normalizeLegacySceneFlair(settings, { hasFrontSource = false, bu
     next.back = { ...defaultSceneLayer('back'), ...settings.back, framePetals: true };
   }
   return next;
+}
+
+/**
+ * New effect assignments must follow the catalog's plane contract. Unchanged
+ * legacy assignments remain writable so unrelated edits do not strand cards;
+ * the author must remove an incompatible pass before moving or retuning it.
+ */
+export function validNewSceneEffectTargets(settings, previousSettings = null) {
+  if (settings == null) return true;
+  return Object.entries(settings).every(([layer, values]) =>
+    Object.entries(values?.foilPasses ?? {}).every(([material, pass]) => {
+      const effect = cardEffectsById.get(material);
+      if (!effect || cardEffectSupportsPlane(effect, layer)) return true;
+      const previous = previousSettings?.[layer]?.foilPasses?.[material];
+      if (!previous || Object.keys(previous).length !== Object.keys(pass).length) return false;
+      return Object.entries(pass).every(([key, value]) => previous[key] === value);
+    }));
 }
 
 export function validSceneSettings(settings) {
