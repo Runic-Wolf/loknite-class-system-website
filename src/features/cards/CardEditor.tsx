@@ -175,6 +175,22 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
   const steps = visualOnly ? editorSteps.filter(step => step.id === 'artwork' || step.id === 'finish') : editorSteps;
   const [activeStep, setActiveStep] = useState<EditorStep>(visualOnly ? 'artwork' : 'brief');
   const stepIndex = steps.findIndex(step => step.id === activeStep);
+  const editorFieldsRef = useRef<HTMLDivElement>(null);
+  const stepContentRef = useRef<HTMLDivElement>(null);
+  function navigateToStep(nextStep: EditorStep) {
+    setActiveStep(nextStep);
+    requestAnimationFrame(() => {
+      editorFieldsRef.current?.scrollIntoView({ block: 'start' });
+      requestAnimationFrame(() => {
+        const controls = stepContentRef.current?.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)',
+        );
+        const firstControl = Array.from(controls ?? []).find(control => control.getClientRects().length > 0 && !control.closest('[hidden], [inert]'));
+        if (firstControl) firstControl.focus({ preventScroll: true });
+        else stepContentRef.current?.focus({ preventScroll: true });
+      });
+    });
+  }
   const originalSceneSettings = normalizeLegacySceneFlair(item?.sceneSettings ?? {}, {
     hasFrontSource: Boolean(item?.sceneFrontPath?.trim()),
     bushiFrame: item?.category === 'class' && item.slot === 10,
@@ -648,13 +664,14 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
       <label className={styles.guideToggle}><input type="checkbox" checked={showGuides} onChange={event => setShowGuides(event.currentTarget.checked)} /> Composition guides</label>
       <p className={styles.previewHint}>{fanSceneLayers ? 'The depth planes separate for inspection; the foreground stays pinned to its source art.' : showScene && selectedLayer && (hasScene || demoPreview) ? 'Drag the selected layer in the preview, or use the position controls.' : 'Drag the artwork to reframe it. Use Artwork framing for precise zoom and position.'}</p>
     </section>
-    <div className={styles.editorFields}>
+    <div className={styles.editorFields} ref={editorFieldsRef}>
     <nav className={styles.editorSteps} data-visual-only={visualOnly || undefined} aria-label={visualOnly ? 'Visual editing steps' : 'Card creation steps'}>
       {steps.map((step, index) => <button key={step.id} type="button" className={styles.editorStep} data-active={activeStep === step.id}
-        disabled={Boolean(finishTrial) && step.id !== 'finish'} aria-current={activeStep === step.id ? 'step' : undefined} onClick={() => setActiveStep(step.id)}>
+        disabled={Boolean(finishTrial) && step.id !== 'finish'} aria-current={activeStep === step.id ? 'step' : undefined} onClick={() => navigateToStep(step.id)}>
         <span>{String(index + 1).padStart(2, '0')}</span><strong>{step.short}</strong><small>{step.label}</small>
       </button>)}
     </nav>
+    <div className={styles.stepContent} ref={stepContentRef} role="region" aria-label={`${steps[stepIndex]?.short ?? 'Card'} step`} tabIndex={-1}>
     {activeStep === 'brief' && <CardCreationBrief key={item?.id ?? 'new'} card={previewRow} rules={values.ruleText ?? ''} flavour={values.flavourText ?? ''}
       sceneSettings={sceneSettingsToSave} planeCount={plannedPlaneCount} onPlaneCountChange={setPlannedPlaneCount}
       direction={artBrief} onDirectionChange={patch => setArtBrief(current => ({ ...current, ...patch }))} />}
@@ -1086,10 +1103,11 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
       </div>
       </fieldset>
     </details>}
+    </div>
     <div className={styles.stepActions}>
-      <button className="button button-quiet" type="button" disabled={stepIndex <= 0 || Boolean(finishTrial)} onClick={() => setActiveStep(steps[stepIndex - 1]!.id)}>Back</button>
+      <button className="button button-quiet" type="button" disabled={stepIndex <= 0 || Boolean(finishTrial)} onClick={() => navigateToStep(steps[stepIndex - 1]!.id)}>Back</button>
       <span>Step {stepIndex + 1} of {steps.length}</span>
-      {activeStep !== 'finish' && <button className="button button-primary" type="button" onClick={() => setActiveStep(steps[stepIndex + 1]!.id)}>Continue</button>}
+      {activeStep !== 'finish' && <button className="button button-primary" type="button" onClick={() => navigateToStep(steps[stepIndex + 1]!.id)}>Continue</button>}
       {activeStep !== 'finish' && !visualOnly && <button className="button button-quiet" type="submit" disabled={saving || uploading}>{saving ? 'Saving…' : 'Save draft'}</button>}
       {activeStep === 'finish' && !item && <button className="button button-quiet" type="submit" onClick={() => { submitNext.current = 'another'; }} disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : 'Create and add another'}</button>}
       {activeStep === 'finish' && <button className="button button-primary" type="submit" onClick={() => { submitNext.current = 'close'; }} disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : visualOnly ? 'Save visual draft' : item ? 'Save card' : 'Create card'}</button>}
