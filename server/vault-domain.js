@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { hasLayeredScene, validSceneSettings } from '../shared/card-scene.js';
+import { validCardArtBrief } from '../shared/card-art-brief.js';
 import { tagCatalog as TAG_CATALOG } from '../shared/tag-catalog.js';
 
 const VAULT_FORMAT = 'loknite-vault';
@@ -294,6 +295,7 @@ function validateCardBody(body, id, allowEmptyEnums = false) {
   if (!WORKFLOW_STATUSES.has(body.workflowStatus)) fail('INVALID_CARD', `workflowStatus inválido em ${id}.`);
   if (typeof body.ruleText !== 'string' || typeof body.flavourText !== 'string') fail('INVALID_CARD', `Textos inválidos em ${id}.`);
   if (body.visualProfile != null && !['framed', 'full-art-v1'].includes(body.visualProfile)) fail('INVALID_CARD', `Composição inválida em ${id}.`);
+  if (!validCardArtBrief(body.artBrief)) fail('INVALID_CARD', `Briefing de arte inválido em ${id}.`);
   for (const field of ['goldMaskPath', 'prismMaskPath']) {
     if (body[field] == null) continue;
     if (!body.artPath || !mediaPath(body[field], `cards[${id}].${field}`)) fail('INVALID_CARD', `Máscara sem arte em ${id}.`);

@@ -61,7 +61,7 @@ export function validSceneSettings(settings) {
     const custom = isCustomSceneLayer(layer);
     if ((!Object.hasOwn(sceneLayerPaths, layer) && !custom) || !values || typeof values !== 'object' || Array.isArray(values)) return false;
     const baseFields = [...Object.keys(sceneLayerBounds), 'visible'];
-    const optionalFields = ['foilMaterial', 'foilMaskPath', 'foilPasses', 'breakout', 'flair', 'followFocusPlane', 'particles', 'particleTexture', 'particleColor', 'frameFoil', 'framePetals', 'arcaneFlairSpeed', 'inheritFocusAura', 'focusLayer', 'tilt', 'custom', 'sourcePath', 'label'];
+    const optionalFields = ['foilMaterial', 'foilMaskPath', 'foilPasses', 'breakout', 'breakoutOverRules', 'flair', 'followFocusPlane', 'particles', 'particleTexture', 'particleColor', 'frameFoil', 'framePetals', 'arcaneFlairSpeed', 'inheritFocusAura', 'focusLayer', 'tilt', 'custom', 'sourcePath', 'label'];
     const keys = Object.keys(values);
     if (baseFields.some(key => !Object.hasOwn(values, key)) || keys.some(key => !baseFields.includes(key) && !optionalFields.includes(key))) return false;
     if (custom && (values.custom !== true || typeof values.label !== 'string' || !values.label.trim() || values.label.length > 48
@@ -70,6 +70,7 @@ export function validSceneSettings(settings) {
     if (typeof values.visible !== 'boolean') return false;
     if (Object.hasOwn(values, 'flair') && (layer !== 'front' || typeof values.flair !== 'boolean')) return false;
     if (Object.hasOwn(values, 'breakout') && ((layer !== 'front' && !custom) || typeof values.breakout !== 'boolean')) return false;
+    if (Object.hasOwn(values, 'breakoutOverRules') && ((layer !== 'front' && !custom) || typeof values.breakoutOverRules !== 'boolean')) return false;
     if (Object.hasOwn(values, 'followFocusPlane') && ((layer !== 'front' && !custom) || typeof values.followFocusPlane !== 'boolean')) return false;
     if (Object.hasOwn(values, 'particles') && typeof values.particles !== 'boolean') return false;
     if (Object.hasOwn(values, 'particleTexture') && !isCardParticleTexture(values.particleTexture)) return false;

@@ -69,6 +69,7 @@ export function normalizeCardVisualRecipe(card, { frameId, visualRevision }) {
       depth: layer.depth / 500, offsetX: layer.x / 100, offsetY: layer.y / 100,
       scale: layer.zoom / 100, opacity: layer.opacity / 100, visible: layer.visible,
       clip: breakout ? 'breakout' : 'art-window', anchorTo,
+      ...(breakout && layer.breakoutOverRules ? { breakoutOverRules: true } : {}),
       auraFrom: breakout && layer.inheritFocusAura && id !== focusPlaneId ? focusPlaneId : null,
     };
   });

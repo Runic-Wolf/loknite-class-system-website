@@ -312,14 +312,17 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
       {fullArt && tier && tier !== 'SPEC' && <CardRarityCrystal tier={tier} />}
       {fullArt && row.ownerIcon && <img className={styles.fullArtEmblem} src={row.ownerIcon} alt="" loading="lazy" decoding="async" />}
     </div>
-    {overflowActive && <div className={styles.breakoutWindow}>
-    {sceneBreakout && breakoutPlanes.map(({ id, source, settings }, index) => <CardBreakoutPlane key={id} layerId={id} source={source!} settings={settings}
+    {breakoutPlanes.map(({ id, source, settings }, index) => <div key={id} className={styles.breakoutWindow}
+      data-over-rules={settings.breakoutOverRules || undefined} style={{ zIndex: 3 + index }}>
+      <CardBreakoutPlane layerId={id} source={source!} settings={settings}
       anchorSettings={focusLayer === id ? undefined : focusPlaneSettings}
       anchorSelected={focusLayer !== id && selectedLayer === focusLayer}
       linkedAura={Boolean(settings.inheritFocusAura && focusLayer !== id && focusAura?.intensity)}
       focusDepth={focusDepth} selected={selectedLayer === id} stackOrder={index}
-      tier={tier === 'SPEC' ? 'C3' : tier ?? 'C1'} />)}
-    {hasParticleScene && particlePlanes.map(({ id, settings }, index) => {
+      tier={tier === 'SPEC' ? 'C3' : tier ?? 'C1'} />
+    </div>)}
+    {hasParticleScene && particlePlanes.length > 0 && <div className={styles.breakoutWindow} style={{ zIndex: 3 + breakoutPlanes.length }}>
+    {particlePlanes.map(({ id, settings }, index) => {
       return <CardParticleField key={`breakout-${id}`} layer={id} texture={settings.particleTexture ?? defaultCardParticleTexture}
         color={settings.particleColor ?? defaultCardParticleColor} layerSettings={settings} focusDepth={focusDepth}
         breakout animate={motionActive} stackOrder={index + 1} />;

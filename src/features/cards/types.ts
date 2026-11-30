@@ -1,5 +1,6 @@
 import type { SceneSettings } from './card-scene';
 import type { ClassRow } from '../classes/types';
+import type { CardArtBrief } from '../../../shared/card-art-brief.js';
 
 export type CardCategory = 'class' | 'enemy' | 'neutral' | 'equipment' | 'species' | 'status';
 export type CardStatus = 'RASCUNHO' | 'CONFIRMADO';
@@ -53,6 +54,7 @@ export type CardRow = {
 } & CardVisualSettings;
 
 export type CardItem = {
+  artBrief?: CardArtBrief;
   id: string;
   name: string;
   category: CardCategory;
@@ -82,6 +84,7 @@ export type CardRecord = { item: CardItem; version: string; position: number };
 export type CardWriteResult = CardRecord & { revision: number; unchanged?: boolean };
 
 export type CardWrite = {
+  artBrief?: CardArtBrief | null;
   sceneSettings?: SceneSettings | null;
   scenePosterPath?: string | null;
   sceneBackPath?: string | null;

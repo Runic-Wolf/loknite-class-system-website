@@ -527,6 +527,7 @@
 .cardStack:is([data-breakout='true'], [data-particle-breakout='true']) { overflow: visible; z-index: 2; }
 .cardStack[data-breakout='true'] .cardFace { border-radius: inherit; }
 .breakoutWindow { position: absolute; inset: 0; z-index: 3; pointer-events: none; clip-path: inset(14% -20% var(--breakout-bottom, 24%)); }
+.breakoutWindow[data-over-rules='true'] { clip-path: inset(14% -20% -16%); }
 @media (prefers-reduced-motion: reduce) { .cardStack[data-scene-motion='true'] { transition: none; } }
 .arcaneOrbit {
   position: absolute;
@@ -641,6 +642,13 @@
 .focusHeading h2 { margin: 5px 0 0; font-size: clamp(18px, 2.2vw, 26px); line-height: 1.18; }
 .focusContent { min-width: 0; display: grid; grid-template-columns: minmax(200px, .75fr) minmax(0, 1fr); align-items: center; gap: clamp(18px, 4vw, 42px); }
 .focusCard { width: min(100%, 350px); justify-self: center; }
+.focusCard:has([data-over-rules='true'])::after,
+.livePreview:has([data-over-rules='true'])::after {
+  content: '';
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / .224;
+}
 .focusCopy { min-width: 0; display: grid; justify-items: start; gap: 14px; }
 .focusCopy > p { margin: 0; }
 .focusRule { color: var(--ink-soft); font-size: 14px; line-height: 1.65; white-space: pre-wrap; }

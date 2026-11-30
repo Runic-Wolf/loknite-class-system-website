@@ -12,7 +12,8 @@ import { defaultSceneLayer, hasLayeredScene, isCustomSceneLayer, maxScenePlanes,
 import { cardMasks } from '../../../shared/card-masks.js';
 import { cardFrameEffect, cardMotionEffect } from '../../../shared/card-effects.js';
 import { foilOptions, isolateSceneFinish, layerFoilPasses, sceneLayerId, sceneLayers, sceneLayersFor, sceneMediaUrl, scenePlanLayerIds, uploadScenePoster, type SceneFoil, type SceneFoilPass, type SceneLayer, type SceneLayerSettings, type SceneSettings } from './card-scene';
-import { CardCreationBrief, emptyArtBrief, type ArtBrief } from './CardCreationBrief';
+import { CardCreationBrief } from './CardCreationBrief';
+import { emptyArtBrief } from '../../../shared/card-art-brief.js';
 import { ArtworkPlanePreview } from './ArtworkPlanePreview';
 import { CardEffectsStudio } from './CardEffectsStudio';
 import { cardParticlePresets, defaultCardParticleColor, defaultCardParticleTexture } from '../../../shared/card-particles.js';
@@ -166,8 +167,9 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
   const steps = visualOnly ? editorSteps.filter(step => step.id === 'artwork' || step.id === 'finish') : editorSteps;
   const [activeStep, setActiveStep] = useState<EditorStep>(visualOnly ? 'artwork' : 'brief');
   const stepIndex = steps.findIndex(step => step.id === activeStep);
-  const [artBrief, setArtBrief] = useState<ArtBrief>(emptyArtBrief);
-  const [plannedPlaneCount, setPlannedPlaneCount] = useState(() => Math.max(4, sceneLayersFor(item?.sceneSettings ?? {}).length));
+  const defaultPlaneCount = sceneLayersFor(item?.sceneSettings ?? {}).length;
+  const [artBrief, setArtBrief] = useState<typeof emptyArtBrief>(() => item?.artBrief ?? emptyArtBrief);
+  const [plannedPlaneCount, setPlannedPlaneCount] = useState(() => item?.artBrief?.planeCount ?? defaultPlaneCount);
   const [discardPrompt, setDiscardPrompt] = useState(false);
   const [uploadStates, setUploadStates] = useState<Record<string, boolean>>({});
   const uploading = Object.values(uploadStates).some(Boolean);
@@ -192,6 +194,8 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
   const saving = savingRecord || bakingPoster;
   const sceneSettingsChanged = JSON.stringify(sceneSettings) !== JSON.stringify(item?.sceneSettings ?? {})
     || (!item && JSON.stringify(demoSceneSettings) !== JSON.stringify(veyrLivingFullArt.settings));
+  const briefChanged = plannedPlaneCount !== (item?.artBrief?.planeCount ?? defaultPlaneCount)
+    || (Object.keys(emptyArtBrief) as (keyof typeof emptyArtBrief)[]).some(field => artBrief[field] !== (item?.artBrief?.[field] ?? ''));
   const posterFingerprint = (settings: SceneSettings) => JSON.stringify(sceneLayersFor(settings).map(({ id }) => {
     const layer = { ...defaultSceneLayer(id), ...settings[id] };
     return [id, layer.sourcePath ?? null, layer.x, layer.y, layer.zoom, layer.opacity, layer.depth, layer.visible,
@@ -327,6 +331,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
     },
   });
   const values = useWatch({ control: form.control });
+  const hasUnsavedChanges = form.formState.isDirty || briefChanged || sceneSettingsChanged || Boolean(finishTrial);
   const demoPreview = !item && !artPreview && !values.artPath?.trim()
     && sceneLayers.every(({ field }) => !values[field]?.trim())
     && ![sceneSettings, demoSceneSettings].some(settings => Object.entries(settings).some(([id, layer]) => isCustomSceneLayer(id) && layer?.sourcePath?.trim()));
@@ -468,7 +473,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
   }
 
   function cancel() {
-    if (form.formState.isDirty || sceneSettingsChanged || Boolean(finishTrial)) setDiscardPrompt(true);
+    if (hasUnsavedChanges) setDiscardPrompt(true);
     else onCancel();
   }
 
@@ -507,6 +512,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
     }
 
     const saved = await onSave({
+      ...(briefChanged ? { artBrief: { ...artBrief, planeCount: plannedPlaneCount } } : {}),
       name: values.name,
       type: values.type,
       element: values.element,
@@ -850,6 +856,14 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
                     <span className={styles.flairGlyph} aria-hidden="true">⊙</span>
                     <span><strong>Anchor to focus plane</strong><small>Follow its position and zoom. This cutout’s controls become fine offsets, so it stays attached as the composition changes.</small></span>
                   </label>}
+                {(selectedLayer === 'front' || isCustomSceneLayer(selectedLayer))
+                  && (selectedSettings.breakout ?? (selectedLayer === 'front' && selectedSettings.flair))
+                  && <label className={styles.flairOption}>
+                    <input type="checkbox" checked={selectedSettings.breakoutOverRules ?? false}
+                      onChange={event => changeLayer(selectedLayer, { breakoutOverRules: event.currentTarget.checked })} />
+                    <span className={styles.flairGlyph} aria-hidden="true">↓</span>
+                    <span><strong>Cross the rules panel</strong><small>Allow this cutout to overlap the rules and extend past the bottom edge.</small></span>
+                  </label>}
                 <button type="button" className="button button-quiet" disabled={uploading} onClick={() => {
                   updateActiveSceneSettings(current => ({ ...current, [selectedLayer]: resetSettingsFor(selectedLayer, current[selectedLayer]) }));
                   setPosterError('');
@@ -997,6 +1011,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
       <button className="button button-quiet" type="button" disabled={stepIndex <= 0 || Boolean(finishTrial)} onClick={() => setActiveStep(steps[stepIndex - 1]!.id)}>Back</button>
       <span>Step {stepIndex + 1} of {steps.length}</span>
       {activeStep !== 'finish' && <button className="button button-primary" type="button" onClick={() => setActiveStep(steps[stepIndex + 1]!.id)}>Continue</button>}
+      {activeStep !== 'finish' && !visualOnly && <button className="button button-quiet" type="submit" disabled={saving || uploading}>{saving ? 'Saving…' : 'Save draft'}</button>}
       {activeStep === 'finish' && !item && <button className="button button-quiet" type="submit" onClick={() => { submitNext.current = 'another'; }} disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : 'Create and add another'}</button>}
       {activeStep === 'finish' && <button className="button button-primary" type="submit" onClick={() => { submitNext.current = 'close'; }} disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : visualOnly ? 'Save visual draft' : item ? 'Save card' : 'Create card'}</button>}
     </div>
@@ -1005,7 +1020,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
     {discardPrompt && <div className={styles.discardNotice} role="alert"><p>Discard the changes in this draft?</p><button className="button button-quiet" type="button" onClick={() => setDiscardPrompt(false)}>Continue editing</button><button className="button button-danger" type="button" onClick={onCancel}>Discard</button></div>}
     {posterError && <p className={styles.fieldError} role="alert">{posterError}</p>}
     <div className={styles.formActions}>
-      <span className={styles.formStatus}>{bakingPoster ? 'Building scene poster…' : uploading ? 'Uploading artwork…' : (form.formState.isDirty || sceneSettingsChanged || Boolean(finishTrial)) ? 'Unsaved changes' : 'All changes saved'}</span>
+      <span className={styles.formStatus}>{bakingPoster ? 'Building scene poster…' : uploading ? 'Uploading artwork…' : hasUnsavedChanges ? 'Unsaved changes' : 'All changes saved'}</span>
       <button className="button button-quiet" type="button" onClick={cancel} disabled={uploading || saving}>Cancel</button>
     </div>
   </form>;

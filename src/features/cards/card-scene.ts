@@ -27,6 +27,7 @@ export type SceneLayerSettings = {
   foilMaskPath?: string | null;
   foilPasses?: Partial<Record<SceneFoil, SceneFoilPass>>;
   breakout?: boolean;
+  breakoutOverRules?: boolean;
   flair?: boolean;
   followFocusPlane?: boolean;
   particles?: boolean;

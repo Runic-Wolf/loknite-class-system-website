@@ -76,6 +76,29 @@ afterEach(() => {
   database = undefined;
 });
 
+describe('card art briefing', () => {
+  it('reopens the saved direction and plane count, preserving them in unrelated edits', async () => {
+    const storage = makeStorage();
+    const id = 'card-movable';
+    const brief = { planeCount: 6, scene: 'A lantern guard watches the bridge.', gesture: 'Katana tip', subject: 'Left hand', palette: 'Plum and brass', finishFocus: 'Blade edge' };
+    const write = (input, expected = recordFor(storage.sql, 'cards', id).version) =>
+      mutateCatalog(storage, { table: 'cards', id, expected, input, owner: 'artist@example.test', action: 'update' });
+
+    const original = recordFor(storage.sql, 'cards', id);
+    expect(original.item.artBrief).toBeUndefined();
+    const saved = write({ artBrief: brief });
+    expect(saved.version).not.toBe(original.version);
+    write({ flavourText: 'The last lantern before dawn.' });
+    const reopened = await handleCatalog({
+      request: new Request('https://loknite.example/catalog/cards/' + id), storage, path: ['cards', id],
+      identity: { email: 'artist@example.test', admin: true },
+    });
+    expect((await reopened.json()).item).toMatchObject({ artBrief: brief, ruleText: original.item.ruleText });
+    expect(() => write({ artBrief: { ...brief, planeCount: 12 } })).toThrow('Briefing de arte inválido.');
+    expect(recordFor(storage.sql, 'cards', id).item.artBrief).toEqual(brief);
+  });
+});
+
 describe('catalog skill duplication', () => {
   it('returns the canonical progression slot in a class detail record and its version', async () => {
     const storage = makeStorage();

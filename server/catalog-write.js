@@ -1,4 +1,5 @@
 import { hasLayeredScene, sceneLayerPaths, validSceneSettings } from '../shared/card-scene.js';
+import { validCardArtBrief } from '../shared/card-art-brief.js';
 import { HttpError } from './http.js';
 import { createHash } from 'node:crypto';
 import { codecs } from './records.js';
@@ -139,6 +140,11 @@ function changeCard(sql, before, input, id, action, revision) {
   const now = new Date().toISOString();
   const previous = before?.item;
   const next = { ...(previous ?? newCard(sql, input, id, now)), ...textFields(input, cardFields), ...visualFields(input) };
+  if (Object.hasOwn(input, 'artBrief')) {
+    if (!validCardArtBrief(input.artBrief)) throw new HttpError(422, 'Briefing de arte inválido.');
+    if (input.artBrief == null) delete next.artBrief;
+    else next.artBrief = input.artBrief;
+  }
   if (!next.name) throw new HttpError(422, 'Preencha o nome.');
   if (next.type === 'Class Mechanic' && previous?.type !== 'Class Mechanic' || previous?.type === 'Class Mechanic' && next.type !== 'Class Mechanic') {
     throw new HttpError(422, 'O tipo de uma mecânica de classe é fixo.');

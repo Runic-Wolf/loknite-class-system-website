@@ -1,14 +1,13 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { CardRow } from './types';
 import { layerFoilPasses, sceneLayersFor, scenePlanLayerIds, type SceneSettings } from './card-scene';
 import { cardEffectCatalog, cardEffectEngineNotes, cardFrameEffect, cardMotionEffect, retrieveCardEffects } from '../../../shared/card-effects.js';
 import { retrieveCardKnowledge } from '../../../shared/card-knowledge.js';
 import { cardParticleColors, cardParticleTextures } from '../../../shared/card-particles.js';
+import { artBriefLimits, type CardArtBrief } from '../../../shared/card-art-brief.js';
 import styles from './cards.module.css';
 
-export type ArtBrief = { scene: string; gesture: string; subject: string; palette: string; finishFocus: string };
-export const emptyArtBrief: ArtBrief = { scene: '', gesture: '', subject: '', palette: '', finishFocus: '' };
-
+type ArtBrief = Omit<CardArtBrief, 'planeCount'>;
 const scenePlans: { layers: number; label: string; assets: string[] }[] = [
   { layers: 1, label: 'Single illustration', assets: ['One finished 1000 × 1400 illustration. No parallax or frame breakout.'] },
   { layers: 2, label: 'Two planes', assets: ['Complete background plate', 'Transparent character / subject plane'] },
@@ -72,6 +71,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
 }) {
   const { scene, gesture, subject, palette, finishFocus } = direction;
   const [copyStatus, setCopyStatus] = useState('');
+  const sceneLabelId = useId();
   const plan = planForCount(planeCount, sceneSettings);
   const selectedEffects = cardEffectCatalog.flatMap(effect => {
     const layers = Object.entries(sceneSettings).flatMap(([id, settings]) => settings && layerFoilPasses(settings)[effect.id] ? [id] : []);
@@ -181,20 +181,20 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
           </div>}
         </div>
       </div>
-      <label className={styles.field}><span>O que está acontecendo na cena?</span>
-        <textarea rows={3} maxLength={1000} value={scene} onChange={event => onDirectionChange({ scene: event.target.value })} placeholder="Ex.: Veyr ergue a lâmina enquanto a bruma abre caminho entre as árvores…" />
+      <label className={styles.field}><span id={sceneLabelId}>O que está acontecendo na cena?</span>
+        <textarea aria-labelledby={sceneLabelId} rows={3} maxLength={artBriefLimits.scene} value={scene} onChange={event => onDirectionChange({ scene: event.target.value })} placeholder="Ex.: Veyr ergue a lâmina enquanto a bruma abre caminho entre as árvores…" />
       </label>
       <label className={styles.field}><span>O que cruza o frame em primeiro plano?</span>
-        <input maxLength={240} value={gesture} onChange={event => onDirectionChange({ gesture: event.target.value })} placeholder="Ex.: a ponta da katana, pétalas ou um galho" />
+        <input maxLength={artBriefLimits.gesture} value={gesture} onChange={event => onDirectionChange({ gesture: event.target.value })} placeholder="Ex.: a ponta da katana, pétalas ou um galho" />
       </label>
       <label className={styles.field}><span>Qual é o foco da ilustração?</span>
-        <input maxLength={240} value={subject} onChange={event => onDirectionChange({ subject: event.target.value })} placeholder="Ex.: rosto e mão na guarda, no centro superior" />
+        <input maxLength={artBriefLimits.subject} value={subject} onChange={event => onDirectionChange({ subject: event.target.value })} placeholder="Ex.: rosto e mão na guarda, no centro superior" />
       </label>
       <label className={styles.field}><span>Paleta e estilo</span>
-        <input maxLength={240} value={palette} onChange={event => onDirectionChange({ palette: event.target.value })} placeholder="Ex.: laca violeta, lanterna quente e chuva em azul frio" />
+        <input maxLength={artBriefLimits.palette} value={palette} onChange={event => onDirectionChange({ palette: event.target.value })} placeholder="Ex.: laca violeta, lanterna quente e chuva em azul frio" />
       </label>
       <label className={styles.field}><span>Qual detalhe recebe o acabamento?</span>
-        <input maxLength={240} value={finishFocus} onChange={event => onDirectionChange({ finishFocus: event.target.value })} placeholder="Ex.: reflexo bronze apenas na lâmina e na guarda" />
+        <input maxLength={artBriefLimits.finishFocus} value={finishFocus} onChange={event => onDirectionChange({ finishFocus: event.target.value })} placeholder="Ex.: reflexo bronze apenas na lâmina e na guarda" />
       </label>
       <ul className={styles.assetChecklist} aria-label="Arquivos que o gerador deve entregar">
         {plan.files.map(file => <li key={file.plane}><strong>{file.filename}</strong> · {file.content}</li>)}
