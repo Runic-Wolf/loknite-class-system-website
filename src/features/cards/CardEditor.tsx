@@ -16,6 +16,7 @@ import { CardCreationBrief } from './CardCreationBrief';
 import { emptyArtBrief } from '../../../shared/card-art-brief.js';
 import { ArtworkPlanePreview } from './ArtworkPlanePreview';
 import { CardEffectsStudio } from './CardEffectsStudio';
+import { CardFinishTargets, type FinishTargetScope } from './CardFinishTargets';
 import { cardParticlePresets, defaultCardParticleColor, defaultCardParticleTexture } from '../../../shared/card-particles.js';
 import { ParticleMaterialPicker } from './ParticleMaterialPicker';
 import { CardParticlePresetPicker } from './CardParticlePresetPicker';
@@ -197,7 +198,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
   const [planeSelection, setSelectedLayer] = useState<SceneLayer | null>(item ? null : 'mid');
   const [sceneSettings, setSceneSettings] = useState<SceneSettings>(() => originalSceneSettings);
   const [demoSceneSettings, setDemoSceneSettings] = useState<SceneSettings>(veyrLivingFullArt.settings as SceneSettings);
-  const [finishScope, setFinishScope] = useState<'art' | 'frame' | 'flairs'>('art');
+  const [finishScope, setFinishScope] = useState<FinishTargetScope>('art');
   const [finishTrial, setFinishTrial] = useState<SceneSettings | null>(null);
   const [showOriginal, setShowOriginal] = useState(false);
   const [bakingPoster, setBakingPoster] = useState(false);
@@ -409,11 +410,6 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
   const finishPlanes = singleArtwork
     ? editableSceneLayers.filter(layer => layer.id === 'back').map(layer => ({ ...layer, label: 'Illustration' }))
     : editableSceneLayers.filter(layer => planePath(layer.id));
-  const frameFinishCount = Number((activeSceneSettings.back?.frameFoil ?? 0) > 0)
-    + Number(Boolean(activeSceneSettings.back?.framePetals));
-  const frameFinishSummary = frameFinishCount === 0 ? 'No effects yet'
-    : `${frameFinishCount} active effect${frameFinishCount === 1 ? '' : 's'}`;
-  const activeParticlePlaneCount = finishPlanes.filter(({ id }) => activeSceneSettings[id]?.particles).length;
   const selectedLayer = activeStep === 'finish' && !finishPlanes.some(layer => layer.id === planeSelection)
     ? finishPlanes[0]?.id ?? null : planeSelection;
   const isolating = activeStep === 'finish' && isolateFinish && (finishScope !== 'art' || selectedLayer !== null);
@@ -485,12 +481,6 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
   };
   const mageFullArt = previewRow.visualProfile === 'full-art-v1' && (previewRow.ownerSlot
     ? /^C1_4(?:\/|$)/.test(previewRow.ownerSlot) : previewRow.category === 'class' && previewRow.slot === 4);
-  const arcaneCirclesActive = mageFullArt && (activeSceneSettings.back?.arcaneFlairSpeed ?? 0) > 0;
-  const activeFlairCount = activeParticlePlaneCount + Number(arcaneCirclesActive);
-  const flairSummary = [
-    arcaneCirclesActive ? 'Arcane circles' : '',
-    activeParticlePlaneCount ? `${activeParticlePlaneCount} particle plane${activeParticlePlaneCount === 1 ? '' : 's'}` : '',
-  ].filter(Boolean).join(' · ') || 'No motion yet';
   const previewFrameId = cardFrameId(previewRow.ownerSlot);
   const livePreviewRow: CardRow = demoPreview ? {
     ...previewRow,
@@ -762,30 +752,11 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
                     </button>)}
                 </div>
               </div>}
-              <div className={styles.finishTargets} role="group" aria-label="Finish target">
-                <button type="button" aria-pressed={finishScope === 'frame'} data-active={frameFinishCount > 0}
-                  aria-label={`Frame, ${frameFinishSummary}`} onClick={() => setFinishScope('frame')}>
-                  <span className={styles.finishTargetCopy}><strong>Frame</strong><small>{frameFinishSummary}</small></span>
-                  <span className={styles.finishTargetCount} aria-hidden="true">{frameFinishCount}</span>
-                </button>
-                {finishPlanes.map(({ id, label }) => {
-                  const count = Object.keys(layerFoilPasses(activeSceneSettings[id] ?? defaultSettingsFor(id))).length;
-                  const summary = count === 0 ? 'No finishes yet' : `${count} active finish${count === 1 ? '' : 'es'}`;
-                  return <button key={id} type="button" data-active={count > 0}
-                    aria-pressed={finishScope === 'art' && selectedLayer === id}
-                    aria-label={`${label}, ${summary}`}
-                    onClick={() => { setFinishScope('art'); setSelectedLayer(id); setShowScene(true); }}>
-                    <span className={styles.finishTargetCopy}><strong>{label}</strong><small>{summary}</small></span>
-                    <span className={styles.finishTargetCount} aria-hidden="true">{count}</span>
-                  </button>;
-                })}
-                {(finishPlanes.length > 1 || mageFullArt) && <button type="button" data-active={activeFlairCount > 0}
-                  aria-pressed={finishScope === 'flairs'} aria-label={`Living Flairs, ${flairSummary}`}
-                  onClick={() => { setFinishScope('flairs'); setSelectedLayer(current => current ?? 'back'); setShowScene(true); }}>
-                  <span className={styles.finishTargetCopy}><strong>Living Flairs</strong><small>{flairSummary}</small></span>
-                  <span className={styles.finishTargetCount} aria-hidden="true">{activeFlairCount}</span>
-                </button>}
-              </div>
+              <CardFinishTargets planes={finishPlanes} settings={activeSceneSettings} mageFullArt={mageFullArt}
+                scope={finishScope} selectedLayer={selectedLayer}
+                onSelectFrame={() => setFinishScope('frame')}
+                onSelectPlane={id => { setFinishScope('art'); setSelectedLayer(id); setShowScene(true); }}
+                onSelectFlairs={() => { setFinishScope('flairs'); setSelectedLayer(current => current ?? 'back'); setShowScene(true); }} />
               {finishPlanes.length > 0 && <label className={styles.finishIsolation}>
                 <input type="checkbox" checked={isolateFinish} onChange={event => {
                   setIsolateFinish(event.currentTarget.checked);

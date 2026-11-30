@@ -1149,12 +1149,3 @@
 .livingPresetGrid button:hover { border-color: var(--gold); }
 .livingPresetGrid i { flex: 0 0 26px; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; color: #211829; font-style: normal; }
 .livingPresetGrid small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.4; }
-.finishTargets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 105px), 1fr)); gap: 6px; }
-.finishTargets button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 58px; padding: 7px 9px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel-raised); color: var(--ink-soft); cursor: pointer; text-align: start; }
-.finishTargets button[aria-pressed='true'] { border-color: var(--gold); color: var(--gold-bright); background: color-mix(in srgb, var(--gold) 12%, var(--panel-raised)); }
-.finishTargetCopy { display: grid; min-width: 0; gap: 3px; }
-.finishTargetCopy strong { color: inherit; font-size: 11px; line-height: 1.2; }
-.finishTargetCopy small { color: var(--muted); font-size: 9px; line-height: 1.25; overflow-wrap: break-word; }
-.finishTargetCount { display: grid; flex: 0 0 auto; place-items: center; min-width: 22px; min-height: 22px; padding-inline: 4px; border: 1px solid var(--line-soft); border-radius: 999px; color: var(--subtle); font: 10px var(--mono); }
-.finishTargets button[data-active='true'] .finishTargetCount { border-color: color-mix(in srgb, var(--gold) 60%, var(--line-soft)); color: var(--gold-bright); }
-.finishTargets button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
