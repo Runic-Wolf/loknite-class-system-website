@@ -1,6 +1,7 @@
 import { HttpError, json, readJson } from './http.js';
 import { classDetail, classOptions, keywordReferences, listRecords, overview, recordFor, settingsFor, validateId } from './catalog-read.js';
 import { dashboardQuery } from './dashboard-read.js';
+import { cardVisualUsage } from './card-visual-usage.js';
 import { createClassNoteDraft, mutateCatalog } from './catalog-write.js';
 import { listAuditEvents } from './audit.js';
 import { listGalleryGroups, renameGalleryGroup } from './gallery-groups.js';
@@ -76,6 +77,9 @@ export async function handleCatalog({ request, storage, identity, path }) {
   }
   if (!extra.length && method === 'GET' && table === 'overview' && !id) {
     return json({ ...overview(sql), dashboard: dashboardQuery(sql, new URL(request.url).searchParams) });
+  }
+  if (method === 'GET' && table === 'visual-usage' && !id && !operation && !extra.length) {
+    return json(cardVisualUsage(sql, new URL(request.url).searchParams.get('scope') ?? 'saved'));
   }
   if (!extra.length && method === 'GET' && table === 'audit' && !id) {
     return json(listAuditEvents(sql, identity, new URL(request.url).searchParams));

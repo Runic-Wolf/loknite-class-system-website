@@ -52,7 +52,9 @@ beforeEach(() => {
     return Promise.resolve(data);
   });
   getTagGroups.mockResolvedValue({ groups });
-  apiRequest.mockResolvedValue({ items: [] });
+  apiRequest.mockImplementation((path: string) => Promise.resolve(path.startsWith('/catalog/visual-usage')
+    ? { total: 0, decorated: 0, effects: [], cards: {}, layouts: [] }
+    : { items: [] }));
 });
 
 afterEach(() => { cleanup(); vi.clearAllMocks(); });

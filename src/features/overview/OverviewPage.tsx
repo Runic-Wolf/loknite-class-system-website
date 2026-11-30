@@ -8,6 +8,7 @@ import type { CatalogOverview } from '../classes/types';
 import { TagFilter } from '../tags/TagFilter';
 import { ClassQueryBuilder } from '../database/ClassQueryBuilder';
 import { SavedQueries } from '../database/SavedQueries';
+import { CardVisualUsage } from './CardVisualUsage';
 import styles from './overview.module.css';
 
 const tierOrder = ['C1', 'C2', 'C3', 'SPEC'] as const;
@@ -150,6 +151,7 @@ function OverviewContent({ data, query, onQueryChange, search, onSearchDraftChan
       <div><span className="eyebrow">PRIVATE DESIGN WORKSPACE <span aria-hidden="true">/</span> REVISION {data.head.revision}</span><h1>Lok’nite at a glance</h1><p>Measure the class set, find gaps, and open the exact records behind each number.</p></div>
       <a className="button button-quiet" href="/classic/">Current workspace <span aria-hidden="true">↗</span></a>
     </header>
+    <CardVisualUsage />
     <QueryControls query={query} onQueryChange={onQueryChange} />
     <form className={styles.searchForm} role="search" aria-label="Search classes and tags" onSubmit={onSearch}>
       <label><span aria-hidden="true">⌕</span><span className="sr-only">Search classes, concepts, notes, and effective tags</span><input value={search} onChange={event => onSearchDraftChange(event.currentTarget.value)} placeholder="Search classes, concepts, notes, and effective tags" maxLength={120} /></label>
