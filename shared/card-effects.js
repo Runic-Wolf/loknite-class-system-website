@@ -156,6 +156,9 @@ const effectPlacement = new Map([
   ['cosmos', { defaultTarget: 'smoke', allowedTargets: environmentPlanes }],
   ['shadow', { defaultTarget: 'mid', allowedTargets: cutoutPlanes }],
   ['aura', { defaultTarget: 'mid', allowedTargets: cutoutPlanes }],
+  // Chromatic fringes describe a cutout silhouette; applying them to an opaque
+  // plate splits the entire rectangle and weakens the intended depth cue.
+  ['dispersion', { defaultTarget: 'mid', allowedTargets: cutoutPlanes }],
 ]);
 const unityMaterialPreview = new Map([
   ['metallic', 'Prototype metal sweep with independent alpha coverage and bronze, silver, or gold tint.'],
