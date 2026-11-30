@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { cardParticlePresets } from '../../../shared/card-particles.js';
+import { cardParticleColors, cardParticlePresets, cardParticleTextures } from '../../../shared/card-particles.js';
 import type { SceneLayerDescriptor } from './card-scene';
 import styles from './cards.module.css';
 
@@ -23,7 +23,25 @@ export function CardParticlePresetPicker({ value, targets, disabled, onSelect }:
         </span>
         <span className={styles.particlePresetCopy}><strong>{preset.label}</strong><small>{preset.summary}</small></span>
         <i className={styles.particlePresetMark} aria-hidden="true">{value === preset.id ? '✓' : '＋'}</i>
+        <CardParticleTargetMap preset={preset} targets={targets} />
       </button>)}
     </div>
   </div>;
+}
+
+export function CardParticleTargetMap({ preset, targets }: {
+  preset: typeof cardParticlePresets[number];
+  targets: readonly SceneLayerDescriptor[];
+}) {
+  return <span className={styles.particlePresetTargets}>
+    {targets.map(({ id, label }) => {
+      const material = preset.layers[id as keyof typeof preset.layers] ?? preset.layers.front;
+      const texture = cardParticleTextures.find(option => option.id === material.texture)?.label ?? material.texture;
+      const color = cardParticleColors.find(option => option.value.toLowerCase() === material.color.toLowerCase())?.label ?? material.color.toUpperCase();
+      return <span key={id} className={styles.particlePresetTarget}>
+        <span><small>{label}</small><strong>{texture}</strong></span>
+        <span className={styles.particlePresetColor}><i style={{ '--particle-color': material.color } as CSSProperties} aria-hidden="true" />{color}</span>
+      </span>;
+    })}
+  </span>;
 }

@@ -1107,9 +1107,16 @@
 .particlePresetSwatch > i[data-texture='motes'] { width: 6px; height: 6px; border-radius: 50%; }
 .particlePresetCopy { min-width: 0; display: grid; gap: 3px; }
 .particlePresetCopy strong { overflow: hidden; color: var(--ink); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-.particlePresetCopy small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 9px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.particlePresetCopy small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 10px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .particlePresetMark { color: var(--subtle); font-size: 11px; font-style: normal; text-align: center; }
 .particlePresetTile[data-selected='true'] .particlePresetMark { color: #d7b3ff; }
+.particlePresetTargets { grid-column: 1 / -1; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding-top: 5px; border-top: 1px solid var(--line-soft); }
+.particlePresetTarget { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 4px 6px; border: 1px solid var(--line-soft); border-radius: 5px; background: color-mix(in oklab, var(--panel-inset) 82%, transparent); }
+.particlePresetTarget > span:first-child { min-width: 0; display: grid; gap: 2px; }
+.particlePresetTarget > span:first-child small { overflow: hidden; color: var(--muted); font-size: 9px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.particlePresetTarget > span:first-child strong { overflow: hidden; color: var(--ink-soft); font-size: 10px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.particlePresetColor { min-width: 0; display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 9px; line-height: 1.2; }
+.particlePresetColor i { flex: 0 0 7px; width: 7px; height: 7px; border: 1px solid #ffffff55; border-radius: 50%; background: var(--particle-color); box-shadow: 0 0 5px color-mix(in oklab, var(--particle-color) 65%, transparent); }
 @media (max-width: 480px) {
   .particlePresetGrid { grid-template-columns: minmax(0, 1fr); }
   .particlePresetHeading { align-items: flex-start; flex-direction: column; }
@@ -1144,8 +1151,15 @@
 .finishReview > span { flex: 1; min-width: 10ch; color: var(--muted); font-size: 11px; }
 .finishReview .button { min-height: 36px; }
 .livingPresetShelf { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel); }
-.livingPresetGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 186px), 1fr)); gap: 6px; }
-.livingPresetGrid button { display: flex; align-items: center; gap: 9px; min-height: 55px; padding: 7px; text-align: start; color: var(--ink); background: var(--panel-raised); border: 1px solid var(--line-soft); border-radius: 6px; cursor: pointer; }
+.livingPresetGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 6px; }
+.livingPresetGrid button { min-width: 0; display: grid; align-content: start; gap: 7px; padding: 8px; text-align: start; color: var(--ink); background: var(--panel-raised); border: 1px solid var(--line-soft); border-radius: 6px; cursor: pointer; }
 .livingPresetGrid button:hover { border-color: var(--gold); }
-.livingPresetGrid i { flex: 0 0 26px; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; color: #211829; font-style: normal; }
+.livingPresetIntro { min-width: 0; display: flex; align-items: center; gap: 9px; }
+.livingPresetIcon { flex: 0 0 26px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #211829; font-style: normal; }
+.livingPresetIntro > span { min-width: 0; display: grid; gap: 2px; }
+.livingPresetIntro strong { overflow: hidden; color: var(--ink); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.livingPresetIntro small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 10px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.livingPresetEffects { display: flex; flex-wrap: wrap; gap: 4px; }
+.livingPresetEffects > span { padding: 3px 5px; border: 1px solid var(--line-soft); border-radius: 4px; color: var(--ink-soft); background: var(--panel-inset); font-size: 9px; line-height: 1.25; }
+.livingPresetGrid .particlePresetTargets { padding-top: 6px; }
 .livingPresetGrid small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.4; }

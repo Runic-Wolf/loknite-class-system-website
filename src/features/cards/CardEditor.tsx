@@ -19,7 +19,7 @@ import { CardEffectsStudio } from './CardEffectsStudio';
 import { CardFinishTargets, type FinishTargetScope } from './CardFinishTargets';
 import { cardParticlePresets, defaultCardParticleColor, defaultCardParticleTexture } from '../../../shared/card-particles.js';
 import { ParticleMaterialPicker } from './ParticleMaterialPicker';
-import { CardParticlePresetPicker } from './CardParticlePresetPicker';
+import { CardParticlePresetPicker, CardParticleTargetMap } from './CardParticlePresetPicker';
 import { CardArtMapShelf } from './CardArtMapShelf';
 import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
@@ -745,11 +745,22 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
               {finishPlanes.length > 1 && previewRow.visualProfile === 'full-art-v1' && <div className={styles.livingPresetShelf}>
                 <div className={styles.layerLibraryHead}><strong>Living Full Art presets</strong><small>Preview coordinated flairs, frame foil and subject depth.</small></div>
                 <div className={styles.livingPresetGrid} role="group" aria-label="Living Full Art presets">
-                  {livingPresets.filter(preset => !preset.frame || preset.frame === previewFrameId).map(preset =>
-                    <button key={preset.id} type="button" onClick={() => applyParticlePreset(preset.id, preset)}>
-                      <i style={{ backgroundColor: preset.color }} aria-hidden="true">✦</i>
-                      <span><strong>{preset.title}</strong><small>{preset.note}</small></span>
-                    </button>)}
+                  {livingPresets.filter(preset => !preset.frame || preset.frame === previewFrameId).map(preset => {
+                    const particlePreset = cardParticlePresets.find(option => option.id === preset.id);
+                    return <button key={preset.id} type="button" onClick={() => applyParticlePreset(preset.id, preset)}>
+                      <span className={styles.livingPresetIntro}>
+                        <i className={styles.livingPresetIcon} style={{ backgroundColor: preset.color }} aria-hidden="true">✦</i>
+                        <span><strong>{preset.title}</strong><small>{preset.note}</small></span>
+                      </span>
+                      <span className={styles.livingPresetEffects}>
+                        <span>Frame foil · {preset.foil}%</span>
+                        <span>Subject shadow</span>
+                        {'framePetals' in preset && preset.framePetals && <span>Moving frame petals</span>}
+                        {'arcaneFlairSpeed' in preset && <span>Arcane circles · {preset.arcaneFlairSpeed}%</span>}
+                      </span>
+                      {particlePreset && <CardParticleTargetMap preset={particlePreset} targets={finishPlanes} />}
+                    </button>;
+                  })}
                 </div>
               </div>}
               <CardFinishTargets planes={finishPlanes} settings={activeSceneSettings} mageFullArt={mageFullArt}

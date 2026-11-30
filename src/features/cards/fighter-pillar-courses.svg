@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 140">
+  <defs>
+    <linearGradient id="face">
+      <stop stop-color="#514839"/>
+      <stop offset=".08" stop-color="#a19680"/>
+      <stop offset=".29" stop-color="#837660"/>
+      <stop offset=".33" stop-color="#4e4334"/>
+      <stop offset=".42" stop-color="#72614e"/>
+      <stop offset=".72" stop-color="#8d7b63"/>
+      <stop offset=".89" stop-color="#594a39"/>
+      <stop offset="1" stop-color="#382f27"/>
+    </linearGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".31 .37" numOctaves="3" seed="31"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComposite in2="SourceAlpha" operator="in"/>
+      <feBlend in2="SourceGraphic" mode="soft-light"/>
+    </filter>
+    <g id="pillar">
+      <path d="M6 0H165V140H6Z" fill="url(#face)" filter="url(#grain)"/>
+      <path d="M48 0V140M156 0V140" fill="none" stroke="#241d16" stroke-opacity=".52" stroke-width="2"/>
+      <g fill="none" stroke="#302820" stroke-opacity=".75" stroke-width="3" stroke-linecap="round">
+        <path d="m8 28 39 1m4 16 36-1 31 2 36-1M8 83l40-2m4 13 39-1 31 2 33-1m-65-49 1 48M8 137l40 1"/>
+      </g>
+      <path d="M8 31l39 1m5 17 68 1 34-2M8 86l38-2m6 13 69 2 34-2" fill="none" stroke="#c2aa8c" stroke-opacity=".46" stroke-width="2"/>
+      <path d="M159 0V140" stroke="#bfaf95" stroke-opacity=".48" stroke-width="2"/>
+      <path d="M163 0V140" stroke="#332a20" stroke-width="4"/>
+    </g>
+  </defs>
+  <use href="#pillar"/>
+  <use href="#pillar" transform="translate(1024 0) scale(-1 1)"/>
+</svg>
