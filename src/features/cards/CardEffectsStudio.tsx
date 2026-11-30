@@ -26,13 +26,14 @@ function unitySupportLabel(support: string | undefined) {
 }
 
 export function CardEffectsStudio({
-  target, targetLabel, passes, linkedMasks, disabled = false, onToggleEffect, onApplyPreset, onChooseMask, onChoosePhaseTexture, onIntensityChange, onToneChange, onPassChange, onUploadMask, onUploadingChange,
+  target, targetLabel, passes, linkedMasks, disabled = false, previewOnly = false, onToggleEffect, onApplyPreset, onChooseMask, onChoosePhaseTexture, onIntensityChange, onToneChange, onPassChange, onUploadMask, onUploadingChange,
 }: {
   target: string;
   targetLabel: string;
   passes: Partial<Record<SceneFoil, Pass>>;
   linkedMasks: LinkedMask[];
   disabled?: boolean;
+  previewOnly?: boolean;
   onToggleEffect: (effect: SceneFoil) => void;
   onApplyPreset: (effects: readonly SceneFoil[], tone?: Pass['tone']) => void;
   onChooseMask: (effect: SceneFoil, path: string | null) => void;
@@ -100,7 +101,9 @@ export function CardEffectsStudio({
         aria-pressed={appliedPreset?.id === preset.id} data-applied={appliedPreset?.id === preset.id}
         onClick={() => { onApplyPreset(preset.effects as readonly SceneFoil[], preset.tone as Pass['tone']); setFocusedEffect(preset.effects[0] as SceneFoil ?? null); }} disabled={disabled}>
         <span className={styles.presetGlyph} data-preset={preset.id} aria-hidden="true"><i /><i /><i /></span>
-        <span><strong>{preset.label}</strong><small>{preset.summary}</small><small className={styles.presetState}>{appliedPreset?.id === preset.id ? 'Applied to this plane' : 'Click to preview'}</small></span>
+        <span><strong>{preset.label}</strong><small>{preset.summary}</small><small className={styles.presetState}>{appliedPreset?.id === preset.id
+          ? previewOnly ? 'In proof · not applied' : 'Applied to this plane'
+          : 'Click to preview'}</small></span>
       </button>)}
     </div>
 

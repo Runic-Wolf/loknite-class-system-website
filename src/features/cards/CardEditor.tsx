@@ -968,6 +968,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
                   target={selectedLayer}
                   targetLabel={finishPlanes.find(layer => layer.id === selectedLayer)?.label ?? selectedLayer}
                   passes={layerFoilPasses(selectedSettings)}
+                  previewOnly={Boolean(finishTrial)}
                   linkedMasks={[...linkedMasks].map(([path, label]) => ({ path, label }))}
                   disabled={saving}
                   onToggleEffect={material => toggleFoilPass(selectedLayer, material)}
