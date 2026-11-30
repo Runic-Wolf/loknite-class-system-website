@@ -14,7 +14,7 @@ import { cardMasks } from '../../../shared/card-masks.js';
 import { cardFrameEffect, cardMotionEffect } from '../../../shared/card-effects.js';
 import { foilOptions, isolateSceneFinish, layerFoilPasses, sceneLayerId, sceneLayers, sceneLayersFor, sceneMediaUrl, scenePlanLayerIds, uploadScenePoster, type SceneFoil, type SceneFoilPass, type SceneLayer, type SceneLayerDescriptor, type SceneLayerSettings, type SceneSettings } from './card-scene';
 import { CardCreationBrief } from './CardCreationBrief';
-import { emptyArtBrief } from '../../../shared/card-art-brief.js';
+import { artBriefLimits, emptyArtBrief } from '../../../shared/card-art-brief.js';
 import { ArtworkPlanePreview } from './ArtworkPlanePreview';
 import { CardEffectsStudio } from './CardEffectsStudio';
 import { CardFinishTargets, type FinishTargetScope } from './CardFinishTargets';
@@ -199,7 +199,11 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     bushiFrame: item?.category === 'class' && item.slot === 10,
   });
   const defaultPlaneCount = item?.artPath && !hasSceneSources(item) ? 1 : sceneLayersFor(item?.sceneSettings ?? {}).length;
-  const [artBrief, setArtBrief] = useState<typeof emptyArtBrief>(() => item?.artBrief ?? emptyArtBrief);
+  const [artBrief, setArtBrief] = useState<typeof emptyArtBrief>(() => ({
+    ...emptyArtBrief,
+    ...item?.artBrief,
+    extraPlaneNames: item?.artBrief?.extraPlaneNames ?? [],
+  }));
   const [plannedPlaneCount, setPlannedPlaneCount] = useState(() => item?.artBrief?.planeCount ?? defaultPlaneCount);
   const [discardPrompt, setDiscardPrompt] = useState(false);
   const [uploadStates, setUploadStates] = useState<Record<string, boolean>>({});
@@ -227,7 +231,9 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   const sceneSettingsChanged = JSON.stringify(sceneSettings) !== JSON.stringify(originalSceneSettings)
     || (!item && JSON.stringify(demoSceneSettings) !== JSON.stringify(veyrLivingFullArt.settings));
   const briefChanged = plannedPlaneCount !== (item?.artBrief?.planeCount ?? defaultPlaneCount)
-    || (Object.keys(emptyArtBrief) as (keyof typeof emptyArtBrief)[]).some(field => artBrief[field] !== (item?.artBrief?.[field] ?? ''));
+    || (Object.keys(artBriefLimits) as (keyof typeof artBriefLimits)[]).some(field => artBrief[field] !== (item?.artBrief?.[field] ?? ''))
+    || artBrief.extraPlaneNames.length !== (item?.artBrief?.extraPlaneNames?.length ?? 0)
+    || artBrief.extraPlaneNames.some((name, index) => name !== item?.artBrief?.extraPlaneNames?.[index]);
   const posterFingerprint = (settings: SceneSettings) => JSON.stringify(sceneLayersFor(settings).map(({ id }) => {
     const layer = { ...defaultSceneLayer(id), ...settings[id] };
     return [id, layer.sourcePath ?? null, layer.x, layer.y, layer.zoom, layer.opacity, layer.depth, layer.visible,

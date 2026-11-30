@@ -4,7 +4,7 @@ import { layerFoilPasses, sceneLayersFor, scenePlanLayerIds, type SceneSettings 
 import { cardEffectCatalog, cardEffectEngineNotes, cardFrameEffect, cardMotionEffect, retrieveCardEffects } from '../../../shared/card-effects.js';
 import { retrieveCardKnowledge } from '../../../shared/card-knowledge.js';
 import { cardParticleColors, cardParticleTextures } from '../../../shared/card-particles.js';
-import { artBriefLimits, type CardArtBrief } from '../../../shared/card-art-brief.js';
+import { artBriefLimits, extraPlaneNameLimit, type CardArtBrief } from '../../../shared/card-art-brief.js';
 import styles from './cards.module.css';
 
 type ArtBrief = Omit<CardArtBrief, 'planeCount'>;
@@ -15,7 +15,7 @@ const scenePlans: { layers: number; label: string; assets: string[] }[] = [
   { layers: 4, label: 'Four planes', assets: ['Complete background plate', 'Transparent atmosphere plane', 'Transparent character / subject plane', 'Transparent foreground breakout'] },
 ];
 
-function planForCount(count: number, settings: SceneSettings) {
+function planForCount(count: number, settings: SceneSettings, extraPlaneNames: string[]) {
   const safeCount = Math.max(1, Math.min(11, count));
   const ids = scenePlanLayerIds(safeCount);
   const descriptors = sceneLayersFor(settings, safeCount).filter(layer => ids.includes(layer.id));
@@ -23,9 +23,10 @@ function planForCount(count: number, settings: SceneSettings) {
     : layer.id === 'smoke' ? 'Transparent atmosphere plane'
       : layer.id === 'mid' ? 'Transparent character / subject plane'
         : layer.id === 'front' ? 'Transparent foreground breakout'
-          : `${layer.label}: a distinct transparent depth plane for a separated prop, cloth, magic, debris or environmental element. Preserve real alpha and the shared canvas.`;
+          : `${layer.label}: ${extraPlaneNames[Number(layer.id.slice(-2)) - 5]?.trim() || 'an author-defined subject to be clarified'}. Isolate only this element on a transparent depth plane, preserving real alpha and the shared canvas.`;
   const files = descriptors.map(layer => ({
     plane: layer.id,
+    label: layer.label,
     filename: safeCount === 1 ? 'artwork.png' : ({
       back: 'background.png', smoke: 'atmosphere.png', mid: 'subject.png', front: 'foreground.png',
     } as Record<string, string>)[layer.id] ?? `${layer.id}.png`,
@@ -70,10 +71,11 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
   direction: ArtBrief;
   onDirectionChange: (patch: Partial<ArtBrief>) => void;
 }) {
-  const { scene, gesture, subject, palette, finishFocus } = direction;
+  const { scene, gesture, subject, palette, finishFocus, extraPlaneNames } = direction;
   const [copyStatus, setCopyStatus] = useState('');
   const sceneLabelId = useId();
-  const plan = planForCount(planeCount, sceneSettings);
+  const plan = planForCount(planeCount, sceneSettings, extraPlaneNames);
+  const activeExtraPlanes = plan.ids.filter(({ id }) => id.startsWith('extra-'));
   const selectedEffects = cardEffectCatalog.flatMap(effect => {
     const layers = Object.entries(sceneSettings).flatMap(([id, settings]) => settings && layerFoilPasses(settings)[effect.id] ? [id] : []);
     return layers.length ? [{ ...effect, layers }] : [];
@@ -86,7 +88,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
   const frameFoil = (sceneSettings.back?.frameFoil ?? 0) > 0;
   const arcanist = card.ownerSlot ? card.ownerSlot.split('/')[0] === 'C1_4' : card.category === 'class' && card.slot === 4;
   const arcaneFlairSpeed = sceneSettings.back?.arcaneFlairSpeed ?? 0;
-  const retrievalQuery = `${card.ownerSlot ?? ''} ${card.name} ${card.type} ${card.element} ${rules} ${flavour} ${scene} ${gesture} ${subject} ${palette} ${finishFocus} ${planeCount > 1 ? 'planes layers parallax depth focus multiple 11-layer stack signed depth' : ''} ${selectedEffects.map(effect => effect.id).join(' ')} ${particlePlanes.map(effect => effect.texture).join(' ')}`;
+  const retrievalQuery = `${card.ownerSlot ?? ''} ${card.name} ${card.type} ${card.element} ${rules} ${flavour} ${scene} ${gesture} ${subject} ${palette} ${finishFocus} ${extraPlaneNames.join(' ')} ${planeCount > 1 ? 'planes layers parallax depth focus multiple 11-layer stack signed depth' : ''} ${selectedEffects.map(effect => effect.id).join(' ')} ${particlePlanes.map(effect => effect.texture).join(' ')}`;
   const retrieved = retrieveCardEffects(retrievalQuery).slice(0, 6);
   const retrievedKnowledge = retrieveCardKnowledge(retrievalQuery, 6);
   const missingChoices = [
@@ -97,6 +99,10 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
     !rules.trim() ? 'rules text (or explicitly say “no rules text”)' : null,
     !scene.trim() ? 'what is happening in the illustration' : null,
     !subject.trim() ? 'the focal subject and where to place it' : null,
+    ...activeExtraPlanes.flatMap(({ id }) => {
+      const planeIndex = Number(id.slice(-2)) - 5;
+      return extraPlaneNames[planeIndex]?.trim() ? [] : [`what belongs on depth plane ${String(planeIndex + 5).padStart(2, '0')}`];
+    }),
   ].filter(Boolean);
   const brief = [
     'LOK’NITE LIVING FULL ART — AI ART DIRECTION + ASSET SPEC',
@@ -110,6 +116,11 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       paletteAndStyle: palette.trim() || null,
       finishFocus: finishFocus.trim() || null,
       foregroundGesture: gesture.trim() || null,
+      extraDepthSubjects: activeExtraPlanes.map(({ id, label }) => ({
+        plane: id,
+        layerLabel: label,
+        authorDescription: extraPlaneNames[Number(id.slice(-2)) - 5]?.trim() || null,
+      })),
       planePlan: { count: plan.layers, orderBackToFront: plan.ids, focusPlane: plan.layers === 1 ? 'back' : sceneSettings.back?.focusLayer ?? 'mid', requiredFiles: plan.files },
       foregroundAnchor: { followsFocusPlane: sceneSettings.front?.followFocusPlane ?? true, authoredOffset: { x: sceneSettings.front?.x ?? 0, y: sceneSettings.front?.y ?? 0, zoom: sceneSettings.front?.zoom ?? 100 } },
       activeCatalogEffects: selectedEffects.map(({ id, label, summary, authorInputs, promptHints, layers, defaultTarget, allowedTargets, status, runtime }) => ({
@@ -127,6 +138,10 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
     `Focal subject and placement: ${subject.trim() || '(ask before locking the composition)'}`,
     `Palette and visual style: ${palette.trim() || '(use the class direction as the starting point)'}`,
     `Which surface or detail should catch the finish: ${finishFocus.trim() || '(none specified)'}`,
+    ...activeExtraPlanes.map(({ id }) => {
+      const planeIndex = Number(id.slice(-2)) - 5;
+      return `Depth plane ${String(planeIndex + 5).padStart(2, '0')} — ${extraPlaneNames[planeIndex]?.trim() || '(ask the author what this plane contains; do not invent a subject)'}`;
+    }),
     ...(!plan.ids.some(({ id }) => id === 'front') && gesture.trim() ? ['The current plan has no foreground slot. Keep the gesture inside the illustration, and ask whether to add a foreground plane before delivering a separate cutout.'] : []),
     'These are direct author instructions. Carry them into the composition proposal and the prompt for each relevant plane; do not replace them with generic examples.',
     'PROJECT KNOWLEDGE / RETRIEVED RAG',
@@ -136,7 +151,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
     ...sharedReferences,
     ...cardEffectEngineNotes.map(note => `Renderer capability ${note.label} [${note.status}]: ${note.summary}`),
     'ASSET DELIVERY CHECKLIST',
-    ...plan.files.map(file => `- REQUIRED: ${file.filename} · ${file.content} · ${file.expectedAlpha}.`),
+    ...plan.files.map(file => `- REQUIRED: ${file.filename} [${file.plane}${file.plane.startsWith('extra-') ? ` · ${file.label}` : ''}] · ${file.content} · ${file.expectedAlpha}.`),
     ...(plan.layers > 1 ? ['- REQUIRED: composition-proof.png, a flattened review image made from the matching planes in the neutral pose, without frame or lettering.'] : []),
     ...(finishFocus.trim() ? ['- If that detail is smaller than its source plane, list a separate card-aligned coverage PNG, named for its source and finish. White pixels on real alpha; never paint it into the illustration.'] : []),
     '- REQUIRED: identical canvas dimensions, camera, crop, subject scale and registration across every art plane and coverage mask.',
@@ -202,6 +217,24 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       <label className={styles.field}><span>Qual detalhe recebe o acabamento?</span>
         <input maxLength={artBriefLimits.finishFocus} value={finishFocus} onChange={event => onDirectionChange({ finishFocus: event.target.value })} placeholder="Ex.: reflexo bronze apenas na lâmina e na guarda" />
       </label>
+      {activeExtraPlanes.length > 0 && <fieldset className={styles.extraPlaneBrief}>
+        <legend>O que aparece em cada plano extra?</legend>
+        <p>Nomeie cada recorte para a IA separar os elementos certos e manter a ordem de profundidade.</p>
+        {activeExtraPlanes.map(({ id }) => {
+          const planeIndex = Number(id.slice(-2)) - 5;
+          const planeNumber = planeIndex + 5;
+          return <label className={styles.field} key={id}>
+            <span>Plano {String(planeNumber).padStart(2, '0')}</span>
+            <input maxLength={extraPlaneNameLimit} value={extraPlaneNames[planeIndex] ?? ''}
+              onChange={event => {
+                const names = [...extraPlaneNames];
+                names[planeIndex] = event.target.value;
+                onDirectionChange({ extraPlaneNames: names });
+              }}
+              placeholder={planeNumber === 5 ? 'Ex.: pétalas próximas à câmera' : 'Ex.: faixa da capa entre personagem e fundo'} />
+          </label>;
+        })}
+      </fieldset>}
       <ul className={styles.assetChecklist} aria-label="Arquivos que o gerador deve entregar">
         {plan.files.map(file => <li key={file.plane}><strong>{file.filename}</strong> · {file.content}</li>)}
         {plan.layers > 1 && <li><strong>composition-proof.png</strong> · Prova achatada para conferir o encaixe.</li>}

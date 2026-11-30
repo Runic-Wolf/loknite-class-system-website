@@ -4,6 +4,7 @@ import { mutateCatalog } from './catalog-write.js';
 import { recordFor } from './catalog-read.js';
 import { handleCatalog } from './catalog-api.js';
 import { applyTestMigrations } from './test-database.js';
+import { validCardArtBrief } from '../shared/card-art-brief.js';
 
 let database;
 
@@ -80,12 +81,19 @@ describe('card art briefing', () => {
   it('reopens the saved direction and plane count, preserving them in unrelated edits', async () => {
     const storage = makeStorage();
     const id = 'card-movable';
-    const brief = { planeCount: 6, scene: 'A lantern guard watches the bridge.', gesture: 'Katana tip', subject: 'Left hand', palette: 'Plum and brass', finishFocus: 'Blade edge' };
+    const legacyBrief = { planeCount: 6, scene: 'A lantern guard watches the bridge.', gesture: 'Katana tip', subject: 'Left hand', palette: 'Plum and brass', finishFocus: 'Blade edge' };
+    const brief = { ...legacyBrief, extraPlaneNames: ['A few petals close to camera', 'Loose scarf between subject and background'] };
+    expect(validCardArtBrief(legacyBrief)).toBe(true);
+    expect(validCardArtBrief(brief)).toBe(true);
+    expect(validCardArtBrief({ ...brief, extraPlaneNames: ['x'.repeat(101)] })).toBe(false);
+    expect(validCardArtBrief({ ...brief, extraPlaneNames: Array(8).fill('layer') })).toBe(false);
+    expect(validCardArtBrief({ ...brief, ignoredField: 'unknown' })).toBe(false);
     const write = (input, expected = recordFor(storage.sql, 'cards', id).version) =>
       mutateCatalog(storage, { table: 'cards', id, expected, input, owner: 'artist@example.test', action: 'update' });
 
     const original = recordFor(storage.sql, 'cards', id);
     expect(original.item.artBrief).toBeUndefined();
+    write({ artBrief: legacyBrief });
     const saved = write({ artBrief: brief });
     expect(saved.version).not.toBe(original.version);
     write({ flavourText: 'The last lantern before dawn.' });
@@ -95,6 +103,7 @@ describe('card art briefing', () => {
     });
     expect((await reopened.json()).item).toMatchObject({ artBrief: brief, ruleText: original.item.ruleText });
     expect(() => write({ artBrief: { ...brief, planeCount: 12 } })).toThrow('Briefing de arte inválido.');
+    expect(() => write({ artBrief: { ...brief, extraPlaneNames: Array(8).fill('layer') } })).toThrow('Briefing de arte inválido.');
     expect(recordFor(storage.sql, 'cards', id).item.artBrief).toEqual(brief);
   });
 });
