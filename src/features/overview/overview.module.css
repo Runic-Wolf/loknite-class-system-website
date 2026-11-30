@@ -11,8 +11,8 @@
 .queryPanel header p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .queryPanel header .button { min-height: 36px; flex: 0 0 auto; }
 .queryControls { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.queryField { min-width: 0; display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 5px; color: var(--muted); font-size: 10px; line-height: 1.4; }
-.queryField > :is(details, select) { min-width: 0; grid-area: 2 / 1; }
+.queryField { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: min-content minmax(44px, auto); align-content: start; row-gap: 5px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.queryField > :is(details, select) { min-width: 0; grid-column: 1; grid-row: 2; }
 .queryField > select, .queryField > details > summary { inline-size: 100%; min-block-size: 44px; padding-inline: 10px; font-size: 11px; }
 .queryField > select { appearance: none; padding-inline-end: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-raised); color: var(--ink-soft); }
 .queryField > details > summary small { margin-inline-start: auto; }
