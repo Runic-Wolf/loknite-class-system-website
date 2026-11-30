@@ -945,15 +945,23 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
             </>}
             {activeStep === 'finish' && selectedLayer && selectedSettings && <>
                 {finishScope === 'flairs' && finishPlanes.length > 1 && <><label className={styles.flairOption}>
-                  <input type="checkbox" checked={selectedSettings.particles ?? false} onChange={event => changeLayer(selectedLayer, {
-                    particles: event.currentTarget.checked,
-                    ...(event.currentTarget.checked ? {
-                      particleTexture: selectedSettings.particleTexture ?? defaultCardParticleTexture,
-                      particleColor: selectedSettings.particleColor ?? defaultCardParticleColor,
-                    } : {}),
-                  })} />
+                  <input type="checkbox" checked={selectedSettings.particles ?? false} onChange={event => {
+                    const enabled = event.currentTarget.checked;
+                    changeLayer(selectedLayer, {
+                      particles: enabled,
+                      ...(enabled ? {
+                        particleTexture: selectedSettings.particleTexture ?? defaultCardParticleTexture,
+                        particleColor: selectedSettings.particleColor ?? defaultCardParticleColor,
+                      } : {}),
+                    });
+                    if (enabled) {
+                      setShowScene(true);
+                      setShowSceneMotion(true);
+                    }
+                  }} />
                   <span className={styles.flairGlyph} aria-hidden="true">✧</span>
-                  <span><strong>Particle stream on this depth</strong><small>Procedural texture follows this plane and can cross the frame.</small></span>
+                  <span><strong>Particle stream on this plane</strong><small>{selectedSettings.breakout
+                    ? 'Crosses the frame with this artwork.' : 'Stays inside the frame, just above this artwork.'}</small></span>
                 </label>
                 {selectedSettings.particles && <ParticleMaterialPicker
                   texture={selectedSettings.particleTexture ?? defaultCardParticleTexture}
