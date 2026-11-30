@@ -50,6 +50,12 @@
   overflow-wrap: break-word;
 }
 
+.finishTargetCopy .finishTargetRelationship {
+  color: var(--accent-bright);
+  font-size: 8px;
+  line-height: 1.3;
+}
+
 .finishTargetCount {
   display: grid;
   flex: 0 0 auto;
