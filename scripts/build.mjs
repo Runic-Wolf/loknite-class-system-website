@@ -1,9 +1,12 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import sharp from 'sharp';
 import { loadFinalAssetCatalog, loadEquipmentAssetCatalog, loadTierRoleAssetCatalog } from '../app/official-media.cjs';
 import { loadCardLayoutCatalog, loadClassMechanicLayoutCatalog } from '../app/card-layouts.cjs';
+import { cardDemoAssetFiles } from '../shared/card-demo.js';
+import { cardMasks } from '../shared/card-masks.js';
 
 const app = resolve('app');
 const out = resolve('build/public');
@@ -87,6 +90,23 @@ const metadata = {};
 const jobs = [];
 jobs.push(publishTreeFavicon());
 jobs.push(publish(join(app, 'official-assets', 'card-effects', 'mana-orb', 'toroidal-97.png'), 'card-effects/mana-orb/toroidal-97.png'));
+for (const { id, path } of cardMasks) {
+  const source = join(app, 'official-assets', 'card-masks', id + '.webp');
+  const bytes = await readFile(source);
+  metadata[path] = { id, path, mime: 'image/webp', size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
+  jobs.push(publish(source, 'media/' + path));
+}
+for (const fileName of cardDemoAssetFiles) {
+  const source = join(app, 'official-assets', 'card-demos', 'veyr-living-full-art', fileName);
+  const bytes = await readFile(source);
+  const path = `media_vault/official/card-demos/veyr-living-full-art/${fileName}`;
+  metadata[path] = {
+    id: `veyr-living-${fileName.replace(/[^a-z0-9]+/gi, '-').replace(/-webp$/i, '')}`,
+    path, mime: 'image/webp', size: bytes.length,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+  };
+  jobs.push(publish(source, 'media/' + path));
+}
 for (const [folder, catalog] of [['final', finalAssets], ['equipment', equipment], ['tier-role-icons', tierRoles]]) {
   for (const asset of catalog.publicAssets) {
     const entry = catalog.byId.get(asset.id);

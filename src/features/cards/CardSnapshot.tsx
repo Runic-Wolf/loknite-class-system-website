@@ -9,5 +9,5 @@ function sameCard(left: CardRow, right: CardRow) {
 
 /** Static gallery composition. The visible card only updates when its record changes. */
 export const CardSnapshot = memo(function CardSnapshot({ row }: { row: CardRow }) {
-  return <CardFace row={row} />;
+  return <CardFace row={row} fitText={row.visualProfile === 'full-art-v1'} />;
 }, (previous, next) => sameCard(previous.row, next.row));

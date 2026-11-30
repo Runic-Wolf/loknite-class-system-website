@@ -18,6 +18,8 @@ import type { CardFilters } from './filters';
 import { CollectionClassRail } from './CollectionClassRail';
 import { CollectionGroupRail } from './CollectionGroupRail';
 import { CardMoveControl } from './CardMoveControl';
+import { VisualPublicationHistory } from './VisualPublicationHistory';
+import { cardFrameId } from '../../../shared/card-frame-id.js';
 import { getGalleryGroups } from './api';
 import type { CardCategory } from './types';
 
@@ -230,6 +232,7 @@ export function CardsPage() {
       for (const key of ['id', 'focus', 'edit', 'saved', 'error']) next.delete(key);
       return next;
     });
+    setInspectorRequest(current => current + 1);
   }
 
   const filtered = ['q', 'status', 'tag', 'type', 'cost', 'element', 'tier', 'origin'].some(key => params.has(key));
@@ -247,6 +250,70 @@ export function CardsPage() {
   const comparedClassOptions = comparison.data?.items ?? [];
   const comparedClassesById = new Map(comparedClassOptions.map(item => [item.id, item]));
   const scopeLabel = activeRoot ? `${activeRoot.name} · ${exactClassId ? 'exact class' : 'full family'}` : familySlot ?? null;
+  const inspectorPanel = (showInspector || creating) && <aside ref={inspectorRef} className={`${styles.inspectorColumn}${creating ? ` ${styles.createInspector}` : ''}`} id="card-inspector" aria-label={creating ? 'Card editor' : 'Card inspector'} tabIndex={-1}>
+    {!creating && <header className={styles.inspectorHeading}><div><span className="eyebrow">INSPECT</span><h2>{detail.data?.item.name || 'Card details'}</h2></div>{!wideInspector && <button className="button button-quiet" type="button" onClick={closeInspector}>Close</button>}</header>}
+    <CardDetail
+      id={id}
+      creating={creating}
+      record={detail.data}
+      pending={detail.isPending}
+      error={detail.isError ? apiErrorMessage(detail.error) : undefined}
+      onRetry={() => void detail.refetch()}
+      lineages={lineages}
+      initialCategory={appliedCategory}
+      initialOwnerId={initialOwnerId}
+      initialSlot={groupCategory && groupSlot !== null && /^\d{1,2}$/.test(groupSlot) ? Number(groupSlot) : undefined}
+      classOptions={classOptions}
+      onSave={async (input, idempotencyKey, createAnother, expectedVersion) => {
+        let result: CardRecord & { revision: number };
+        if (id && detail.data) result = await updateCard(id, expectedVersion ?? detail.data.version, input);
+        else if (idempotencyKey) result = await createCard(input, idempotencyKey);
+        else throw new Error('The create attempt could not be identified. Try again.');
+        queryClient.setQueryData(['catalog', 'cards', 'record', result.item.id], result);
+        await list.refetch();
+        setInspectorOpen(true);
+        setParams(current => {
+          const next = new URLSearchParams(current);
+          next.set('view', 'cards'); next.set('saved', '1');
+          if (createAnother) {
+            next.set('create', '1');
+            for (const key of ['id', 'focus', 'edit', 'error']) next.delete(key);
+          } else {
+            next.set('id', result.item.id);
+            for (const key of ['create', 'focus', 'edit', 'error']) next.delete(key);
+          }
+          return next;
+        });
+        return result;
+      }}
+      onCancel={() => setParams(current => withoutRecordParams(current))}
+      onMove={async (cardId, version, destinationClassId, destinationRootSlot, idempotencyKey) => {
+        const moved = await moveCardApi(cardId, version, destinationClassId, idempotencyKey);
+        queryClient.setQueryData(['catalog', 'cards', 'record', cardId], moved);
+        await queryClient.invalidateQueries({ queryKey: ['catalog', 'cards', 'list'], refetchType: 'none' });
+        setInspectorOpen(true);
+        setParams(current => {
+          const next = new URLSearchParams(current);
+          next.set('view', 'cards'); next.set('category', 'class'); next.set('family', destinationRootSlot); next.set('classId', destinationClassId); next.set('id', cardId);
+          for (const key of ['group', 'origin', 'owner', 'tier', 'after', 'focus', 'create', 'edit', 'saved', 'error']) next.delete(key);
+          return next;
+        });
+        return moved;
+      }}
+      onRefresh={async () => { await detail.refetch(); await list.refetch(); }}
+    />
+  </aside>;
+
+  if (creating) return <section className={`${styles.page} ${styles.createPage}`}>
+    <header className={styles.createPageHeading}>
+      <Link className={styles.createBack} to={hrefWithParams(withoutRecordParams(params), { view: 'cards' })}><span aria-hidden="true">←</span> All cards</Link>
+      <span className="eyebrow">LOK’NITE · CARD STUDIO</span>
+      <h1>Create a card</h1>
+      <p>Set its rules, build the art planes, then give it a finish.</p>
+    </header>
+    {inspectorPanel}
+  </section>;
+
   return <section className={styles.page}>
     <header className={styles.pageHeading}>
       <div><span className="eyebrow">CARD GALLERY <span aria-hidden="true">/</span> LOK’NITE</span><h1>Card collection</h1><p>Filter instantly, compare a class family or combine classes from your party.</p></div>
@@ -302,59 +369,7 @@ export function CardsPage() {
           onInspect={revealInspector}
         />
       </div>
-      {showInspector && <aside ref={inspectorRef} className={styles.inspectorColumn} id="card-inspector" aria-label="Card inspector" tabIndex={-1}>
-        <header className={styles.inspectorHeading}><div><span className="eyebrow">INSPECT</span><h2>{detail.data?.item.name || (creating ? 'New card' : 'Card details')}</h2></div>{!wideInspector && !creating && <button className="button button-quiet" type="button" onClick={closeInspector}>Close</button>}</header>
-        <CardDetail
-          id={id}
-          creating={creating}
-          record={detail.data}
-          pending={detail.isPending}
-          error={detail.isError ? apiErrorMessage(detail.error) : undefined}
-          onRetry={() => void detail.refetch()}
-          lineages={lineages}
-          initialCategory={appliedCategory}
-          initialOwnerId={initialOwnerId}
-          initialSlot={groupCategory && groupSlot !== null && /^\d{1,2}$/.test(groupSlot) ? Number(groupSlot) : undefined}
-          classOptions={classOptions}
-          onSave={async (input, idempotencyKey, createAnother) => {
-            let result: CardRecord & { revision: number };
-            if (id && detail.data) result = await updateCard(id, detail.data.version, input);
-            else if (idempotencyKey) result = await createCard(input, idempotencyKey);
-            else throw new Error('The create attempt could not be identified. Try again.');
-            queryClient.setQueryData(['catalog', 'cards', 'record', result.item.id], result);
-            await list.refetch();
-            setInspectorOpen(true);
-            setParams(current => {
-              const next = new URLSearchParams(current);
-              next.set('view', 'cards'); next.set('saved', '1');
-              if (createAnother) {
-                next.set('create', '1');
-                for (const key of ['id', 'focus', 'edit', 'error']) next.delete(key);
-              } else {
-                next.set('id', result.item.id);
-                for (const key of ['create', 'focus', 'edit', 'error']) next.delete(key);
-              }
-              return next;
-            });
-            return result;
-          }}
-          onCancel={() => setParams(current => withoutRecordParams(current))}
-          onMove={async (cardId, version, destinationClassId, destinationRootSlot, idempotencyKey) => {
-            const moved = await moveCardApi(cardId, version, destinationClassId, idempotencyKey);
-            queryClient.setQueryData(['catalog', 'cards', 'record', cardId], moved);
-            await queryClient.invalidateQueries({ queryKey: ['catalog', 'cards', 'list'], refetchType: 'none' });
-            setInspectorOpen(true);
-            setParams(current => {
-              const next = new URLSearchParams(current);
-              next.set('view', 'cards'); next.set('category', 'class'); next.set('family', destinationRootSlot); next.set('classId', destinationClassId); next.set('id', cardId);
-              for (const key of ['group', 'origin', 'owner', 'tier', 'after', 'focus', 'create', 'edit', 'saved', 'error']) next.delete(key);
-              return next;
-            });
-            return moved;
-          }}
-          onRefresh={async () => { await detail.refetch(); await list.refetch(); }}
-        />
-      </aside>}
+      {inspectorPanel}
     </div>
   </section>;
 }
@@ -371,7 +386,7 @@ function CardDetail({ id, creating, record, pending, error, onRetry, lineages, c
   initialCategory: CardFilters['category'];
   initialOwnerId: string | null;
   initialSlot: number | undefined;
-  onSave: (input: CardWrite, idempotencyKey?: string | undefined, createAnother?: boolean) => Promise<unknown>;
+  onSave: (input: CardWrite, idempotencyKey?: string | undefined, createAnother?: boolean, expectedVersion?: string) => Promise<unknown>;
   onMove: (id: string, version: string, destinationClassId: string, destinationRootSlot: string, idempotencyKey: string) => Promise<unknown>;
   onCancel: () => void;
   onRefresh: () => Promise<void>;
@@ -386,9 +401,11 @@ function CardDetail({ id, creating, record, pending, error, onRetry, lineages, c
   const confirmationDialog = useRef<HTMLDialogElement>(null);
   const [deleting, setDeleting] = useState(false);
   const [deletePrompt, setDeletePrompt] = useState(false);
-  const editing = params.get('edit') === '1';
+  const visualEditing = params.get('edit') === 'visual';
+  const editing = params.get('edit') === '1' || visualEditing;
   const item = record?.item;
   const editable = item?.status !== 'CONFIRMADO';
+  const canEditVisual = !editable && item?.visualProfile === 'full-art-v1' && item.type !== 'Class Mechanic';
   const deletable = item?.status === 'RASCUNHO' && item.source.kind !== 'skill' && item.type !== 'Class Mechanic';
 
   useEffect(() => {
@@ -403,10 +420,10 @@ function CardDetail({ id, creating, record, pending, error, onRetry, lineages, c
   if (id && pending) return <section className={styles.detailPanel} aria-busy="true"><p className="sr-only" role="status">Loading card</p><div className={styles.detailSkeleton} aria-hidden="true"><i /><b /><span /><span /><span /></div></section>;
   if (id && (error || !record)) return <section className={styles.detailPanel} role="alert"><h2>Card unavailable</h2><p>{error}</p><button className="button button-quiet" type="button" onClick={onRetry}>Retry card</button></section>;
 
-  async function save(input: CardWrite, createAnother = false): Promise<boolean> {
+  async function save(input: CardWrite, createAnother = false, expectedVersion?: string): Promise<boolean> {
     setSaving(true); setSaveError('');
     try {
-      await onSave(input, id ? undefined : createAttempt.forPayload(input), createAnother);
+      await onSave(input, id ? undefined : createAttempt.forPayload(input), createAnother, expectedVersion);
       createAttempt.clear();
       return true;
     }
@@ -442,14 +459,20 @@ function CardDetail({ id, creating, record, pending, error, onRetry, lineages, c
     {creating || editing ? <>
       {saveError && <p className={styles.formError} role="alert">{saveError}</p>}
       {creating && saved && <p className={styles.successNotice} role="status">Draft created. Your category and collection slot are ready for the next card.</p>}
-      {editing && !editable ? <div className={styles.collectionError} role="alert"><p>Reopen this confirmed card before editing gameplay fields.</p><button className="button button-quiet" type="button" onClick={() => setParams(current => { const next = new URLSearchParams(current); next.delete('edit'); return next; })}>Return to card details</button></div>
-        : <CardEditor item={editing ? item : undefined} lineages={lineages} classOptions={classOptions} initialCategory={initialCategory || 'class'} initialOwnerId={initialOwnerId} initialSlot={initialSlot} saving={saving} onSave={(input, next) => save(input, next === 'another')} onCancel={() => { if (creating) createAttempt.clear(); onCancel(); }} />}
+      {editing && (visualEditing ? !canEditVisual : !editable) ? <div className={styles.collectionError} role="alert"><p>{visualEditing ? 'Visual editing requires a confirmed Full Art card.' : 'Reopen this confirmed card before editing gameplay fields.'}</p><button className="button button-quiet" type="button" onClick={() => setParams(current => { const next = new URLSearchParams(current); next.delete('edit'); return next; })}>Return to card details</button></div>
+        : <CardEditor key={`${item?.id ?? 'new'}:${visualEditing ? 'visual' : 'card'}`} visualOnly={visualEditing} recordVersion={record?.version}
+          item={editing ? item : undefined} lineages={lineages} classOptions={classOptions} initialCategory={initialCategory || 'class'} initialOwnerId={initialOwnerId}
+          initialSlot={initialSlot} saving={saving} onSave={(input, next, version) => save(input, next === 'another', version)}
+          onCancel={() => { if (creating) createAttempt.clear(); onCancel(); }} />}
     </> : item && record ? <>
       <div className={styles.cardHero}>
         <div className={styles.cardArtwork}>{mediaUrl(item.artPath) ? <img src={mediaUrl(item.artPath)!} alt="" /> : <span aria-hidden="true">◇</span>}</div>
         <div className={styles.cardTitle}><span className="eyebrow">{item.category} <i aria-hidden="true">·</i> {item.type || (item.noteOwnerId ? 'Free Note' : 'Unassigned')}</span><h2 id="card-detail-title">{item.name || '?'}</h2><p>{item.element || 'Unassigned element'} <i aria-hidden="true">·</i> Cost {item.cost || 'Unassigned'}</p></div>
         <div className={styles.detailActions}>
+          {item.visualProfile === 'full-art-v1' && (item.artPath || item.scenePosterPath) && <VisualPackageButton key={record.version}
+            record={record} ownerSlot={[...lineages, ...classOptions].find(option => option.id === (item.ownerId ?? item.layoutClassId))?.slot} />}
           {editable && <button className="button button-primary" type="button" onClick={() => { setSaveError(''); setParams(current => { const next = new URLSearchParams(current); next.set('edit', '1'); next.delete('saved'); return next; }); }}>Edit card</button>}
+          {canEditVisual && <button className="button button-primary" type="button" onClick={() => { setSaveError(''); setParams(current => { const next = new URLSearchParams(current); next.set('edit', 'visual'); next.delete('saved'); return next; }); }}>Edit appearance</button>}
           {editable ? <button className="button button-quiet" type="button" aria-haspopup="dialog" onClick={() => { setActionError(''); setConfirmationPrompt('confirm'); }}>Confirm</button> : <button className="button button-quiet" type="button" aria-haspopup="dialog" onClick={() => { setActionError(''); setConfirmationPrompt('unconfirm'); }}>Reopen</button>}
         </div>
       </div>
@@ -481,12 +504,44 @@ function CardDetail({ id, creating, record, pending, error, onRetry, lineages, c
       </dialog>}
       <DetailCopy label="RULE TEXT" text={item.ruleText} fallback="No rule text yet." />
       <DetailCopy label="FLAVOUR TEXT" text={item.flavourText} fallback="No flavour text yet." />
+      {(item.visualProfile === 'full-art-v1' || item.status === 'CONFIRMADO') && item.type !== 'Class Mechanic' &&
+        <VisualPublicationHistory key={item.id} record={record} onRefresh={onRefresh} />}
       <div className={styles.tags} aria-label="Card tags">{item.tags.length ? item.tags.map(tag => <span className={styles.tag} key={tag}>{tag}</span>) : <span className={styles.mutedCopy}>No tags assigned</span>}</div>
       <CardMoveControl item={item} version={record.version} roots={lineages} onMove={(destination, rootSlot, idempotencyKey) => onMove(id!, record.version, destination, rootSlot, idempotencyKey)} />
       <section className={styles.cardMeta}><span>Category</span><strong>{item.category}</strong><span>Slot</span><strong>{item.slot}</strong><span>Workflow</span><strong>{item.workflowStatus || 'Draft'}</strong><span>Version</span><strong>{record.version.slice(0, 12)}</strong></section>
       {deletable && <div className={styles.deleteArea}>{deletePrompt ? <div className={styles.discardNotice} role="alert"><p>Delete “{item.name || '?'}”? This cannot be undone.</p><button className="button button-quiet" type="button" onClick={() => setDeletePrompt(false)}>Keep card</button><button className="button button-danger" type="button" disabled={deleting} onClick={() => void remove()}>{deleting ? 'Deleting…' : 'Delete card'}</button></div> : <button className="button button-quiet" type="button" onClick={() => setDeletePrompt(true)}>Delete draft card</button>}</div>}
     </> : null}
   </article>;
+}
+
+function VisualPackageButton({ record, ownerSlot }: { record: CardRecord; ownerSlot: string | undefined }) {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const [ready, setReady] = useState(false);
+
+  async function download() {
+    setPending(true);
+    setError('');
+    setReady(false);
+    try {
+      const { downloadVisualPackage } = await import('./export-card-visual');
+      const slot = ownerSlot?.split('/')[0] ?? (record.item.category === 'class' ? 'C1_' + record.item.slot : '');
+      await downloadVisualPackage(record, cardFrameId(slot));
+      setReady(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'The Unity package could not be exported.');
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return <div>
+    <button className="button button-quiet" type="button" onClick={() => void download()} disabled={pending}>
+      {pending ? 'Preparing Unity package…' : 'Export Unity package'}
+    </button>
+    {error && <p className={styles.formError} role="alert">{error}</p>}
+    {ready && <p className={styles.inlineHint} role="status">Package ready. Extract the ZIP before importing in Unity.</p>}
+  </div>;
 }
 
 function DetailCopy({ label, text, fallback }: { label: string; text: string; fallback: string }) {

@@ -1,4 +1,4 @@
-import { sceneLayerPaths, validSceneSettings } from '../shared/card-scene.js';
+import { hasLayeredScene, sceneLayerPaths, validSceneSettings } from '../shared/card-scene.js';
 import { HttpError } from './http.js';
 import { createHash } from 'node:crypto';
 import { codecs } from './records.js';
@@ -149,24 +149,43 @@ function changeCard(sql, before, input, id, action, revision) {
     next[field] = mediaPathFor(sql, input, field, null);
     if ((field === 'goldMaskPath' || field === 'prismMaskPath') && next[field] && !next.artPath) throw new HttpError(422, 'Adicione a arte antes de aplicar máscaras ou camadas.');
   }
-  const planeCount = [next.sceneBackPath, next.sceneMidPath, next.sceneFrontPath].filter(Boolean).length;
-  if ((planeCount || next.sceneSmokePath) && planeCount !== 3) throw new HttpError(422, 'Envie os três planos da cena juntos.');
   if (Object.hasOwn(input, 'sceneSettings')) {
     if (!validSceneSettings(input.sceneSettings)) throw new HttpError(422, 'Ajustes de camadas inválidos.');
     next.sceneSettings = input.sceneSettings == null ? input.sceneSettings : Object.fromEntries(
       Object.entries(input.sceneSettings).map(([layer, settings]) => {
         const nextSettings = { ...settings };
+        if (nextSettings.sourcePath) {
+          nextSettings.sourcePath = mediaPathFor(sql, nextSettings, 'sourcePath', null);
+        } else if (Object.hasOwn(nextSettings, 'sourcePath')) {
+          nextSettings.sourcePath = null;
+        }
         if (nextSettings.foilMaskPath) {
           nextSettings.foilMaskPath = mediaPathFor(sql, { maskPath: nextSettings.foilMaskPath }, 'maskPath', null);
+        }
+        if (nextSettings.foilPasses) {
+          for (const pass of Object.values(nextSettings.foilPasses)) {
+            if (pass.maskPath) mediaPathFor(sql, pass, 'maskPath', null);
+            if (pass.phasePath) mediaPathFor(sql, pass, 'phasePath', null);
+          }
         }
         return [layer, nextSettings];
       }),
     );
   }
-  if (!planeCount) next.sceneSettings = null;
+  const layered = hasLayeredScene(next);
+  if (!layered && Object.values(sceneLayerPaths).some(field => next[field])) {
+    throw new HttpError(422, 'Envie um fundo e pelo menos mais um plano.');
+  }
+  if (!layered) {
+    const back = next.sceneSettings?.back;
+    const hasSingleArtwork = Boolean(next.artPath && next.visualProfile === 'full-art-v1');
+    next.sceneSettings = back && (hasSingleArtwork || back.frameFoil > 0 || back.framePetals === true)
+      ? { back }
+      : null;
+  }
   const sceneChanged = Object.values(sceneLayerPaths).some(field => (next[field] ?? null) !== (previous?.[field] ?? null))
     || JSON.stringify(next.sceneSettings ?? null) !== JSON.stringify(previous?.sceneSettings ?? null);
-  if (!planeCount || sceneChanged && !Object.hasOwn(input, 'scenePosterPath')) next.scenePosterPath = null;
+  if (!layered || sceneChanged && !Object.hasOwn(input, 'scenePosterPath')) next.scenePosterPath = null;
   else if (Object.hasOwn(input, 'scenePosterPath')) next.scenePosterPath = mediaPathFor(sql, input, 'scenePosterPath', null);
   next.tags = tagsFor(sql, input, next.tags);
   syncElementTag(next, previous);

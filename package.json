@@ -13,6 +13,7 @@
     "preview": "vite preview --host 0.0.0.0 --port 8789 --strictPort",
     "typecheck": "tsc --noEmit",
     "import-vault": "node scripts/import-vault.mjs",
+    "export-studio": "node scripts/export-studio.mjs",
     "deploy:cloudflare": "wrangler deploy",
     "team:access": "node scripts/team-access.mjs"
   },
@@ -20,6 +21,7 @@
     "@hono/zod-validator": "^0.9.1",
     "@hookform/resolvers": "^7.0.8",
     "@tanstack/react-query": "^5.108.3",
+    "fflate": "0.8.3",
     "hono": "^4.13.20",
     "jose": "^6.1.0",
     "react": "^19.3.1",

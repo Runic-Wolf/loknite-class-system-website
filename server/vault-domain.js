@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { validSceneSettings } from '../shared/card-scene.js';
+import { hasLayeredScene, validSceneSettings } from '../shared/card-scene.js';
 import { tagCatalog as TAG_CATALOG } from '../shared/tag-catalog.js';
 
 const VAULT_FORMAT = 'loknite-vault';
@@ -131,6 +131,14 @@ function collectReferencedMedia(vault, cardvault) {
   for (const card of cardvault.cards || []) {
     for (const field of ['artPath', 'goldMaskPath', 'prismMaskPath', 'sceneBackPath', 'sceneMidPath', 'sceneFrontPath', 'sceneSmokePath', 'scenePosterPath']) {
       if (card[field]) paths.add(mediaPath(card[field], `cards[${card.id}].${field}`));
+    }
+    for (const settings of Object.values(card.sceneSettings ?? {})) {
+      if (settings?.sourcePath) paths.add(mediaPath(settings.sourcePath));
+      if (settings?.foilMaskPath) paths.add(mediaPath(settings.foilMaskPath));
+      for (const pass of Object.values(settings?.foilPasses ?? {})) {
+        if (pass?.maskPath) paths.add(mediaPath(pass.maskPath));
+        if (pass?.phasePath) paths.add(mediaPath(pass.phasePath));
+      }
     }
   }
   const palette = vault.preferences?.officialC1Palette;
@@ -292,11 +300,17 @@ function validateCardBody(body, id, allowEmptyEnums = false) {
   }
   if (!validSceneSettings(body.sceneSettings)) fail('INVALID_CARD', `Ajustes de camadas inválidos em ${id}.`);
   for (const [layer, settings] of Object.entries(body.sceneSettings ?? {})) {
+    if (settings.sourcePath) mediaPath(settings.sourcePath, 'cards[' + id + '].sceneSettings.' + layer + '.sourcePath');
     if (settings.foilMaskPath) mediaPath(settings.foilMaskPath, 'cards[' + id + '].sceneSettings.' + layer + '.foilMaskPath');
+    for (const pass of Object.values(settings.foilPasses ?? {})) {
+      if (pass.maskPath) mediaPath(pass.maskPath, 'cards[' + id + '].sceneSettings.' + layer + '.foilPasses');
+      if (pass.phasePath) mediaPath(pass.phasePath, 'cards[' + id + '].sceneSettings.' + layer + '.foilPasses');
+    }
   }
-  const planes = [body.sceneBackPath, body.sceneMidPath, body.sceneFrontPath];
+  const planes = [body.sceneBackPath, body.sceneSmokePath, body.sceneMidPath, body.sceneFrontPath];
   if (body.scenePosterPath != null || body.sceneSmokePath != null || planes.some(path => path != null)) {
-    if ((!body.artPath && !body.scenePosterPath) || !planes.every(path => path != null && mediaPath(path, `cards[${id}].scene`))) {
+    if (planes.some(path => path != null && !mediaPath(path, `cards[${id}].scene`))
+      || !hasLayeredScene(body) || (!body.artPath && !body.scenePosterPath)) {
       fail('INVALID_CARD', `Cena incompleta em ${id}.`);
     }
     if (body.scenePosterPath != null) mediaPath(body.scenePosterPath, `cards[${id}].scenePosterPath`);
@@ -584,7 +598,7 @@ function createVaultService({ repository, media }) {
     return { state: 'ready', ...resultFor(pair.vault, pair.cardvault), backups: includeBackups ? await repository.backups() : [] };
   }
 
-  async function commitPair(inputVault, inputCardvault) {
+  async function commitPair(inputVault, inputCardvault, { visualHistory, preserveConfirmation = false } = {}) {
     const existing = await readPair();
     const vault = clone(inputVault);
     const cardvault = clone(inputCardvault);
@@ -598,14 +612,16 @@ function createVaultService({ repository, media }) {
     vault.classes = vault.classes.map(cls => ({ ...cls, parentId: cls.parentId || null }));
     for (const card of cardvault.cards) {
       delete card.subtype;
-      delete card.rarity;
-      if (card.status === 'CONFIRMADO') card.confirmedGameplayHash = gameplayHash(card);
+      if (!preserveConfirmation || inputCardvault.schemaVersion !== SCHEMA_VERSION) {
+        delete card.rarity;
+        if (card.status === 'CONFIRMADO') card.confirmedGameplayHash = gameplayHash(card);
+      }
     }
     cardvault.cards.sort((a, b) => a.id.localeCompare(b.id));
     validatePair(vault, cardvault);
     await validateMediaReferences(vault, cardvault);
     const pair = { vault, cardvault };
-    await repository.commit(existing, pair);
+    await repository.commit(existing, pair, { visualHistory });
     currentPair = pair;
     return pair;
   }
@@ -967,25 +983,25 @@ function createVaultService({ repository, media }) {
   async function recoverInternal(id) {
     const backup = await repository.readBackup(id);
     if (!backup) fail('BACKUP_NOT_FOUND', 'Backup não encontrado.');
-    await commitPair(backup.vault, backup.cardvault);
+    await commitPair(backup.vault, backup.cardvault, { visualHistory: backup.visualHistory, preserveConfirmation: true });
     return loadInternal();
   }
 
   async function exportBackupInternal() {
-    const pair = await readPair();
+    const pair = await repository.read({ includeVisualHistory: true });
     if (!pair) fail('EMPTY_VAULT', 'Importe um Vault antes de exportar.');
     return repository.createBackup(pair);
   }
 
   return Object.freeze({
     load: loadInternal,
-    async importPair(vault, cardvault) {
+    async importPair(vault, cardvault, visualHistory) {
       if (await readPair()) fail('VAULT_EXISTS', 'O workspace já foi importado.');
       validatePair(vault, cardvault);
       if (vault.schemaVersion !== SCHEMA_VERSION) fail('INVALID_SCHEMA', 'A importação precisa do schema atual do desktop.');
       await validateMediaReferences(vault, cardvault);
       const pair = { vault, cardvault };
-      await repository.commit(null, pair);
+      await repository.commit(null, pair, { visualHistory });
       currentPair = pair;
       return { revision: vault.revision, classes: vault.classes.length, cards: cardvault.cards.length };
     },
@@ -1000,4 +1016,4 @@ function createVaultService({ repository, media }) {
   });
 }
 
-export { createVaultService, gameplayHash, GAMEPLAY_FIELDS, VaultError, mediaPath, sniffMedia, sha256, validateCardBody, validateTagList, customTagSet, syncElementTag, sourceDiff, sourceSnapshot, normalizeKeywordName, keywordNameKey };
+export { createVaultService, collectReferencedMedia, gameplayHash, GAMEPLAY_FIELDS, VaultError, mediaPath, sniffMedia, sha256, validateCardBody, validateTagList, customTagSet, syncElementTag, sourceDiff, sourceSnapshot, normalizeKeywordName, keywordNameKey };

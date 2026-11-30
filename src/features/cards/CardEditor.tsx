@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -8,8 +8,18 @@ import styles from './cards.module.css';
 import { MediaUploadField } from '../../ui/MediaUploadField';
 import { TagPickerField } from '../tags/TagPickerField';
 import { CardFace } from './CardFace';
-import { defaultSceneLayer, sceneLayerBounds } from '../../../shared/card-scene.js';
-import { sceneLayers, sceneMediaUrl, uploadScenePoster, type SceneLayer, type SceneLayerSettings, type SceneSettings } from './card-scene';
+import { defaultSceneLayer, hasLayeredScene, isCustomSceneLayer, maxScenePlanes, sceneLayerBounds } from '../../../shared/card-scene.js';
+import { cardMasks } from '../../../shared/card-masks.js';
+import { cardFrameEffect, cardMotionEffect } from '../../../shared/card-effects.js';
+import { foilOptions, isolateSceneFinish, layerFoilPasses, sceneLayerId, sceneLayers, sceneLayersFor, sceneMediaUrl, scenePlanLayerIds, uploadScenePoster, type SceneFoil, type SceneFoilPass, type SceneLayer, type SceneLayerSettings, type SceneSettings } from './card-scene';
+import { CardCreationBrief, emptyArtBrief, type ArtBrief } from './CardCreationBrief';
+import { ArtworkPlanePreview } from './ArtworkPlanePreview';
+import { CardEffectsStudio } from './CardEffectsStudio';
+import { cardParticlePresets, defaultCardParticleColor, defaultCardParticleTexture } from '../../../shared/card-particles.js';
+import { ParticleMaterialPicker } from './ParticleMaterialPicker';
+import { CardParticlePresetPicker } from './CardParticlePresetPicker';
+import { CardArtMapShelf } from './CardArtMapShelf';
+import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 
 const cardTypes = ['Attack', 'Skill', 'Power', 'Other', 'Class Mechanic'] as const;
 const cardElements = ['Neutral', 'Fire', 'Earth', 'Water', 'Wind', 'Nature', 'Spiritual', 'Arcane', 'Profane', 'Holy'] as const;
@@ -19,7 +29,72 @@ const materialMasks = [
   { field: 'prismMaskPath', label: 'Prism foil mask', hint: 'Use opacity to choose where the prism foil appears.' },
 ] as const;
 const emptyScene = { sceneBackPath: '', sceneMidPath: '', sceneFrontPath: '', sceneSmokePath: '' };
+
+function defaultSettingsFor(layer: SceneLayer, current?: SceneLayerSettings): SceneLayerSettings {
+  return {
+    ...defaultSceneLayer(layer),
+    ...(isCustomSceneLayer(layer) ? {
+      custom: true as const,
+      label: current?.label ?? `Depth plane ${layer.slice(-2)}`,
+      sourcePath: current?.sourcePath ?? null,
+    } : {}),
+    ...current,
+  };
+}
+
+function resetSettingsFor(layer: SceneLayer, current: SceneLayerSettings | undefined, keepComposition = false): SceneLayerSettings {
+  const defaults = defaultSettingsFor(layer);
+  if (!current) return defaults;
+  return {
+    ...defaults,
+    ...(isCustomSceneLayer(layer) ? {
+      custom: true as const,
+      label: current.label ?? defaults.label,
+      sourcePath: current.sourcePath ?? null,
+    } : {}),
+    ...(keepComposition ? {
+      x: current.x, y: current.y, zoom: current.zoom, opacity: current.opacity, depth: current.depth, visible: current.visible,
+    } : {}),
+  };
+}
 const workflowStatuses = [['draft', 'Draft'], ['review', 'In review'], ['completed', 'Completed'], ['audited', 'Audited']] as const;
+const editorSteps = [
+  { id: 'brief', label: 'Art direction', short: 'Brief' },
+  { id: 'card', label: 'Card details', short: 'Card' },
+  { id: 'artwork', label: 'Artwork planes', short: 'Artwork' },
+  { id: 'finish', label: 'Materials and motion', short: 'Finish' },
+] as const;
+
+type EditorStep = typeof editorSteps[number]['id'];
+
+function reusableDemoSettings(settings: SceneSettings): SceneSettings {
+  const demoPath = 'media_vault/official/card-demos/veyr-living-full-art/';
+  const originals = veyrLivingFullArt.settings as SceneSettings;
+  const changed = (value: unknown, original: unknown) => JSON.stringify(value) !== JSON.stringify(original);
+  return Object.fromEntries(Object.entries(settings).flatMap(([key, layer]) => {
+    if (!layer) return [];
+    const id = key as SceneLayer;
+    const original = originals[id];
+    const { foilPasses, foilMaskPath, ...fields } = layer;
+    const changes = Object.fromEntries(Object.entries(fields).filter(([field, value]) =>
+      changed(value, original?.[field as keyof SceneLayerSettings])));
+    const passes = Object.entries(foilPasses ?? {}).flatMap(([key, value]) => {
+      if (!value || !changed(value, original?.foilPasses?.[key as SceneFoil])) return [];
+      return [[key, {
+        ...value,
+        maskPath: value.maskPath?.startsWith(demoPath) ? null : value.maskPath,
+        phasePath: value.phasePath?.startsWith(demoPath) ? null : value.phasePath,
+      }]];
+    });
+    const mask = changed(foilMaskPath, original?.foilMaskPath) && foilMaskPath && !foilMaskPath.startsWith(demoPath)
+      ? { foilMaskPath } : {};
+    if (!Object.keys(changes).length && !passes.length && !Object.keys(mask).length) return [];
+    return [[id, {
+      ...defaultSettingsFor(id), ...changes, ...mask,
+      ...(passes.length ? { foilPasses: Object.fromEntries(passes) } : {}),
+    }]];
+  })) as SceneSettings;
+}
 
 const categories = [
   ['class', 'Class'], ['enemy', 'Enemy'], ['neutral', 'Neutral'],
@@ -57,11 +132,8 @@ const schema = z.object({
   artOffsetYPercent: z.number().int().min(-50).max(50),
 }).superRefine((values, context) => {
   if (new Set(values.tags).size !== values.tags.length) context.addIssue({ code: 'custom', path: ['tags'], message: 'Tags must be unique.' });
-  const sceneCount = [values.sceneBackPath, values.sceneMidPath, values.sceneFrontPath].filter(Boolean).length;
-  if (sceneCount || values.sceneSmokePath) {
-    if (sceneCount !== 3) {
-      context.addIssue({ code: 'custom', path: ['sceneBackPath'], message: 'Add a background, subjects, and foreground to save a layered scene.' });
-    }
+  if ([values.sceneSmokePath, values.sceneMidPath, values.sceneFrontPath].some(Boolean) && !values.sceneBackPath) {
+    context.addIssue({ code: 'custom', path: ['sceneBackPath'], message: 'Add a complete background plate behind the other scene planes.' });
   }
 });
 
@@ -74,12 +146,20 @@ type Props = {
   initialCategory?: CardItem['category'] | undefined;
   initialOwnerId?: string | null | undefined;
   initialSlot?: number | undefined;
+  visualOnly?: boolean;
+  recordVersion?: string | undefined;
   saving: boolean;
-  onSave: (input: CardWrite, next: 'close' | 'another') => Promise<boolean>;
+  onSave: (input: CardWrite, next: 'close' | 'another', expectedVersion?: string) => Promise<boolean>;
   onCancel: () => void;
 };
 
-export function CardEditor({ item, lineages, classOptions = [], initialCategory, initialOwnerId, initialSlot, saving: savingRecord, onSave, onCancel }: Props) {
+export function CardEditor({ item, lineages, classOptions = [], initialCategory, initialOwnerId, initialSlot, visualOnly = false, recordVersion, saving: savingRecord, onSave, onCancel }: Props) {
+  const originalVersion = useRef(recordVersion);
+  const steps = visualOnly ? editorSteps.filter(step => step.id === 'artwork' || step.id === 'finish') : editorSteps;
+  const [activeStep, setActiveStep] = useState<EditorStep>(visualOnly ? 'artwork' : 'brief');
+  const stepIndex = steps.findIndex(step => step.id === activeStep);
+  const [artBrief, setArtBrief] = useState<ArtBrief>(emptyArtBrief);
+  const [plannedPlaneCount, setPlannedPlaneCount] = useState(() => Math.max(4, sceneLayersFor(item?.sceneSettings ?? {}).length));
   const [discardPrompt, setDiscardPrompt] = useState(false);
   const [uploadStates, setUploadStates] = useState<Record<string, boolean>>({});
   const uploading = Object.values(uploadStates).some(Boolean);
@@ -87,22 +167,114 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
     setUploadStates(current => ({ ...current, [field]: active }));
   }
   const [showScene, setShowScene] = useState(true);
-  const [showSceneMotion, setShowSceneMotion] = useState(false);
-  const [selectedLayer, setSelectedLayer] = useState<SceneLayer | null>(null);
+  const [showSceneMotion, setShowSceneMotion] = useState(!item);
+  const [fanSceneLayers, setFanSceneLayers] = useState(false);
+  const [showGuides, setShowGuides] = useState(false);
+  const [previewWidth, setPreviewWidth] = useState<160 | 220 | 320>(320);
+  const [isolateFinish, setIsolateFinish] = useState(false);
+  const [finishUndo, setFinishUndo] = useState<{ before: SceneSettings; after: SceneSettings } | null>(null);
+  const [planeSelection, setSelectedLayer] = useState<SceneLayer | null>(item ? null : 'mid');
   const [sceneSettings, setSceneSettings] = useState<SceneSettings>(item?.sceneSettings ?? {});
+  const [demoSceneSettings, setDemoSceneSettings] = useState<SceneSettings>(veyrLivingFullArt.settings as SceneSettings);
+  const [finishScope, setFinishScope] = useState<'art' | 'frame' | 'flairs'>('art');
+  const [finishTrial, setFinishTrial] = useState<SceneSettings | null>(null);
+  const [showOriginal, setShowOriginal] = useState(false);
   const [bakingPoster, setBakingPoster] = useState(false);
   const [posterError, setPosterError] = useState('');
   const saving = savingRecord || bakingPoster;
-  const sceneSettingsChanged = JSON.stringify(sceneSettings) !== JSON.stringify(item?.sceneSettings ?? {});
-  const posterSettingsChanged = sceneLayers.some(({ id }) => {
-    const current = { ...defaultSceneLayer(id), ...sceneSettings[id] };
-    const original = { ...defaultSceneLayer(id), ...item?.sceneSettings?.[id] };
-    return (['x', 'y', 'zoom', 'opacity', 'visible'] as const).some(key => current[key] !== original[key]);
-  });
-  const selectedSettings: SceneLayerSettings | null = selectedLayer ? sceneSettings[selectedLayer] ?? defaultSceneLayer(selectedLayer) : null;
-
+  const sceneSettingsChanged = JSON.stringify(sceneSettings) !== JSON.stringify(item?.sceneSettings ?? {})
+    || (!item && JSON.stringify(demoSceneSettings) !== JSON.stringify(veyrLivingFullArt.settings));
+  const posterFingerprint = (settings: SceneSettings) => JSON.stringify(sceneLayersFor(settings).map(({ id }) => {
+    const layer = { ...defaultSceneLayer(id), ...settings[id] };
+    return [id, layer.sourcePath ?? null, layer.x, layer.y, layer.zoom, layer.opacity, layer.depth, layer.visible,
+      layer.breakout ?? (id === 'front' && layer.flair), layer.followFocusPlane, layer.focusLayer];
+  }));
+  const posterSettingsChanged = posterFingerprint(sceneSettings) !== posterFingerprint(item?.sceneSettings ?? {});
   function changeLayer(layer: SceneLayer, patch: Partial<SceneLayerSettings>) {
-    setSceneSettings(current => ({ ...current, [layer]: { ...defaultSceneLayer(layer), ...current[layer], ...patch } }));
+    updateActiveSceneSettings(current => ({ ...current, [layer]: { ...defaultSettingsFor(layer, current[layer]), ...patch } }));
+    setPosterError('');
+  }
+  function toggleParticleFlight() {
+    const enabled = !allParticlePlanesActive;
+    updateActiveSceneSettings(current => ({ ...current, ...Object.fromEntries(finishPlanes.map(({ id }) => {
+      const settings = defaultSettingsFor(id, current[id]);
+      return [id, {
+        ...settings,
+        particles: enabled,
+        ...(enabled ? {
+          particleTexture: settings.particleTexture ?? defaultCardParticleTexture,
+          particleColor: settings.particleColor ?? defaultCardParticleColor,
+        } : {}),
+      }];
+    })) }));
+    if (enabled) setShowSceneMotion(true);
+    setPosterError('');
+  }
+  function applyParticlePreset(presetId: string) {
+    const preset = cardParticlePresets.find(option => option.id === presetId);
+    if (!preset) return;
+    updateActiveSceneSettings(current => ({
+      ...current,
+      ...Object.fromEntries(finishPlanes.map(({ id }) => {
+        const material = preset.layers[id as keyof typeof preset.layers] ?? preset.layers.front;
+        return [id, {
+          ...defaultSettingsFor(id, current[id]),
+          particles: true,
+          particleTexture: material.texture,
+          particleColor: material.color,
+        }];
+      })),
+    }));
+    setShowSceneMotion(true);
+    setPosterError('');
+  }
+  function changeFoilPass(layer: SceneLayer, material: SceneFoil, intensity: number, patch: Partial<SceneFoilPass>) {
+    updateActiveSceneSettings(current => {
+      const settings: SceneLayerSettings = defaultSettingsFor(layer, current[layer]);
+      const passes = layerFoilPasses(settings);
+      return { ...current, [layer]: {
+        ...settings, foilMaterial: null, foilMaskPath: null,
+        foilPasses: { ...passes, [material]: { maskPath: null, ...passes[material], intensity, ...patch } },
+      } };
+    });
+    setPosterError('');
+  }
+  function toggleFoilPass(layer: SceneLayer, material: SceneFoil) {
+    updateActiveSceneSettings(current => {
+      const settings: SceneLayerSettings = defaultSettingsFor(layer, current[layer]);
+      const passes = layerFoilPasses(settings);
+      if (passes[material]) {
+        const nextPasses = { ...passes };
+        delete nextPasses[material];
+        return { ...current, [layer]: { ...settings, foilMaterial: null, foilMaskPath: null, foilPasses: nextPasses } };
+      }
+      const option = foilOptions.find(entry => entry.id === material);
+      const maskPath = cardMasks.find(mask => mask.id === option?.defaultMaskId)?.path ?? null;
+      return { ...current, [layer]: {
+        ...settings, foilMaterial: null, foilMaskPath: null,
+        foilPasses: { ...passes, [material]: {
+          maskPath, intensity: option?.intensity ?? 50,
+          ...(material === 'metallic' ? { tone: 'tier' as const } : {}),
+          ...(option && 'defaultPass' in option ? option.defaultPass : {}),
+        } },
+      } };
+    });
+    setPosterError('');
+  }
+  function applyFoilPreset(layer: SceneLayer, materials: readonly SceneFoil[], tone?: SceneFoilPass['tone']) {
+    updateActiveSceneSettings(current => {
+      const settings: SceneLayerSettings = defaultSettingsFor(layer, current[layer]);
+      const passes = Object.fromEntries(materials.map(material => {
+        const option = foilOptions.find(entry => entry.id === material);
+        return [material, {
+          maskPath: cardMasks.find(mask => mask.id === option?.defaultMaskId)?.path ?? null,
+          intensity: option?.intensity ?? 50,
+          ...(material === 'metallic' ? { tone: tone ?? 'tier' as const } : {}),
+          ...(option && 'defaultPass' in option ? option.defaultPass : {}),
+        }];
+      })) as Partial<Record<SceneFoil, SceneFoilPass>>;
+      return { ...current, [layer]: { ...settings, foilMaterial: null, foilMaskPath: null, foilPasses: passes } };
+    });
     setPosterError('');
   }
   const sceneControls = useRef<HTMLDetailsElement>(null);
@@ -130,8 +302,88 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
     },
   });
   const values = useWatch({ control: form.control });
-  const hasScene = Boolean(values.sceneBackPath?.trim() && values.sceneMidPath?.trim() && values.sceneFrontPath?.trim());
-  const canFrameArtwork = Boolean(values.artPath || artPreview || hasScene);
+  const demoPreview = !item && !artPreview && !values.artPath?.trim()
+    && sceneLayers.every(({ field }) => !values[field]?.trim())
+    && ![sceneSettings, demoSceneSettings].some(settings => Object.entries(settings).some(([id, layer]) => isCustomSceneLayer(id) && layer?.sourcePath?.trim()));
+  const appliedScene = demoPreview ? demoSceneSettings : sceneSettings;
+  const activeSceneSettings = activeStep === 'finish' ? finishTrial ?? appliedScene : appliedScene;
+  const comparedScene = showOriginal ? appliedScene : activeSceneSettings;
+  const hasScene = hasLayeredScene({ ...values, sceneSettings: activeSceneSettings });
+  const focusLayerId = activeSceneSettings.back?.focusLayer ?? 'mid';
+  const plannedLayerIds = scenePlanLayerIds(plannedPlaneCount);
+  useEffect(() => {
+    if (demoPreview || item || Object.keys(sceneSettings).length) return;
+    const authored = reusableDemoSettings(demoSceneSettings);
+    if (Object.keys(authored).length) setSceneSettings(authored);
+  }, [demoPreview, demoSceneSettings, item, sceneSettings]);
+  const sceneSettingsToSave = demoPreview ? reusableDemoSettings(demoSceneSettings) : sceneSettings;
+  function updateActiveSceneSettings(update: (current: SceneSettings) => SceneSettings) {
+    if (activeStep === 'finish') {
+      setShowOriginal(false);
+      setFinishTrial(current => update(current ?? appliedScene));
+    } else if (demoPreview) setDemoSceneSettings(current => update(current));
+    else setSceneSettings(current => update(current));
+  }
+  function closeFinishTrial(apply: boolean) {
+    if (apply && finishTrial) {
+      setFinishUndo({ before: appliedScene, after: finishTrial });
+      if (demoPreview) setDemoSceneSettings(finishTrial);
+      else setSceneSettings(finishTrial);
+    }
+    setFinishTrial(null);
+    setShowOriginal(false);
+  }
+  const singleArtwork = Boolean(values.artPath?.trim()) && !hasScene && !demoPreview;
+  const editableSceneLayers = sceneLayersFor(activeSceneSettings, plannedPlaneCount);
+  function planePath(id: SceneLayer, showDemo = true) {
+    if (showDemo && demoPreview && (id === 'back' || id === 'smoke' || id === 'mid' || id === 'front')) {
+      return veyrLivingFullArt.paths[id];
+    }
+    const descriptor = editableSceneLayers.find(layer => layer.id === id);
+    return descriptor?.field ? values[descriptor.field]?.trim() : activeSceneSettings[id]?.sourcePath?.trim();
+  }
+  const finishPlanes = singleArtwork
+    ? editableSceneLayers.filter(layer => layer.id === 'back').map(layer => ({ ...layer, label: 'Illustration' }))
+    : editableSceneLayers.filter(layer => planePath(layer.id));
+  const selectedLayer = activeStep === 'finish' && !finishPlanes.some(layer => layer.id === planeSelection)
+    ? finishPlanes[0]?.id ?? null : planeSelection;
+  const isolating = activeStep === 'finish' && isolateFinish && (finishScope !== 'art' || selectedLayer !== null);
+  const previewSettings = !isolating ? comparedScene : isolateSceneFinish(comparedScene,
+    finishScope === 'art' ? { scope: 'art', layer: selectedLayer! } : { scope: finishScope });
+  const canUndoFinish = !finishTrial && finishUndo?.after === appliedScene;
+  function undoFinish() {
+    if (!canUndoFinish || !finishUndo) return;
+    if (demoPreview) setDemoSceneSettings(finishUndo.before);
+    else setSceneSettings(finishUndo.before);
+    setFinishUndo(null);
+  }
+  const canFrameArtwork = Boolean(values.artPath || artPreview || hasScene || demoPreview);
+  const selectedSettings: SceneLayerSettings | null = selectedLayer
+    ? {
+      ...defaultSceneLayer(selectedLayer), ...activeSceneSettings[selectedLayer],
+      ...(isCustomSceneLayer(selectedLayer) ? {
+        custom: true as const,
+        label: activeSceneSettings[selectedLayer]?.label ?? `Depth plane ${selectedLayer.slice(-2)}`,
+      } : {}),
+    } : null;
+  const allParticlePlanesActive = finishPlanes.length > 0 && finishPlanes.every(({ id }) => activeSceneSettings[id]?.particles ?? false);
+  const activeParticlePreset = finishPlanes.length ? cardParticlePresets.find(preset => finishPlanes.every(({ id }) => {
+    const current = activeSceneSettings[id];
+    const material = preset.layers[id as keyof typeof preset.layers] ?? (isCustomSceneLayer(id) ? preset.layers.front : undefined);
+    return current?.particles && current.particleTexture === material?.texture && current.particleColor?.toLowerCase() === material?.color;
+  }))?.id ?? null : null;
+  const linkedMasks = new Map<string, string>();
+  for (const { id, label } of editableSceneLayers) {
+    const layer = activeSceneSettings[id];
+    if (!layer || id !== selectedLayer) continue;
+    const passes = layerFoilPasses(layer);
+    for (const option of foilOptions) {
+      const path = passes[option.id]?.maskPath;
+      if (path && !cardMasks.some(mask => mask.path === path) && !linkedMasks.has(path)) {
+        linkedMasks.set(path, label + ' · ' + option.label);
+      }
+    }
+  }
   const nameRegistration = form.register('name');
   const ownerOptions = [...new Map([...lineages, ...classOptions].map(option => [option.id, option])).values()];
   const previewOwner = ownerOptions.find(option => option.id === (values.ownerId || item?.layoutClassId || item?.ownerId)) ?? null;
@@ -147,8 +399,8 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
     status: item?.status ?? 'RASCUNHO', workflowStatus: values.workflowStatus ?? item?.workflowStatus ?? 'draft',
     ruleTextPreview: values.ruleText?.slice(0, 280) ?? '', artPath: values.artPath || null,
     visualProfile: values.visualProfile ?? 'framed',
-    goldMaskPath: values.goldMaskPath || null, prismMaskPath: values.prismMaskPath || null,
-    sceneSettings, scenePosterPath: item?.scenePosterPath ?? null,
+    goldMaskPath: isolating ? null : values.goldMaskPath || null, prismMaskPath: isolating ? null : values.prismMaskPath || null,
+    sceneSettings: previewSettings, scenePosterPath: item?.scenePosterPath ?? null,
     sceneBackPath: values.sceneBackPath?.trim() || null, sceneMidPath: values.sceneMidPath?.trim() || null,
     sceneFrontPath: values.sceneFrontPath?.trim() || null, sceneSmokePath: values.sceneSmokePath?.trim() || null,
     ownerId: values.ownerId || item?.ownerId || null, layoutClassId: previewOwner?.id ?? item?.layoutClassId ?? null,
@@ -161,21 +413,52 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
     ruleTextOffsetY: values.ruleTextOffsetY ?? 0, flavourTextOffsetY: values.flavourTextOffsetY ?? 0,
     artZoomPercent: values.artZoomPercent ?? 100, artOffsetXPercent: values.artOffsetXPercent ?? 0, artOffsetYPercent: values.artOffsetYPercent ?? 0,
   };
+  const mageFullArt = previewRow.visualProfile === 'full-art-v1' && (previewRow.ownerSlot
+    ? /^C1_4(?:\/|$)/.test(previewRow.ownerSlot) : previewRow.category === 'class' && previewRow.slot === 4);
+  const livePreviewRow: CardRow = demoPreview ? {
+    ...previewRow,
+    name: values.name || veyrLivingFullArt.title,
+    category: values.ownerId ? previewRow.category : 'neutral',
+    type: (values.type || veyrLivingFullArt.type) as CardRow['type'],
+    element: (values.element || veyrLivingFullArt.element) as CardRow['element'],
+    cost: (values.cost || veyrLivingFullArt.cost) as CardRow['cost'],
+    ruleTextPreview: (values.ruleText || veyrLivingFullArt.ruleText).slice(0, 280),
+    flavourTextPreview: values.flavourText || veyrLivingFullArt.flavourText,
+    artPath: null,
+    ...(!values.ownerId ? {
+      ownerId: null, layoutClassId: null, ownerName: null, ownerTier: null, ownerSlot: null, ownerIcon: null, ownerArtwork: null,
+    } : {}),
+    visualProfile: 'full-art-v1',
+    sceneSettings: previewSettings,
+    scenePosterPath: veyrLivingFullArt.paths.poster,
+    sceneBackPath: veyrLivingFullArt.paths.back,
+    sceneSmokePath: veyrLivingFullArt.paths.smoke,
+    sceneMidPath: veyrLivingFullArt.paths.mid,
+    sceneFrontPath: veyrLivingFullArt.paths.front,
+  } : previewRow;
 
   function selectPreviewField(field: 'name' | 'type' | 'element' | 'cost' | 'ruleText' | 'flavourText') {
     form.setFocus(field);
   }
 
   function cancel() {
-    if (form.formState.isDirty || sceneSettingsChanged) setDiscardPrompt(true);
+    if (form.formState.isDirty || sceneSettingsChanged || Boolean(finishTrial)) setDiscardPrompt(true);
     else onCancel();
   }
 
   return <form className={styles.editor} onSubmit={form.handleSubmit(async values => {
+    if (finishTrial) return;
     const next = submitNext.current;
     submitNext.current = 'close';
     let scenePosterPath = item?.scenePosterPath ?? null;
-    const completeScene = Boolean(values.sceneBackPath && values.sceneMidPath && values.sceneFrontPath);
+    const completeScene = hasLayeredScene({ ...values, sceneSettings: sceneSettingsToSave });
+    const hasSceneSource = sceneLayers.some(({ field }) => values[field]?.trim())
+      || Object.entries(sceneSettingsToSave).some(([id, layer]) => isCustomSceneLayer(id) && layer?.sourcePath?.trim());
+    if (hasSceneSource && !completeScene) {
+      form.setError('sceneBackPath', { type: 'custom', message: 'Add a complete background and at least one additional visual plane.' });
+      setActiveStep('artwork');
+      return;
+    }
     const layersChanged = sceneLayers.some(({ field }) => (values[field] || null) !== (item?.[field] ?? null));
     setPosterError('');
     if (completeScene && (!scenePosterPath || layersChanged || posterSettingsChanged)) {
@@ -186,7 +469,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
           smoke: sceneMediaUrl(values.sceneSmokePath),
           mid: sceneMediaUrl(values.sceneMidPath),
           front: sceneMediaUrl(values.sceneFrontPath),
-        }, sceneSettings);
+        }, sceneSettingsToSave);
       } catch (error) {
         setPosterError(error instanceof Error ? error.message : 'The scene poster could not be saved.');
         return;
@@ -208,7 +491,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
       artPath: values.artPath.trim() || null,
       goldMaskPath: values.goldMaskPath.trim() || null,
       prismMaskPath: values.prismMaskPath.trim() || null,
-      sceneSettings: completeScene && Object.keys(sceneSettings).length ? sceneSettings : null,
+      sceneSettings: Object.keys(sceneSettingsToSave).length ? sceneSettingsToSave : null,
       scenePosterPath,
       sceneBackPath: values.sceneBackPath || null, sceneMidPath: values.sceneMidPath || null,
       sceneFrontPath: values.sceneFrontPath || null, sceneSmokePath: values.sceneSmokePath || null,
@@ -219,38 +502,96 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
       ruleTextOffsetY: values.ruleTextOffsetY, flavourTextOffsetY: values.flavourTextOffsetY,
       artZoomPercent: values.artZoomPercent, artOffsetXPercent: values.artOffsetXPercent, artOffsetYPercent: values.artOffsetYPercent,
       ...(!item ? { category: values.category, ownerId: values.ownerId || null, ...(initialSlot !== undefined ? { slot: initialSlot } : {}) } : {}),
-    }, next);
+    }, next, originalVersion.current);
     if (saved && next === 'another') {
       setSceneSettings({});
+      setDemoSceneSettings(veyrLivingFullArt.settings as SceneSettings);
       setSelectedLayer(null);
+      setActiveStep('brief');
+      setPlannedPlaneCount(4);
+      setArtBrief(emptyArtBrief);
       form.reset({ ...values, name: '', ruleText: '', flavourText: '', artPath: '', goldMaskPath: '', prismMaskPath: '', ...emptyScene, tags: [], artZoomPercent: 100, artOffsetXPercent: 0, artOffsetYPercent: 0 });
       requestAnimationFrame(() => nameInput.current?.focus());
     }
   }, errors => {
-    if (errors.sceneBackPath && sceneControls.current) {
-      sceneControls.current.open = true;
-      sceneControls.current.querySelector('summary')?.focus();
+    if (errors.sceneBackPath) {
+      setActiveStep('artwork');
+      requestAnimationFrame(() => {
+        if (sceneControls.current) {
+          sceneControls.current.open = true;
+          sceneControls.current.querySelector('summary')?.focus();
+        }
+      });
+    } else {
+      setActiveStep(visualOnly ? 'artwork' : 'card');
+      requestAnimationFrame(() => nameInput.current?.focus());
     }
   })}>
-    <div className={styles.editorHead}><div><span className="eyebrow">{item ? 'CARD RECORD' : 'NEW CARD'}</span><h3>{item ? 'Edit card' : 'Create a draft'}</h3></div><span className={styles.draftBadge}>RASCUNHO</span></div>
+    <div className={styles.editorHead}><div><span className="eyebrow">{item ? 'CARD RECORD' : 'NEW CARD'}</span><h3>{visualOnly ? 'Edit saved appearance' : item ? 'Edit card' : 'Create a draft'}</h3></div><span className={styles.draftBadge}>{visualOnly ? 'VISUAL DRAFT' : 'RASCUNHO'}</span></div>
     <div className={styles.editorWorkspace}>
     <section className={styles.previewColumn} aria-label="Live card preview">
-      <div className={styles.previewHeading}><div><span className="eyebrow">LIVE PREVIEW</span><strong>Card composition</strong></div><span>Updates as you edit</span></div>
-      <div className={styles.livePreview}><CardFace row={previewRow} fullRule={values.ruleText} fullFlavour={values.flavourText} artPreview={artPreview} editable={!saving} fitText previewScene={showScene && hasScene} previewSceneMotion={showSceneMotion && !selectedLayer} selectedLayer={selectedLayer} onSceneLayerMove={(layer, x, y) => changeLayer(layer, { x, y })} onSelectField={selectPreviewField} onChooseArtwork={() => filePicker.current?.()} onArtworkOffsetChange={(x, y) => {
+      <div className={styles.previewHeading}><strong>Card preview</strong>
+        <div className={styles.previewSizes} role="group" aria-label="Card preview size">
+          {([160, 220, 320] as const).map(width => <button key={width} type="button" aria-pressed={previewWidth === width}
+            onClick={() => setPreviewWidth(width)} aria-label={width === 320 ? 'Detail view' : `${width} pixel card`}>{width === 320 ? 'Detail' : width}</button>)}
+        </div>
+      </div>
+      <div className={styles.previewMat} data-view-width={previewWidth}>
+      <div className={styles.livePreview}><CardFace row={livePreviewRow} fullRule={values.ruleText || (demoPreview ? veyrLivingFullArt.ruleText : '')} fullFlavour={values.flavourText || (demoPreview ? veyrLivingFullArt.flavourText : '')} artPreview={artPreview} editable={!saving && activeStep !== 'finish'} fitText previewScene={showScene && (hasScene || demoPreview || (singleArtwork && activeStep === 'finish'))} previewSceneMotion={showSceneMotion} freezeMotion={!showSceneMotion} fanLayers={fanSceneLayers} selectedLayer={selectedLayer} onSceneLayerMove={(layer, x, y) => changeLayer(layer, { x, y })} onSelectField={visualOnly ? undefined : selectPreviewField} onChooseArtwork={visualOnly ? undefined : () => filePicker.current?.()} onArtworkOffsetChange={(x, y) => {
         form.setValue('artOffsetXPercent', x, { shouldDirty: true });
         form.setValue('artOffsetYPercent', y, { shouldDirty: true });
-      }} /></div>
-      {hasScene && values.visualProfile === 'full-art-v1' && <div className={styles.scenePreviewControls}>
-        <label><input type="checkbox" checked={showScene} onChange={event => setShowScene(event.currentTarget.checked)} /> Show scene layers</label>
-        <label><input type="checkbox" checked={showSceneMotion && !selectedLayer} disabled={!showScene} onChange={event => {
-          setShowSceneMotion(event.currentTarget.checked);
-          if (event.currentTarget.checked) setSelectedLayer(null);
-        }} /> Preview parallax</label>
+      }} />{showGuides && <div className={styles.compositionGuides} aria-hidden="true"><span /><i /><b /></div>}</div>
+      </div>
+      {activeStep === 'finish' && finishTrial && <div className={styles.previewComparison} role="group" aria-label="Compare test with original">
+        <button type="button" aria-pressed={showOriginal} onClick={() => { setShowOriginal(true); setShowSceneMotion(false); }}>Original</button>
+        <button type="button" aria-pressed={!showOriginal} onClick={() => { setShowOriginal(false); setShowSceneMotion(false); }}>Proof</button>
       </div>}
-      <p className={styles.previewHint}>{showScene && selectedLayer && hasScene ? 'Drag the selected layer in the preview, or use the position controls.' : 'Drag the artwork to reframe it. Use Artwork framing for precise zoom and position.'}</p>
+      {demoPreview && <><p className={styles.demoPreviewBadge}>VEYR · FOUR PLANES · PREVIEW ONLY</p>
+        <button type="button" className="button button-quiet" disabled={saving || uploading || Boolean(finishTrial)} onClick={() => {
+          for (const { id, field } of sceneLayers) {
+            if (id === 'back' || id === 'smoke' || id === 'mid' || id === 'front') {
+              form.setValue(field, veyrLivingFullArt.paths[id], { shouldDirty: true });
+            }
+          }
+          if (!values.name?.trim()) form.setValue('name', veyrLivingFullArt.title, { shouldDirty: true });
+          if (!values.ruleText?.trim()) form.setValue('ruleText', veyrLivingFullArt.ruleText, { shouldDirty: true });
+          if (!values.flavourText?.trim()) form.setValue('flavourText', veyrLivingFullArt.flavourText, { shouldDirty: true });
+          form.setValue('visualProfile', 'full-art-v1', { shouldDirty: true });
+          setSceneSettings(demoSceneSettings);
+          setSelectedLayer('mid');
+          setShowScene(true);
+          setActiveStep('artwork');
+        }}>Use Veyr artwork in this draft</button>
+        <details className={styles.referenceMaps}><summary>See the example’s auxiliary maps</summary><CardArtMapShelf /></details></>}
+      {(hasScene || demoPreview || (singleArtwork && activeStep === 'finish')) && livePreviewRow.visualProfile === 'full-art-v1' && <div className={styles.scenePreviewControls}>
+        {(hasScene || demoPreview) && <label><input type="checkbox" checked={showScene} onChange={event => {
+          const visible = event.currentTarget.checked;
+          setShowScene(visible);
+          if (!visible) setFanSceneLayers(false);
+        }} /> Show scene layers</label>}
+        <label><input type="checkbox" checked={showSceneMotion} disabled={!showScene} onChange={event => {
+          setShowSceneMotion(event.currentTarget.checked);
+        }} /> Interactive light, depth and particles</label>
+        {(hasScene || demoPreview) && <button type="button" className={styles.sceneStackButton} aria-pressed={fanSceneLayers} disabled={!showScene}
+          onClick={() => setFanSceneLayers(value => !value)}>
+          <span aria-hidden="true">◫</span>{fanSceneLayers ? 'Collapse depth stack' : 'Inspect depth stack'}
+        </button>}
+      </div>}
+      <label className={styles.guideToggle}><input type="checkbox" checked={showGuides} onChange={event => setShowGuides(event.currentTarget.checked)} /> Composition guides</label>
+      <p className={styles.previewHint}>{fanSceneLayers ? 'The depth planes separate for inspection; the foreground stays pinned to its source art.' : showScene && selectedLayer && (hasScene || demoPreview) ? 'Drag the selected layer in the preview, or use the position controls.' : 'Drag the artwork to reframe it. Use Artwork framing for precise zoom and position.'}</p>
     </section>
     <div className={styles.editorFields}>
+    <nav className={styles.editorSteps} data-visual-only={visualOnly || undefined} aria-label={visualOnly ? 'Visual editing steps' : 'Card creation steps'}>
+      {steps.map((step, index) => <button key={step.id} type="button" className={styles.editorStep} data-active={activeStep === step.id}
+        disabled={Boolean(finishTrial) && step.id !== 'finish'} aria-current={activeStep === step.id ? 'step' : undefined} onClick={() => setActiveStep(step.id)}>
+        <span>{String(index + 1).padStart(2, '0')}</span><strong>{step.short}</strong><small>{step.label}</small>
+      </button>)}
+    </nav>
+    {activeStep === 'brief' && <CardCreationBrief key={item?.id ?? 'new'} card={previewRow} rules={values.ruleText ?? ''} flavour={values.flavourText ?? ''}
+      sceneSettings={sceneSettingsToSave} planeCount={plannedPlaneCount} onPlaneCountChange={setPlannedPlaneCount}
+      direction={artBrief} onDirectionChange={patch => setArtBrief(current => ({ ...current, ...patch }))} />}
     <div className={styles.formGrid}>
+      {activeStep === 'card' && <>
       {!item && <Field label="Category" error={form.formState.errors.category?.message}><select {...form.register('category')}>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>}
       {!item && <Field label="Class lineage" hint="Optional. Links this card to a class slot." error={form.formState.errors.ownerId?.message}><select {...form.register('ownerId')}><option value="">Independent card</option>{ownerOptions.map(owner => <option value={owner.id} key={owner.id}>{owner.tier} · {owner.name || '?'} · {owner.slot}</option>)}</select></Field>}
       <Field label="Name" error={form.formState.errors.name?.message}><input {...nameRegistration} ref={node => { nameRegistration.ref(node); nameInput.current = node; }} autoComplete="off" maxLength={160} autoFocus={!item} /></Field>
@@ -264,7 +605,9 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
           <option value="framed">Classic frame</option>
         </select>
       </Field>}
-      <MediaUploadField
+      </>}
+      {activeStep === 'artwork' && <>
+      {visualOnly ? <p className={styles.inlineHint}>The confirmed artwork source is locked. You can adjust framing and upload scene planes.</p> : <MediaUploadField
         id="card-artwork"
         label="Artwork path"
         hint="Paste an existing media vault path or upload a new piece of art."
@@ -280,7 +623,7 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
         onUploadingChange={active => markUpload('artPath', active)}
         onPreviewChange={updateArtPreview}
         onOpenFilePickerChange={registerFilePicker}
-      />
+      />}
       {values.visualProfile === 'full-art-v1' && values.type !== 'Class Mechanic' && values.artPath && !artPreview && (
         <details className={`${styles.visualControls} ${styles.fieldWide}`}>
           <summary><strong>Art materials</strong></summary>
@@ -301,25 +644,146 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
           </fieldset>
         </details>
       )}
-      {values.type !== 'Class Mechanic' && (values.visualProfile === 'full-art-v1' || sceneLayers.some(({ field }) => values[field])) && (
-        <details className={`${styles.visualControls} ${styles.fieldWide}`} ref={sceneControls}>
-          <summary><strong>Full art layers</strong></summary>
+      </>}
+      {(activeStep === 'artwork' || activeStep === 'finish') && values.type !== 'Class Mechanic' && (values.visualProfile === 'full-art-v1' || sceneLayers.some(({ field }) => values[field])) && (
+        <details className={`${styles.visualControls} ${styles.fieldWide}`} ref={sceneControls} open>
+          <summary><strong>Full art studio</strong></summary>
           <fieldset className={styles.visualFields} disabled={saving}>
-            <p>Use matching canvases to keep the layers aligned. Saving a full art scene builds its collection poster.</p>
-            {hasScene && <div className={styles.sceneLayerControls}>
-              <Field label="Layer to adjust">
-                <select aria-label="Layer to adjust" value={selectedLayer ?? ''} onChange={event => {
-                  setSelectedLayer((event.currentTarget.value || null) as SceneLayer | null);
-                  setShowScene(true);
-                  setShowSceneMotion(false);
-                }}>
-                  <option value="">Whole composition</option>
-                  {sceneLayers.filter(({ field }) => Boolean(values[field]?.trim())).map(({ id, label }) => (
-                    <option key={id} value={id}>{label}</option>
-                  ))}
-                </select>
-              </Field>
-              {selectedLayer && selectedSettings && <>
+            {activeStep === 'artwork' && <p className={styles.studioRule}>Build from aligned 1000 × 1400 planes. Select one plane to upload it and adjust its crop; optional effects stay separate from the source art.</p>}
+            {activeStep === 'finish' && <>
+              <div className={styles.finishReview} role="group" aria-label="Finish draft controls">
+                <span role="status">{finishTrial ? 'Proof awaiting your decision' : 'Choose a finish to preview it'}</span>
+                {canUndoFinish && <button className="button button-quiet" type="button" onClick={undoFinish}>Undo last apply</button>}
+                {finishTrial && <>
+                  <button className="button button-quiet" type="button" disabled={uploading} onClick={() => closeFinishTrial(false)}>Cancel proof</button>
+                  <button className="button button-primary" type="button" disabled={uploading} onClick={() => closeFinishTrial(true)}>Apply to draft</button>
+                </>}
+              </div>
+              <div className={styles.finishTargets} role="group" aria-label="Finish target">
+                <button type="button" aria-pressed={finishScope === 'frame'} onClick={() => setFinishScope('frame')}>Frame</button>
+                {finishPlanes.map(({ id, label }) => <button key={id} type="button"
+                  aria-pressed={finishScope === 'art' && selectedLayer === id}
+                  onClick={() => { setFinishScope('art'); setSelectedLayer(id); setShowScene(true); }}>{label}</button>)}
+                {(finishPlanes.length > 1 || mageFullArt) && <button type="button" aria-pressed={finishScope === 'flairs'} onClick={() => { setFinishScope('flairs'); setSelectedLayer(current => current ?? 'back'); setShowScene(true); }}>Living Flairs</button>}
+              </div>
+              {finishPlanes.length > 0 && <label className={styles.finishIsolation}>
+                <input type="checkbox" checked={isolateFinish} onChange={event => {
+                  setIsolateFinish(event.currentTarget.checked);
+                  if (event.currentTarget.checked) setShowScene(true);
+                }} /> Show only effects on this target
+              </label>}
+              {!finishPlanes.length && <p role="status">Add an illustration or scene in Artwork to unlock art finishes.</p>}
+            </>}
+            {activeStep === 'finish' && finishScope === 'frame' && <div className={styles.frameFoilControl}>
+              <div className={styles.frameFoilCopy}><span className={styles.effectSwatch} data-effect-swatch="frame" aria-hidden="true"><i /><i /><i /></span>
+                <span><strong>Frame-only foil</strong><small>Uses the selected frame geometry as its mask.</small></span></div>
+              <VisualControl label="Frame reflection" min={0} max={100} suffix="%" value={activeSceneSettings.back?.frameFoil ?? 0}
+                onChange={value => changeLayer('back', { frameFoil: value })} />
+              <details className={styles.engineNotes}><summary>Availability in game</summary>
+                <p>{cardFrameEffect.runtime.collection}</p><p>{cardFrameEffect.runtime.unity}</p>
+              </details>
+            </div>}
+            {activeStep === 'finish' && finishScope === 'frame' && (previewRow.ownerSlot
+              ? /^C1_10(?:\/|$)/.test(previewRow.ownerSlot) : previewRow.category === 'class' && previewRow.slot === 10) &&
+              <label className={styles.flairOption}>
+                <input type="checkbox" checked={activeSceneSettings.back?.framePetals ?? activeSceneSettings.front?.flair ?? false}
+                  onChange={event => changeLayer('back', { framePetals: event.currentTarget.checked })} />
+                <span className={styles.flairGlyph} aria-hidden="true">✿</span>
+                <span><strong>Animate Bushi ornaments</strong><small>Moves the petals drawn on this frame.</small></span>
+              </label>}
+            {activeStep === 'finish' && finishScope === 'flairs' && mageFullArt &&
+              <div className={styles.frameFoilControl}>
+                <label className={styles.flairOption}>
+                  <input type="checkbox" checked={(activeSceneSettings.back?.arcaneFlairSpeed ?? 0) > 0}
+                    onChange={event => {
+                      if (event.currentTarget.checked) setShowSceneMotion(true);
+                      changeLayer('back', { arcaneFlairSpeed: event.currentTarget.checked ? 45 : 0 });
+                    }} />
+                  <span className={styles.flairGlyph} aria-hidden="true">✧</span>
+                  <span><strong>Arcane circles</strong><small>Orbits the art and mana. Mage Full Art only.</small></span>
+                </label>
+                {(activeSceneSettings.back?.arcaneFlairSpeed ?? 0) > 0 &&
+                  <VisualControl label="Orbit speed" min={1} max={100} suffix="%" value={activeSceneSettings.back?.arcaneFlairSpeed ?? 45}
+                    onChange={value => changeLayer('back', { arcaneFlairSpeed: value })} />}
+              </div>}
+            {activeStep === 'finish' && finishScope === 'flairs' &&
+              <details className={styles.engineNotes}><summary>Availability in game</summary>
+                <p>{cardMotionEffect.runtime.collection}</p><p>{cardMotionEffect.runtime.unity}</p>
+              </details>}
+            {(activeStep === 'artwork' || (finishScope === 'flairs' && finishPlanes.length > 1)) && <div className={styles.sceneLayerControls}>
+              <div className={styles.layerLibraryHead}><strong>{activeStep === 'artwork' ? 'Choose an artwork plane' : 'Choose a plane to finish'}</strong><small>{activeStep === 'artwork' ? 'Each file uses the same 5:7 canvas and crop.' : 'Materials and particle streams are independent for every plane.'}</small></div>
+              <div className={styles.layerTileGrid} aria-label="Card artwork layers">
+                {(activeStep === 'artwork' ? editableSceneLayers : finishPlanes).map(({ id, label }, index) => {
+                  const source = planePath(id, activeStep !== 'artwork');
+                  const required = plannedLayerIds.includes(id);
+                  return <button key={id} type="button" className={styles.layerTile}
+                    data-selected={selectedLayer === id} data-planned={required} data-loaded={Boolean(source)} aria-pressed={selectedLayer === id}
+                    onClick={() => {
+                      setSelectedLayer(activeStep === 'finish' ? id : selectedLayer === id ? null : id);
+                      setShowScene(true);
+                      if (!demoPreview) setShowSceneMotion(false);
+                    }}>
+                    <span className={styles.layerTileIndex}>{source ? <img src={sceneMediaUrl(source) ?? undefined} alt="" /> : String(index + 1).padStart(2, '0')}</span>
+                    <span><strong>{label}</strong><small>{id === focusLayerId ? 'Focus anchor · ' : ''}{source ? demoPreview && !isCustomSceneLayer(id) ? 'Veyr demo layer' : 'Source ready' : required ? 'Required by this plan' : 'Optional depth plane'}</small></span>
+                    <span className={styles.layerTileMark} aria-hidden="true">{source ? '●' : '＋'}</span>
+                  </button>;
+                })}
+                {activeStep === 'artwork' && <button type="button" className={`${styles.layerTile} ${styles.addLayerTile}`} disabled={plannedPlaneCount >= maxScenePlanes || saving}
+                  onClick={() => {
+                    const nextCount = Math.min(maxScenePlanes, Math.max(2, plannedPlaneCount + 1));
+                    const previous = new Set(scenePlanLayerIds(plannedPlaneCount));
+                    const nextLayer = scenePlanLayerIds(nextCount).find(id => !previous.has(id)) ?? sceneLayerId(nextCount);
+                    setPlannedPlaneCount(nextCount);
+                    setSelectedLayer(nextLayer);
+                    setShowScene(true);
+                    if (isCustomSceneLayer(nextLayer)) updateActiveSceneSettings(current => ({
+                      ...current, [nextLayer]: defaultSettingsFor(nextLayer, current[nextLayer]),
+                    }));
+                  }}>
+                  <span className={styles.layerTileIndex}>＋</span>
+                  <span><strong>Add a depth plane</strong><small>{plannedPlaneCount >= maxScenePlanes ? '11-plane limit reached' : 'One more aligned image layer'}</small></span>
+                  <span className={styles.layerTileMark} aria-hidden="true">{plannedPlaneCount >= maxScenePlanes ? '11' : '＋'}</span>
+                </button>}
+              </div>
+              {activeStep === 'finish' && <>
+              <CardParticlePresetPicker value={activeParticlePreset} targets={finishPlanes} disabled={saving} onSelect={applyParticlePreset} />
+              <button type="button" className={styles.allParticlePlanes} data-active={allParticlePlanesActive}
+                aria-pressed={allParticlePlanesActive} onClick={toggleParticleFlight}>
+                <span className={styles.particleFlightGlyph} aria-hidden="true">✦</span>
+                <span><strong>Flight across loaded planes</strong><small>Toggle the stream on each available art plane.</small></span>
+                <i aria-hidden="true">{allParticlePlanesActive ? 'ON' : 'ADD'}</i>
+              </button>
+              </>}
+            </div>}
+            {activeStep === 'artwork' && selectedLayer && selectedSettings && <>
+                {(() => {
+                  const layer = editableSceneLayers.find(candidate => candidate.id === selectedLayer)!;
+                  return <>
+                    {layer.custom && <label className={styles.field}><span>Plane name</span>
+                      <input maxLength={48} value={selectedSettings.label ?? layer.label} onChange={event => changeLayer(selectedLayer, {
+                        custom: true, label: event.currentTarget.value.slice(0, 48),
+                      })} placeholder="Ex.: Katana, folhas próximas, partículas de fogo" />
+                    </label>}
+                    <MediaUploadField
+                      id={layer.field ? `card-${layer.field}` : `card-${selectedLayer}-path`}
+                      label={`${layer.label} image`}
+                      hint={layer.hint + ' Use a transparent PNG for cutout planes; keep the full 1000 × 1400 canvas.'}
+                      value={layer.field ? values[layer.field] ?? '' : selectedSettings.sourcePath ?? ''}
+                      error={layer.field ? form.formState.errors[layer.field]?.message : undefined}
+                      onChange={path => {
+                        if (layer.field) {
+                          form.setValue(layer.field, path, { shouldDirty: true, shouldValidate: true });
+                          if (form.formState.isSubmitted) void form.trigger('sceneBackPath');
+                        } else {
+                          changeLayer(selectedLayer, { custom: true, label: selectedSettings.label ?? layer.label, sourcePath: path.trim() || null });
+                        }
+                        setPosterError('');
+                      }}
+                      onUploadingChange={active => markUpload(layer.field ?? selectedLayer, active)}
+                    />
+                    <ArtworkPlanePreview key={planePath(selectedLayer, false)} path={planePath(selectedLayer, false)} cutout={selectedLayer !== 'back'} label={layer.label} />
+                  </>;
+                })()}
                 <div className={styles.visualGrid}>
                   {([
                     ['x', 'Layer horizontal position', '%'], ['y', 'Layer vertical position', '%'], ['zoom', 'Layer zoom', '%'],
@@ -330,53 +794,122 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
                   ))}
                 </div>
                 <label><input type="checkbox" checked={selectedSettings.visible} onChange={event => changeLayer(selectedLayer, { visible: event.currentTarget.checked })} /> Show selected layer</label>
-                <Field label="Foil material">
-                  <select value={selectedSettings.foilMaterial ?? ''} onChange={event => changeLayer(selectedLayer, { foilMaterial: (event.currentTarget.value || null) as 'metallic' | 'prism' | null })}>
-                    <option value="">No foil</option>
-                    <option value="metallic">Tier metal · bronze, silver, or gold</option>
-                    <option value="prism">Prism foil</option>
-                  </select>
-                </Field>
-                {selectedSettings.foilMaterial && <MediaUploadField
+                <div className={styles.focusPlaneControl}>
+                  <span><strong>Parallax focus</strong><small>This plane stays still; closer and farther planes move around it.</small></span>
+                  <button type="button" className="button button-quiet" aria-pressed={focusLayerId === selectedLayer}
+                    disabled={saving || focusLayerId === selectedLayer}
+                    onClick={() => changeLayer('back', { focusLayer: selectedLayer })}>
+                    {focusLayerId === selectedLayer ? 'Focus anchor' : 'Set as focus'}
+                  </button>
+                </div>
+                {(selectedLayer === 'front' || isCustomSceneLayer(selectedLayer)) && <label className={styles.flairOption}>
+                  <input type="checkbox" checked={selectedSettings.breakout ?? (selectedLayer === 'front' ? selectedSettings.flair : false) ?? false} onChange={event => changeLayer(selectedLayer, { breakout: event.currentTarget.checked, ...(event.currentTarget.checked ? { followFocusPlane: selectedSettings.followFocusPlane ?? true } : {}) })} />
+                  <span className={styles.flairGlyph} aria-hidden="true">↗</span><span><strong>Cross the card frame</strong><small>This cutout stays anchored; particles can move around it.</small></span>
+                </label>}
+                {(selectedLayer === 'front' || isCustomSceneLayer(selectedLayer))
+                  && (selectedSettings.breakout ?? (selectedLayer === 'front' ? selectedSettings.flair : false) ?? false)
+                  && <label className={styles.flairOption}>
+                    <input type="checkbox" checked={selectedSettings.followFocusPlane ?? true}
+                      onChange={event => changeLayer(selectedLayer, { followFocusPlane: event.currentTarget.checked })} />
+                    <span className={styles.flairGlyph} aria-hidden="true">⊙</span>
+                    <span><strong>Anchor to focus plane</strong><small>Follow its position and zoom. This cutout’s controls become fine offsets, so it stays attached as the composition changes.</small></span>
+                  </label>}
+                <button type="button" className="button button-quiet" disabled={uploading} onClick={() => {
+                  updateActiveSceneSettings(current => ({ ...current, [selectedLayer]: resetSettingsFor(selectedLayer, current[selectedLayer]) }));
+                  setPosterError('');
+                }}>Reset selected plane</button>
+                {isCustomSceneLayer(selectedLayer) && <button type="button" className="button button-quiet" disabled={uploading}
+                  onClick={() => {
+                    updateActiveSceneSettings(current => {
+                      const entries = Object.entries(current).filter(([id]) => !isCustomSceneLayer(id) || id !== selectedLayer)
+                        .sort(([left], [right]) => Number(left.slice(-2)) - Number(right.slice(-2)));
+                      const remap = new Map<string, string>();
+                      entries.filter(([id]) => isCustomSceneLayer(id)).forEach(([id], index) => remap.set(id, sceneLayerId(index + 5)));
+                      const next = Object.fromEntries(entries.map(([id, settings]) => [remap.get(id) ?? id, settings])) as SceneSettings;
+                      const focus = next.back?.focusLayer;
+                      if (focus === selectedLayer) next.back = { ...next.back!, focusLayer: 'mid' };
+                      else if (focus) {
+                        const nextFocus = remap.get(focus);
+                        if (nextFocus) next.back = { ...next.back!, focusLayer: nextFocus };
+                      }
+                      return next;
+                    });
+                    setPlannedPlaneCount(current => Math.max(4, current - 1));
+                    setSelectedLayer('mid');
+                    setPosterError('');
+                  }}>Remove depth plane</button>}
+            </>}
+            {activeStep === 'finish' && selectedLayer && selectedSettings && <>
+                {finishScope === 'flairs' && finishPlanes.length > 1 && <><label className={styles.flairOption}>
+                  <input type="checkbox" checked={selectedSettings.particles ?? false} onChange={event => changeLayer(selectedLayer, {
+                    particles: event.currentTarget.checked,
+                    ...(event.currentTarget.checked ? {
+                      particleTexture: selectedSettings.particleTexture ?? defaultCardParticleTexture,
+                      particleColor: selectedSettings.particleColor ?? defaultCardParticleColor,
+                    } : {}),
+                  })} />
+                  <span className={styles.flairGlyph} aria-hidden="true">✧</span>
+                  <span><strong>Particle stream on this depth</strong><small>Procedural texture follows this plane and can cross the frame.</small></span>
+                </label>
+                {selectedSettings.particles && <ParticleMaterialPicker
+                  texture={selectedSettings.particleTexture ?? defaultCardParticleTexture}
+                  color={selectedSettings.particleColor ?? defaultCardParticleColor}
+                  disabled={saving}
+                  onTextureChange={particleTexture => changeLayer(selectedLayer, { particleTexture })}
+                  onColorChange={particleColor => changeLayer(selectedLayer, { particleColor })}
+                />}</>}
+                {finishScope === 'art' && <CardEffectsStudio
                   key={selectedLayer}
-                  id={'card-' + selectedLayer + '-foil-mask'}
-                  label="Foil mask"
-                  hint="Use a transparent PNG or WebP on the same canvas as this layer. Opaque areas receive the foil."
-                  accept="image/png,image/webp"
-                  value={selectedSettings.foilMaskPath ?? ''}
-                  onChange={path => changeLayer(selectedLayer, { foilMaskPath: path || null })}
-                  onUploadingChange={active => markUpload(selectedLayer + '-foilMask', active)}
+                  target={selectedLayer}
+                  targetLabel={finishPlanes.find(layer => layer.id === selectedLayer)?.label ?? selectedLayer}
+                  passes={layerFoilPasses(selectedSettings)}
+                  linkedMasks={[...linkedMasks].map(([path, label]) => ({ path, label }))}
+                  disabled={saving}
+                  onToggleEffect={material => toggleFoilPass(selectedLayer, material)}
+                  onApplyPreset={(materials, tone) => applyFoilPreset(selectedLayer, materials, tone)}
+                  onChooseMask={(material, path) => changeFoilPass(selectedLayer, material,
+                    layerFoilPasses(selectedSettings)[material]?.intensity ?? 50, { maskPath: path })}
+                  onIntensityChange={(material, intensity) => changeFoilPass(selectedLayer, material, intensity, {})}
+                  onPassChange={(material, patch) => changeFoilPass(selectedLayer, material,
+                    layerFoilPasses(selectedSettings)[material]?.intensity ?? 50, patch)}
+                  onToneChange={(material, tone) => changeFoilPass(selectedLayer, material,
+                    layerFoilPasses(selectedSettings)[material]?.intensity ?? 50, { tone })}
+                  onUploadMask={(material, path) => changeFoilPass(selectedLayer, material,
+                    layerFoilPasses(selectedSettings)[material]?.intensity ?? 50, { maskPath: path.trim() || null })}
+                  onChoosePhaseTexture={(material, path) => changeFoilPass(selectedLayer, material,
+                    layerFoilPasses(selectedSettings)[material]?.intensity ?? 50, { phasePath: path.trim() || null })}
+                  onUploadingChange={(material, active) => markUpload(selectedLayer + '-' + material, active)}
                 />}
-                <button type="button" className="button button-quiet" onClick={() => {
-                  setSceneSettings(current => {
-                    const next = { ...current };
-                    delete next[selectedLayer];
-                    return next;
-                  });
-                  setPosterError('');
-                }}>Reset selected layer</button>
-              </>}
+                {finishScope === 'art' && (selectedSettings.breakout ?? (selectedLayer === 'front' && selectedSettings.flair)) &&
+                  selectedLayer !== focusLayerId && <label className={styles.flairOption}>
+                    <input type="checkbox" checked={selectedSettings.inheritFocusAura ?? false}
+                      onChange={event => changeLayer(selectedLayer, { inheritFocusAura: event.currentTarget.checked })} />
+                    <span className={styles.flairGlyph} aria-hidden="true">✧</span>
+                    <span><strong>Share the focus plane’s aura</strong><small>Give this cutout a warm rim when the focus plane has a golden aura.</small></span>
+                  </label>}
+                {finishScope === 'art' && <button type="button" className="button button-quiet" disabled={uploading} onClick={() => {
+                  changeLayer(selectedLayer, { foilPasses: {}, foilMaterial: null, foilMaskPath: null });
+                }}>Clear this plane’s finishes</button>}
+            </>}
+            {activeStep === 'finish' && finishScope === 'flairs' && finishPlanes.length > 1 && <p className={styles.inlineHint}>Particle streams are saved with the draft. They appear once a background and at least one transparent scene plane are in place.</p>}
+            {activeStep === 'artwork' && <div className={styles.atmosphereLibrary}>
+              <div className={styles.layerLibraryHead}><strong>Atmosphere pieces</strong><small>Catalog textures can be used as a base, then replaced with author artwork.</small></div>
+              <div className={styles.maskGallery} aria-label="Atmosphere presets">
+                {cardMasks.filter(mask => mask.group === 'Atmosphere').map(mask => <button key={mask.id} type="button" className={styles.maskTile}
+                  aria-pressed={values.sceneSmokePath === mask.path} onClick={() => {
+                    form.setValue('sceneSmokePath', mask.path, { shouldDirty: true, shouldValidate: true });
+                    setPosterError('');
+                  }} disabled={saving}>
+                  <span className={styles.maskTileImage}><img src={sceneMediaUrl(mask.path) ?? undefined} alt="" loading="lazy" /></span>
+                  <span><strong>{mask.label}</strong><small>Catalog atmosphere</small></span>
+                </button>)}
+              </div>
             </div>}
-            {sceneLayers.map(({ id, field, label, hint }) => (
-              <MediaUploadField key={field}
-                id={`card-${field}`}
-                label={label}
-                hint={hint}
-                value={values[field] ?? ''}
-                error={form.formState.errors[field]?.message}
-                onChange={path => {
-                  form.setValue(field, path, { shouldDirty: true });
-                  setPosterError('');
-                  if (!path && selectedLayer === id) setSelectedLayer(null);
-                  if (form.formState.isSubmitted) void form.trigger('sceneBackPath');
-                }}
-                onUploadingChange={active => markUpload(field, active)}
-              />
-            ))}
-            {sceneLayers.some(({ field }) => values[field]) && (
+            {(sceneLayers.some(({ field }) => values[field]) || editableSceneLayers.some(layer => layer.custom && activeSceneSettings[layer.id]?.sourcePath)) && (
               <button className="button button-quiet" type="button" disabled={uploading} onClick={() => {
                 for (const { field } of sceneLayers) form.setValue(field, '', { shouldDirty: true });
-                setSceneSettings({});
+                updateActiveSceneSettings(current => Object.fromEntries(Object.entries(current).filter(([id]) => !isCustomSceneLayer(id))));
+                setPlannedPlaneCount(4);
                 setSelectedLayer(null);
                 setPosterError('');
                 void form.trigger('sceneBackPath');
@@ -385,14 +918,15 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
           </fieldset>
         </details>
       )}
-      <section className={`${styles.artworkFraming} ${styles.fieldWide}`} aria-label="Artwork framing">
+      {activeStep === 'artwork' && <section className={`${styles.artworkFraming} ${styles.fieldWide}`} aria-label="Artwork framing">
         <div><strong>Artwork framing</strong><p>{canFrameArtwork ? 'Drag the image in the preview, or adjust zoom and position here.' : 'Add artwork to enable zoom and position controls.'}</p></div>
         <div className={styles.visualGrid}>
           <VisualControl label="Zoom" min={50} max={200} suffix="%" value={values.artZoomPercent ?? 100} disabled={!canFrameArtwork} onChange={value => form.setValue('artZoomPercent', value, { shouldDirty: true })} />
           <VisualControl label="Horizontal position" min={-50} max={50} suffix="%" value={values.artOffsetXPercent ?? 0} disabled={!canFrameArtwork} onChange={value => form.setValue('artOffsetXPercent', value, { shouldDirty: true })} />
           <VisualControl label="Vertical position" min={-50} max={50} suffix="%" value={values.artOffsetYPercent ?? 0} disabled={!canFrameArtwork} onChange={value => form.setValue('artOffsetYPercent', value, { shouldDirty: true })} />
         </div>
-      </section>
+      </section>}
+      {activeStep === 'card' && <>
       <TagPickerField
         value={form.watch('tags')}
         onChange={tags => form.setValue('tags', tags, { shouldDirty: true, shouldValidate: true })}
@@ -402,8 +936,9 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
       />
       <Field label="Rule text" error={form.formState.errors.ruleText?.message} wide><textarea {...form.register('ruleText')} rows={5} maxLength={12000} /></Field>
       <Field label="Flavour text" error={form.formState.errors.flavourText?.message} wide><textarea {...form.register('flavourText')} rows={4} maxLength={12000} /></Field>
+      </>}
     </div>
-    <details className={styles.visualControls}>
+    {activeStep === 'finish' && <details className={styles.visualControls}>
       <summary><strong>Typography and text placement</strong><span>Optional fine tuning</span></summary>
       <fieldset className={styles.visualFields} disabled={saving}>
       <p>{values.visualProfile === 'full-art-v1' && values.type !== 'Class Mechanic'
@@ -421,17 +956,21 @@ export function CardEditor({ item, lineages, classOptions = [], initialCategory,
         </>}
       </div>
       </fieldset>
-    </details>
+    </details>}
+    <div className={styles.stepActions}>
+      <button className="button button-quiet" type="button" disabled={stepIndex <= 0 || Boolean(finishTrial)} onClick={() => setActiveStep(steps[stepIndex - 1]!.id)}>Back</button>
+      <span>Step {stepIndex + 1} of {steps.length}</span>
+      {activeStep !== 'finish' && <button className="button button-primary" type="button" onClick={() => setActiveStep(steps[stepIndex + 1]!.id)}>Continue</button>}
+      {activeStep === 'finish' && !item && <button className="button button-quiet" type="submit" onClick={() => { submitNext.current = 'another'; }} disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : 'Create and add another'}</button>}
+      {activeStep === 'finish' && <button className="button button-primary" type="submit" onClick={() => { submitNext.current = 'close'; }} disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : visualOnly ? 'Save visual draft' : item ? 'Save card' : 'Create card'}</button>}
+    </div>
     </div>
     </div>
     {discardPrompt && <div className={styles.discardNotice} role="alert"><p>Discard the changes in this draft?</p><button className="button button-quiet" type="button" onClick={() => setDiscardPrompt(false)}>Continue editing</button><button className="button button-danger" type="button" onClick={onCancel}>Discard</button></div>}
     {posterError && <p className={styles.fieldError} role="alert">{posterError}</p>}
     <div className={styles.formActions}>
-      <span className={styles.formStatus}>{bakingPoster ? 'Building scene poster…' : uploading ? 'Uploading artwork…' : (form.formState.isDirty || sceneSettingsChanged) ? 'Unsaved changes' : 'All changes saved'}</span>
+      <span className={styles.formStatus}>{bakingPoster ? 'Building scene poster…' : uploading ? 'Uploading artwork…' : (form.formState.isDirty || sceneSettingsChanged || Boolean(finishTrial)) ? 'Unsaved changes' : 'All changes saved'}</span>
       <button className="button button-quiet" type="button" onClick={cancel} disabled={uploading || saving}>Cancel</button>
-      {!item && <button className="button button-primary" type="submit" onClick={() => { submitNext.current = 'another'; }} disabled={saving || uploading}>{saving ? 'Saving…' : 'Create and add another'}</button>}
-      {!item && <button className="button button-quiet" type="submit" onClick={() => { submitNext.current = 'close'; }} disabled={saving || uploading}>{saving ? 'Saving…' : 'Create and close'}</button>}
-      {item && <button className="button button-primary" type="submit" onClick={() => { submitNext.current = 'close'; }} disabled={saving || uploading}>{saving ? 'Saving…' : 'Save card'}</button>}
     </div>
   </form>;
 }

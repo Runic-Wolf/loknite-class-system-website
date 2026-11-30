@@ -1,0 +1,218 @@
+import { useState } from 'react';
+import type { CardRow } from './types';
+import { layerFoilPasses, sceneLayersFor, scenePlanLayerIds, type SceneSettings } from './card-scene';
+import { cardEffectCatalog, cardEffectEngineNotes, cardFrameEffect, cardMotionEffect, retrieveCardEffects } from '../../../shared/card-effects.js';
+import { retrieveCardKnowledge } from '../../../shared/card-knowledge.js';
+import { cardParticleColors, cardParticleTextures } from '../../../shared/card-particles.js';
+import styles from './cards.module.css';
+
+export type ArtBrief = { scene: string; gesture: string; subject: string; palette: string; finishFocus: string };
+export const emptyArtBrief: ArtBrief = { scene: '', gesture: '', subject: '', palette: '', finishFocus: '' };
+
+const scenePlans: { layers: number; label: string; assets: string[] }[] = [
+  { layers: 1, label: 'Single illustration', assets: ['One finished 1000 × 1400 illustration. No parallax or frame breakout.'] },
+  { layers: 2, label: 'Two planes', assets: ['Complete background plate', 'Transparent character / subject plane'] },
+  { layers: 3, label: 'Three planes', assets: ['Complete background plate', 'Transparent character / subject plane', 'Transparent foreground breakout'] },
+  { layers: 4, label: 'Four planes', assets: ['Complete background plate', 'Transparent atmosphere plane', 'Transparent character / subject plane', 'Transparent foreground breakout'] },
+];
+
+function planForCount(count: number, settings: SceneSettings) {
+  const safeCount = Math.max(1, Math.min(11, count));
+  const ids = scenePlanLayerIds(safeCount);
+  const descriptors = sceneLayersFor(settings, safeCount).filter(layer => ids.includes(layer.id));
+  const assetFor = (layer: (typeof descriptors)[number]) => layer.id === 'back' ? 'Complete background plate'
+    : layer.id === 'smoke' ? 'Transparent atmosphere plane'
+      : layer.id === 'mid' ? 'Transparent character / subject plane'
+        : layer.id === 'front' ? 'Transparent foreground breakout'
+          : `${layer.label}: a distinct transparent depth plane for a separated prop, cloth, magic, debris or environmental element. Preserve real alpha and the shared canvas.`;
+  const files = descriptors.map(layer => ({
+    plane: layer.id,
+    filename: safeCount === 1 ? 'artwork.png' : ({
+      back: 'background.png', smoke: 'atmosphere.png', mid: 'subject.png', front: 'foreground.png',
+    } as Record<string, string>)[layer.id] ?? `${layer.id}.png`,
+    expectedAlpha: layer.id === 'back' ? 'opaque' : 'transparent outside the painted content',
+    content: safeCount === 1 ? scenePlans[0]!.assets[0]! : assetFor(layer),
+  }));
+  return { layers: safeCount, ids: descriptors.map(({ id, label }) => ({ id, label })), files };
+}
+
+const sharedReferences = [
+  'Keep all visual planes and their masks registered to the same frontal 1000 × 1400 px (5:7) canvas. Do not trim transparent edges or change camera/crop between files.',
+  'The background is a complete plate behind every cutout. Atmosphere, subject and foreground are separate transparent PNGs with real alpha, not black/white mock masks.',
+  'A foreground plane breaks the frame only where its silhouette actually overlaps the frame. Keep the rest of the subject in its normal subject plane to preserve believable occlusion.',
+  'Build the foreground breakout from the exact same scene pose and canvas registration as the subject. Its hand, prop and contact point must align with the subject plane; never duplicate the prop in both planes.',
+  'The foreground breakout follows the chosen focus plane’s position and zoom by default. Treat its own transform as a small relative offset, then preserve this shared anchor in the layered image set.',
+  'When the subject has a golden aura or metallic finish, carry that same warm light onto nearby foreground edges as reflected light so the breakout belongs to the same scene.',
+  'Never bake card frame, title, cost, rules, text, rarity badge, foil, gloss, parallax, particles or animation into art assets. The game draws the frame and procedural finish separately.',
+  'Keep depth, relief and coverage maps registered to their artwork. Tileable phase textures are independent material assets and do not use card canvas registration.',
+  'Character contour and foil coverage masks are specific to this card’s artwork. Do not reuse a class silhouette as a generic mask. A phase texture is separate from the coverage mask.',
+  'Keep the character silhouette and the main gesture readable at card size. Leave safe negative space behind the title and rules panel; never put critical facial detail or weapon tips under small text.',
+  'Create a clean, complete background to reconstruct the space hidden behind any cutouts. Use overscan at the canvas edges so small parallax movement never exposes empty pixels.',
+  'Tier metal and frame identity are separate systems: C1 bronze, C2 silver, C3 gold. Keep class material and accent color independent from tier metal.',
+  'A foreground breakout and moving Flair are separate: the cutout remains fixed to its depth plane; procedural particles may pass behind, between, in front of the character and over the frame.',
+];
+
+function classReference(slot: string | null) {
+  const root = slot?.split('/')[0];
+  if (root === 'C1_10') return 'Bushi art direction: indigo and lavender lacquer, wrapped cord, restrained gold, torii / katana geometry, poised silhouette, controlled movement and deliberate negative space.';
+  if (root === 'C1_0') return 'Fighter art direction: crimson cloth, steel and stone, shield geometry, battlements, a clear defensive gesture and grounded materials.';
+  if (root === 'C1_1') return 'Barbarian art direction: hammered metal, wood and leather, a strong diagonal and a clearly readable point of impact.';
+  return 'Use the selected class emblem and in-game frame as visual references. Keep class shape, accent palette and tier metal distinct.';
+}
+
+export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCount, onPlaneCountChange, direction, onDirectionChange }: {
+  card: CardRow;
+  rules: string;
+  flavour: string;
+  sceneSettings: SceneSettings;
+  planeCount: number;
+  onPlaneCountChange: (count: number) => void;
+  direction: ArtBrief;
+  onDirectionChange: (patch: Partial<ArtBrief>) => void;
+}) {
+  const { scene, gesture, subject, palette, finishFocus } = direction;
+  const [copyStatus, setCopyStatus] = useState('');
+  const plan = planForCount(planeCount, sceneSettings);
+  const selectedEffects = cardEffectCatalog.flatMap(effect => {
+    const layers = Object.entries(sceneSettings).flatMap(([id, settings]) => settings && layerFoilPasses(settings)[effect.id] ? [id] : []);
+    return layers.length ? [{ ...effect, layers }] : [];
+  });
+  const particlePlanes = Object.entries(sceneSettings).flatMap(([id, settings]) => settings?.particles ? [{
+    plane: id,
+    texture: cardParticleTextures.find(texture => texture.id === settings.particleTexture)?.label ?? settings.particleTexture ?? 'motes',
+    color: cardParticleColors.find(color => color.value === settings.particleColor)?.label ?? settings.particleColor ?? 'default',
+  }] : []);
+  const frameFoil = (sceneSettings.back?.frameFoil ?? 0) > 0;
+  const retrievalQuery = `${card.ownerSlot ?? ''} ${card.name} ${card.type} ${card.element} ${rules} ${flavour} ${scene} ${gesture} ${subject} ${palette} ${finishFocus} ${planeCount > 1 ? 'planes layers parallax depth focus multiple 11-layer stack signed depth' : ''} ${selectedEffects.map(effect => effect.id).join(' ')} ${particlePlanes.map(effect => effect.texture).join(' ')}`;
+  const retrieved = retrieveCardEffects(retrievalQuery).slice(0, 6);
+  const retrievedKnowledge = retrieveCardKnowledge(retrievalQuery, 6);
+  const missingChoices = [
+    !card.name.trim() ? 'card name' : null,
+    !card.type ? 'card type' : null,
+    !card.element ? 'element' : null,
+    !card.cost ? 'cost' : null,
+    !rules.trim() ? 'rules text (or explicitly say “no rules text”)' : null,
+    !scene.trim() ? 'what is happening in the illustration' : null,
+    !subject.trim() ? 'the focal subject and where to place it' : null,
+  ].filter(Boolean);
+  const brief = [
+    'LOK’NITE LIVING FULL ART — AI ART DIRECTION + ASSET SPEC',
+    'Role: act as a senior trading-card illustrator and layered-art production artist. Produce an original illustration concept and a reproducible asset manifest for the Lok’nite card editor.',
+    'Required output: (1) concise composition proposal, (2) one image-generation prompt per visual plane, (3) ordered asset manifest, (4) card-specific mask manifest for selected effects, and (5) any genuinely blocking questions. Do not silently omit an asset.',
+    JSON.stringify({
+      canvas: { width: 1000, height: 1400, ratio: '5:7 portrait', colorMode: 'sRGB', visualFiles: 'PNG with alpha on every cutout plane' },
+      card: { title: card.name || null, class: card.ownerName || null, tier: card.ownerTier || null, type: card.type || null, element: card.element || null, cost: card.cost || null, rules: rules.trim() || null, flavour: flavour.trim() || null },
+      storyMoment: scene.trim() || null,
+      focalSubject: subject.trim() || null,
+      paletteAndStyle: palette.trim() || null,
+      finishFocus: finishFocus.trim() || null,
+      foregroundGesture: gesture.trim() || null,
+      planePlan: { count: plan.layers, orderBackToFront: plan.ids, focusPlane: plan.layers === 1 ? 'back' : sceneSettings.back?.focusLayer ?? 'mid', requiredFiles: plan.files },
+      foregroundAnchor: { followsFocusPlane: sceneSettings.front?.followFocusPlane ?? true, authoredOffset: { x: sceneSettings.front?.x ?? 0, y: sceneSettings.front?.y ?? 0, zoom: sceneSettings.front?.zoom ?? 100 } },
+      activeCatalogEffects: selectedEffects.map(({ id, label, summary, authorInputs, promptHints, layers, defaultTarget, allowedTargets, status, runtime }) => ({
+        id, label, summary, promptHints, appliedToPlanes: layers, authorInputs, defaultTarget, allowedTargets, status, runtime,
+      })),
+      frameEffect: frameFoil ? { ...cardFrameEffect, intensity: sceneSettings.back?.frameFoil } : null,
+      livingFlair: particlePlanes.length ? { ...cardMotionEffect, planes: particlePlanes } : null,
+      missingChoices,
+    }, null, 2),
+    'AUTHOR ART DIRECTION — USE THESE ANSWERS IN THE IMAGE PROMPTS',
+    `What is happening in the scene: ${scene.trim() || '(not provided; do not invent a specific story beat)'}`,
+    `What crosses the frame in the foreground: ${gesture.trim() || '(not provided; do not add a foreground breakout)'}`,
+    `Focal subject and placement: ${subject.trim() || '(ask before locking the composition)'}`,
+    `Palette and visual style: ${palette.trim() || '(use the class direction as the starting point)'}`,
+    `Which surface or detail should catch the finish: ${finishFocus.trim() || '(none specified)'}`,
+    ...(!plan.ids.some(({ id }) => id === 'front') && gesture.trim() ? ['The current plan has no foreground slot. Keep the gesture inside the illustration, and ask whether to add a foreground plane before delivering a separate cutout.'] : []),
+    'These are direct author instructions. Carry them into the composition proposal and the prompt for each relevant plane; do not replace them with generic examples.',
+    'PROJECT KNOWLEDGE / RETRIEVED RAG',
+    classReference(card.ownerSlot),
+    ...retrieved.map(effect => `Effect record ${effect.id}: ${effect.summary} Default plane: ${effect.defaultTarget}. Allowed targets: ${effect.allowedTargets.join(', ')}. Unity: ${effect.runtime.unity} Prompt cues: ${effect.promptHints.join(' ')} Author inputs: ${effect.authorInputs.join(' ')}`),
+    ...retrievedKnowledge.map(record => `Study note [${record.id} · ${record.source}${'status' in record ? ` · ${record.status}` : ''}]: ${record.text}`),
+    ...sharedReferences,
+    ...cardEffectEngineNotes.map(note => `Renderer capability ${note.label} [${note.status}]: ${note.summary}`),
+    'ASSET DELIVERY CHECKLIST',
+    ...plan.files.map(file => `- REQUIRED: ${file.filename} · ${file.content} · ${file.expectedAlpha}.`),
+    ...(plan.layers > 1 ? ['- REQUIRED: composition-proof.png, a flattened review image made from the matching planes in the neutral pose, without frame or lettering.'] : []),
+    ...(finishFocus.trim() ? ['- If that detail is smaller than its source plane, list a separate card-aligned coverage PNG, named for its source and finish. White pixels on real alpha; never paint it into the illustration.'] : []),
+    '- REQUIRED: identical canvas dimensions, camera, crop, subject scale and registration across every art plane and coverage mask.',
+    ...(plan.layers > 1 ? ['- REQUIRED: opaque/completed background; real transparency for any requested atmosphere, subject and foreground cutouts.'] : ['- REQUIRED: one complete opaque composition, without additional visual planes.']),
+    ...selectedEffects.flatMap(effect => effect.authorInputs.map(input => `- FOR ${effect.label}: ${input}`)),
+    ...(frameFoil ? ['- Frame foil uses the selected game-frame geometry. Do not draw or export a second frame mask.'] : []),
+    ...(particlePlanes.length ? ['- Living Flair is generated by the game from procedural textures; no particle image is required. A transparent author layer is needed only for a unique authored silhouette or gesture.'] : []),
+    'QUESTION POLICY',
+    missingChoices.length ? `Ask only about these missing essentials before finalizing: ${missingChoices.join('; ')}. Offer sensible defaults for all minor art decisions.` : 'The required card fields and scene moment are present. Do not ask redundant setup questions; state any minor assumptions.',
+    'Return prompts and manifests only. Do not render text, frame ornaments or game UI inside the art files.',
+  ].join('\n');
+
+  async function copyBrief() {
+    try {
+      await navigator.clipboard.writeText(brief);
+      setCopyStatus('Prompt copiada. Cole no seu gerador de imagens.');
+    } catch {
+      setCopyStatus('Selecione e copie o texto do prompt abaixo.');
+    }
+  }
+
+  return <section className={styles.creationBrief} aria-labelledby="art-brief-title">
+    <header className={styles.briefIntro}>
+      <span className="eyebrow">STEP 01 · ART DIRECTION</span>
+      <h4 id="art-brief-title">Comece pelo prompt da arte</h4>
+      <p>Escolha quantos planos vai gerar e descreva a cena. O prompt usa as regras do jogo, os efeitos ativos e as exigências reais de arquivo.</p>
+    </header>
+    <div className={styles.briefBody} onChange={() => setCopyStatus('')}>
+      <div className={styles.briefPlanChoices} role="group" aria-label="Quantidade de planos da arte">
+        {scenePlans.map(({ layers, label, assets }) => <button key={layers} type="button" aria-pressed={planeCount === layers}
+          className={styles.briefPlan} onClick={() => { onPlaneCountChange(layers); setCopyStatus(''); }}>
+          <span className={styles.briefPlanNumber}>{layers}<small>{layers === 1 ? 'imagem' : 'planos'}</small></span>
+          <span><strong>{label}</strong><small>{assets.length} {assets.length === 1 ? 'arquivo' : 'arquivos'} principais</small></span>
+        </button>)}
+        <div className={styles.expandedPlanePlan} data-selected={planeCount > 4}>
+          <button type="button" className={styles.briefPlan} aria-pressed={planeCount > 4}
+            onClick={() => { onPlaneCountChange(Math.max(5, planeCount)); setCopyStatus(''); }}>
+            <span className={styles.briefPlanNumber}>{planeCount > 4 ? planeCount : '+'}<small>{planeCount > 4 ? 'planos' : 'expandir'}</small></span>
+            <span><strong>Expanded stack</strong><small>More separated depth pieces</small></span>
+          </button>
+          {planeCount > 4 && <div className={styles.expandedPlaneStepper} aria-label="Expanded stack size">
+            <button type="button" aria-label="Remove one depth plane" disabled={planeCount <= 5}
+              onClick={() => { onPlaneCountChange(Math.max(5, planeCount - 1)); setCopyStatus(''); }}>−</button>
+            <span>{planeCount} / 11</span>
+            <button type="button" aria-label="Add one depth plane" disabled={planeCount >= 11}
+              onClick={() => { onPlaneCountChange(Math.min(11, planeCount + 1)); setCopyStatus(''); }}>＋</button>
+          </div>}
+        </div>
+      </div>
+      <label className={styles.field}><span>O que está acontecendo na cena?</span>
+        <textarea rows={3} maxLength={1000} value={scene} onChange={event => onDirectionChange({ scene: event.target.value })} placeholder="Ex.: Veyr ergue a lâmina enquanto a bruma abre caminho entre as árvores…" />
+      </label>
+      <label className={styles.field}><span>O que cruza o frame em primeiro plano?</span>
+        <input maxLength={240} value={gesture} onChange={event => onDirectionChange({ gesture: event.target.value })} placeholder="Ex.: a ponta da katana, pétalas ou um galho" />
+      </label>
+      <label className={styles.field}><span>Qual é o foco da ilustração?</span>
+        <input maxLength={240} value={subject} onChange={event => onDirectionChange({ subject: event.target.value })} placeholder="Ex.: rosto e mão na guarda, no centro superior" />
+      </label>
+      <label className={styles.field}><span>Paleta e estilo</span>
+        <input maxLength={240} value={palette} onChange={event => onDirectionChange({ palette: event.target.value })} placeholder="Ex.: laca violeta, lanterna quente e chuva em azul frio" />
+      </label>
+      <label className={styles.field}><span>Qual detalhe recebe o acabamento?</span>
+        <input maxLength={240} value={finishFocus} onChange={event => onDirectionChange({ finishFocus: event.target.value })} placeholder="Ex.: reflexo bronze apenas na lâmina e na guarda" />
+      </label>
+      <ul className={styles.assetChecklist} aria-label="Arquivos que o gerador deve entregar">
+        {plan.files.map(file => <li key={file.plane}><strong>{file.filename}</strong> · {file.content}</li>)}
+        {plan.layers > 1 && <li><strong>composition-proof.png</strong> · Prova achatada para conferir o encaixe.</li>}
+        {finishFocus.trim() && <li>Se o efeito for localizado, traga uma máscara PNG alinhada ao plano que recebe o acabamento.</li>}
+        <li>Todos em PNG 1000 × 1400, mesma escala e enquadramento.</li>
+        {selectedEffects.flatMap(effect => effect.authorInputs.map((input, index) => <li key={`${effect.id}-${index}`}>{effect.label}: {input}</li>))}
+        {frameFoil && <li>Reflexo do frame: máscara já vem da moldura escolhida no jogo.</li>}
+        {particlePlanes.length > 0 && <li>Flairs procedurais: sem arquivo de partículas; a textura e a cor são geradas no jogo por plano.</li>}
+      </ul>
+      <div className={styles.briefActions}>
+        <button type="button" className="button button-primary" onClick={() => void copyBrief()}>Copiar prompt para IA</button>
+        <small role="status">{copyStatus}</small>
+      </div>
+      <details className={styles.generatedBrief}>
+        <summary>Ver prompt completo e contexto RAG</summary>
+        <textarea aria-label="Prompt completo para IA" readOnly rows={14} value={brief} onFocus={event => event.currentTarget.select()} />
+      </details>
+    </div>
+  </section>;
+}

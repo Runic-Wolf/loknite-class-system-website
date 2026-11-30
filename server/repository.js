@@ -1,6 +1,7 @@
 import { codecs, fromRows, toRows } from './records.js';
 import { VaultError } from './vault-domain.js';
 import { changedFields } from './audit.js';
+import { checkVisualBackup, visualHistoryQueries, visualRevisionColumns } from './visual-backup.js';
 
 const tables = codecs();
 const guard = 'COALESCE((SELECT revision FROM workspace WHERE id = 1), 0) = ?2';
@@ -92,20 +93,28 @@ function auditSummary(previous, next, plans) {
 
 export function createRepository({ DB: db, OBJECTS: objects }, actor, action, expectedRevision) {
   return {
-    async read() {
+    async read({ includeVisualHistory = false } = {}) {
       const [head, ...results] = await db.batch([
         db.prepare('SELECT * FROM workspace WHERE id = 1'),
-        ...tables.map(codec => db.prepare(`SELECT * FROM ${codec.table}${codec.order ? ' ORDER BY ' + codec.order : ''}`))
+        ...tables.map(codec => db.prepare(`SELECT * FROM ${codec.table}${codec.order ? ' ORDER BY ' + codec.order : ''}`)),
+        ...(includeVisualHistory ? visualHistoryQueries.map(query => db.prepare(query)) : []),
       ]);
       const state = head.results[0];
       if (expectedRevision !== undefined && (state?.revision ?? 0) !== expectedRevision) {
         throw new VaultError('REVISION_CONFLICT', 'Outra pessoa salvou uma revisão mais recente. Recarregue antes de editar.');
       }
       if (!state) return null;
-      return fromRows(state, new Map(tables.map((codec, index) => [codec.table, results[index].results])));
+      const pair = fromRows(state, new Map(tables.map((codec, index) => [codec.table, results[index].results])));
+      if (includeVisualHistory) pair.visualHistory = {
+        formatVersion: 1,
+        revisions: results[tables.length].results,
+        publications: results[tables.length + 1].results,
+        counters: results[tables.length + 2].results,
+      };
+      return pair;
     },
 
-    async commit(previous, pair) {
+    async commit(previous, pair, { visualHistory } = {}) {
       const old = toRows(previous);
       const next = toRows(pair);
       const expected = previous?.vault.revision ?? 0;
@@ -114,12 +123,38 @@ export function createRepository({ DB: db, OBJECTS: objects }, actor, action, ex
         codec, ...changes(codec, old.get(codec.table) ?? [], next.get(codec.table) ?? [])
       }));
       const summary = auditSummary(previous, pair, plans);
+      if (visualHistory !== undefined) {
+        await checkVisualBackup(db, visualHistory, pair.cardvault.cards);
+        summary.visualHistory = { revisions: visualHistory.revisions.length, publications: visualHistory.publications.length };
+      }
       const statements = [];
       for (const { codec, deletes } of [...plans].reverse()) {
         for (const part of chunks(deletes)) statements.push(db.prepare(deleteSQL(codec)).bind(part, expected));
       }
       for (const { codec, upserts } of plans) {
         for (const part of chunks(upserts)) statements.push(db.prepare(upsertSQL(codec)).bind(part, expected));
+      }
+      if (visualHistory !== undefined) {
+        // Keep existing immutable snapshots for surviving cards. The backup explicitly supplies the active set.
+        const fields = visualRevisionColumns.map(field => `json_extract(value, '$.${field}')`).join(', ');
+        for (const part of chunks(visualHistory.revisions)) {
+          statements.push(db.prepare(`INSERT INTO card_visual_revisions (${visualRevisionColumns.join(', ')})
+            SELECT ${fields} FROM json_each(?1) WHERE ${guard}
+            ON CONFLICT(card_id, revision) DO NOTHING`).bind(part, expected));
+        }
+        const counters = visualHistory.counters ?? visualHistory.revisions.map(row => ({ card_id: row.card_id, last_revision: row.revision }));
+        for (const part of chunks(counters)) {
+          statements.push(db.prepare(`INSERT INTO card_visual_revision_counters (card_id, last_revision)
+            SELECT json_extract(value, '$.card_id'), MAX(json_extract(value, '$.last_revision'))
+            FROM json_each(?1) WHERE ${guard} GROUP BY json_extract(value, '$.card_id')
+            ON CONFLICT(card_id) DO UPDATE SET last_revision = MAX(last_revision, excluded.last_revision)`).bind(part, expected));
+        }
+        statements.push(db.prepare('DELETE FROM card_visual_publications WHERE COALESCE((SELECT revision FROM workspace WHERE id = 1), 0) = ?').bind(expected));
+        for (const part of chunks(visualHistory.publications)) {
+          statements.push(db.prepare(`INSERT INTO card_visual_publications (card_id, active_revision)
+            SELECT json_extract(value, '$.card_id'), json_extract(value, '$.active_revision')
+            FROM json_each(?1) WHERE ${guard}`).bind(part, expected));
+        }
       }
       statements.push(db.prepare(`INSERT INTO vault_revisions (revision, transaction_id, updated_at, actor, action)
         SELECT ?1, ?3, ?4, ?5, ?6 WHERE ${guard}`).bind(revision, expected, transactionId, updatedAt, actor, action));

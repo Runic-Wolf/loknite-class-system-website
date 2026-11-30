@@ -26,6 +26,29 @@ export function getCard(id: string, signal?: AbortSignal): Promise<CardRecord> {
   return apiRequest<CardRecord>(recordPath('cards', id), { signal });
 }
 
+type VisualHistory = {
+  activeRevision: number | null;
+  activeMatchesGameplay: boolean;
+  items: { revision: number; frameId: string; restoredFrom: number | null; createdAt: string; actor: string }[];
+  next: number | null;
+};
+
+const visualHistoryPath = (id: string) => `${recordPath('cards', id)}/visual-revisions`;
+
+export function getVisualHistory(id: string, before: number | null, signal?: AbortSignal) {
+  return apiRequest<VisualHistory>(visualHistoryPath(id) + (before === null ? '' : `?before=${before}`), { signal });
+}
+
+export function getPublishedVisual(id: string) {
+  return apiRequest<{ record: CardRecord; frameId: string; revision: number }>(visualHistoryPath(id) + '/active');
+}
+
+export function publishCardVisual(record: CardRecord, expectedActiveRevision: number | null, restoreRevision?: number) {
+  return apiRequest<{ revision: number; unchanged?: boolean }>(visualHistoryPath(record.item.id), {
+    method: 'POST', body: { expectedActiveRevision, restoreRevision }, version: record.version,
+  });
+}
+
 export function getGalleryGroups(category: Exclude<CardCategory, 'class'>, signal?: AbortSignal): Promise<GalleryGroupList> {
   return apiRequest<GalleryGroupList>(`/gallery-groups?category=${encodeURIComponent(category)}`, { signal });
 }

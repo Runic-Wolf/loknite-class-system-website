@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 27">
+  <defs><linearGradient id="lacquer" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#b08db7"/><stop offset="1" stop-color="#38223f"/></linearGradient></defs>
+  <path d="M2 2Q12 8 15 15Q21 23 30 25Q13 25 7 19Q2 13 2 2Z" fill="url(#lacquer)" stroke="#d0aa85" stroke-width="1.5"/>
+  <path d="M6 8Q15 22 24 23M7 12Q13 11 12 17" fill="none" stroke="#ead5b3" stroke-opacity=".75"/>
+</svg>

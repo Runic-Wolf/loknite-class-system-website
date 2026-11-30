@@ -1,0 +1,78 @@
+[data-layout='full-art'][data-frame='arcanist'] .book[data-compact-rules] {
+  --grimoire-header: 8.4cqi;
+  --grimoire-binding: 10cqi;
+  inset: auto 3.4% 2.1%;
+  min-height: 34cqi;
+  padding: 4.1cqi 8.4cqi 12cqi;
+  align-content: start;
+  row-gap: 1.45cqi;
+  isolation: isolate;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #352839;
+}
+
+.grimoire {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  mask:
+    linear-gradient(180deg, #000, transparent var(--grimoire-header), transparent calc(100% - var(--grimoire-binding)), #000 calc(100% - 6cqi)),
+    linear-gradient(90deg, #000 6%, #000a 9% 91%, #000 94%);
+  mask-repeat: no-repeat;
+}
+
+.grimoire::before,
+.grimoire::after {
+  content: '';
+  position: absolute;
+}
+
+/* The header and binding keep their height. Only the middle stretches. */
+.grimoire::after {
+  inset: 0;
+  border-image: url('./arcanist-grimoire.webp') 25% 0 24% 0 fill / var(--grimoire-header) 0 var(--grimoire-binding) 0 stretch;
+  mask:
+    linear-gradient(90deg, #000 41%, transparent 48% 52%, #000 59%),
+    linear-gradient(180deg, #000 0 calc(var(--grimoire-header) - 1.5cqi), transparent var(--grimoire-header), transparent calc(100% - var(--grimoire-binding)), #000 calc(100% - 7.3cqi));
+}
+
+/* A single sheet behind the rules, fading into the illustrated pages and edges. */
+.grimoire::before {
+  inset: calc(var(--grimoire-header) - 1.5cqi) 38% 7.3cqi;
+  background: linear-gradient(180deg, #f3d49f00, #f4d8a8 1.5cqi, #efd2a2 calc(100% - 2.7cqi), #efd2a200);
+  mask-image: linear-gradient(90deg, transparent, #000 25% 75%, transparent);
+}
+
+[data-frame='arcanist'] .book[data-compact-rules] > div:first-of-type {
+  min-height: 3.2cqi;
+  margin: 0;
+  padding: 0 0 1.1cqi;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #87674b72;
+}
+
+[data-frame='arcanist'] .book[data-compact-rules] :is(span, button) {
+  color: #352737;
+  font-family: Georgia, serif;
+  text-shadow: 0 0 .17em #fff1c6;
+}
+
+[data-frame='arcanist'] .book[data-compact-rules] > div:first-of-type :is(span, button) {
+  color: #5c3b3b;
+  font-variant: small-caps;
+  letter-spacing: .045em;
+}
+
+[data-frame='arcanist'] .book > svg[data-tier] {
+  bottom: 3.3cqi;
+  width: 9cqi;
+}
+
+[data-frame='arcanist'] .book > div:empty {
+  display: none;
+}

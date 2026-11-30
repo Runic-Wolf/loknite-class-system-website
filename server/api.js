@@ -1,5 +1,7 @@
 import { applyChanges } from '../app/workspace-changes.js';
-import { createVaultService, VaultError } from './vault-domain.js';
+import { collectReferencedMedia, createVaultService, VaultError } from './vault-domain.js';
+import { checkVisualBackup } from './visual-backup.js';
+import { studioTransferFormat, studioTransferVersion, transferMatchesVault } from '../shared/studio-transfer.js';
 import { handleCatalog } from './catalog-api.js';
 import { createRepository } from './repository.js';
 import { createMedia } from './media.js';
@@ -58,6 +60,27 @@ export async function handleApi({ request, env, data, params }) {
         case 'backups':
           requireAdmin(data.identity);
           return json(await repository.backups());
+        case 'exports/studio': {
+          requireAdmin(data.identity);
+          const pair = await repository.read({ includeVisualHistory: true });
+          if (!pair) throw new HttpError(404, 'Vault indisponível.');
+          const historyPaths = await checkVisualBackup(env.DB, pair.visualHistory, pair.cardvault.cards);
+          const paths = [...new Set([...collectReferencedMedia(pair.vault, pair.cardvault), ...historyPaths])].sort();
+          const metadata = await media.metadata(paths);
+          const missing = paths.find(path => !metadata.has(path));
+          if (missing) throw new HttpError(422, 'Mídia do Studio indisponível: ' + missing);
+          const { vaultId, revision, transactionId } = pair.vault;
+          const response = json({
+            format: studioTransferFormat, version: studioTransferVersion, vaultId, revision, transactionId,
+            ...pair, media: paths.map(path => ({ path, sha256: metadata.get(path).sha256, size: metadata.get(path).size })),
+          });
+          env.storage.transactionSync(() => writeAudit(env.storage.sql, {
+            revision, actor: data.identity.email, action: 'export', resource: 'workspace',
+            resourceName: 'Studio transfer', details: { format: studioTransferFormat },
+          }));
+          response.headers.set('Content-Disposition', 'attachment; filename="loknite-studio-transfer.json"');
+          return response;
+        }
         case 'exports':
         case 'exports/vault':
         case 'exports/cardvault': {
@@ -108,7 +131,11 @@ export async function handleApi({ request, env, data, params }) {
         case 'import/workspace': {
           requireAdmin(data.identity);
           const pair = await readJson(request);
-          return json(await service.importPair(pair?.vault, pair?.cardvault), 201);
+          const transfer = pair?.studioTransfer;
+          if (transfer !== undefined && (!transferMatchesVault(transfer, pair?.vault) || !transfer.visualHistory)) {
+            throw new HttpError(422, 'O histórico visual e os arquivos do Vault não são da mesma revisão.');
+          }
+          return json(await service.importPair(pair?.vault, pair?.cardvault, transfer?.visualHistory), 201);
         }
         case 'media':
           return json(await service.importMedia(await readBytes(request, mediaLimit)), 201);
@@ -141,7 +168,7 @@ export async function handleApi({ request, env, data, params }) {
   } catch (error) {
     if (error instanceof HttpError) return json({ error: error.message, ...(error.code ? { code: error.code } : {}) }, error.status);
     if (error instanceof VaultError) {
-      const status = ['REVISION_CONFLICT', 'VAULT_EXISTS'].includes(error.code) ? 409 : 422;
+      const status = ['REVISION_CONFLICT', 'VAULT_EXISTS', 'VISUAL_REVISION_CONFLICT'].includes(error.code) ? 409 : 422;
       return json({ error: error.message, code: error.code }, status);
     }
     console.error('LCS API failed', method, route, error?.stack ?? error);

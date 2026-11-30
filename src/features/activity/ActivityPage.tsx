@@ -9,6 +9,7 @@ import styles from './activity.module.css';
 const actionLabels: Record<string, string> = {
   create: 'Created', update: 'Updated', delete: 'Deleted', confirm: 'Confirmed', unconfirm: 'Reopened',
   login: 'Signed in', logout: 'Signed out', export: 'Exported', backup: 'Created backup', restore: 'Restored backup', 'post import/workspace': 'Imported',
+  'publish-visual': 'Published the visual for', 'restore-visual': 'Restored the visual for',
 };
 
 const fieldLabels: Record<string, string> = {
@@ -16,6 +17,7 @@ const fieldLabels: Record<string, string> = {
   tags: 'tags', kind: 'skill kind', classId: 'class', category: 'category', cost: 'cost', element: 'element',
   effect: 'effect', imagePath: 'image', artPath: 'artwork', status: 'status', type: 'type', lcsNotes: 'studio notes',
   mobileNotes: 'mobile notes', cardId: 'linked card', source: 'source', slot: 'slot', official: 'official status',
+  visualPublication: 'visual publication',
 };
 
 export function ActivityPage({ session }: { session: Session }) {

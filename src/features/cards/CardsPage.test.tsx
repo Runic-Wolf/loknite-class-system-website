@@ -47,6 +47,9 @@ function renderPage(initialEntry: string) {
 }
 
 beforeEach(() => {
+  vi.stubGlobal('Image', class {
+    decode() { return Promise.resolve(); }
+  });
   vi.stubGlobal('ResizeObserver', class {
     observe() {}
     unobserve() {}
@@ -103,9 +106,9 @@ describe('Card Gallery inspector navigation', () => {
     const { client } = renderPage('/?view=cards');
 
     await user.click(await screen.findByRole('button', { name: 'New card' }));
-    const inspector = await screen.findByRole('complementary', { name: 'Card inspector' });
+    const inspector = await screen.findByRole('complementary', { name: 'Card editor' });
 
-    expect(await screen.findByRole('heading', { name: 'New card' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Create a card' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Hide Inspector' })).toBeNull();
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' }));
     await waitFor(() => expect(document.activeElement).toBe(inspector));

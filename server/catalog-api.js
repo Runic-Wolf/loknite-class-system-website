@@ -10,11 +10,15 @@ import { handleCatalogPresets } from './catalog-presets.js';
 import { exportCatalogCsv } from './catalog-export.js';
 import { changeTagsForSelection, tagAssignmentsForSelection } from './catalog-tag-batch.js';
 import { resolveClassMentions } from './catalog-mentions.js';
+import { handleCardVisualPublications } from './card-visual-publications.js';
 
 export async function handleCatalog({ request, storage, identity, path }) {
   const [table, id, operation, ...extra] = path;
   const { method } = request;
   const sql = storage.sql;
+  if (table === 'cards' && id && operation === 'visual-revisions' && extra.length <= 1) {
+    return handleCardVisualPublications({ request, storage, identity, id, selection: extra[0] });
+  }
   if (table === 'mentions' && id === 'draft' && !operation && !extra.length && method === 'POST') {
     const input = await readJson(request, 4096);
     return json(createClassNoteDraft(storage, {

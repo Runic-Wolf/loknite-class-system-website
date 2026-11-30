@@ -13,6 +13,15 @@ node scripts/import-vault.mjs ./seed http://127.0.0.1:8788
 
 Abra [127.0.0.1:8788](http://127.0.0.1:8788). O primeiro import cria o workspace de demonstração da revisão 2008; o importador recusa substituir um Vault existente. Para iniciar com o conteúdo atual da equipe, use a pasta `LCS_VAULT` do checkout desktop no lugar de `./seed`.
 
+### Transferência portátil do Studio
+
+```sh
+npm run export-studio -- ./LCS_VAULT-exportado http://127.0.0.1:8788
+npm run import-vault -- ./LCS_VAULT-exportado http://127.0.0.1:8790
+```
+
+A exportação administrativa cria uma pasta nova com `vault.json`, `cardvault.json`, `media_vault/` e `studio-history.json`. O desktop abre o par de JSONs. Ao importar em outra instância web vazia, o Studio também recupera o histórico visual e a revisão ativa. Cada imagem inclui verificação SHA-256 no download, inclusive quando só é usada por uma revisão anterior. Guarde o arquivo do histórico com a revisão correspondente do par.
+
 O banco é **SQLite no Durable Object `LokniteVault`**, persistido no volume Docker `loknite-data` em `/app/.wrangler`; não há um serviço separado de PostgreSQL. O arquivo JSON é só o formato de importação/exportação. O health check consulta a versão de schema no SQLite, além de confirmar que o Worker respondeu. O volume local é separado do banco do Worker publicado, então edições em localhost não alteram os dados compartilhados da equipe. O Compose usa `restart: unless-stopped`; o volume sobrevive a reinícios/recriações do container. Evite `docker compose down -v` se quiser manter esse banco. A porta fica disponível somente na máquina local, com identidade de desenvolvimento.
 
 Para rodar uma cópia de QA sem ocupar a porta padrão, defina `LOKNITE_LOCAL_PORT` (por exemplo, `8797`) antes de executar o Compose. Um nome de projeto distinto cria volumes Docker separados.
