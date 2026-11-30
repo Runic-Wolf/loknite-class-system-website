@@ -17,6 +17,7 @@ type Pass = {
   shadowAngle?: number;
 };
 type LinkedMask = { path: string; label: string };
+type AvailableMask = { path: string; label: string; group: string; suggested?: boolean };
 
 function unitySupportLabel(support: string | undefined) {
   if (support === 'prototype') return 'Unity prototype';
@@ -58,16 +59,20 @@ export function CardEffectsStudio({
   const activeIds = new Set(activeEffects.map(effect => effect.id));
   const appliedPreset = foilPresets.find(preset => preset.effects.length === activeIds.size && preset.effects.every(effect => activeIds.has(effect))
     && (!preset.tone || passes.metallic?.tone === preset.tone));
+  const suggestedMaskId = selectedEffect?.defaultMaskId ?? null;
   const availableMasks = useMemo(() => {
-    const masks = [...cardMasks.map(mask => ({ path: mask.path, label: mask.label, group: mask.group }))];
+    const masks: AvailableMask[] = cardMasks.map(mask => ({
+      path: mask.path, label: mask.label, group: mask.group, suggested: mask.id === suggestedMaskId,
+    }));
     for (const mask of linkedMasks) {
       if (!masks.some(option => option.path === mask.path)) masks.push({ ...mask, group: 'This card' });
     }
     if (selectedPass?.maskPath && !masks.some(mask => mask.path === selectedPass.maskPath)) {
       masks.unshift({ path: selectedPass.maskPath, label: 'Uploaded mask', group: 'Author mask' });
     }
-    return masks;
-  }, [linkedMasks, selectedPass?.maskPath]);
+    return masks.sort((a, b) => Number(Boolean(b.suggested)) - Number(Boolean(a.suggested)));
+  }, [linkedMasks, selectedPass?.maskPath, suggestedMaskId]);
+  const suggestedMaskLabel = availableMasks.find(mask => mask.suggested)?.label;
 
   function selectEffect(effect: SceneFoil) {
     if (!passes[effect]) {
@@ -183,16 +188,18 @@ export function CardEffectsStudio({
         </label>)}
         <p className={styles.authorMaskNeeded}>Follows the alpha of this plane. No extra mask upload needed.</p>
       </fieldset> : <>
-        <div className={styles.maskGalleryHead}><strong>{selectedId === 'reverse-field' ? 'Protect an area (optional)' : 'Limit the effect (optional)'}</strong><small>Click a swatch to compare it on the live card.</small></div>
+        <div className={styles.maskGalleryHead}><strong>{selectedId === 'reverse-field' ? 'Protect an area (optional)' : 'Limit the effect (optional)'}</strong><small>Only affects {targetLabel}. Imported masks align to this artwork plane.</small></div>
+        {suggestedMaskLabel && <p className={styles.maskRecommendation}>Suggested for {selectedEffect.label}: <strong>{suggestedMaskLabel}</strong>. Other catalog shapes remain available.</p>}
         {!selectedPass.maskPath && <p className={styles.authorMaskNeeded} role="note">{selectedId === 'aura'
           ? 'The rim glow follows this image’s alpha and leaves its colors intact. Add a mask to confine the light further.'
           : selectedId === 'reverse-field' ? 'The reflection covers the whole plane. Choose a mask to protect that region from the foil.'
           : 'Showing on the whole transparent plane. Choose an artwork mask to keep the finish on a smaller detail.'}</p>}
         <div className={styles.maskGallery} aria-label={`${selectedEffect.label} masks`}>
           {availableMasks.map(mask => <button key={mask.path} type="button" className={styles.maskTile}
-            aria-pressed={selectedPass.maskPath === mask.path} onClick={() => onChooseMask(selectedId, mask.path)} disabled={disabled}>
+            aria-pressed={selectedPass.maskPath === mask.path} data-suggested={mask.suggested || undefined}
+            onClick={() => onChooseMask(selectedId, mask.path)} disabled={disabled}>
             <span className={styles.maskTileImage}><img src={sceneMediaUrl(mask.path) ?? undefined} alt="" loading="lazy" /></span>
-            <span><strong>{mask.label}</strong><small>{mask.group}</small></span>
+            <span><strong>{mask.label}</strong><small>{mask.suggested ? 'Suggested · ' + mask.group : mask.group}</small></span>
           </button>)}
           <button type="button" className={styles.maskTile} aria-pressed={!selectedPass.maskPath}
             onClick={() => onChooseMask(selectedId, null)} disabled={disabled}>

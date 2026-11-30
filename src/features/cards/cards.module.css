@@ -985,6 +985,8 @@
 .metalToneTile:hover { border-color: var(--line-accent); color: var(--ink); }
 .metalToneTile[aria-pressed='true'] { border-color: var(--gold); color: var(--gold-bright); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent); }
 .authorMaskNeeded { margin: 0; padding: 7px 8px; border-left: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 5%, var(--panel-raised)); color: var(--ink-soft); font-size: 8px; line-height: 1.45; }
+.maskRecommendation { margin: 0; padding: 6px 8px; border-left: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 6%, var(--panel-inset)); color: var(--muted); font-size: 8px; line-height: 1.45; }
+.maskRecommendation strong { color: var(--gold); }
 .intensityControl { display: grid; gap: 5px; color: var(--ink-soft); font-size: 9px; }
 .intensityControl > span { display: flex; align-items: center; justify-content: space-between; }
 .intensityControl output { color: var(--gold-bright); font: 9px var(--mono); }
@@ -1006,6 +1008,7 @@
 .maskTile { min-width: 0; min-height: 53px; display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 7px; padding: 5px; border: 1px solid var(--line-soft); border-radius: 7px; background: var(--panel-inset); color: inherit; cursor: pointer; }
 .maskTile:hover { border-color: var(--line-accent); }
 .maskTile[aria-pressed='true'] { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 8%, var(--panel-inset)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 24%, transparent); }
+.maskTile[data-suggested='true'] { border-color: color-mix(in srgb, var(--gold) 45%, var(--line-soft)); }
 .maskTileImage { display: grid; width: 42px; height: 42px; place-items: center; overflow: hidden; border: 1px solid var(--line-soft); border-radius: 5px; background: repeating-conic-gradient(#3c3542 0 25%, #27232d 0 50%) 0 0/8px 8px; }
 .maskTileImage img { width: 100%; height: 100%; object-fit: contain; }
 .maskTile > span:last-child { gap: 3px; }
