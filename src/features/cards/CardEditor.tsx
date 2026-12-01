@@ -29,6 +29,7 @@ import { cardEditorSchema, type FormValues } from './card-editor-form';
 import { CardEditorPlaneLibrary, type PlaneImageCheck } from './CardEditorPlaneLibrary';
 import { CardEditorScenePlaneSettings } from './CardEditorScenePlaneSettings';
 import { CardEditorRangeControl } from './CardEditorRangeControl';
+import { CardArtworkFramingControl } from './CardArtworkFramingControl';
 import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
 import { defaultSceneSettingsFor, mergeSceneSettings, patchSceneLayerSettings, removeCustomSceneLayer, resetSceneSettingsFor, reusableDemoSceneSettings } from './card-editor-scene-model';
@@ -873,20 +874,20 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
           </fieldset>
         </details>
       )}
-      {activeStep === 'artwork' && <section className={`${styles.artworkFraming} ${styles.fieldWide}`} aria-label="Artwork framing">
-        <div><strong>Artwork framing</strong><p>{canFrameArtwork ? 'Drag the image in the preview, or adjust zoom and position here.' : 'Add artwork to enable zoom and position controls.'}</p></div>
-        <button className="button button-quiet" type="button" aria-pressed={values.artFlipX ?? false} disabled={saving || !canFrameArtwork}
-          onClick={() => form.setValue('artFlipX', !values.artFlipX, { shouldDirty: true })}>Mirror artwork horizontally</button>
-        {hasScene && <label className={styles.guideToggle}>
-          <input type="checkbox" checked={rebuildPoster} disabled={saving || uploading} onChange={event => setRebuildPoster(event.currentTarget.checked)} />
-          Rebuild scene poster on save
-        </label>}
-        <div className={styles.visualGrid}>
-          <CardEditorRangeControl label="Zoom" min={50} max={200} suffix="%" value={values.artZoomPercent ?? 100} disabled={!canFrameArtwork} onChange={value => form.setValue('artZoomPercent', value, { shouldDirty: true })} />
-          <CardEditorRangeControl label="Horizontal position" min={-50} max={50} suffix="%" value={values.artOffsetXPercent ?? 0} disabled={!canFrameArtwork} onChange={value => form.setValue('artOffsetXPercent', value, { shouldDirty: true })} />
-          <CardEditorRangeControl label="Vertical position" min={-50} max={50} suffix="%" value={values.artOffsetYPercent ?? 0} disabled={!canFrameArtwork} onChange={value => form.setValue('artOffsetYPercent', value, { shouldDirty: true })} />
-        </div>
-      </section>}
+      {activeStep === 'artwork' && <CardArtworkFramingControl
+        artFlipX={values.artFlipX ?? false}
+        canFrameArtwork={canFrameArtwork}
+        hasScene={hasScene}
+        saving={saving}
+        uploading={uploading}
+        rebuildPoster={rebuildPoster}
+        zoom={values.artZoomPercent ?? 100}
+        offsetX={values.artOffsetXPercent ?? 0}
+        offsetY={values.artOffsetYPercent ?? 0}
+        onMirror={() => form.setValue('artFlipX', !values.artFlipX, { shouldDirty: true })}
+        onRebuildPosterChange={setRebuildPoster}
+        onFramingChange={(field, value) => form.setValue(field, value, { shouldDirty: true })}
+      />}
     </div>
     {activeStep === 'finish' && <details className={styles.visualControls}>
       <summary><strong>Typography and text placement</strong><span>Optional fine tuning</span></summary>

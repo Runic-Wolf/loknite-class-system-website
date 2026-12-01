@@ -110,7 +110,6 @@
 .editor { display: grid; gap: 12px; padding: 14px 16px 16px; container-type: inline-size; }
 .editorWorkspace { min-width: 0; display: grid; gap: 16px; }
 .mobilePreviewJump { display: none; }
-.guideToggle { font-size: .8rem; color: var(--muted); }
 .creationBrief {
   min-width: 0;
   border: 1px solid var(--line-soft);
@@ -261,10 +260,6 @@
 .visualControl input { width: 100%; min-width: 0; min-height: 30px; grid-column: 1 / -1; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .visualControl input:disabled { cursor: not-allowed; opacity: .45; }
 .visualControl input:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-.artworkFraming { min-width: 0; display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel-inset); }
-.artworkFraming > div:first-child { display: grid; gap: 4px; }
-.artworkFraming strong { color: var(--ink-soft); font-size: 10px; }
-.artworkFraming p { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.45; }
 .editorHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .editorHead h2, .editorHead h3 { margin: 4px 0 0; font-size: 15px; }
 .draftBadge { padding: 5px 8px; border: 1px solid var(--gold); border-radius: 99px; color: var(--gold-bright); font: 9px var(--mono); }
@@ -1370,6 +1365,5 @@
   .intensityControl input { min-height: 44px; }
   .shadowColorControl input { width: 44px; height: 44px; }
   .editor :global(.button) { min-height: 44px; }
-  .guideToggle { min-height: 44px; }
   .editor input[type='range'] { min-height: 44px; }
 }

@@ -1,0 +1,14 @@
+.framingPanel { min-width: 0; display: grid; grid-column: 1 / -1; gap: 8px; padding: 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel-inset); }
+.framingPanel > div:first-child { display: grid; gap: 4px; }
+.framingPanel strong { color: var(--ink-soft); font-size: 10px; }
+.framingPanel p { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.45; }
+.rebuildPoster { min-height: 22px; display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: .8rem; }
+.framingGrid { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 13px; }
+
+@container (max-width: 560px) {
+  .framingGrid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (any-pointer: coarse) {
+  .rebuildPoster { min-height: 44px; }
+}
