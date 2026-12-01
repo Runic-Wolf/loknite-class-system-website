@@ -24,7 +24,7 @@ type Usage = {
 const targetLabels: Record<string, string> = { back: 'Background', smoke: 'Atmosphere', mid: 'Subject', front: 'Foreground', frame: 'Frame' };
 const effectFamilyOrder: EffectUsage['group'][] = ['Material', 'Frame', 'Flair'];
 
-function CreatorMilestones({ data, scope }: { data: Usage; scope: 'saved' | 'published' }) {
+function CreatorMilestones({ data }: { data: Usage }) {
   const availableFamilies = effectFamilyOrder.filter(family =>
     data.effects.some(effect => effect.group === family && effect.availability === 'active'));
   const usedFamilies = availableFamilies.filter(family =>
@@ -34,7 +34,7 @@ function CreatorMilestones({ data, scope }: { data: Usage; scope: 'saved' | 'pub
     {
       id: 'first-card',
       title: 'Start your collection',
-      detail: data.total ? `${data.total} Full Art ${scope === 'saved' ? 'card' : 'publication'}${data.total === 1 ? '' : 's'} in this view.` : 'Save your first Full Art draft. You can finish it later.',
+      detail: data.total ? `${data.total} Full Art card${data.total === 1 ? '' : 's'} in your saved collection.` : 'Save your first Full Art draft. You can finish it later.',
       complete: data.total > 0,
       progress: data.total > 0 ? '1 / 1' : '0 / 1',
       action: 'Create your first Full Art draft',
@@ -42,7 +42,7 @@ function CreatorMilestones({ data, scope }: { data: Usage; scope: 'saved' | 'pub
     {
       id: 'first-finish',
       title: 'Give a scene its signature',
-      detail: data.decorated ? `${data.decorated} ${scope === 'saved' ? 'card' : 'publication'}${data.decorated === 1 ? '' : 's'} with an active finish.` : 'Try a material, frame foil or Spirit mote on a visible plane.',
+      detail: data.decorated ? `${data.decorated} saved card${data.decorated === 1 ? '' : 's'} with an active finish.` : 'Try a material, frame foil or Spirit mote on a visible plane.',
       complete: data.decorated > 0,
       progress: data.decorated > 0 ? '1 / 1' : '0 / 1',
       action: 'Start a draft with a finish',
@@ -50,7 +50,7 @@ function CreatorMilestones({ data, scope }: { data: Usage; scope: 'saved' | 'pub
     ...(availableFamilies.length ? [{
       id: 'effect-families',
       title: 'Explore the finish families',
-      detail: `${usedFamilies.length} of ${availableFamilies.length} active families appear in this view${usedFamilies.length < availableFamilies.length ? ` · next: ${availableFamilies.filter(family => !usedFamilies.includes(family)).join(', ')}` : ''}.`,
+      detail: `${usedFamilies.length} of ${availableFamilies.length} active families appear in your saved collection${usedFamilies.length < availableFamilies.length ? ` · next: ${availableFamilies.filter(family => !usedFamilies.includes(family)).join(', ')}` : ''}.`,
       complete: usedFamilies.length === availableFamilies.length,
       progress: `${usedFamilies.length} / ${availableFamilies.length}`,
       value: familyProgress,
@@ -62,7 +62,7 @@ function CreatorMilestones({ data, scope }: { data: Usage; scope: 'saved' | 'pub
   return <section className={styles.creatorMilestones} aria-labelledby="creator-milestones-title">
     <header className={styles.creatorMilestoneHeader}>
       <div><span className="eyebrow">OPTIONAL CREATOR GOALS</span><h3 id="creator-milestones-title">Your studio path</h3>
-        <p>Every goal is optional. Progress reflects only the current {scope === 'saved' ? 'saved' : 'published'} view.</p></div>
+        <p>Every goal is optional. Progress follows your saved collection, even when you filter published cards above.</p></div>
       <strong className={styles.creatorMilestoneScore} aria-label={`${completed} of ${milestones.length} milestones reached`}>{completed}<span> / {milestones.length} reached</span></strong>
     </header>
     <ol className={styles.creatorMilestoneGrid}>
@@ -96,6 +96,13 @@ export function CardVisualUsage() {
     queryFn: ({ signal }) => apiRequest<Usage>(`/catalog/visual-usage?scope=${scope}`, { signal }),
     staleTime: 0,
   });
+  const creatorQuery = useQuery({
+    queryKey: ['catalog', 'visual-usage', 'saved'],
+    queryFn: ({ signal }) => apiRequest<Usage>('/catalog/visual-usage?scope=saved', { signal }),
+    staleTime: 0,
+    enabled: scope === 'published',
+  });
+  const creatorData = scope === 'saved' ? data : creatorQuery.data;
   const effects = data?.effects.filter(effect => group === 'All' || group === effect.group)
     .sort((left, right) => (leastFirst ? left.count - right.count : right.count - left.count)
       || Number(left.availability === 'standby') - Number(right.availability === 'standby')
@@ -121,7 +128,9 @@ export function CardVisualUsage() {
         <span><strong>{data.effects.filter(effect => effect.availability === 'active' && effect.count === 0).length}</strong> available · unused</span>
         <span><strong>{data.effects.filter(effect => effect.availability === 'standby').length}</strong> standby · redesign</span>
       </div>
-      <CreatorMilestones data={data} scope={scope} />
+      {creatorData ? <CreatorMilestones data={creatorData} /> : creatorQuery.isError
+        ? <div role="alert"><p>{apiErrorMessage(creatorQuery.error)}</p><button className="button button-quiet" type="button" onClick={() => void creatorQuery.refetch()}>Retry studio goals</button></div>
+        : <p role="status">Loading your saved-card goals…</p>}
       <div className={styles.visualUsageBar}>
         <div className={styles.visualUsageFilters} role="group" aria-label="Effect category">
           {(['All', 'Material', 'Frame', 'Flair'] as const).map(value => <button key={value} type="button" aria-pressed={group === value} onClick={() => setGroup(value)}>{value}</button>)}

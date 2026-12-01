@@ -219,11 +219,11 @@ label.queryField::after { grid-area: 2 / 1; place-self: center end; margin-inlin
 .creatorMilestoneTop small { font-size: 11px; }
 .creatorMilestoneGrid li > strong { color: var(--ink); font-size: 13px; }
 .creatorMilestoneGrid li > p { min-height: 36px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.creatorMilestoneGrid progress { width: 100%; height: 6px; appearance: none; border: 0; border-radius: 999px; background: var(--panel-raised); accent-color: var(--gold); }
+.creatorMilestoneGrid progress { width: 100%; height: 6px; appearance: none; overflow: clip; border: 0; border-radius: 999px; background: var(--panel-raised); accent-color: var(--gold); }
 .creatorMilestoneGrid progress::-webkit-progress-bar { border: 1px solid var(--line-soft); border-radius: 999px; background: var(--panel-raised); }
 .creatorMilestoneGrid progress::-webkit-progress-value { border-radius: 999px; background: var(--gold); }
 .creatorMilestoneGrid progress::-moz-progress-bar { border-radius: 999px; background: var(--gold); }
-.creatorMilestoneGrid li[data-complete='true'] progress::-webkit-progress-value,
+.creatorMilestoneGrid li[data-complete='true'] progress::-webkit-progress-value { background: var(--green); }
 .creatorMilestoneGrid li[data-complete='true'] progress::-moz-progress-bar { background: var(--green); }
 .creatorMilestoneProgress { color: var(--ink-soft); font: 11px var(--mono); font-variant-numeric: tabular-nums; }
 .creatorMilestoneGrid li > a { justify-self: start; color: var(--gold-bright); font-size: 12px; font-weight: 700; }
