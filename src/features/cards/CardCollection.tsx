@@ -1,17 +1,14 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
-import { useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent as ReactFocusEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FocusEvent as ReactFocusEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router';
 import { hrefWithParams } from '../../app/urls';
 import type { CardItem, CardRecord, CardRow } from './types';
 import type { ClassLineageRoot, ClassRow } from '../classes/types';
-import { getCardList } from './api';
-import { cardListParams } from './filters';
-import { apiErrorMessage } from '../../ui/feedback';
 import styles from './cards.module.css';
 import { CardSnapshot } from './CardSnapshot';
 import { CardDeckListRow } from './CardDeckListRow';
 import { CardFocusDialog } from './CardFocusDialog';
+import { ComparedClassList } from './ComparedClassList';
 
 function rowFromRecord(record: CardRecord | undefined, classOptions: ClassRow[]): CardRow | null {
   if (!record) return null;
@@ -138,18 +135,13 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
         : classListLoading || classColumns.length === 0
           ? <CardCollectionSkeleton layout="list" />
           : <div className={styles.cardGrid} data-density={density} data-layout="list" data-focused={focusedId ? 'true' : undefined} aria-label="Cards by selected party class">
-            <ComparedClassListViewport columnCount={classColumns.length}>
-              <div className={styles.deckListColumns} data-column-count={classColumns.length} style={{ '--list-column-count': classColumns.length } as CSSProperties}>
-              {classColumns.map(root => <ClassListColumn
-                key={root.slot}
-                root={root}
-                selectedClassId={selectedClassByRoot.get(root.slot) ?? null}
-                selectedClassLabel={selectedClassLabelByRoot.get(root.slot) ?? root.name}
-                params={params}
-                renderCard={row => renderCardLink(row, 'list')}
-              />)}
-              </div>
-            </ComparedClassListViewport>
+          <ComparedClassList
+            columns={classColumns}
+            selectedClassByRoot={selectedClassByRoot}
+            selectedClassLabelByRoot={selectedClassLabelByRoot}
+            params={params}
+            renderCard={row => renderCardLink(row, 'list')}
+          />
           </div>}
       {focusDialog}
     </div> : <>
@@ -168,89 +160,6 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
       <span>{tooltip.row.type || 'Free Note'} · {tooltip.row.element || 'Neutral'} · Cost {tooltip.row.cost || '0'}</span>
       <p>{tooltip.row.ruleTextPreview || 'No rules written yet.'}</p>
     </div>, document.body)}
-  </section>;
-}
-
-function ComparedClassListViewport({ children, columnCount }: { children: ReactNode; columnCount: number }) {
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const hintId = useId();
-  const [scrollEdges, setScrollEdges] = useState({ start: false, end: false });
-
-  useEffect(() => {
-    const viewport = viewportRef.current;
-    if (!viewport) return;
-    const updateEdges = () => {
-      const maxScroll = viewport.scrollWidth - viewport.clientWidth;
-      const start = viewport.scrollLeft > 1;
-      const end = viewport.scrollLeft < maxScroll - 1;
-      setScrollEdges(current => current.start === start && current.end === end ? current : { start, end });
-    };
-    updateEdges();
-    viewport.addEventListener('scroll', updateEdges, { passive: true });
-    const observer = new ResizeObserver(updateEdges);
-    observer.observe(viewport);
-    return () => {
-      viewport.removeEventListener('scroll', updateEdges);
-      observer.disconnect();
-    };
-  }, [columnCount]);
-
-  const hasMoreColumns = scrollEdges.start || scrollEdges.end;
-  return <div className={styles.deckListScrollFrame}>
-    {hasMoreColumns && <small id={hintId} className={styles.deckListScrollHint}>Scroll to compare all {columnCount} classes</small>}
-    <div
-      ref={viewportRef}
-      aria-describedby={hasMoreColumns ? hintId : undefined}
-      className={styles.deckListViewport}
-      data-scroll-start={scrollEdges.start ? 'true' : undefined}
-      data-scroll-end={scrollEdges.end ? 'true' : undefined}
-      role="region"
-      aria-label="Compared class lists"
-      tabIndex={hasMoreColumns ? 0 : undefined}
-    >{children}</div>
-  </div>;
-}
-
-function ClassListColumn({ root, selectedClassId, selectedClassLabel, params, renderCard }: {
-  root: ClassLineageRoot;
-  selectedClassId: string | null;
-  selectedClassLabel: string;
-  params: URLSearchParams;
-  renderCard: (row: CardRow) => ReactNode;
-}) {
-  const queryParams = cardListParams(params);
-  for (const key of ['family', 'classId', 'compareClass', 'after', 'group']) queryParams.delete(key);
-  queryParams.set('category', 'class');
-  queryParams.set('family', root.slot);
-  if (selectedClassId) queryParams.set('classId', selectedClassId);
-  const serializedParams = queryParams.toString();
-  const query = useInfiniteQuery({
-    queryKey: ['catalog', 'cards', 'list', 'party-column', root.slot, selectedClassId, serializedParams],
-    queryFn: ({ pageParam, signal }) => {
-      const pageParams = new URLSearchParams(serializedParams);
-      if (typeof pageParam === 'string' && pageParam) pageParams.set('after', pageParam);
-      return getCardList(pageParams, signal);
-    },
-    initialPageParam: null as string | null,
-    getNextPageParam: page => page.next ?? undefined,
-  });
-  const rows = query.data?.pages.flatMap(page => page.items) ?? [];
-
-  return <section className={styles.deckListColumn} aria-label={`${selectedClassLabel} cards`}>
-    <header className={styles.deckListColumnHeading}>
-      <span className={styles.deckListColumnIcon}>{root.icon ? <img src={root.icon} alt="" /> : <span aria-hidden="true">◇</span>}</span>
-      <span><small>C1 FAMILY · {root.name}</small><strong title={selectedClassLabel}>{selectedClassLabel}</strong></span>
-      <span className={styles.deckListColumnCount} aria-label={`${rows.length} cards shown`}>{rows.length}</span>
-    </header>
-    {query.isError && <div className={styles.collectionError} role="alert"><p>{rows.length ? 'The next cards could not be loaded.' : 'Cards could not be loaded.'} {apiErrorMessage(query.error)}</p><button className="button button-quiet" type="button" onClick={() => void query.refetch()}>Retry this class</button></div>}
-    {query.isPending && rows.length === 0
-      ? <div className={styles.deckListColumnSkeleton} aria-busy="true" aria-label={`Loading ${root.name} cards`}>{Array.from({ length: 5 }, (_, index) => <i key={index} />)}</div>
-      : rows.length > 0
-        ? <div className={styles.deckListItems}>{rows.map(renderCard)}</div>
-        : !query.isError && <p className={styles.deckListColumnEmpty}>No cards in this class match the current filters.</p>}
-    {query.hasNextPage && <button className={styles.deckListLoadMore} type="button" disabled={query.isFetching} aria-label={`Load more ${root.name} cards`} onClick={() => void query.fetchNextPage()}>
-      {query.isFetchingNextPage ? 'Loading…' : 'Show next 24'}
-    </button>}
   </section>;
 }
 
