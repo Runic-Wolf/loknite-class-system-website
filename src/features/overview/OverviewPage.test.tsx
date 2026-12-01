@@ -60,6 +60,13 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe('Dashboard query and metric navigation', () => {
+  it('offers direct access to create a Full Art card from the usage dashboard', async () => {
+    const { client } = renderOverview();
+    const createLink = await screen.findByRole('link', { name: 'Create a Full Art card' });
+    expect(createLink.getAttribute('href')).toBe('/?view=cards&create=1');
+    client.clear();
+  });
+
   it('labels filtered metrics with distinct-ID units and links tag coverage to the same class query domain', async () => {
     const { client } = renderOverview();
     await screen.findByRole('heading', { name: 'Matching classes 3' });

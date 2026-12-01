@@ -48,9 +48,12 @@ export function CardVisualUsage() {
   return <section className={styles.visualUsage} aria-labelledby="visual-usage-title">
     <header>
       <div><h2 id="visual-usage-title">Full Art Studio</h2><p>Effect usage across {scope === 'saved' ? 'saved Full Art cards' : 'active visual publications'}.</p></div>
-      <div className={styles.visualUsageFilters} role="group" aria-label="Card population">
-        <button type="button" aria-pressed={scope === 'saved'} onClick={() => setScope('saved')}>Saved cards</button>
-        <button type="button" aria-pressed={scope === 'published'} onClick={() => setScope('published')}>Published</button>
+      <div className={styles.visualUsageActions}>
+        <div className={styles.visualUsageFilters} role="group" aria-label="Card population">
+          <button type="button" aria-pressed={scope === 'saved'} onClick={() => setScope('saved')}>Saved cards</button>
+          <button type="button" aria-pressed={scope === 'published'} onClick={() => setScope('published')}>Published</button>
+        </div>
+        <Link className="button button-quiet" to="/?view=cards&create=1">Create a Full Art card</Link>
       </div>
     </header>
     {isPending && <p role="status">Loading Full Art usage…</p>}
