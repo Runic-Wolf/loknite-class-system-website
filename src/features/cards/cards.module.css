@@ -466,7 +466,8 @@
 .filterStatus { color: var(--muted); font-size: 10px; }
 .galleryPage { padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 .floatingFilterDock { position: fixed; z-index: 25; inset-inline-start: calc(72px + clamp(18px, 2.4vw, 48px)); inset-inline-end: clamp(18px, 2.4vw, 48px); inset-block-end: max(12px, env(safe-area-inset-bottom, 0px)); min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 7px 10px; padding: 9px 12px; box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--line-accent) 76%, var(--gold)); border-radius: 14px; background: color-mix(in srgb, var(--panel) 94%, transparent); box-shadow: 0 12px 34px #000b, inset 0 1px #ffffff12; backdrop-filter: blur(16px); }
-.hudSearch { min-width: 220px; max-width: 420px; min-height: 42px; flex: 1 1 280px; margin-inline-start: auto; display: flex; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-inset); color: var(--muted); }
+.hudSearchRow { min-width: 0; max-width: 520px; flex: 1 1 320px; margin-inline-start: auto; display: flex; align-items: center; gap: 6px; }
+.hudSearch { width: 100%; min-width: 0; max-width: none; min-height: 42px; flex: 1 1 auto; margin: 0; display: flex; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-inset); color: var(--muted); }
 .hudSearch > span:first-child { font-size: 17px; line-height: 1; }
 .hudSearch input { width: 100%; min-width: 0; min-height: 40px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 11px; }
 .hudSearch:focus-within { border-color: var(--line-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 28%, transparent); }
@@ -547,7 +548,8 @@
   .hudUtilityFilters { width: 100%; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .hudUtilityFilters > .multiFilter, .hudUtilityFilters > :global(details) { width: auto; min-width: 0; flex: initial; }
   .hudFilterActions { grid-column: 1; justify-content: start; }
-  .hudSearch { width: 100%; min-width: 0; max-width: none; grid-column: 2; margin: 0; }
+.hudSearchRow { width: 100%; max-width: none; grid-column: 1 / -1; margin: 0; }
+.hudSearchRow .hudFilterActions { flex: 0 0 auto; }
   .floatingFilterDock .filterChipPanel { inset-inline: auto 0; transform: none; width: min(340px, calc(100vw - 36px)); }
 }
 @media (max-width: 480px) {
@@ -575,13 +577,13 @@
   .hudElementChoice img { width: 30px; height: 30px; }
 }
 @media (max-width: 480px) and (any-pointer: coarse) {
-  .galleryPage { padding-bottom: calc(316px + env(safe-area-inset-bottom, 0px)); }
+  .galleryPage { padding-bottom: calc(272px + env(safe-area-inset-bottom, 0px)); }
   .floatingFilterDock { grid-template-columns: minmax(0, 1fr); }
   .hudPrimaryFilters { grid-column: 1; grid-template-columns: minmax(0, 1fr); gap: 7px; }
   .hudPrimaryFilters > .hudFilterGroup:last-child { justify-content: start; }
   .hudDivider { width: 100%; height: 1px; flex-basis: 100%; color: transparent; background: var(--line-muted); }
   .hudElementChoices { grid-template-columns: repeat(5, 44px); gap: 4px; }
-  .hudFilterActions, .hudSearch { grid-column: 1; grid-row: auto; }
+  .hudSearchRow { grid-column: 1; }
 }
 .inspectorColumn { position: relative; min-width: 0; scroll-margin-block-start: 16px; }
 .createPage { width: min(100%, 1480px); margin-inline: auto; }

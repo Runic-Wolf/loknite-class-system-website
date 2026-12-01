@@ -59,15 +59,16 @@ export function CardFilterBar({ values, active, busy, onChange, onClear }: CardF
       <MultiFilter label="Type" values={values.types} options={galleryTypeOptions} onChange={types => onChange({ ...values, types })} />
     </div>
 
-    <div className={styles.hudFilterActions}>
-      {busy && <span className={styles.filterStatus} role="status">Updating…</span>}
-      {active && <button className={styles.hudClearButton} type="button" onClick={onClear}>Clear</button>}
+    <div className={styles.hudSearchRow}>
+      <label className={styles.hudSearch}>
+        <span aria-hidden="true">⌕</span><span className="sr-only">Search card names, rules, flavour, type, element and tags</span>
+        <input type="search" value={values.q} onChange={event => onChange({ ...values, q: event.currentTarget.value }, false)} placeholder="Search cards…" autoComplete="off" maxLength={120} />
+      </label>
+      <div className={styles.hudFilterActions}>
+        {busy && <span className={styles.filterStatus} role="status">Updating…</span>}
+        {active && <button className={styles.hudClearButton} type="button" onClick={onClear}>Clear</button>}
+      </div>
     </div>
-
-    <label className={styles.hudSearch}>
-      <span aria-hidden="true">⌕</span><span className="sr-only">Search card names, rules, flavour, type, element and tags</span>
-      <input type="search" value={values.q} onChange={event => onChange({ ...values, q: event.currentTarget.value }, false)} placeholder="Search cards…" autoComplete="off" maxLength={120} />
-    </label>
   </section>;
 }
 
