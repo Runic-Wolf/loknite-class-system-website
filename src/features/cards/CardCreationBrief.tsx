@@ -10,11 +10,11 @@ import styles from './cards.module.css';
 
 type ArtBrief = Omit<CardArtBrief, 'planeCount'>;
 type ClassChoiceOption = Pick<ClassRow, 'id' | 'name' | 'tier' | 'slot'>;
-const scenePlans: { layers: number; label: string; assets: string[] }[] = [
-  { layers: 1, label: 'Single illustration', assets: ['One finished 1000 × 1400 illustration. No parallax or frame breakout.'] },
-  { layers: 2, label: 'Two planes', assets: ['Complete background plate', 'Transparent character / subject plane'] },
-  { layers: 3, label: 'Three planes', assets: ['Complete background plate', 'Transparent character / subject plane', 'Transparent foreground breakout'] },
-  { layers: 4, label: 'Four planes', assets: ['Complete background plate', 'Transparent atmosphere plane', 'Transparent character / subject plane', 'Transparent foreground breakout'] },
+const scenePlans: { layers: number; label: string; detail: string }[] = [
+  { layers: 1, label: 'Single artwork', detail: 'One complete illustration' },
+  { layers: 2, label: 'Two layers', detail: 'Background + subject' },
+  { layers: 3, label: 'Three layers', detail: 'Background + subject + foreground' },
+  { layers: 4, label: 'Four layers', detail: 'Background + atmosphere + subject + foreground' },
 ];
 
 function planForCount(count: number, settings: SceneSettings, extraPlaneNames: string[]) {
@@ -33,7 +33,7 @@ function planForCount(count: number, settings: SceneSettings, extraPlaneNames: s
       back: 'background.png', smoke: 'atmosphere.png', mid: 'subject.png', front: 'foreground.png',
     } as Record<string, string>)[layer.id] ?? `${layer.id}.png`,
     expectedAlpha: layer.id === 'back' ? 'opaque' : 'transparent outside the painted content',
-    content: safeCount === 1 ? scenePlans[0]!.assets[0]! : assetFor(layer),
+    content: safeCount === 1 ? 'One finished 1000 × 1400 illustration. No parallax or frame breakout.' : assetFor(layer),
   }));
   return { layers: safeCount, ids: descriptors.map(({ id, label }) => ({ id, label })), files };
 }
@@ -83,6 +83,8 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
   const [copyStatus, setCopyStatus] = useState('');
   const sceneLabelId = useId();
   const plan = planForCount(planeCount, sceneSettings, extraPlaneNames);
+  const directionAnchors = [Boolean(scene.trim()), Boolean(subject.trim())];
+  const readyAnchors = directionAnchors.filter(Boolean).length;
   const activeExtraPlanes = plan.ids.filter(({ id }) => id.startsWith('extra-'));
   const activeExtraPlaneNames = activeExtraPlanes.map(({ id }) => extraPlaneNames[Number(id.slice(-2)) - 5]?.trim() ?? '').filter(Boolean);
   const selectedEffects = cardEffectCatalog.flatMap(effect => {
@@ -187,98 +189,135 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
   async function copyBrief() {
     try {
       await navigator.clipboard.writeText(brief);
-      setCopyStatus('Prompt copiada. Cole no seu gerador de imagens.');
+      setCopyStatus('Prompt copied. Paste it into your image generator.');
     } catch {
-      setCopyStatus('Selecione e copie o texto do prompt abaixo.');
+      setCopyStatus('Select and copy the prompt from the panel below.');
     }
   }
 
   return <section className={styles.creationBrief} aria-labelledby="art-brief-title">
     <header className={styles.briefIntro}>
       <span className="eyebrow">STEP 01 · ART DIRECTION</span>
-      <h4 id="art-brief-title">Comece pelo prompt da arte</h4>
-      <p>Escolha quantos planos vai gerar e descreva a cena. O prompt usa as regras do jogo, os efeitos ativos e as exigências reais de arquivo.</p>
+      <h4 id="art-brief-title">Shape the artwork</h4>
+      <p>Choose the depth, describe the scene, then copy a brief that carries your choices into the image prompt and file checklist.</p>
     </header>
     <div className={styles.briefBody} onChange={() => setCopyStatus('')}>
-      <label className={styles.field}><span>Qual classe / moldura deve orientar a arte?</span>
-        <select aria-label="Classe que orienta a arte" value={classChoice} disabled={classChoiceLocked}
+      <label className={styles.field}><span>Which class and frame should guide the artwork?</span>
+        <select aria-label="Class that guides the artwork" value={classChoice} disabled={classChoiceLocked}
           onChange={event => onClassChoiceChange(event.currentTarget.value)}>
-          <option value="">Escolha uma classe…</option>
+          <option value="">Choose a class…</option>
           {classOptions.map(option => <option value={option.id} key={option.id}>{option.tier} · {option.name} · {option.slot}</option>)}
-          <option value="independent">Carta independente / sem classe</option>
+          <option value="independent">Independent card / no class</option>
         </select>
-        <small>Define a orientação visual e o conhecimento de classe incluído na prompt. O preview do Veyr não escolhe a classe por você.</small>
+        <small>This adds class direction to the prompt. The Veyr preview never selects a class for you.</small>
       </label>
-      <div className={styles.briefPlanChoices} role="group" aria-label="Quantidade de planos da arte">
-        {scenePlans.map(({ layers, label, assets }) => <button key={layers} type="button" aria-pressed={planeCount === layers}
+      <section className={styles.briefPlanPicker} aria-labelledby="plane-plan-heading">
+        <header className={styles.briefPlanHeading}>
+          <div><strong id="plane-plan-heading">Choose the artwork depth</strong><small>More layers create richer parallax. You can tune each layer later.</small></div>
+          <span>{planeCount} {planeCount === 1 ? 'layer' : 'layers'}</span>
+        </header>
+        <div className={styles.briefPlanChoices} role="group" aria-label="Artwork depth plan">
+        {scenePlans.map(({ layers, label, detail }) => <button key={layers} type="button" aria-pressed={planeCount === layers}
           className={styles.briefPlan} onClick={() => { onPlaneCountChange(layers); setCopyStatus(''); }}>
-          <span className={styles.briefPlanNumber}>{layers}<small>{layers === 1 ? 'imagem' : 'planos'}</small></span>
-          <span><strong>{label}</strong><small>{assets.length} {assets.length === 1 ? 'arquivo' : 'arquivos'} principais</small></span>
+          <span className={styles.briefPlanVisual} data-count={layers} aria-hidden="true">
+            {Array.from({ length: layers }, (_, index) => <i data-layer={index + 1} key={index} />)}
+            <b>{layers}</b>
+          </span>
+          <span className={styles.briefPlanCopy}><strong>{label}</strong><small>{detail}</small></span>
         </button>)}
         <div className={styles.expandedPlanePlan} data-selected={planeCount > 4}>
           <button type="button" className={styles.briefPlan} aria-pressed={planeCount > 4}
             onClick={() => { onPlaneCountChange(Math.max(5, planeCount)); setCopyStatus(''); }}>
-            <span className={styles.briefPlanNumber}>{planeCount > 4 ? planeCount : '+'}<small>{planeCount > 4 ? 'planos' : 'expandir'}</small></span>
-            <span><strong>Expanded stack</strong><small>More separated depth pieces</small></span>
+            <span className={styles.briefPlanVisual} data-count={5} aria-hidden="true">
+              {Array.from({ length: 5 }, (_, index) => <i data-layer={index + 1} key={index} />)}
+              <b>{planeCount > 4 ? planeCount : '+'}</b>
+            </span>
+            <span className={styles.briefPlanCopy}><strong>Expanded depth stack</strong><small>5–11 named planes for finer control</small></span>
           </button>
           {planeCount > 4 && <div className={styles.expandedPlaneStepper} aria-label="Expanded stack size">
-            <button type="button" aria-label="Remove one depth plane" disabled={planeCount <= 5}
+            <button type="button" aria-label="Remove one depth layer" disabled={planeCount <= 5}
               onClick={() => { onPlaneCountChange(Math.max(5, planeCount - 1)); setCopyStatus(''); }}>−</button>
-            <span>{planeCount} / 11</span>
-            <button type="button" aria-label="Add one depth plane" disabled={planeCount >= 11}
+            <span>{planeCount} / 11 layers</span>
+            <button type="button" aria-label="Add one depth layer" disabled={planeCount >= 11}
               onClick={() => { onPlaneCountChange(Math.min(11, planeCount + 1)); setCopyStatus(''); }}>＋</button>
           </div>}
         </div>
       </div>
-      <label className={styles.field}><span id={sceneLabelId}>O que está acontecendo na cena?</span>
-        <textarea aria-labelledby={sceneLabelId} rows={3} maxLength={artBriefLimits.scene} value={scene} onChange={event => onDirectionChange({ scene: event.target.value })} placeholder="Ex.: Veyr ergue a lâmina enquanto a bruma abre caminho entre as árvores…" />
+      </section>
+      <section className={styles.briefReadiness} aria-label="Art direction readiness">
+        <div><span>{readyAnchors === 2 ? 'SCENE BRIEF READY' : 'SCENE BRIEF IN PROGRESS'}</span><strong>{readyAnchors}/2 scene anchors</strong></div>
+        <progress value={readyAnchors} max={2} aria-label="Scene and focal subject provided" />
+        <small>The image prompt follows your scene moment and focal subject. Optional style notes can come later.</small>
+      </section>
+      <label className={styles.field}><span id={sceneLabelId}>What is happening in the scene?</span>
+        <textarea aria-labelledby={sceneLabelId} rows={3} maxLength={artBriefLimits.scene} value={scene} onChange={event => onDirectionChange({ scene: event.target.value })} placeholder="Ex.: Veyr raises his blade as mist parts between the trees…" />
       </label>
-      <label className={styles.field}><span>O que cruza o frame em primeiro plano?</span>
-        <input maxLength={artBriefLimits.gesture} value={gesture} onChange={event => onDirectionChange({ gesture: event.target.value })} placeholder="Ex.: a ponta da katana, uma faixa de tecido ou um galho" />
+      <label className={styles.field}><span>What crosses the frame in the foreground?</span>
+        <input maxLength={artBriefLimits.gesture} value={gesture} onChange={event => onDirectionChange({ gesture: event.target.value })} placeholder="Ex.: the katana tip breaks the lower-left border; the arm stays on the subject plane" />
       </label>
-      <label className={styles.field}><span>Qual é o foco da ilustração?</span>
-        <input maxLength={artBriefLimits.subject} value={subject} onChange={event => onDirectionChange({ subject: event.target.value })} placeholder="Ex.: rosto e mão na guarda, no centro superior" />
+      <label className={styles.field}><span>What is the focal subject and where should it sit?</span>
+        <input maxLength={artBriefLimits.subject} value={subject} onChange={event => onDirectionChange({ subject: event.target.value })} placeholder="Ex.: face and sword hand, in the upper center" />
       </label>
-      <label className={styles.field}><span>Paleta e estilo</span>
-        <input maxLength={artBriefLimits.palette} value={palette} onChange={event => onDirectionChange({ palette: event.target.value })} placeholder="Ex.: laca violeta, lanterna quente e chuva em azul frio" />
+      <label className={styles.field}><span>Palette and art style <em>Optional</em></span>
+        <input maxLength={artBriefLimits.palette} value={palette} onChange={event => onDirectionChange({ palette: event.target.value })} placeholder="Ex.: violet lacquer, warm lantern light and cool blue rain" />
       </label>
-      <label className={styles.field}><span>Qual detalhe recebe o acabamento?</span>
-        <input maxLength={artBriefLimits.finishFocus} value={finishFocus} onChange={event => onDirectionChange({ finishFocus: event.target.value })} placeholder="Ex.: reflexo bronze apenas na lâmina e na guarda" />
+      <label className={styles.field}><span>Which detail should catch the finish? <em>Optional</em></span>
+        <input maxLength={artBriefLimits.finishFocus} value={finishFocus} onChange={event => onDirectionChange({ finishFocus: event.target.value })} placeholder="Ex.: bronze reflections on the blade and guard only" />
       </label>
       {activeExtraPlanes.length > 0 && <fieldset className={styles.extraPlaneBrief}>
-        <legend>O que aparece em cada plano extra?</legend>
-        <p>Nomeie cada recorte para a IA separar os elementos certos e manter a ordem de profundidade.</p>
+        <legend>Name each extra depth layer</legend>
+        <p>Describe one subject per layer so the image model keeps the cutouts separate and in the right depth order.</p>
         {activeExtraPlanes.map(({ id }) => {
           const planeIndex = Number(id.slice(-2)) - 5;
           const planeNumber = planeIndex + 5;
           return <label className={styles.field} key={id}>
-            <span>Plano {String(planeNumber).padStart(2, '0')}</span>
+            <span>Layer {String(planeNumber).padStart(2, '0')}</span>
             <input maxLength={extraPlaneNameLimit} value={extraPlaneNames[planeIndex] ?? ''}
               onChange={event => {
                 const names = Array.from({ length: Math.max(extraPlaneNames.length, planeIndex + 1) }, (_, index) => extraPlaneNames[index] ?? '');
                 names[planeIndex] = event.target.value;
                 onDirectionChange({ extraPlaneNames: names });
               }}
-              placeholder={planeNumber === 5 ? 'Ex.: um fragmento da capa próximo à câmera' : 'Ex.: faixa da capa entre personagem e fundo'} />
+              placeholder={planeNumber === 5 ? 'Ex.: a cape fragment close to the camera' : 'Ex.: the trailing sash between subject and background'} />
           </label>;
         })}
       </fieldset>}
-      <ul className={styles.assetChecklist} aria-label="Arquivos que o gerador deve entregar">
-        {plan.files.map(file => <li key={file.plane}><strong>{file.filename}</strong> · {file.content}</li>)}
-        {plan.layers > 1 && <li><strong>composition-proof.png</strong> · Prova achatada para conferir o encaixe.</li>}
-        {finishFocus.trim() && <li>Se o efeito for localizado, traga uma máscara PNG alinhada ao plano que recebe o acabamento.</li>}
-        <li>Todos em PNG 1000 × 1400, mesma escala e enquadramento.</li>
-        {selectedEffects.flatMap(effect => effect.authorInputs.map((input, index) => <li key={`${effect.id}-${index}`}>{effect.label}: {input}</li>))}
-        {frameFoil && <li>Reflexo do frame: máscara já vem da moldura escolhida no jogo.</li>}
-        {particlePlanes.length > 0 && <li>Flairs procedurais: sem arquivo de partículas; a textura e a cor são geradas no jogo por plano.</li>}
-      </ul>
+      <section className={styles.assetPack} aria-label="Art asset delivery kit">
+        <header className={styles.assetPackHead}>
+          <div><strong>Art asset kit</strong><small>Keep every layer aligned to the same canvas.</small></div>
+          <span>{plan.files.length + (plan.layers > 1 ? 1 : 0)} {plan.layers === 1 ? 'file' : 'files'}</span>
+        </header>
+        <ol className={styles.assetPackList} aria-label="Files to request from the image generator">
+          {plan.files.map((file, index) => <li key={file.plane}>
+            <span className={styles.assetOrder}>{String(index + 1).padStart(2, '0')}</span>
+            <div><strong>{file.filename}</strong><small>{file.content}</small></div>
+            <span className={styles.assetFormat}>{file.expectedAlpha === 'opaque' ? 'PNG · opaque' : 'PNG · alpha'}</span>
+          </li>)}
+          {plan.layers > 1 && <li>
+            <span className={styles.assetOrder}>{String(plan.files.length + 1).padStart(2, '0')}</span>
+            <div><strong>composition-proof.png</strong><small>Flattened proof to check the alignment before upload.</small></div>
+            <span className={styles.assetFormat}>PNG · review</span>
+          </li>}
+          {finishFocus.trim() && <li className={styles.assetOptional}>
+            <span className={styles.assetOrder}>+</span>
+            <div><strong>Localized coverage mask</strong><small>Only needed when the finish covers a smaller area than its source plane.</small></div>
+            <span className={styles.assetFormat}>PNG · mask</span>
+          </li>}
+        </ol>
+        <p className={styles.assetPackSpec}><strong>Canvas spec</strong><span>1000 × 1400 px</span><span>5:7 portrait</span><span>Same crop &amp; scale</span><span>PNG with real alpha on cutouts</span></p>
+        {(selectedEffects.length > 0 || frameFoil || particlePlanes.length > 0) && <ul className={styles.assetPackNotes}>
+          {selectedEffects.flatMap(effect => effect.authorInputs.map((input, index) => <li key={`${effect.id}-${index}`}>{effect.label}: {input}</li>))}
+          {frameFoil && <li>The game frame supplies its own foil mask; do not export another one.</li>}
+          {particlePlanes.length > 0 && <li>Living Flair is generated by the game. Spirit motes are the only active particle shape; other particle styles are on standby for redesign.</li>}
+        </ul>}
+      </section>
       <div className={styles.briefActions}>
-        <button type="button" className="button button-primary" onClick={() => void copyBrief()}>Copiar prompt para IA</button>
-        <small role="status">{copyStatus}</small>
+        <button type="button" className="button button-primary" onClick={() => void copyBrief()}>Copy art prompt</button>
+        <small role="status">{copyStatus || 'Your scene, layer plan, class direction and active effects are included.'}</small>
       </div>
       <details className={styles.generatedBrief}>
-        <summary>Ver prompt completo e contexto RAG</summary>
-        <textarea aria-label="Prompt completo para IA" readOnly rows={14} value={brief} onFocus={event => event.currentTarget.select()} />
+        <summary>Inspect the full prompt and project references</summary>
+        <textarea aria-label="Full image-generation prompt" readOnly rows={14} value={brief} onFocus={event => event.currentTarget.select()} />
       </details>
     </div>
   </section>;
