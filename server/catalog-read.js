@@ -368,7 +368,7 @@ export function classDetail(sql, item) {
 
 export function overview(sql) {
   const head = sql.exec('SELECT revision, updated_at AS updatedAt FROM workspace WHERE id = 1').toArray()[0];
-  if (!head) throw new HttpError(409, 'Importe o Vault para começar.');
+  if (!head) throw new HttpError(409, 'Importe o Vault para começar.', 'EMPTY_VAULT');
   const lineages = sql.exec("SELECT id, name, tier, slot, concept, position FROM classes WHERE tier = 'C1' ORDER BY position, id").toArray();
   const galleryNames = Object.fromEntries(sql.exec("SELECT key, value FROM settings WHERE scope = 'galleryNames'").toArray().map(row => [row.key, JSON.parse(row.value)]));
   const counts = sql.exec(`SELECT

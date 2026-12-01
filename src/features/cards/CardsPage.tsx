@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { hrefWithParams, withoutRecordParams } from '../../app/urls';
-import { ApiError } from '../../app/api';
+import { isEmptyVaultError } from '../../app/api';
 import { apiErrorMessage } from '../../ui/feedback';
 import { getClassLineage, getClassOptions, getOverview } from '../classes/api';
 import { buildClassProgression } from '../classes/progression';
@@ -106,9 +106,7 @@ export function CardsPage() {
     ...progression.branches.flatMap(branch => [branch.item, ...branch.classes.flatMap(path => [path.item, ...path.specializations])]),
   ] : [];
   const lineages = overview.data?.lineages ?? [];
-  const vaultNotImported = overview.error instanceof ApiError
-    && overview.error.status === 409
-    && overview.error.message === 'Importe o Vault para começar.';
+  const vaultNotImported = isEmptyVaultError(overview.error);
   const classCatalogState = overview.isPending || (overview.isFetching && overview.isError) ? 'loading'
     : vaultNotImported || (!overview.isError && lineages.length === 0) ? 'empty'
       : overview.isError ? 'error' : 'ready';

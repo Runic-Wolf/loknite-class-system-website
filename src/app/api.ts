@@ -9,6 +9,11 @@ export class ApiError extends Error {
   }
 }
 
+export function isEmptyVaultError(error: unknown): error is ApiError {
+  return error instanceof ApiError && (error.code === 'EMPTY_VAULT'
+    || (error.status === 409 && error.message === 'Importe o Vault para começar.'));
+}
+
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;

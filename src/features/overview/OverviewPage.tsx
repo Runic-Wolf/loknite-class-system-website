@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
+import { isEmptyVaultError } from '../../app/api';
 import { classQueryDefaults, classQueryToSearchParams, readClassQuery, type ClassQuery } from '../../../shared/class-query.js';
 import { apiErrorMessage } from '../../ui/feedback';
 import { getOverview } from '../classes/api';
@@ -214,7 +215,17 @@ export function OverviewPage() {
   }
 
   if (result.isPending) return <OverviewSkeleton />;
-  if (result.isError) return <section className={styles.overviewError} role="alert"><h1>Workspace overview unavailable</h1><p>{apiErrorMessage(result.error)}</p><button className="button button-primary" onClick={() => void result.refetch()}>Retry overview</button></section>;
+  if (result.isError && isEmptyVaultError(result.error)) return <section className={styles.overviewSetup} aria-labelledby="workspace-setup-title">
+    <span className={styles.setupMark} aria-hidden="true">✦</span>
+    <span className="eyebrow">WORKSPACE SETUP</span>
+    <h1 id="workspace-setup-title">Start your card studio</h1>
+    <p>This workspace has no class Vault yet. You can create an independent card now. To link cards to class lineages and use class analytics, an administrator needs to import the team Vault.</p>
+    <div className={styles.setupActions}>
+      <Link className="button button-primary" to="/?view=cards&create=1">Create an independent card</Link>
+      <button className="button button-quiet" type="button" onClick={() => void result.refetch()}>Check again</button>
+    </div>
+  </section>;
+  if (result.isError) return <section className={styles.overviewError} role="alert"><h1>Workspace overview unavailable</h1><p>{apiErrorMessage(result.error)}</p><button className="button button-primary" type="button" onClick={() => void result.refetch()}>Retry overview</button></section>;
 
   return <>
     {!parsed.valid && <p className={styles.invalidQuery} role="alert">This saved query is invalid. <button className="button button-quiet" type="button" onClick={() => updateQuery(classQueryDefaults)}>Reset query</button></p>}

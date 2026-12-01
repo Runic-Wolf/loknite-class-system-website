@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Link } from 'react-router';
 import type { ClassLineageRoot, ClassRow } from '../classes/types';
 import type { CardItem, CardRow, CardWrite } from './types';
 import styles from './cards.module.css';
@@ -484,8 +483,10 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   }
   const nameRegistration = form.register('name');
   const ownerOptions = [...new Map([...lineages, ...classOptions].map(option => [option.id, option])).values()];
-  const artClassChoice = values.ownerId || item?.layoutClassId || item?.ownerId || artBrief.artClassChoice || '';
-  const explicitClassIntent = Boolean(values.ownerId || item?.layoutClassId || item?.ownerId || artBrief.artClassChoice === 'independent');
+  const briefClassChoice = values.ownerId || item?.layoutClassId || item?.ownerId || artBrief.artClassChoice
+    || (classCatalogState === 'empty' && !item ? 'independent' : '');
+  const artClassChoice = briefClassChoice;
+  const explicitClassIntent = Boolean(briefClassChoice);
   const hasCardTitle = Boolean(values.name?.trim());
   const hasBriefNotes = Boolean(artBrief.scene.trim() || artBrief.subject.trim());
   const reviewArtworkChecklist = values.visualProfile === 'full-art-v1' && values.type !== 'Class Mechanic'
@@ -734,7 +735,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       sceneSettings={sceneSettingsToSave} planeCount={plannedPlaneCount} onPlaneCountChange={setPlannedPlaneCount}
       direction={artBrief} onDirectionChange={patch => setArtBrief(current => ({ ...current, ...patch }))}
       classOptions={ownerOptions}
-      classChoice={values.ownerId || item?.layoutClassId || item?.ownerId || artBrief.artClassChoice || ''}
+      classChoice={briefClassChoice}
       classChoiceLocked={Boolean(item && (item.ownerId || item.layoutClassId))}
       onClassChoiceChange={choice => {
         if (!item) form.setValue('ownerId', choice === 'independent' ? '' : choice, { shouldDirty: true, shouldTouch: true });
@@ -797,7 +798,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
           {ownerOptions.map(owner => <option value={owner.id} key={owner.id}>{owner.tier} · {owner.name || '?'} · {owner.slot}</option>)}
         </select>
         <small id="card-owner-hint">
-          {classCatalogState === 'empty' ? <>No class slots are in this Vault yet. Create an independent card, or import the Vault in <Link to="/?view=settings">Data &amp; backups</Link> to link a class.</>
+          {classCatalogState === 'empty' ? 'No class slots are available yet. This card can stay independent; linked classes become available after an administrator imports the team Vault.'
             : classCatalogState === 'loading' ? <span role="status">Loading class slots…</span>
               : classCatalogState === 'error' ? <span className={styles.catalogLoadError}><span role="alert">Class slots could not be loaded.</span><button className="button button-quiet" type="button" onClick={onRetryClassCatalog}>Retry</button></span>
                 : 'Optional. Links this card to a class slot.'}
