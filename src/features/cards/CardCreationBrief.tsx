@@ -100,6 +100,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
         <ul className={styles.briefChecklist} aria-label="Art direction essentials">
           {directionChecklist.map(item => <li key={item.id} data-ready={item.ready}>
             <span aria-hidden="true">{item.ready ? '✓' : '○'}</span>{item.label}
+            <span className={styles.briefChecklistState}>{item.ready ? 'Complete' : 'Needs input'}</span>
           </li>)}
         </ul>
         <small>{directionIsReady

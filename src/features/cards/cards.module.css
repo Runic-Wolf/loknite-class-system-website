@@ -247,6 +247,7 @@
 .briefChecklist > li { min-width: 0; min-height: 24px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border: 1px solid var(--line-soft); border-radius: 99px; background: color-mix(in srgb, var(--panel-inset) 84%, transparent); color: var(--muted); font-size: 9px; line-height: 1.25; }
 .briefChecklist > li[data-ready="true"] { border-color: color-mix(in srgb, var(--gold) 38%, var(--line-soft)); color: var(--ink-soft); }
 .briefChecklist > li > span { color: var(--gold-bright); font: 10px var(--mono); }
+.briefChecklistState { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; }
 .extraPlaneBrief { min-width: 0; display: grid; gap: .7rem; margin: 0; padding: .8rem; border: 1px solid var(--line-soft); border-radius: 8px; background: color-mix(in srgb, var(--panel-inset) 66%, transparent); }
 .extraPlaneBrief legend { padding-inline: .35rem; color: var(--ink); font-size: 10px; font-weight: 700; }
 .extraPlaneBrief > p { margin: -.35rem 0 0; color: var(--muted); font-size: 9px; line-height: 1.45; }
