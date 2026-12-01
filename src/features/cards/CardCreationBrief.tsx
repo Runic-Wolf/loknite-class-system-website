@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { CardRow } from './types';
 import type { ClassRow } from '../classes/types';
 import { layerFoilPasses, sceneLayersFor, scenePlanLayerIds, type SceneSettings } from './card-scene';
@@ -81,6 +81,8 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
 }) {
   const { scene, gesture, subject, palette, finishFocus, extraPlaneNames } = direction;
   const [copyStatus, setCopyStatus] = useState('');
+  const promptDisclosureRef = useRef<HTMLDetailsElement>(null);
+  const promptFieldRef = useRef<HTMLTextAreaElement>(null);
   const sceneLabelId = useId();
   const plan = planForCount(planeCount, sceneSettings, extraPlaneNames);
   const directionAnchors = [Boolean(scene.trim()), Boolean(subject.trim())];
@@ -200,7 +202,12 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       await navigator.clipboard.writeText(brief);
       setCopyStatus('Prompt copied. Paste it into your image generator.');
     } catch {
-      setCopyStatus('Select and copy the prompt from the panel below.');
+      setCopyStatus('Clipboard unavailable. The prompt is open and selected below for manual copy.');
+      if (promptDisclosureRef.current) promptDisclosureRef.current.open = true;
+      requestAnimationFrame(() => {
+        promptFieldRef.current?.focus();
+        promptFieldRef.current?.select();
+      });
     }
   }
 
@@ -324,9 +331,9 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
         <button type="button" className="button button-primary" onClick={() => void copyBrief()}>Copy art prompt</button>
         <small role="status">{copyStatus || 'Your scene, layer plan, class direction and active effects are included.'}</small>
       </div>
-      <details className={styles.generatedBrief}>
+      <details ref={promptDisclosureRef} className={styles.generatedBrief}>
         <summary>Inspect the full prompt and project references</summary>
-        <textarea aria-label="Full image-generation prompt" readOnly rows={14} value={brief} onFocus={event => event.currentTarget.select()} />
+        <textarea ref={promptFieldRef} aria-label="Full image-generation prompt" readOnly rows={14} value={brief} onFocus={event => event.currentTarget.select()} />
       </details>
     </div>
   </section>;
