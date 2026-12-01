@@ -145,15 +145,34 @@ export function CardsPage() {
     ...progression.branches.flatMap(branch => [branch.item, ...branch.classes.flatMap(path => [path.item, ...path.specializations])]),
   ] : [];
   const lineages = overview.data?.lineages ?? [];
+  const classDetailsById = new Map((classDetails.data?.items ?? []).map(item => [item.id, item]));
+  const selectedClassPresentationCache = useRef(new Map<string, { id: string; name: string; tier: ClassRow['tier']; slot: string; icon: string | null }>());
+  useEffect(() => {
+    for (const item of [...(classDetails.data?.items ?? []), ...classOptions, ...lineages]) {
+      const existing = selectedClassPresentationCache.current.get(item.id);
+      selectedClassPresentationCache.current.set(item.id, {
+        id: item.id,
+        name: item.name,
+        tier: item.tier,
+        slot: item.slot,
+        icon: 'icon' in item ? item.icon : existing?.icon ?? null,
+      });
+    }
+  }, [classDetails.data?.items, classOptions, lineages]);
+  function classSummaryForId(classId: string) {
+    return classDetailsById.get(classId)
+      ?? classOptions.find(option => option.id === classId)
+      ?? selectedClassPresentationCache.current.get(classId)
+      ?? lineages.find(root => root.id === classId);
+  }
   const vaultNotImported = isEmptyVaultError(overview.error);
   const classCatalogState = overview.isPending || (overview.isFetching && overview.isError) ? 'loading'
     : vaultNotImported || (!overview.isError && lineages.length === 0) ? 'empty'
       : overview.isError ? 'error' : 'ready';
   const activeRoot = lineages.find(item => item.slot === familySlot);
   const initialOwnerId = selectedClassIds.length === 1 ? selectedClassIds[0] ?? null : activeRoot && selectedClassIds.length === 0 ? activeRoot.id : null;
-  const classDetailsById = new Map((classDetails.data?.items ?? []).map(item => [item.id, item]));
   function rootSlotForClassId(classId: string): string | null {
-    const item = classDetailsById.get(classId) ?? classOptions.find(option => option.id === classId) ?? lineages.find(root => root.id === classId);
+    const item = classSummaryForId(classId);
     return item?.slot.split('/')[0] ?? familySlot;
   }
   const galleryClassIds = selectedClassIds;
@@ -164,8 +183,19 @@ export function CardsPage() {
     .map(slot => lineages.find(root => root.slot === slot))
     .filter((root): root is ClassLineageRoot => Boolean(root));
   const selectedClassLabels = selectedClassIds.map(classId => {
-    const item = classDetailsById.get(classId) ?? classOptions.find(option => option.id === classId);
+    const item = classSummaryForId(classId);
     return item ? `${item.tier} · ${item.name || 'Unnamed class'}` : classId;
+  });
+  const selectedParty = selectedClassIds.map((classId, index) => {
+    const item = classSummaryForId(classId);
+    const family = lineages.find(root => root.slot === rootSlotForClassId(classId));
+    return {
+      id: classId,
+      name: item?.name || selectedClassLabels[index] || classId,
+      tier: item?.tier ?? 'Class',
+      familyName: family?.name || 'Class family',
+      familyIcon: family?.icon ?? null,
+    };
   });
   const selectedClassByRoot = new Map<string, string>();
   const selectedClassLabelByRoot = new Map<string, string>();
@@ -464,6 +494,7 @@ export function CardsPage() {
         activeSlot={familySlot}
         selectedClassIds={selectedClassIds}
         selectedClassLabels={selectedClassLabels}
+        selectedParty={selectedParty}
         selectedFamilySlots={selectedFamilySlots}
         progression={progression}
         loading={lineage.isPending}

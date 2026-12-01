@@ -7,13 +7,22 @@ import type { ClassLineageRoot } from '../classes/types';
 import { PARTY_CLASS_LIMIT } from '../../../shared/party-class-limit.js';
 import styles from './cards.module.css';
 
-export function CollectionClassRail({ roots, catalogLoading, catalogError, activeSlot, selectedClassIds, selectedClassLabels, selectedFamilySlots, progression, loading, error, onRetry, onRetryCatalog, onToggleClass, onSelectFamily, onClearClassScope }: {
+type SelectedPartyClass = {
+  id: string;
+  name: string;
+  tier: string;
+  familyName: string;
+  familyIcon: string | null;
+};
+
+export function CollectionClassRail({ roots, catalogLoading, catalogError, activeSlot, selectedClassIds, selectedClassLabels, selectedParty, selectedFamilySlots, progression, loading, error, onRetry, onRetryCatalog, onToggleClass, onSelectFamily, onClearClassScope }: {
   roots: ClassLineageRoot[];
   catalogLoading: boolean;
   catalogError?: unknown;
   activeSlot: string | null;
   selectedClassIds: string[];
   selectedClassLabels: string[];
+  selectedParty: SelectedPartyClass[];
   selectedFamilySlots: string[];
   progression: ClassProgression | null;
   loading: boolean;
@@ -66,7 +75,25 @@ export function CollectionClassRail({ roots, catalogLoading, catalogError, activ
             <div><span className="eyebrow">{activeRoot.name} · CLASS FAMILY</span><h1 id="class-scope-title">Choose classes</h1></div>
             <button className={styles.classScopeClose} type="button" aria-label="Close class picker" onClick={() => dialogRef.current?.close()}>×</button>
           </header>
-          <p id="class-scope-description" className={styles.classScopeDescription}>Choose one class from each C1 family. Compare up to four party slots; C1, C2, and C3 can each fill a slot.</p>
+          <p id="class-scope-description" className={styles.classScopeDescription}>Choose up to four classes, each from a different C1 family. Any tier can fill a slot.</p>
+          <section className={styles.classScopeParty} aria-labelledby="class-scope-party-title">
+            <header className={styles.classScopePartyHeading}>
+              <h2 id="class-scope-party-title">Party comparison</h2>
+              <span>{selectedParty.length}/{PARTY_CLASS_LIMIT}</span>
+            </header>
+            <ul className={styles.classScopePartySlots}>
+              {Array.from({ length: PARTY_CLASS_LIMIT }, (_, index) => {
+                const selected = selectedParty[index];
+                return <li className={styles.classScopePartySlot} key={selected?.id ?? `empty-${index}`}>
+                  {selected ? <button className={styles.partySlotSelected} type="button" aria-label={`Remove ${selected.tier} ${selected.name} from ${selected.familyName} in party comparison`} title="Remove this class from the comparison" onClick={() => onToggleClass(selected.id)}>
+                    <span className={styles.partySlotIcon} aria-hidden="true">{selected.familyIcon ? <img src={selected.familyIcon} alt="" width="26" height="26" /> : '◇'}</span>
+                    <span className={styles.partySlotCopy}><small>{selected.familyName} · {selected.tier}</small><strong>{selected.name}</strong></span>
+                    <span className={styles.partySlotRemove} aria-hidden="true">×</span>
+                  </button> : <div className={styles.partySlotEmpty} aria-label="Empty party comparison slot"><small>OPEN SLOT</small><span>Choose another family</span></div>}
+                </li>;
+              })}
+            </ul>
+          </section>
           {loading && <ClassScopeSkeleton />}
           {!!error && <div className={styles.collectionError} role="alert"><p>Class paths could not be loaded. {apiErrorMessage(error)}</p><button className="button button-quiet" type="button" onClick={onRetry}>Retry class paths</button></div>}
           {progression && <div className={styles.scopeTree}>
@@ -85,7 +112,7 @@ export function CollectionClassRail({ roots, catalogLoading, catalogError, activ
             </div>
           </div>}
           {!loading && !error && !progression && <p className={styles.scopeHint}>No progression is available for {activeRoot.name} yet.</p>}
-          <footer className={styles.classScopeDialogFooter}><span>{selectedClassIds.length}/{PARTY_CLASS_LIMIT} PARTY SLOTS</span><small>{partyFull ? 'Party full. Replace a selection to change its class.' : 'One class per C1 family · any tier.'}</small><button className="button button-primary" type="button" onClick={() => dialogRef.current?.close()}>Done</button></footer>
+          <footer className={styles.classScopeDialogFooter}><span>{selectedClassIds.length}/{PARTY_CLASS_LIMIT} PARTY SLOTS</span><small>{partyFull ? 'Party full. Remove a slot above to add a different family.' : 'One class per C1 family · any tier.'}</small><button className="button button-primary" type="button" onClick={() => dialogRef.current?.close()}>Done</button></footer>
         </div>
       </dialog>
     </>}
@@ -117,7 +144,7 @@ function ScopeOption({ item, tierLabel, current, selectionLimitReached, onToggle
 }) {
   const label = classNodeLabel(item);
   return <div className={styles.scopeOptionRow} data-current={String(current)}>
-    <button className={styles.scopeOption} type="button" aria-pressed={current} disabled={selectionLimitReached && !current} title={selectionLimitReached && !current ? `Party full (${PARTY_CLASS_LIMIT} classes). Remove a class selection below to add this one.` : undefined} onClick={() => onToggle(item.id)}>
+    <button className={styles.scopeOption} type="button" aria-pressed={current} disabled={selectionLimitReached && !current} title={selectionLimitReached && !current ? `Party full (${PARTY_CLASS_LIMIT} classes). Remove a selected slot above to add this class.` : undefined} onClick={() => onToggle(item.id)}>
       <span className={styles.scopeTier}>{tierLabel}</span><strong>{label}</strong>
     </button>
   </div>;
