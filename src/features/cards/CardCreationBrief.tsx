@@ -57,11 +57,11 @@ const sharedReferences = [
 function classReference(slot: string | null) {
   const root = slot?.split('/')[0];
   if (!root) return 'Class art direction: not selected. Do not infer a class from the example card or its preview; wait for the author to choose a class or explicitly mark the card independent.';
-  if (root === 'C1_4') return 'Arcanist / Mage art direction: a precise spellcaster and an authored grimoire motif, with restrained violet, indigo and warm-gold accents. The game frame supplies the book-shaped rules surface and the class-exclusive moving arcane rings around the artwork and mana crystal; leave those regions readable and never bake UI, runes or rings into the art.';
-  if (root === 'C1_10') return 'Bushi art direction: indigo and lavender lacquer, wrapped cord, restrained gold, torii / katana geometry, poised silhouette, controlled movement and deliberate negative space.';
-  if (root === 'C1_0') return 'Fighter art direction: crimson cloth, steel and stone, shield geometry, battlements, a clear defensive gesture and grounded materials.';
-  if (root === 'C1_1') return 'Barbarian art direction: hammered metal, wood and leather, a strong diagonal and a clearly readable point of impact.';
-  return 'Use the selected class emblem and in-game frame as visual references. Keep class shape, accent palette and tier metal distinct.';
+  if (root === 'C1_4') return 'EXPERIMENTAL Arcanist / Mage concept: a precise spellcaster; violet, indigo and warm-gold accents are provisional. The grimoire-shaped rules frame is a placeholder scheduled for redesign, not approved art. Optional arcane rings are procedural Flair only when enabled in this card recipe; current support is CSS and Unity support is pending. Keep face, rules and mana socket readable. Never bake book UI, runes, rings or crystal into the artwork.';
+  if (root === 'C1_10') return 'EXPERIMENTAL Bushi concept: indigo and lavender lacquer, wrapped cord, restrained gold, torii / katana geometry, poised silhouette, controlled movement and deliberate negative space. Treat the frame and class styling as placeholders, not approved art. Do not bake frame ornaments, blossoms, petals or procedural Flair into the illustration; Sakura-petal particles remain on standby.';
+  if (root === 'C1_0') return 'EXPERIMENTAL Fighter concept: crimson cloth, steel and stone, shield geometry, battlements, a clear defensive gesture and grounded materials. Treat frame ornaments as placeholders. Keep shields raised for a Hold the Line scene; do not invent a final frame design or bake card UI into artwork.';
+  if (root === 'C1_1') return 'EXPERIMENTAL Barbarian concept: hammered metal, wood and leather, a strong diagonal and a clearly readable point of impact. Treat frame ornaments as placeholders, not approved art.';
+  return 'No approved class-specific visual profile is recorded for this family yet. Use the selected class name plus the author’s explicit scene, subject, palette and finish directions. Do not invent a class palette, frame silhouette, emblem, props or exclusive Flair; ask for a motif only when it changes the requested composition. Current class marks and frame concepts may be placeholders, not approved art direction.';
 }
 
 export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCount, onPlaneCountChange, direction, onDirectionChange,
@@ -110,7 +110,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
     : classReference(classSlot);
   const arcanist = classSlot?.split('/')[0] === 'C1_4';
   const arcaneFlairSpeed = sceneSettings.back?.arcaneFlairSpeed ?? 0;
-  const retrievalQuery = `${classSlot ?? ''} ${card.name} ${card.type} ${card.element} ${rules} ${flavour} ${scene} ${gesture} ${subject} ${palette} ${finishFocus} ${activeExtraPlaneNames.join(' ')} ${planeCount > 1 ? 'planes layers parallax depth focus multiple 11-layer stack signed depth' : ''} ${selectedEffects.map(effect => effect.id).join(' ')} ${particlePlanes.map(effect => effect.texture).join(' ')}`;
+  const retrievalQuery = `${classSlot ?? ''} ${className ?? ''} ${card.name} ${card.type} ${card.element} ${rules} ${flavour} ${scene} ${gesture} ${subject} ${palette} ${finishFocus} ${activeExtraPlaneNames.join(' ')} ${planeCount > 1 ? 'planes layers parallax depth focus multiple 11-layer stack signed depth' : ''} ${selectedEffects.map(effect => effect.id).join(' ')} ${particlePlanes.map(effect => effect.texture).join(' ')}`;
   const retrieved = retrieveCardEffects(retrievalQuery).slice(0, 6);
   const retrievedKnowledge = retrieveCardKnowledge(retrievalQuery, 6);
   const missingChoices = [
