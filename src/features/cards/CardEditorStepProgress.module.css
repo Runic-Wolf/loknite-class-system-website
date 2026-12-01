@@ -1,0 +1,22 @@
+.editorSteps { min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.editorSteps[data-visual-only='true'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.editorStep { min-width: 0; min-height: 58px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: 2px 7px; padding: 7px 8px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel-inset); color: var(--muted); text-align: left; cursor: pointer; }
+.editorStep > span { grid-row: span 2; color: var(--gold-bright); font: 9px var(--mono); }
+.editorStep strong { overflow: hidden; color: var(--ink-soft); font-size: 10px; text-overflow: ellipsis; }
+.editorStep small { overflow: hidden; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.editorStep small[data-state='ready'] { color: var(--green); }
+.editorStep small[data-state='required'] { color: var(--gold-bright); }
+.editorStep small[data-state='in-progress'] { color: var(--accent-bright); }
+.editorStep small[data-state='optional'] { color: var(--muted); }
+.editorStep[data-active='true'] { border-color: var(--line-accent); background: color-mix(in srgb, var(--accent) 9%, var(--panel-raised)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent); }
+.editorStep:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.artworkProgress { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 9px 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel-inset); }
+.artworkProgress > div { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; }
+.artworkProgress strong { color: var(--ink); font-size: 11px; }
+.artworkProgress span { color: var(--muted); font-size: 10px; }
+.artworkProgress progress { grid-column: 1; width: 100%; height: 8px; accent-color: var(--gold); }
+.artworkProgress button { grid-column: 2; grid-row: 1 / span 2; min-height: 36px; text-align: start; white-space: normal; }
+
+@container (max-width: 430px) {
+  .editorSteps, .editorSteps[data-visual-only='true'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -24,6 +24,7 @@ import { CardMageArcaneFlairControl } from './CardMageArcaneFlairControl';
 import { CardEditorPreview } from './CardEditorPreview';
 import { CardEditorReviewStep } from './CardEditorReviewStep';
 import { CardEditorDetailsStep } from './CardEditorDetailsStep';
+import { CardEditorArtworkChecklist, CardEditorStepNavigation, cardEditorSteps, type ArtworkChecklistEntry, type CardEditorStepId } from './CardEditorStepProgress';
 import { cardEditorSchema, type FormValues } from './card-editor-form';
 import { CardEditorPlaneLibrary, type PlaneImageCheck } from './CardEditorPlaneLibrary';
 import { CardEditorScenePlaneSettings } from './CardEditorScenePlaneSettings';
@@ -44,15 +45,7 @@ function sceneUploadId(layer: SceneLayerDescriptor) {
   return layer.field ? `card-${layer.field}` : `card-${layer.id}-path`;
 }
 
-const editorSteps = [
-  { id: 'brief', label: 'Art direction', short: 'Brief' },
-  { id: 'card', label: 'Card details', short: 'Card' },
-  { id: 'artwork', label: 'Artwork planes', short: 'Artwork' },
-  { id: 'finish', label: 'Materials and motion', short: 'Finish' },
-  { id: 'review', label: 'Final review', short: 'Review' },
-] as const;
-
-type EditorStep = typeof editorSteps[number]['id'];
+type EditorStep = CardEditorStepId;
 
 type Props = {
   item?: CardItem | undefined;
@@ -72,7 +65,7 @@ type Props = {
 
 export function CardEditor({ item, lineages, classOptions = [], classCatalogState = 'ready', onRetryClassCatalog, initialCategory, initialOwnerId, initialSlot, visualOnly = false, recordVersion, saving: savingRecord, onSave, onCancel }: Props) {
   const originalVersion = useRef(recordVersion);
-  const steps = visualOnly ? editorSteps.filter(step => step.id === 'artwork' || step.id === 'finish' || step.id === 'review') : editorSteps;
+  const steps = visualOnly ? cardEditorSteps.filter(step => step.id === 'artwork' || step.id === 'finish' || step.id === 'review') : cardEditorSteps;
   const [activeStep, setActiveStep] = useState<EditorStep>(visualOnly ? 'artwork' : 'brief');
   const stepIndex = steps.findIndex(step => step.id === activeStep);
   const previousStep = steps[stepIndex - 1];
@@ -251,7 +244,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     const descriptor = editableSceneLayers.find(layer => layer.id === id);
     return descriptor?.field ? values[descriptor.field]?.trim() : activeSceneSettings[id]?.sourcePath?.trim();
   }
-  const artworkChecklist = plannedPlaneCount === 1
+  const artworkChecklist: ArtworkChecklistEntry[] = plannedPlaneCount === 1
     ? [{ layer: null, label: 'Illustration', id: 'card-artwork-path', linked: Boolean(values.artPath?.trim()) }]
     : plannedLayerIds.map(id => {
       const layer = editableSceneLayers.find(entry => entry.id === id)!;
@@ -531,15 +524,8 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       }}
     />
     <div className={styles.editorFields} ref={editorFieldsRef} id="card-editor-fields">
-    <nav className={styles.editorSteps} data-visual-only={visualOnly || undefined}
-      aria-label={`${visualOnly ? 'Visual editing steps' : 'Card creation steps'}, step ${stepIndex + 1} of ${steps.length}`}>
-      {steps.map((step, index) => <button key={step.id} type="button" className={styles.editorStep} data-active={activeStep === step.id}
-        data-state={stepProgress[step.id].state}
-        aria-label={`${step.label}: ${stepProgress[step.id].label}`}
-        disabled={Boolean(finishTrial) && step.id !== 'finish'} aria-current={activeStep === step.id ? 'step' : undefined} onClick={() => navigateToStep(step.id)}>
-        <span>{String(index + 1).padStart(2, '0')}</span><strong>{step.short}</strong><small data-state={stepProgress[step.id].state}>{stepProgress[step.id].label}</small>
-      </button>)}
-    </nav>
+    <CardEditorStepNavigation steps={steps} activeStep={activeStep} progress={stepProgress} visualOnly={visualOnly}
+      finishTrial={Boolean(finishTrial)} stepNumber={stepIndex + 1} onNavigate={navigateToStep} />
     <button type="button" className={styles.mobilePreviewJump} onClick={() => scrollToSection(previewColumnRef.current)}>
       Preview card <span aria-hidden="true">↓</span>
     </button>
@@ -560,16 +546,11 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
         if (!item) form.setValue('ownerId', choice === 'independent' ? '' : choice, { shouldDirty: true, shouldTouch: true });
         setArtBrief(current => ({ ...current, artClassChoice: !item ? (choice === 'independent' ? 'independent' : '') : choice }));
       }} />}
-    {(activeStep === 'artwork' || activeStep === 'finish') && values.visualProfile === 'full-art-v1'
-      && values.type !== 'Class Mechanic' && <section className={styles.artworkProgress} aria-label="Artwork checklist">
-        <div>
-          <strong>Artwork checklist</strong>
-          <span role="status">{linkedArtworkCount} of {artworkChecklist.length} paths assigned</span>
-        </div>
-        <progress value={linkedArtworkCount} max={artworkChecklist.length} aria-label="Planned artwork paths assigned" />
-        {nextArtwork && (!visualOnly || nextArtwork.layer) && <button className="button button-quiet" type="button"
-          onClick={() => openArtworkSlot(nextArtwork)} disabled={saving || uploading || Boolean(finishTrial)}>Add {nextArtwork.label.toLowerCase()}</button>}
-      </section>}
+    <CardEditorArtworkChecklist
+      visible={(activeStep === 'artwork' || activeStep === 'finish') && values.visualProfile === 'full-art-v1' && values.type !== 'Class Mechanic'}
+      visualOnly={visualOnly} linkedCount={linkedArtworkCount} checklist={artworkChecklist} nextArtwork={nextArtwork}
+      disabled={saving || uploading || Boolean(finishTrial)} onOpenSlot={openArtworkSlot}
+    />
     <div className={styles.formGrid}>
       {activeStep === 'review' && <CardEditorReviewStep
         card={{
