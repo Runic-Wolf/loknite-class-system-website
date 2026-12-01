@@ -11,6 +11,7 @@ import { apiErrorMessage } from '../../ui/feedback';
 import styles from './cards.module.css';
 import { CardFace } from './CardFace';
 import { CardSnapshot } from './CardSnapshot';
+import { CardDeckListRow } from './CardDeckListRow';
 
 function rowFromRecord(record: CardRecord | undefined, classOptions: ClassRow[]): CardRow | null {
   if (!record) return null;
@@ -122,7 +123,7 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
       onBlur={() => setTooltip(null)}
       key={row.id}
     >
-      {cardLayout === 'list' ? <DeckListCard row={row} /> : <article className={styles.gameCard}>
+      {cardLayout === 'list' ? <CardDeckListRow row={row} selected={chosen} /> : <article className={styles.gameCard}>
         <CardSnapshot row={row} />
         <header className={styles.gameCardHeading}><h3>{row.name || '?'}</h3><span className={row.status === 'CONFIRMADO' ? styles.confirmedStatus : undefined}>{row.status === 'CONFIRMADO' ? 'Confirmed' : 'Draft'}</span></header>
         <p className={styles.gameCardMeta}>{row.category} · {row.type || 'Free Note'}{row.ownerName ? ' · ' + row.ownerName : ''}</p>
@@ -251,29 +252,6 @@ function ClassListColumn({ root, selectedClassId, selectedClassLabel, params, re
       {query.isFetchingNextPage ? 'Loading…' : 'Show next 24'}
     </button>}
   </section>;
-}
-
-const elementAssetNames = {
-  Neutral: 'neutral', Fire: 'fire', Earth: 'earth', Water: 'water', Wind: 'wind',
-  Nature: 'nature', Spiritual: 'spiritual', Arcane: 'arcane', Profane: 'profane', Holy: 'holy',
-} as const;
-
-function DeckListCard({ row }: { row: CardRow }) {
-  const artPath = row.scenePosterPath || row.artPath || row.ownerArtwork;
-  const image = artPath ? `/media/${artPath.split('/').map(encodeURIComponent).join('/')}` : null;
-  const element = row.element && row.element in elementAssetNames ? row.element as keyof typeof elementAssetNames : null;
-  const tier = row.ownerTier === 'SPEC' ? 'C3' : row.ownerTier;
-  return <article className={styles.deckListCard} data-tier={tier ?? 'none'}>
-    {image && <img className={styles.deckListArt} src={image} alt="" loading="lazy" aria-hidden="true" />}
-    <span className={styles.deckListCost} aria-label={`Cost ${row.cost || '0'}`}>{row.cost || '0'}</span>
-    <div className={styles.deckListIdentity}>
-      <h3>{row.name || 'Untitled card'}</h3>
-      <span>{row.type || 'Free Note'}{row.ownerName ? ` · ${row.ownerName}` : ''}</span>
-    </div>
-    <div className={styles.deckListDetails}>
-      {element && <img src={`/media/media_vault/official/final/element/${elementAssetNames[element]}/transparent.png`} alt={row.element} title={row.element} loading="lazy" />}
-    </div>
-  </article>;
 }
 
 function CardFocus({ row, item, loading, onClose, onInspect }: {
