@@ -686,28 +686,6 @@
 .skeletonCard b, .skeletonCard small { display: block; width: 76%; height: 8px; border-radius: 99px; background: var(--surface-hover); }
 .skeletonCard small { width: 52%; height: 6px; }
 .skeletonCard .skeletonShort { width: 55%; }
-.focusDialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; display: grid; place-items: center; overflow: auto; padding: clamp(12px, 4vw, 46px); border: 0; background: transparent; color: var(--ink); }
-.focusDialog::backdrop { background: transparent; }
-.focusDialogBody { width: min(100%, 930px); max-height: min(88dvh, 900px); overflow: auto; padding: clamp(15px, 2vw, 24px); border: 1px solid var(--line); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--panel) 96%, transparent); box-shadow: 0 25px 80px #000b; backdrop-filter: blur(14px); }
-.focusHeading { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
-.focusHeading h2 { margin: 5px 0 0; font-size: clamp(18px, 2.2vw, 26px); line-height: 1.18; }
-.focusContent { min-width: 0; display: grid; grid-template-columns: minmax(200px, .75fr) minmax(0, 1fr); align-items: center; gap: clamp(18px, 4vw, 42px); }
-.focusCard { width: min(100%, 350px); justify-self: center; }
-.focusCard:has([data-over-rules='true'])::after {
-  content: '';
-  display: block;
-  width: 100%;
-  aspect-ratio: 1 / .224;
-}
-.focusCopy { min-width: 0; display: grid; justify-items: start; gap: 14px; }
-.focusCopy > p { margin: 0; }
-.focusRule { color: var(--ink-soft); font-size: 14px; line-height: 1.65; white-space: pre-wrap; }
-.focusMeta { color: var(--muted); font-size: 11px; }
-.focusSkeleton { min-height: 220px; display: grid; grid-template-columns: minmax(180px, .8fr) 1fr; align-items: center; gap: 24px; }
-.focusSkeleton > span { width: 100%; aspect-ratio: 5 / 7; border-radius: 9px; background: var(--surface-hover); }
-.focusSkeleton > div { display: grid; gap: 13px; }
-.focusSkeleton i { height: 12px; border-radius: 99px; background: var(--surface-hover); }
-.focusSkeleton i:first-child { width: 82%; height: 24px; }
 .collectionClassRail { min-width: 0; flex: 1 1 auto; display: flex; align-items: center; gap: 8px; }
 .collectionClassRail > section { min-width: 0; flex: 1 1 auto; order: 1; }
 .classFamilyState { min-height: 48px; display: flex; align-items: center; }
@@ -866,11 +844,6 @@
   .gameCard { padding: 5px; }
   .gameCardHeading h3 { font-size: 9px; }
   .gameCardMeta { font-size: 8px; }
-  .focusDialog { align-items: end; padding: 8px; }
-  .focusDialogBody { width: 100%; max-height: 94dvh; padding: 13px; border-radius: 14px 14px 9px 9px; }
-  .focusContent { grid-template-columns: minmax(130px, .72fr) minmax(0, 1fr); gap: 13px; }
-  .focusCopy { gap: 9px; }
-  .focusRule { font-size: 12px; }
   .scopeBranches { grid-template-columns: minmax(0, 1fr); }
   .scopeC3Grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -895,10 +868,6 @@
   .partySlotSelected, .partySlotEmpty { min-height: 58px; }
   .classScopeDialogFooter { align-items: start; flex-direction: column; }
   .classScopeDialogFooter small { text-align: start; }
-  .focusContent { grid-template-columns: minmax(0, 1fr); }
-  .focusCard { width: min(56vw, 250px); }
-  .focusCopy { width: 100%; }
-  .focusCopy > .button { width: 100%; min-height: 44px; }
   .confirmActions { display: grid; grid-template-columns: minmax(0, 1fr); }
   .confirmActions .button { width: 100%; }
   .movePanel { margin-inline: 11px; }

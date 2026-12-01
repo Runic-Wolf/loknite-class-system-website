@@ -9,9 +9,9 @@ import { getCardList } from './api';
 import { cardListParams } from './filters';
 import { apiErrorMessage } from '../../ui/feedback';
 import styles from './cards.module.css';
-import { CardFace } from './CardFace';
 import { CardSnapshot } from './CardSnapshot';
 import { CardDeckListRow } from './CardDeckListRow';
+import { CardFocusDialog } from './CardFocusDialog';
 
 function rowFromRecord(record: CardRecord | undefined, classOptions: ClassRow[]): CardRow | null {
   if (!record) return null;
@@ -98,7 +98,7 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
 
   const focusedRow = focusedId ? rows?.find(row => row.id === focusedId) ?? rowFromRecord(record, classOptions) : null;
   const selectedRow = !classListMode && selected ? rows?.find(row => row.id === selected) : undefined;
-  const focusDialog = focusedId && <CardFocus
+  const focusDialog = focusedId && <CardFocusDialog
     row={focusedRow}
     item={record?.item}
     loading={!focusedRow && !record}
@@ -252,59 +252,6 @@ function ClassListColumn({ root, selectedClassId, selectedClassLabel, params, re
       {query.isFetchingNextPage ? 'Loading…' : 'Show next 24'}
     </button>}
   </section>;
-}
-
-function CardFocus({ row, item, loading, onClose, onInspect }: {
-  row: CardRow | null;
-  item?: CardItem | undefined;
-  loading: boolean;
-  onClose: () => void;
-  onInspect: () => void;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const closeButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
-    if (!element.open) element.showModal();
-    requestAnimationFrame(() => closeButton.current?.focus());
-    return () => { if (element.open) element.close(); };
-  }, []);
-
-  const visualRow = row && item?.id === row.id
-    ? {
-        ...row,
-        artFlipX: item.artFlipX ?? false,
-        goldMaskPath: item.goldMaskPath ?? null, prismMaskPath: item.prismMaskPath ?? null,
-        sceneSettings: item.sceneSettings ?? null, scenePosterPath: item.scenePosterPath ?? null,
-        sceneBackPath: item.sceneBackPath ?? null, sceneMidPath: item.sceneMidPath ?? null,
-        sceneFrontPath: item.sceneFrontPath ?? null, sceneSmokePath: item.sceneSmokePath ?? null,
-      }
-    : row;
-  return <dialog
-    ref={dialog}
-    className={styles.focusDialog}
-    aria-labelledby="focused-card-title"
-    onCancel={event => { event.preventDefault(); onClose(); }}
-    onClick={event => { if (event.target === event.currentTarget) onClose(); }}
-  >
-    <div className={styles.focusDialogBody}>
-      <header className={styles.focusHeading}>
-        <div><span className="eyebrow">CARD FOCUS · COLLECTION POSITION PRESERVED</span><h2 id="focused-card-title">{visualRow?.name || item?.name || (loading ? 'Loading card' : 'Card preview')}</h2></div>
-        <button ref={closeButton} className="button button-quiet" type="button" onClick={onClose} aria-label="Close card focus">Close</button>
-      </header>
-      {visualRow ? <div className={styles.focusContent}>
-        <div className={styles.focusCard}><CardFace row={visualRow} fullRule={item?.ruleText} fullFlavour={item?.flavourText} fitText animatedMana /></div>
-        <div className={styles.focusCopy}>
-          <span className="eyebrow">{visualRow.category} · {visualRow.type || 'Free Note'}</span>
-          <p className={styles.focusRule}>{item?.ruleText || visualRow.ruleTextPreview || 'No rules written yet.'}</p>
-          {item?.flavourText && <div><span className={styles.fieldCaption}>FLAVOUR TEXT</span><p>{item.flavourText}</p></div>}
-          <p className={styles.focusMeta}>{visualRow.element || item?.element || 'Neutral'} · Cost {visualRow.cost || item?.cost || '0'} · {visualRow.status === 'CONFIRMADO' ? 'Confirmed' : 'Draft'}</p>
-          <button className="button button-primary" type="button" onClick={onInspect}>Inspect and edit fields</button>
-        </div>
-      </div> : loading ? <div className={styles.focusSkeleton} aria-busy="true"><p className="sr-only" role="status">Loading focused card</p><span /><div><i /><i /><i /></div></div> : <p>Card preview unavailable. Close focus to continue in the collection.</p>}
-    </div>
-  </dialog>;
 }
 
 export function CardCollectionSkeleton({ layout = 'grid' }: { layout?: 'grid' | 'list' }) {
