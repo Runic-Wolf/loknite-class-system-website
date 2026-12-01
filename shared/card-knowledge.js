@@ -12,7 +12,7 @@ export const cardProductionKnowledge = [
   {
     id: 'two-layer-recipe', source: 'guia-foil-cartas.html · O motor e Receitas',
     tags: ['background', 'character', 'subject', 'mask', 'silhouette', 'holo', 'foil', 'phase', 'metallic', 'glint', 'light', 'recipe', 'layer', 'fundo', 'personagem', 'mascara', 'brilho', 'efeito'],
-    text: 'The original two-plane Veyr demo establishes the core: a complete background plus a separate transparent subject. Each finish is an independent recipe. Reuse the subject alpha for silhouette effects; keep foil coverage masks separate from tileable grayscale phase textures. Drive reflections from the bounded viewing pose so they settle back to the same front-facing state.',
+    text: 'A two-plane recipe starts with a complete background plus a separate transparent subject. Each finish is an independent recipe. Reuse the subject alpha for silhouette effects; keep foil coverage masks separate from tileable grayscale phase textures. Drive reflections from the bounded viewing pose so they settle back to the same front-facing state.',
   },
   {
     id: 'depth-composition', source: 'guia-foil-cartas-parte-2.html · Laboratório de planos',
