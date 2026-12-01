@@ -144,7 +144,7 @@ export function CardEffectsStudio({
         const unitySupport = effect.availability?.unity ?? 'pending';
         const reviewStatus = effect.status ?? 'experimental';
         return <div key={effect.id} className={styles.effectTile} data-active={active} data-focused={focused}>
-          <button type="button" className={styles.effectTileSelect} aria-pressed={focused}
+          <button type="button" className={styles.effectTileSelect} aria-pressed={active}
             aria-label={`${effect.label}, ${active ? 'active on this plane; select to configure' : 'click to apply and preview'}, catalog visual review: ${catalogReviewLabel(reviewStatus)}, Unity game support: ${unitySupportLabel(unitySupport)}`}
             onClick={() => selectEffect(effect.id)} disabled={disabled}>
             <span className={styles.effectSwatch} data-effect-swatch={effect.id} aria-hidden="true"><i /><i /><i /></span>
