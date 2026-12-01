@@ -205,11 +205,11 @@ export const cardEffectEngineNotes = [
     summary: 'Soft holo, reverse, cosmos, rainbow, radiant, gilded, prismatic, gallery, shard and sunpillar recipes combine as cards rather than one hard-coded rarity skin.',
   },
   {
-    id: 'shadowbox', label: 'Shadowbox relief · 64×64', status: 'WebGL engine',
+    id: 'shadowbox', label: 'Shadowbox relief · 64×64', status: 'Future WebGL',
     summary: 'Needs a depth map and disjoint depth ranges for background and subject planes.',
   },
   {
-    id: 'stencil-breakout', label: 'True stencil breakout', status: 'WebGL engine',
+    id: 'stencil-breakout', label: 'True stencil breakout', status: 'Future WebGL',
     summary: 'Needs an authored breakout plane and a GPU stencil aperture; the current class frames use SVG ornaments and CSS masks.',
   },
   {

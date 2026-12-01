@@ -253,7 +253,7 @@ export function CardEffectsStudio({
       <summary><strong>Renderer index</strong><small>CSS recipes and advanced engine techniques</small></summary>
       <div className={styles.engineTechniqueGrid}>
         {cardEffectEngineNotes.map(note => <article key={note.id} className={styles.engineTechnique}>
-          <span data-status={note.status.startsWith('WebGL') ? 'webgl' : 'live'}>{note.status}</span>
+          <span data-status={note.status.includes('WebGL') ? 'webgl' : 'live'}>{note.status}</span>
           <strong>{note.label}</strong><p>{note.summary}</p>
         </article>)}
       </div>
