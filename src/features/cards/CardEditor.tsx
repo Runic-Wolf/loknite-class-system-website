@@ -1,19 +1,16 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import type { ClassLineageRoot, ClassRow } from '../classes/types';
 import type { CardItem, CardRow, CardWrite } from './types';
 import styles from './cards.module.css';
 import { MediaUploadField } from '../../ui/MediaUploadField';
 import { checkArtwork } from '../../ui/artwork-files';
-import { TagPickerField } from '../tags/TagPickerField';
 import { defaultSceneLayer, hasLayeredScene, hasSceneSources, isCustomSceneLayer, maxScenePlanes, normalizeLegacySceneFlair, sceneLayerBounds } from '../../../shared/card-scene.js';
 import { cardMasks } from '../../../shared/card-masks.js';
 import { cardFrameEffect, cardMotionEffect } from '../../../shared/card-effects.js';
 import { foilOptions, isolateSceneFinish, layerFoilPasses, sceneLayerId, sceneLayers, sceneLayersFor, sceneMediaUrl, scenePlanLayerIds, uploadScenePoster, type SceneFoil, type SceneFoilPass, type SceneLayer, type SceneLayerDescriptor, type SceneLayerSettings, type SceneSettings } from './card-scene';
 import { CardCreationBrief } from './CardCreationBrief';
-import { CardClassPicker } from './class-picker/CardClassPicker';
 import { artBriefLimits, emptyArtBrief } from '../../../shared/card-art-brief.js';
 import { ArtworkPlanePreview } from './ArtworkPlanePreview';
 import { CardEffectsStudio } from './CardEffectsStudio';
@@ -23,6 +20,8 @@ import { ParticleMaterialPicker } from './ParticleMaterialPicker';
 import { CardParticlePresetPicker, CardParticleTargetMap } from './CardParticlePresetPicker';
 import { CardEditorPreview } from './CardEditorPreview';
 import { CardEditorReviewStep } from './CardEditorReviewStep';
+import { CardEditorDetailsStep } from './CardEditorDetailsStep';
+import { cardEditorSchema, type FormValues } from './card-editor-form';
 import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
 
@@ -33,9 +32,6 @@ const livingPresets = [
   { id: 'gilded-aura', title: 'Golden Hour', note: 'Gold spirit motes and a warm frame reflection.', color: '#eac76d', frame: null, foil: 44 },
 ] as const;
 
-const cardTypes = ['Attack', 'Skill', 'Power', 'Other', 'Class Mechanic'] as const;
-const cardElements = ['Neutral', 'Fire', 'Earth', 'Water', 'Wind', 'Nature', 'Spiritual', 'Arcane', 'Profane', 'Holy'] as const;
-const cardCosts = ['0', '1', '2', '3', '4', '5', 'X'] as const;
 const materialMasks = [
   { field: 'goldMaskPath', label: 'Gold outline mask', hint: 'Export the outline as a thin, opaque band on a transparent canvas.' },
   { field: 'prismMaskPath', label: 'Prism foil mask', hint: 'Use opacity to choose where the prism foil appears.' },
@@ -78,7 +74,6 @@ function resetSettingsFor(layer: SceneLayer, current: SceneLayerSettings | undef
     } : {}),
   };
 }
-const workflowStatuses = [['draft', 'Draft'], ['review', 'In review'], ['completed', 'Completed'], ['audited', 'Audited']] as const;
 const editorSteps = [
   { id: 'brief', label: 'Art direction', short: 'Brief' },
   { id: 'card', label: 'Card details', short: 'Card' },
@@ -117,47 +112,6 @@ function reusableDemoSettings(settings: SceneSettings): SceneSettings {
     }]];
   })) as SceneSettings;
 }
-
-const categories = [
-  ['class', 'Class'], ['enemy', 'Enemy'], ['neutral', 'Neutral'],
-  ['equipment', 'Equipment'], ['species', 'Species'], ['status', 'Status'],
-] as const;
-
-const schema = z.object({
-  name: z.string().trim().min(1, 'Enter a card name.').max(160),
-  type: z.enum(['', 'Attack', 'Skill', 'Power', 'Other', 'Class Mechanic']),
-  element: z.enum(['', 'Neutral', 'Fire', 'Earth', 'Water', 'Wind', 'Nature', 'Spiritual', 'Arcane', 'Profane', 'Holy']),
-  cost: z.enum(['', '0', '1', '2', '3', '4', '5', 'X']),
-  workflowStatus: z.enum(['draft', 'review', 'completed', 'audited']),
-  ruleText: z.string().max(12000),
-  flavourText: z.string().max(12000),
-  artPath: z.string().max(1024),
-  goldMaskPath: z.string().max(1024),
-  prismMaskPath: z.string().max(1024),
-  sceneBackPath: z.string().trim().max(1024),
-  sceneMidPath: z.string().trim().max(1024),
-  sceneFrontPath: z.string().trim().max(1024),
-  sceneSmokePath: z.string().trim().max(1024),
-  visualProfile: z.enum(['framed', 'full-art-v1']),
-  tags: z.array(z.string().max(80)).max(40),
-  category: z.enum(['class', 'enemy', 'neutral', 'equipment', 'species', 'status']),
-  ownerId: z.string(),
-  nameFontSize: z.number().int().min(8).max(32),
-  typeFontSize: z.number().int().min(4).max(24),
-  elementFontSize: z.number().int().min(4).max(24),
-  ruleFontSize: z.number().int().min(4).max(32),
-  flavourFontSize: z.number().int().min(4).max(32),
-  ruleTextOffsetY: z.number().int().min(-50).max(50),
-  flavourTextOffsetY: z.number().int().min(-50).max(50),
-  artZoomPercent: z.number().int().min(50).max(200),
-  artFlipX: z.boolean(),
-  artOffsetXPercent: z.number().int().min(-50).max(50),
-  artOffsetYPercent: z.number().int().min(-50).max(50),
-}).superRefine((values, context) => {
-  if (new Set(values.tags).size !== values.tags.length) context.addIssue({ code: 'custom', path: ['tags'], message: 'Tags must be unique.' });
-});
-
-type FormValues = z.infer<typeof schema>;
 
 type Props = {
   item?: CardItem | undefined;
@@ -368,7 +322,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   const registerFilePicker = useCallback((open: (() => void) | null) => { filePicker.current = open; }, []);
   const updateArtPreview = useCallback((url: string | null) => setArtPreview(url), []);
   const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(cardEditorSchema),
     defaultValues: {
       name: item?.name ?? '', type: item?.type ?? 'Skill', element: item?.element ?? 'Neutral',
       cost: item?.cost ?? '0', workflowStatus: item?.workflowStatus ?? 'draft', ruleText: item?.ruleText ?? '', flavourText: item?.flavourText ?? '',
@@ -490,7 +444,6 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       }
     }
   }
-  const nameRegistration = form.register('name');
   const ownerOptions = [...new Map([...lineages, ...classOptions, ...(pickedClass ? [pickedClass] : [])].map(option => [option.id, option])).values()];
   const briefClassChoice = values.ownerId || item?.layoutClassId || item?.ownerId || artBrief.artClassChoice
     || (classCatalogState === 'empty' && !item ? 'independent' : '');
@@ -783,40 +736,24 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
         arcaneCirclesActive={mageFullArt && (reviewSceneSettings.back?.arcaneFlairSpeed ?? 0) > 0}
         onEditStep={(step, focusName) => navigateToStep(step, focusName)}
       />}
-      {activeStep === 'card' && <>
-      {!item && <Field label="Category" error={form.formState.errors.category?.message}><select {...form.register('category')}>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>}
-      {!item && <>
-      <input type="hidden" {...form.register('ownerId')} />
-      <CardClassPicker
-        label="Class lineage"
-        hint="Optional. Links this card to a class and keeps its frame and art direction in sync."
-        roots={lineages}
-        value={briefClassChoice}
-        selectedClass={ownerOptions.find(option => option.id === briefClassChoice) ?? null}
-        suggestedRootSlot={ownerOptions.find(option => option.id === briefClassChoice)?.slot.split('/')[0] ?? null}
+      {activeStep === 'card' && <CardEditorDetailsStep
+        form={form}
+        item={item}
+        lineages={lineages}
+        ownerOptions={ownerOptions}
+        briefClassChoice={briefClassChoice}
         catalogState={classCatalogState}
-        onRetryRoots={onRetryClassCatalog}
-        error={form.formState.errors.ownerId?.message}
-        onChoose={choice => {
+        onRetryClassCatalog={onRetryClassCatalog}
+        nameInputRef={nameInput}
+        uploading={uploading}
+        saving={saving}
+        onChooseClass={choice => {
           setPickedClass(choice);
           const ownerId = choice?.id ?? '';
           form.setValue('ownerId', ownerId, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
           setArtBrief(current => ({ ...current, artClassChoice: choice ? '' : 'independent' }));
         }}
-      />
-      </>}
-      <Field label="Name" error={form.formState.errors.name?.message}><input {...nameRegistration} ref={node => { nameRegistration.ref(node); nameInput.current = node; }} autoComplete="off" maxLength={160} autoFocus={!item} /></Field>
-      <Field label="Type" error={form.formState.errors.type?.message}><select {...form.register('type')} disabled={item?.type === 'Class Mechanic'}><option value="">Unassigned type</option>{cardTypes.map(value => <option key={value} value={value}>{value}</option>)}</select></Field>
-      <Field label="Element" error={form.formState.errors.element?.message}><select {...form.register('element')}><option value="">Unassigned element</option>{cardElements.map(value => <option key={value} value={value}>{value}</option>)}</select></Field>
-      <Field label="Cost" error={form.formState.errors.cost?.message}><select {...form.register('cost')}><option value="">Unassigned cost</option>{cardCosts.map(value => <option key={value} value={value}>{value}</option>)}</select></Field>
-      <Field label="Editorial workflow" hint="Review progress is separate from gameplay approval." error={form.formState.errors.workflowStatus?.message}><select {...form.register('workflowStatus')}>{workflowStatuses.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>
-      {values.type !== 'Class Mechanic' && <Field label="Card layout" error={form.formState.errors.visualProfile?.message}>
-        <select {...form.register('visualProfile')} disabled={saving}>
-          <option value="full-art-v1">Full art</option>
-          <option value="framed">Classic frame</option>
-        </select>
-      </Field>}
-      </>}
+      />}
       {activeStep === 'artwork' && <>
       {visualOnly ? <p className={styles.inlineHint}>The confirmed artwork source is locked. You can adjust framing and upload scene planes.</p>
         : values.visualProfile === 'full-art-v1' && plannedPlaneCount > 1 && !values.artPath?.trim()
@@ -1219,19 +1156,6 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
           <VisualControl label="Vertical position" min={-50} max={50} suffix="%" value={values.artOffsetYPercent ?? 0} disabled={!canFrameArtwork} onChange={value => form.setValue('artOffsetYPercent', value, { shouldDirty: true })} />
         </div>
       </section>}
-      {activeStep === 'card' && <>
-      <div className={styles.fieldWide}>
-        <TagPickerField
-          value={form.watch('tags')}
-          onChange={tags => form.setValue('tags', tags, { shouldDirty: true, shouldValidate: true })}
-          cardElement={form.watch('element')}
-          disabled={saving || uploading}
-          error={form.formState.errors.tags?.message}
-        />
-      </div>
-      <Field label="Rule text" error={form.formState.errors.ruleText?.message} wide><textarea {...form.register('ruleText')} rows={5} maxLength={12000} /></Field>
-      <Field label="Flavour text" error={form.formState.errors.flavourText?.message} wide><textarea {...form.register('flavourText')} rows={4} maxLength={12000} /></Field>
-      </>}
     </div>
     {activeStep === 'finish' && <details className={styles.visualControls}>
       <summary><strong>Typography and text placement</strong><span>Optional fine tuning</span></summary>
@@ -1278,14 +1202,5 @@ function VisualControl({ label, min, max, value, suffix = ' px', disabled = fals
   return <label className={styles.visualControl}>
     <span>{label}</span><output>{value}{suffix}</output>
     <input type="range" min={min} max={max} step={1} value={value} aria-label={label} disabled={disabled} onChange={event => onChange(Number(event.currentTarget.value))} />
-  </label>;
-}
-
-function Field({ label, hint, error, wide = false, children }: { label: string; hint?: string | undefined; error?: string | undefined; wide?: boolean; children: ReactNode }) {
-  return <label className={`${styles.field}${wide ? ` ${styles.fieldWide}` : ''}`}>
-    <span>{label}</span>
-    {children}
-    {hint && <small>{hint}</small>}
-    {error && <small className={styles.fieldError} role="alert">{error}</small>}
   </label>;
 }
