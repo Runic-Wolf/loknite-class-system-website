@@ -71,14 +71,49 @@
 .rail[data-appearance='toolbar'] .choice:nth-last-child(-n + 2):hover .choiceContent,
 .rail[data-appearance='toolbar'] .choice:nth-last-child(-n + 2):focus-visible .choiceContent { flex-direction: row-reverse; }
 .rail[data-appearance='toolbar'] .choice:nth-last-child(-n + 2) .copy strong { text-align: end; }
-/* Only expanding rails need edge-aware label placement. The gallery rail stays icon-only. */
-.rail:not([data-appearance='toolbar']):not([data-appearance='toolbar-static']) .choice:first-child:hover .choiceContent,
-.rail:not([data-appearance='toolbar']):not([data-appearance='toolbar-static']) .choice:first-child:focus-visible .choiceContent { inset-inline-start: 0; transform: translateY(-50%); }
-.rail:not([data-appearance='toolbar']):not([data-appearance='toolbar-static']) .choice:nth-last-child(-n + 2):hover .choiceContent,
-.rail:not([data-appearance='toolbar']):not([data-appearance='toolbar-static']) .choice:nth-last-child(-n + 2):focus-visible .choiceContent { inset-inline: auto 0; transform: translateY(-50%); }
+/* The matrix rail grows in layout so the expanded name moves neighboring icons instead of covering them. */
+@media (hover: hover) {
+  .rail[data-appearance='panel'] .choice { transition: flex-basis 220ms cubic-bezier(.16,1,.3,1), width 220ms cubic-bezier(.16,1,.3,1), transform 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out; }
+  .rail[data-appearance='panel'] .choice:hover,
+  .rail[data-appearance='panel'] .choice:focus-visible { width: 174px; flex-basis: 174px; }
+  .rail[data-appearance='panel'] .choiceContent,
+  .rail[data-appearance='panel'] .choice:hover .choiceContent,
+  .rail[data-appearance='panel'] .choice:focus-visible .choiceContent {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    pointer-events: none;
+  }
+  .rail[data-appearance='panel'] .choice:hover .choiceContent,
+  .rail[data-appearance='panel'] .choice:focus-visible .choiceContent { z-index: auto; }
+  .rail[data-appearance='panel'] .copy { flex: 0 1 0; width: 0; max-width: 0; overflow: hidden; transition: flex-basis 180ms cubic-bezier(.16,1,.3,1), max-width 180ms ease-out, opacity 120ms ease-out, transform 120ms ease-out, visibility 0s linear 120ms; }
+  .rail[data-appearance='panel'] .copy strong { max-width: 106px; overflow: hidden; overflow-wrap: normal; text-overflow: ellipsis; white-space: nowrap; }
+  .rail[data-appearance='panel'] .choice:hover .copy,
+  .rail[data-appearance='panel'] .choice:focus-visible .copy { flex-basis: 106px; width: auto; max-width: 106px; overflow: hidden; opacity: 1; visibility: visible; transform: translateX(0); }
+  .rail[data-appearance='panel'] .choice:nth-last-child(-n + 2):hover .choiceContent,
+  .rail[data-appearance='panel'] .choice:nth-last-child(-n + 2):focus-visible .choiceContent { flex-direction: row-reverse; }
+  .rail[data-appearance='panel'] .choice:nth-last-child(-n + 2) .copy strong { text-align: end; }
+}
+
+/* The compact family-picker rail is icon-only and never opens a floating name panel. */
+.rail[data-appearance='embedded']:not([data-appearance='toolbar']):not([data-appearance='toolbar-static']) .choice:first-child:hover .choiceContent,
+.rail[data-appearance='embedded']:not([data-appearance='toolbar']):not([data-appearance='toolbar-static']) .choice:first-child:focus-visible .choiceContent { inset-inline-start: 0; transform: translateY(-50%); }
+.rail[data-appearance='embedded']:not([data-appearance='toolbar']):not([data-appearance='toolbar-static']) .choice:nth-last-child(-n + 2):hover .choiceContent,
+.rail[data-appearance='embedded']:not([data-appearance='toolbar']):not([data-appearance='toolbar-static']) .choice:nth-last-child(-n + 2):focus-visible .choiceContent { inset-inline: auto 0; transform: translateY(-50%); }
 
 @media (prefers-reduced-motion: reduce) {
-  .choice, .copy, .rail[data-appearance='toolbar'] .choice, .rail[data-appearance='toolbar'] .copy { transition: none; }
+  .choice, .copy, .rail[data-appearance='toolbar'] .choice, .rail[data-appearance='toolbar'] .copy,
+  .rail[data-appearance='panel'] .choice, .rail[data-appearance='panel'] .copy { transition: none; }
 }
 
 @media (hover: none) {

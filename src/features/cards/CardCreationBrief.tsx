@@ -36,7 +36,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
   const promptDisclosureRef = useRef<HTMLDetailsElement>(null);
   const promptFieldRef = useRef<HTMLTextAreaElement>(null);
   const sceneLabelId = useId();
-  const { plan, directionChecklist, activeExtraPlanes, hasForegroundPlane, selectedEffects, particlePlanes, frameFoil, brief } = buildCardArtBriefModel({
+  const { plan, directionChecklist, activeExtraPlanes, hasForegroundPlane, foregroundBreakoutIntent, selectedEffects, particlePlanes, frameFoil, brief } = buildCardArtBriefModel({
     card, rules, flavour, sceneSettings, planeCount, direction, classOptions, classChoice,
   });
   const readyDirectionItems = directionChecklist.filter(item => item.ready).length;
@@ -129,6 +129,8 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       </label>
       <ForegroundDirectionField value={gesture} hasForegroundPlane={hasForegroundPlane}
         breakoutEnabled={sceneSettings.front?.breakout ?? false}
+        breakoutIntent={foregroundBreakoutIntent}
+        onAddForegroundPlane={() => onPlaneCountChange(Math.max(3, planeCount))}
         onDescriptionChange={value => onDirectionChange({ gesture: value })}
         onBreakoutChange={onForegroundBreakoutChange} />
       <label className={styles.field}><span>What is the focal subject and where should it sit?</span>

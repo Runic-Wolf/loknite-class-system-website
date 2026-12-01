@@ -28,6 +28,8 @@ export type CardArtPromptInput = {
   plan: ArtPlan;
   activeExtraPlanes: ArtPromptPlane[];
   hasForegroundPlane: boolean;
+  foregroundBreakoutRequested: boolean;
+  foregroundBreakoutIntent: 'cross' | 'inside' | 'conflict' | null;
   selectedEffects: ArtEffectRecipes;
   particlePlanes: ParticleRecipes;
   frameFoil: boolean;
@@ -59,9 +61,13 @@ const sharedReferences = [
 
 /** Serializes the current authoring choices as a standalone, copyable art-production contract. */
 export function buildCardArtPrompt({ card, rules, flavour, direction, sceneSettings, plan, activeExtraPlanes,
-  hasForegroundPlane, selectedEffects, particlePlanes, frameFoil, className, classTier, classPromptReference,
+  hasForegroundPlane, foregroundBreakoutRequested, foregroundBreakoutIntent, selectedEffects, particlePlanes, frameFoil, className, classTier, classPromptReference,
   arcanist, arcaneFlairSpeed, retrieved, retrievedKnowledge, missingChoices }: CardArtPromptInput) {
   const { scene, gesture, subject, palette, finishFocus, extraPlaneNames } = direction;
+  const breakoutEnabled = Boolean(sceneSettings.front?.breakout);
+  const foregroundBreakoutConflict = foregroundBreakoutIntent === 'conflict'
+    || foregroundBreakoutIntent === 'cross' && !breakoutEnabled
+    || foregroundBreakoutIntent === 'inside' && breakoutEnabled;
   const brief = [
     'LOK’NITE LIVING FULL ART — AI ART DIRECTION + ASSET SPEC',
     'Role: act as a senior trading-card illustrator and layered-art production artist. Create an original composition and generate the requested image assets when this interface supports image-file output; do not stop at writing prompts when it can create the files.',
@@ -94,9 +100,13 @@ export function buildCardArtPrompt({ card, rules, flavour, direction, sceneSetti
       foregroundAnchor: hasForegroundPlane ? {
         followsFocusPlane: sceneSettings.front?.followFocusPlane ?? true,
         breakoutEnabled: sceneSettings.front?.breakout ?? false,
+        breakoutRequestedByAuthor: foregroundBreakoutRequested,
+        insideFrameRequestedByAuthor: foregroundBreakoutIntent === 'inside',
         mayOverlapRules: sceneSettings.front?.breakoutOverRules ?? false,
         authoredOffset: { x: sceneSettings.front?.x ?? 0, y: sceneSettings.front?.y ?? 0, zoom: sceneSettings.front?.zoom ?? 100 },
       } : null,
+      foregroundBreakoutRequested,
+      foregroundBreakoutIntent,
       activeCatalogEffects: selectedEffects.map(({ id, label, summary, authorInputs, promptHints, layers, placements, defaultTarget, allowedTargets, status, runtime }) => ({
         id, label, summary, promptHints, appliedToPlanes: layers, placements,
         authorInputs, defaultTarget, allowedTargets, status, runtime,
@@ -110,10 +120,21 @@ export function buildCardArtPrompt({ card, rules, flavour, direction, sceneSetti
     'AUTHOR ART DIRECTION — USE THESE ANSWERS IN THE IMAGE PROMPTS',
     `What is happening in the scene: ${scene.trim() || '(not provided; do not invent a specific story beat)'}`,
     `Foreground plane instruction: ${hasForegroundPlane
-      ? sceneSettings.front?.breakout
-        ? `Border breakout enabled; only the described transparent cutout crosses above the card frame. ${gesture.trim() || '(not provided; ask what should cross, or whether this plane should remain empty)'}`
-        : `Border breakout disabled; keep this plane inside the card frame. ${gesture.trim() || '(not provided; ask what belongs here, or whether this plane should remain empty)'}`
-      : gesture.trim() ? `No foreground plane is selected; keep this direction inside the illustration and ask before adding a breakout. ${gesture.trim()}` : '(no foreground plane selected; do not add a breakout)'}`,
+      ? foregroundBreakoutConflict
+        ? `The written direction and breakout setting conflict. Ask whether this element should cross the card frame or stay inside it, then have the author align the setting. Do not finalize, silently choose one, or contradict the author. ${gesture.trim()}`
+        : breakoutEnabled
+          ? `Border breakout enabled; only the described transparent cutout crosses above the card frame. ${gesture.trim() || '(not provided; ask what should cross, or whether this plane should remain empty)'}`
+          : foregroundBreakoutIntent === 'inside'
+            ? `Border breakout disabled; this matches the written direction to keep the described element inside the card frame. ${gesture.trim()}`
+            : `Border breakout disabled; keep this plane inside the card frame. ${gesture.trim() || '(not provided; ask what belongs here, or whether this plane should remain empty)'}`
+      : gesture.trim() ? foregroundBreakoutIntent === 'cross'
+        ? `The selected depth plan has no foreground plane, but the author explicitly requests a card-frame crossing. Ask whether to add a separate foreground plane before generating assets; do not force the element inside or omit the crossing. ${gesture.trim()}`
+        : foregroundBreakoutIntent === 'conflict'
+          ? `The authored direction contains both a frame-crossing request and an inside-frame instruction. Ask the author to clarify before generating assets; do not create a breakout or force either interpretation. ${gesture.trim()}`
+          : foregroundBreakoutIntent === 'inside'
+            ? `No foreground plane is needed for this direction. Keep the described element inside the existing illustration planes; do not create a frame breakout. ${gesture.trim()}`
+            : `No foreground plane is selected; keep this direction inside the illustration and ask before adding a breakout. ${gesture.trim()}`
+        : '(no foreground plane selected; do not add a breakout)'}`,
     `Focal subject and placement: ${subject.trim() || '(ask before locking the composition)'}`,
     `Palette and visual style: ${palette.trim() || '(use the class direction as the starting point)'}`,
     `Which surface or detail should catch the finish: ${finishFocus.trim() || '(none specified)'}`,
@@ -121,7 +142,7 @@ export function buildCardArtPrompt({ card, rules, flavour, direction, sceneSetti
       const planeIndex = Number(id.slice(-2)) - 5;
       return `Depth plane ${String(planeIndex + 5).padStart(2, '0')} — ${extraPlaneNames[planeIndex]?.trim() || '(ask the author what this plane contains; do not invent a subject)'}`;
     }),
-    ...(!hasForegroundPlane && gesture.trim() ? ['The current plan has no foreground slot. Keep the gesture inside the illustration, and ask whether to add a foreground plane before delivering a separate cutout.'] : []),
+    ...(!hasForegroundPlane && gesture.trim() && foregroundBreakoutIntent === null ? ['The current plan has no foreground slot. Keep the gesture inside the illustration, and ask whether to add a foreground plane before delivering a separate cutout.'] : []),
     'These are direct author instructions. Carry them into the composition proposal and the prompt for each relevant plane; do not replace them with generic examples.',
     'PROJECT KNOWLEDGE / RETRIEVED RAG',
     classPromptReference,

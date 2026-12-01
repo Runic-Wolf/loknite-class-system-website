@@ -17,6 +17,23 @@ export const scenePlans: { layers: number; label: string; detail: string }[] = [
   { layers: 4, label: 'Four layers', detail: 'Background + atmosphere + subject + foreground' },
 ];
 
+export type ForegroundBreakoutIntent = 'cross' | 'inside' | 'conflict' | null;
+
+/** Detect explicit authored language about whether a foreground element should cross the card frame. */
+export function detectForegroundBreakoutIntent(value: string): ForegroundBreakoutIntent {
+  const normalized = value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase();
+  const action = String.raw`(?:cross\w*|break\w*(?:\s+out)?|push\w*\s+through|extend\w*\s+(?:past|beyond|over)|protrud\w*|pass\w*\s+(?:over|through|across|por\s+cima|sobre)|come\w*\s+out(?:\s+of)?|emerg\w*\s+from|pierc\w*|atravess\w*|cruz\w*|romp\w*|ultrapass\w*|sai\w*|transbord\w*|invad\w*)`;
+  const boundary = String.raw`(?:card\s+)?(?:frame|border|edge|moldura|borda|limite(?:\s+da\s+carta)?)`;
+  const intent = new RegExp(`\\b${action}\\b[\\s\\S]{0,64}\\b${boundary}\\b|\\b${boundary}\\b[\\s\\S]{0,64}\\b${action}\\b`, 'i').exec(normalized);
+  const explicitlyNegated = new RegExp(`\\b(?:do not|don't|should not|shouldn't|never|avoid|not|no|nao|sem|evite)\\b[\\s\\S]{0,48}\\b${action}\\b[\\s\\S]{0,64}\\b${boundary}\\b|\\b${boundary}\\b[\\s\\S]{0,48}\\b(?:must not|should not|cannot|never|nao|sem)\\b[\\s\\S]{0,48}\\b${action}\\b`, 'i').test(normalized);
+  const inside = new RegExp(`\\b(?:inside|within|contained\\s+in|inside\\s+of|dentro(?:\\s+(?:da|do|de))?|no\\s+interior|por\\s+dentro)\\b[\\s\\S]{0,48}\\b${boundary}\\b|\\b${boundary}\\b[\\s\\S]{0,48}\\b(?:inside|within|dentro|no\\s+interior|por\\s+dentro)\\b`, 'i').test(normalized);
+  const crossing = Boolean(intent) && !explicitlyNegated;
+  if (crossing && inside) return 'conflict';
+  if (crossing) return 'cross';
+  if (explicitlyNegated || inside) return 'inside';
+  return null;
+}
+
 function planForCount(count: number, settings: SceneSettings, extraPlaneNames: string[]) {
   const safeCount = Math.max(1, Math.min(11, count));
   const ids = scenePlanLayerIds(safeCount);
@@ -63,6 +80,12 @@ export function buildCardArtBriefModel({ card, rules, flavour, sceneSettings, pl
   const activeExtraPlanes = plan.ids.filter(({ id }) => id.startsWith('extra-'));
   const activeExtraPlaneNames = activeExtraPlanes.map(({ id }) => extraPlaneNames[Number(id.slice(-2)) - 5]?.trim() ?? '').filter(Boolean);
   const hasForegroundPlane = plan.ids.some(({ id }) => id === 'front');
+  const foregroundBreakoutIntent = detectForegroundBreakoutIntent(gesture);
+  const foregroundBreakoutRequested = foregroundBreakoutIntent === 'cross';
+  const breakoutEnabled = Boolean(sceneSettings.front?.breakout);
+  const foregroundBreakoutConflict = hasForegroundPlane && (foregroundBreakoutIntent === 'conflict'
+    || foregroundBreakoutIntent === 'cross' && !breakoutEnabled
+    || foregroundBreakoutIntent === 'inside' && breakoutEnabled);
   const selectedEffects = activeArtEffectRecipes(sceneSettings, plan.ids);
   const particlePlanes = activeParticleRecipes(sceneSettings, plan.ids);
   const frameFoil = (sceneSettings.back?.frameFoil ?? 0) > 0;
@@ -77,8 +100,8 @@ export function buildCardArtBriefModel({ card, rules, flavour, sceneSettings, pl
     { id: 'scene', label: 'Scene moment', ready: Boolean(scene.trim()) },
     { id: 'subject', label: 'Focal subject and placement', ready: Boolean(subject.trim()) },
     ...(hasForegroundPlane
-      ? [{ id: 'foreground', label: sceneSettings.front?.breakout ? 'Foreground breakout' : 'Foreground content or “leave empty”', ready: Boolean(gesture.trim()) }]
-      : gesture.trim() ? [{ id: 'foreground-plan', label: 'Separate foreground plane for this breakout', ready: false }] : []),
+      ? [{ id: 'foreground', label: foregroundBreakoutConflict ? 'Resolve the frame-crossing setting' : breakoutEnabled ? 'Foreground breakout' : 'Foreground content or “leave empty”', ready: Boolean(gesture.trim()) && !foregroundBreakoutConflict }]
+      : gesture.trim() && foregroundBreakoutIntent !== 'inside' ? [{ id: 'foreground-plan', label: foregroundBreakoutIntent === 'conflict' ? 'Clarify the foreground direction' : foregroundBreakoutRequested ? 'Add a foreground plane for the breakout' : 'Choose a foreground plane or revise the direction', ready: false }] : []),
     ...activeExtraPlanes.map(({ id, label }) => {
       const planeIndex = Number(id.slice(-2)) - 5;
       return { id, label: `${label} contents`, ready: Boolean(extraPlaneNames[planeIndex]?.trim()) };
@@ -102,20 +125,30 @@ export function buildCardArtBriefModel({ card, rules, flavour, sceneSettings, pl
     !scene.trim() ? 'what is happening in the illustration' : null,
     !subject.trim() ? 'the focal subject and where to place it' : null,
     hasForegroundPlane
-      ? !gesture.trim() ? (sceneSettings.front?.breakout
+      ? foregroundBreakoutConflict
+        ? foregroundBreakoutIntent === 'conflict'
+          ? 'whether the foreground element should cross the card frame or stay inside it, then align the breakout setting'
+          : foregroundBreakoutIntent === 'inside'
+            ? 'whether to keep the foreground element inside the card frame or enable the requested breakout'
+            : 'whether to enable the requested card-frame crossing or revise the direction to keep the element inside the frame'
+        : !gesture.trim() ? (breakoutEnabled
         ? 'what should cross the card border, or confirm that the foreground cutout should remain empty'
         : 'what belongs on the foreground plane, or confirm that it should remain transparent and empty') : null
-      : gesture.trim() ? 'whether to add a separate foreground plane for the requested breakout' : null,
+      : gesture.trim() && foregroundBreakoutIntent !== 'inside' ? (foregroundBreakoutIntent === 'conflict'
+        ? 'revise the foreground direction so it clearly asks for either a frame crossing or an inside-frame cutout'
+        : foregroundBreakoutRequested
+          ? 'whether to add a foreground plane and enable the requested card-frame crossing'
+        : 'whether to add a separate foreground plane for this direction') : null,
     ...activeExtraPlanes.flatMap(({ id }) => {
       const planeIndex = Number(id.slice(-2)) - 5;
       return extraPlaneNames[planeIndex]?.trim() ? [] : [`what belongs on depth plane ${String(planeIndex + 5).padStart(2, '0')}`];
     }),
   ].filter(Boolean);
   const brief = buildCardArtPrompt({
-    card, rules, flavour, direction, sceneSettings, plan, activeExtraPlanes, hasForegroundPlane,
+    card, rules, flavour, direction, sceneSettings, plan, activeExtraPlanes, hasForegroundPlane, foregroundBreakoutRequested, foregroundBreakoutIntent,
     selectedEffects, particlePlanes, frameFoil, className, classTier, classPromptReference,
     arcanist, arcaneFlairSpeed, retrieved, retrievedKnowledge, missingChoices,
   });
 
-  return { plan, directionChecklist, activeExtraPlanes, hasForegroundPlane, selectedEffects, particlePlanes, frameFoil, brief };
+  return { plan, directionChecklist, activeExtraPlanes, hasForegroundPlane, foregroundBreakoutRequested, foregroundBreakoutIntent, selectedEffects, particlePlanes, frameFoil, brief };
 }

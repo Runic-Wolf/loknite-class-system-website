@@ -4,6 +4,41 @@
   gap: .55rem;
 }
 
+.breakoutNotice,
+.breakoutConflict {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 10px 11px;
+  border: 1px solid color-mix(in srgb, var(--gold) 42%, var(--line-soft));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gold) 8%, var(--panel-raised));
+  color: var(--ink-soft);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.breakoutNotice strong { color: var(--gold-bright); }
+.breakoutNotice small { color: var(--muted); font-size: 9px; }
+.breakoutConflict { display: block; }
+
+.breakoutNotice button {
+  justify-self: start;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid var(--line-accent);
+  border-radius: 7px;
+  background: var(--panel-inset);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.breakoutNotice button:hover { border-color: var(--focus); background: var(--accent-wash); }
+.breakoutNotice button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
 .field {
   min-width: 0;
   display: grid;
@@ -61,6 +96,10 @@
 .breakoutControl[data-enabled='true'] {
   border-color: color-mix(in srgb, var(--accent) 62%, var(--line-soft));
   background: color-mix(in srgb, var(--accent-wash) 66%, var(--panel-raised));
+}
+
+.breakoutControl[data-conflict='true'] {
+  border-color: color-mix(in srgb, var(--gold) 58%, var(--line-soft));
 }
 
 .breakoutInput {
