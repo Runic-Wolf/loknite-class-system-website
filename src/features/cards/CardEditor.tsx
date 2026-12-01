@@ -513,7 +513,10 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       label: allArtworkPathsLinked ? 'Paths linked' : reviewLinkedArtworkCount ? `${reviewLinkedArtworkCount}/${reviewArtworkChecklist.length} linked` : 'Not started',
     },
     finish: { state: activeFinishCount || activeFlairPlaneCount ? 'ready' : 'optional', label: activeFinishCount || activeFlairPlaneCount ? 'Finish applied' : 'Optional' },
-    review: { state: activeStep === 'review' ? 'current' : 'pending', label: activeStep === 'review' ? 'Current step' : 'Review' },
+    review: {
+      state: activeStep === 'review' ? 'current' : hasCardTitle ? 'ready' : 'required',
+      label: activeStep === 'review' ? 'Current step' : hasCardTitle ? 'Ready to save' : 'Name needed',
+    },
   } as const;
   const classIntentSummary = artClassChoice === 'independent'
     ? 'Independent card · no class frame'
