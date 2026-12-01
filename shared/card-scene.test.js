@@ -66,6 +66,24 @@ test('Unity recipe uses explicit plane breakout and independent Bushi petals', (
   assert.equal(recipe.framePetals, false);
 });
 
+test('Unity recipe preserves frame foil for single-image full art', () => {
+  const recipe = normalizeCardVisualRecipe({
+    id: 'single-image-frame-foil',
+    visualProfile: 'full-art-v1',
+    artPath: 'media_vault/cards/guard.webp',
+    sceneSettings: {
+      back: { ...defaultSceneLayer('back'), frameFoil: 64 },
+    },
+  }, { frameId: 'fighter.v1', visualRevision: 3 });
+
+  assert.deepEqual(recipe.planes.map(({ id, assetId }) => ({ id, assetId })), [
+    { id: 'back', assetId: 'asset-1' },
+  ]);
+  assert.deepEqual(recipe.effects, [{
+    materialId: 'frame-holo', target: 'frame', strength: 0.64, coverage: { kind: 'frameGeometry' },
+  }]);
+});
+
 test('Spirit motes are the only active particle texture and retired textures render as motes', () => {
   assert.deepEqual(activeCardParticleTextures.map(({ id }) => id), ['motes']);
   assert.equal(standbyCardParticleTextures.length, 8);

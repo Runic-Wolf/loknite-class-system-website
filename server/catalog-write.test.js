@@ -5,6 +5,7 @@ import { recordFor } from './catalog-read.js';
 import { handleCatalog } from './catalog-api.js';
 import { applyTestMigrations } from './test-database.js';
 import { validCardArtBrief } from '../shared/card-art-brief.js';
+import { defaultSceneLayer } from '../shared/card-scene.js';
 
 let database;
 
@@ -109,6 +110,31 @@ describe('card art briefing', () => {
 });
 
 describe('card artwork drafts', () => {
+  it('saves and reopens frame foil on a single-image full-art card', async () => {
+    const storage = makeStorage();
+    const id = 'card-movable';
+    const asset = 'media_vault/imported/frame-foil-art.png';
+    database.prepare("INSERT INTO media_objects VALUES (?, 'frame-foil-art', 'image/png', 1)").run(asset);
+    const write = input => mutateCatalog(storage, {
+      table: 'cards', id, expected: recordFor(storage.sql, 'cards', id).version, input,
+      owner: 'artist@example.test', action: 'update',
+    });
+    const sceneSettings = { back: { ...defaultSceneLayer('back'), frameFoil: 64 } };
+
+    const saved = write({ artPath: asset, visualProfile: 'full-art-v1', sceneSettings });
+    expect(saved.item).toMatchObject({ artPath: asset, visualProfile: 'full-art-v1', sceneSettings });
+    expect(saved.item.sceneBackPath).toBeNull();
+
+    const reopened = await handleCatalog({
+      request: new Request('https://loknite.example/catalog/cards/' + id), storage, path: ['cards', id],
+      identity: { email: 'artist@example.test', admin: true },
+    });
+    expect((await reopened.json()).item.sceneSettings.back.frameFoil).toBe(64);
+
+    const cleared = write({ sceneSettings: { back: { ...defaultSceneLayer('back'), frameFoil: 0 } } });
+    expect(cleared.item.sceneSettings.back.frameFoil).toBe(0);
+  });
+
   it('keeps a cutout saved before its background and confirms only after completing the scene', () => {
     const storage = makeStorage();
     const id = 'card-movable';
