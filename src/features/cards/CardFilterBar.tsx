@@ -1,5 +1,5 @@
 import type { CardFilters } from './filters';
-import { cardTypeOptions, categoryOptions, classTierOptions, costOptions, elementOptions, statusOptions } from './filters';
+import { cardTypeOptions, categoryOptions, costOptions, elementOptions, statusOptions } from './filters';
 import type { CardElement, CardType } from './types';
 import { TagFilter } from '../tags/TagFilter';
 import styles from './cards.module.css';
@@ -22,7 +22,6 @@ export function CardFilterBar({ values, active, busy, onChange, onClear }: CardF
     <MultiFilter label="Type" values={values.types} options={cardTypeOptions} onChange={types => onChange({ ...values, types })} />
     <MultiFilter label="Cost" values={values.costs} options={costOptions} onChange={costs => onChange({ ...values, costs })} />
     <MultiFilter label="Element" values={values.elements} options={elementOptions} onChange={elements => onChange({ ...values, elements: elements as CardElement[] })} />
-    {values.category === 'class' && <MultiFilter label="C-Tier" values={values.tiers} options={classTierOptions} onChange={tiers => onChange({ ...values, tiers })} />}
     <TagFilter values={values.tags} onChange={tags => onChange({ ...values, tags })} presentation="chips" placement="end" detailsGroup="card-gallery-filters" />
     <SingleFilter label="Status" value={values.status} options={statusOptions} onChange={status => onChange({ ...values, status })} />
     <div className={styles.filterActions}>

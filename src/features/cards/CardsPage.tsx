@@ -5,7 +5,7 @@ import { hrefWithParams, withoutRecordParams } from '../../app/urls';
 import { isEmptyVaultError } from '../../app/api';
 import { apiErrorMessage } from '../../ui/feedback';
 import { getClassLineage, getClassOptions, getOverview } from '../classes/api';
-import { buildClassProgression } from '../classes/progression';
+import { buildClassProgression, classNodeLabel } from '../classes/progression';
 import type { ClassLineageRoot, ClassRow } from '../classes/types';
 import { CardEditor } from './CardEditor';
 import { createCard, deleteCard, getCard, getCardList, moveCard as moveCardApi, setCardConfirmation, updateCard } from './api';
@@ -93,7 +93,7 @@ export function CardsPage() {
   const lineage = useQuery({
     queryKey: ['catalog', 'classes', 'lineage', familySlot],
     queryFn: ({ signal }) => getClassLineage(familySlot ?? '', signal),
-    enabled: params.get('category') === 'class' && Boolean(familySlot),
+    enabled: Boolean(familySlot),
   });
   const comparison = useQuery({
     queryKey: ['catalog', 'classes', 'options', comparisonIds],
@@ -196,7 +196,7 @@ export function CardsPage() {
   function clearFilters() {
     setParams(current => {
       const next = new URLSearchParams(current);
-      for (const key of ['q', 'status', 'tag', 'type', 'cost', 'element', 'tier', 'origin', 'after', 'id', 'focus', 'create', 'edit', 'saved', 'error']) next.delete(key);
+      for (const key of ['q', 'status', 'tag', 'type', 'cost', 'element', 'tier', 'origin', 'family', 'classId', 'compareClass', 'group', 'after', 'id', 'focus', 'create', 'edit', 'saved', 'error']) next.delete(key);
       next.set('view', 'cards');
       return next;
     }, { replace: true });
@@ -205,7 +205,8 @@ export function CardsPage() {
   function removeFilter(key: string, value?: string) {
     setParams(current => {
       const next = new URLSearchParams(current);
-      if (value === undefined) next.delete(key);
+      if (key === 'classScope') for (const scopeKey of ['family', 'classId', 'compareClass', 'tier']) next.delete(scopeKey);
+      else if (value === undefined) next.delete(key);
       else {
         const values = next.getAll(key).filter(item => item !== value);
         next.delete(key);
@@ -230,6 +231,27 @@ export function CardsPage() {
     }, { replace: true });
   }
 
+  function selectGalleryClass(classId: string) {
+    setParams(current => {
+      const next = new URLSearchParams(current);
+      next.set('view', 'cards');
+      next.set('category', 'class');
+      if (familySlot) next.set('family', familySlot);
+      next.set('classId', classId);
+      for (const key of ['origin', 'compareClass', 'tier', 'group', 'after', 'id', 'focus', 'create', 'edit', 'saved', 'error']) next.delete(key);
+      return next;
+    }, { replace: true });
+  }
+
+  function clearClassScope() {
+    setParams(current => {
+      const next = new URLSearchParams(current);
+      for (const key of ['family', 'classId', 'compareClass', 'tier', 'origin']) next.delete(key);
+      for (const key of ['after', 'id', 'focus', 'create', 'edit', 'saved', 'error']) next.delete(key);
+      return next;
+    }, { replace: true });
+  }
+
   function openNewCard() {
     setParams(current => {
       const next = new URLSearchParams(current);
@@ -240,8 +262,12 @@ export function CardsPage() {
     setInspectorRequest(current => current + 1);
   }
 
-  const filtered = ['q', 'status', 'tag', 'type', 'cost', 'element', 'tier', 'origin'].some(key => params.has(key));
+  const filtered = ['q', 'status', 'tag', 'type', 'cost', 'element', 'tier', 'origin', 'family', 'classId', 'compareClass'].some(key => params.has(key));
   const originLabel = params.get('origin') ? lineages.find(root => root.slot === params.get('origin'))?.name ?? params.get('origin') : null;
+  const selectedScopeClass = classOptions.find(item => item.id === exactClassId);
+  const scopeLabel = activeRoot
+    ? selectedScopeClass ? `${classNodeLabel(selectedScopeClass)} · ${selectedScopeClass.tier}` : `All classes · ${activeRoot.name}`
+    : familySlot ?? null;
   const appliedFilters = [
     ...(params.get('q') ? [{ key: 'q', value: undefined, label: `Search “${params.get('q')}”` }] : []),
     ...params.getAll('type').map(value => ({ key: 'type', value, label: value })),
@@ -251,10 +277,10 @@ export function CardsPage() {
     ...params.getAll('tag').map(value => ({ key: 'tag', value, label: `Tag ${value}` })),
     ...params.getAll('tier').map(value => ({ key: 'tier', value, label: `C-Tier ${value}` })),
     ...(originLabel ? [{ key: 'origin', value: undefined, label: `Legacy cards · ${originLabel}` }] : []),
+    ...(familySlot && !comparisonIds.length ? [{ key: 'classScope', value: undefined, label: scopeLabel ?? 'Class family' }] : []),
   ];
   const comparedClassOptions = comparison.data?.items ?? [];
   const comparedClassesById = new Map(comparedClassOptions.map(item => [item.id, item]));
-  const scopeLabel = activeRoot ? `${activeRoot.name} · ${exactClassId ? 'exact class' : 'full family'}` : familySlot ?? null;
   const inspectorPanel = (showInspector || creating) && <aside ref={inspectorRef} className={`${styles.inspectorColumn}${creating ? ` ${styles.createInspector}` : ''}`} id="card-inspector" aria-label={creating ? 'Card editor' : 'Card inspector'} tabIndex={-1}>
     {!creating && <header className={styles.inspectorHeading}><div><span className="eyebrow">INSPECT</span><h2>{detail.data?.item.name || 'Card details'}</h2></div>{!wideInspector && <button className="button button-quiet" type="button" onClick={closeInspector}>Close</button>}</header>}
     <CardDetail
@@ -321,7 +347,7 @@ export function CardsPage() {
     {inspectorPanel}
   </section>;
 
-  return <section className={styles.page}>
+  return <section className={styles.page} data-class-filter-visible={activeRoot ? 'true' : undefined}>
     <header className={styles.pageHeading}>
       <div><span className="eyebrow">CARD GALLERY <span aria-hidden="true">/</span> LOK’NITE</span><h1>Card collection</h1><p>Filter instantly, compare a class family or combine classes from your party.</p></div>
       <button className="button button-primary" type="button" onClick={openNewCard}>New card</button>
@@ -337,10 +363,9 @@ export function CardsPage() {
       })}
       {!appliedFilters.length && !comparisonIds.length && <span className={styles.mutedCopy}>No refinements</span>}
       {comparisonIds.length > 0 && <span className={styles.appliedFilter}>{comparisonIds.length} classes compared</span>}
-      {scopeLabel && !comparisonIds.length && <span className={styles.appliedFilter}>{scopeLabel}</span>}
       {comparisonIds.length > 0 && comparison.isPending && <span className={styles.mutedCopy}>Loading class names…</span>}
     </div>
-    {params.get('category') === 'class' && <CollectionClassRail
+    <CollectionClassRail
       roots={lineages}
       activeSlot={familySlot}
       exactClassId={exactClassId}
@@ -350,8 +375,10 @@ export function CardsPage() {
       params={params}
       comparisonIds={comparisonIds}
       onRetry={() => void lineage.refetch()}
+      onSelectClass={selectGalleryClass}
+      onClearClassScope={clearClassScope}
       onToggleComparison={toggleComparedClass}
-    />}
+    />
     {groupCategory && <CollectionGroupRail category={groupCategory} categoryLabel={categoryOptions.find(([value]) => value === groupCategory)?.[1] ?? groupCategory} activeSlot={groupSlot} params={params} />}
     <div className={styles.galleryToolbar}>
       <div className={styles.galleryContext}><span className="eyebrow">{comparisonIds.length ? 'PARTY COMPARISON' : familySlot ? 'CLASS SCOPE' : groupCategory ? 'CATEGORY SCOPE' : 'COLLECTION'}</span><strong>{comparisonIds.length ? `${comparisonIds.length} selected classes` : activeRoot ? `${activeRoot.name} · ${exactClassId ? 'exact class' : 'all classes'}` : groupCategory ? `${categoryOptions.find(([value]) => value === groupCategory)?.[1] ?? groupCategory}${groupSlot !== null ? ` · ${groupData.data?.items.find(group => String(group.slot) === groupSlot)?.name ?? `Group ${Number(groupSlot) + 1}`}` : ' · all 15 groups'}` : params.get('category') === 'class' ? 'Choose a class family' : 'All card categories'}</strong><small>{list.data?.items.length ?? '—'} cards on this page{list.isPlaceholderData ? ' · previous results while updating' : ''}</small></div>

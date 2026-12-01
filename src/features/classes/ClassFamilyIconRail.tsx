@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import type { ClassLineageRoot } from './types';
 import styles from './ClassFamilyIconRail.module.css';
@@ -17,14 +16,12 @@ export function ClassFamilyIconRail({ items, activeSlot, sectionLabel, navLabel,
   const roots = [...items].sort((a, b) => a.position !== undefined && b.position !== undefined
     ? a.position - b.position
     : a.slot.localeCompare(b.slot, undefined, { numeric: true }));
-  const baseWidth = roots.length * 54 + Math.max(0, roots.length - 1) * 7;
-
   return <section className={styles.rail} data-appearance={appearance} aria-label={sectionLabel}>
     <header className={styles.heading}>
       <div><span className="eyebrow">CLASS FAMILIES</span><strong>{heading}</strong></div>
       <span>{instruction}</span>
     </header>
-    <nav className={styles.track} aria-label={navLabel} style={{ '--family-base-width': `${baseWidth}px` } as CSSProperties}>
+    <nav className={styles.track} aria-label={navLabel}>
       {roots.map(root => {
         const active = root.slot === activeSlot;
         const name = root.name || 'Name in progress';
