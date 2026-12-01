@@ -1,0 +1,13 @@
+.livingPresetShelf { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel); }
+.livingPresetGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 6px; }
+.livingPresetGrid button { min-width: 0; display: grid; align-content: start; gap: 7px; padding: 8px; text-align: start; color: var(--ink); background: var(--panel-raised); border: 1px solid var(--line-soft); border-radius: 6px; cursor: pointer; }
+.livingPresetGrid button:hover { border-color: var(--gold); }
+.livingPresetIntro { min-width: 0; display: flex; align-items: center; gap: 9px; }
+.livingPresetIcon { flex: 0 0 26px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #211829; font-style: normal; }
+.livingPresetIntro > span { min-width: 0; display: grid; gap: 2px; }
+.livingPresetIntro strong { overflow: hidden; color: var(--ink); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.livingPresetIntro small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 10px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.livingPresetEffects { display: flex; flex-wrap: wrap; gap: 4px; }
+.livingPresetEffects > span { padding: 3px 5px; border: 1px solid var(--line-soft); border-radius: 4px; color: var(--ink-soft); background: var(--panel-inset); font-size: 9px; line-height: 1.25; }
+.livingPresetGrid small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.presetTargets.presetTargets { padding-top: 6px; }

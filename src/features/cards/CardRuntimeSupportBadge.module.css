@@ -1,0 +1,1 @@
+.runtimeBadge { width: fit-content; max-width: 100%; display: inline-flex; padding: 2px 5px; border: 1px solid var(--line-soft); border-radius: 99px; color: var(--ink-soft); font-size: 9px; font-weight: 700; line-height: 1.4; white-space: nowrap; }

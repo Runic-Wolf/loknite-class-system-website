@@ -2,7 +2,8 @@ import { cardParticlePresets } from '../../../shared/card-particles.js';
 import { CardParticleTargetMap } from './CardParticlePresetPicker';
 import { cardLivingPresets, type CardLivingPreset } from './card-living-presets';
 import type { SceneLayerDescriptor } from './card-scene';
-import styles from './cards.module.css';
+import cardStyles from './cards.module.css';
+import styles from './CardLivingPresetShelf.module.css';
 
 export function CardLivingPresetShelf({
   frameId,
@@ -17,7 +18,7 @@ export function CardLivingPresetShelf({
   if (!presets.length) return null;
 
   return <div className={styles.livingPresetShelf}>
-    <div className={styles.layerLibraryHead}><strong>Whole-card looks</strong><small>Preview a coordinated finish across the frame and several art planes.</small></div>
+    <div className={cardStyles.layerLibraryHead}><strong>Whole-card looks</strong><small>Preview a coordinated finish across the frame and several art planes.</small></div>
     <div className={styles.livingPresetGrid} role="group" aria-label="Whole-card looks">
       {presets.map(preset => {
         const particlePreset = cardParticlePresets.find(option => option.id === preset.id);
@@ -31,7 +32,7 @@ export function CardLivingPresetShelf({
             <span>Subject shadow</span>
             {'arcaneFlairSpeed' in preset && <span>Arcane circles · {preset.arcaneFlairSpeed}%</span>}
           </span>
-          {particlePreset && <CardParticleTargetMap preset={particlePreset} targets={targets} />}
+          {particlePreset && <CardParticleTargetMap preset={particlePreset} targets={targets} className={styles.presetTargets} />}
         </button>;
       })}
     </div>

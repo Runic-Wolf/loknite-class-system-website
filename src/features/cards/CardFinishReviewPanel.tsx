@@ -2,7 +2,7 @@ import { CardFinishTargets, type FinishTargetScope } from './CardFinishTargets';
 import { CardLivingPresetShelf } from './CardLivingPresetShelf';
 import type { CardLivingPreset } from './card-living-presets';
 import type { SceneLayer, SceneLayerDescriptor, SceneSettings } from './card-scene';
-import styles from './cards.module.css';
+import styles from './CardFinishReviewPanel.module.css';
 
 type Props = {
   state: {

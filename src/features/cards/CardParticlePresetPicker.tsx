@@ -29,11 +29,12 @@ export function CardParticlePresetPicker({ value, targets, disabled, onSelect }:
   </div>;
 }
 
-export function CardParticleTargetMap({ preset, targets }: {
+export function CardParticleTargetMap({ preset, targets, className }: {
   preset: typeof cardParticlePresets[number];
   targets: readonly SceneLayerDescriptor[];
+  className?: string | undefined;
 }) {
-  return <span className={styles.particlePresetTargets}>
+  return <span className={[styles.particlePresetTargets, className].filter(Boolean).join(' ')}>
     {targets.map(({ id, label }) => {
       const material = preset.layers[id as keyof typeof preset.layers] ?? preset.layers.front;
       const texture = cardParticleTextures.find(option => option.id === material.texture)?.label ?? material.texture;

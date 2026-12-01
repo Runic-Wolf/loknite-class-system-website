@@ -1,6 +1,7 @@
 import { CardEditorRangeControl } from './CardEditorRangeControl';
 import { CardRuntimeSupportBadge } from './CardRuntimeSupportBadge';
-import styles from './cards.module.css';
+import cardStyles from './cards.module.css';
+import styles from './CardFrameFinishControl.module.css';
 
 export function CardMageArcaneFlairControl({ enabled, speed, onToggle, onSpeedChange }: {
   enabled: boolean;
@@ -9,9 +10,9 @@ export function CardMageArcaneFlairControl({ enabled, speed, onToggle, onSpeedCh
   onSpeedChange: (speed: number) => void;
 }) {
   return <div className={styles.frameFoilControl}>
-    <label className={styles.flairOption}>
+    <label className={cardStyles.flairOption}>
       <input type="checkbox" checked={enabled} onChange={event => onToggle(event.currentTarget.checked)} />
-      <span className={styles.flairGlyph} aria-hidden="true">✧</span>
+      <span className={cardStyles.flairGlyph} aria-hidden="true">✧</span>
       <span><strong>Arcane circles</strong><small>Orbits the art and mana. Mage Full Art only.</small>
         <CardRuntimeSupportBadge support="pending" />
       </span>
