@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { activeCardParticleTextures, cardParticleColors, standbyCardParticleTextures } from '../../../shared/card-particles.js';
+import { activeCardParticleTextures, cardParticleColors, cardParticleTextures } from '../../../shared/card-particles.js';
 import styles from './cards.module.css';
 
 export type ParticleTexture = typeof activeCardParticleTextures[number]['id'];
@@ -16,16 +16,28 @@ export function ParticleMaterialPicker({ texture, color, disabled = false, onTex
     <fieldset className={styles.particleTexturePicker} disabled={disabled}>
       <legend>Particle texture</legend>
       <div className={styles.particleTextureGrid}>
-        {activeCardParticleTextures.map(option => <button key={option.id} type="button" className={styles.particleTextureTile}
-          data-selected={texture === option.id} aria-pressed={texture === option.id} onClick={() => onTextureChange(option.id)}>
+        {cardParticleTextures.map(option => {
+          const active = option.status === 'active';
+          return <button key={option.id} type="button" className={styles.particleTextureTile}
+            data-availability={option.status} data-selected={active && texture === option.id}
+            aria-pressed={active ? texture === option.id : undefined} disabled={!active || disabled}
+            onClick={active ? () => onTextureChange(option.id) : undefined}>
           <span className={styles.particleTextureSwatch} data-texture={option.id} aria-hidden="true" style={colorStyle(color)}>
             <i /><i /><i /><i />
           </span>
-          <span><strong>{option.label}</strong><small>{option.texture}</small></span>
-        </button>)}
+          <span className={styles.particleTextureCopy}>
+            <span className={styles.particleTextureTitle}><strong>{option.label}</strong>
+              <small className={styles.particleTextureStatus} data-status={option.status}>
+                {active ? 'Active' : 'Standby · redesign'}
+              </small>
+            </span>
+            <small className={styles.particleTextureDescription}>{option.texture}</small>
+          </span>
+        </button>;
+        })}
       </div>
-      {standbyCardParticleTextures.length > 0 && <p className={styles.particleStandbyNote}>
-        {standbyCardParticleTextures.length} other particle shapes are on standby for a visual remake.
+      {activeCardParticleTextures.length > 0 && <p className={styles.particleStandbyNote}>
+        Spirit motes is the only active particle effect. Standby silhouettes stay visible as future redesign references.
       </p>}
     </fieldset>
     <fieldset className={styles.particleColorPicker} disabled={disabled}>

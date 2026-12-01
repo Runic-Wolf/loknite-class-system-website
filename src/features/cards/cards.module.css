@@ -1072,12 +1072,16 @@
 .particleTexturePicker, .particleColorPicker { min-width: 0; display: grid; gap: 6px; margin: 0; padding: 0; border: 0; }
 .particleTexturePicker legend, .particleColorPicker legend { padding: 0 3px; color: var(--ink-soft); font-size: 12px; font-weight: 700; }
 .particleTextureGrid { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
-.particleTextureTile { min-width: 0; min-height: 66px; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 8px; padding: 6px; border: 1px solid var(--line-soft); border-radius: 7px; background: linear-gradient(130deg, var(--panel-raised), var(--panel-inset)); color: inherit; text-align: start; cursor: pointer; transition: border-color 140ms ease, background 140ms ease, transform 140ms ease; }
-.particleTextureTile:hover { border-color: var(--line-accent); transform: translateY(-1px); }
+.particleTextureTile { min-width: 0; min-height: 70px; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 8px; padding: 6px; border: 1px solid var(--line-soft); border-radius: 7px; background: linear-gradient(130deg, var(--panel-raised), var(--panel-inset)); color: inherit; text-align: start; cursor: pointer; transition: border-color 140ms ease, background 140ms ease, transform 140ms ease; }
+.particleTextureTile:not(:disabled):hover { border-color: var(--line-accent); transform: translateY(-1px); }
 .particleTextureTile[data-selected='true'] { border-color: #c49aed; background: linear-gradient(115deg, #a77bd520, var(--panel-raised)); box-shadow: inset 0 0 0 1px #c49aed30; }
-.particleTextureTile > span:last-child { min-width: 0; display: grid; gap: 3px; }
-.particleTextureTile strong { overflow: hidden; color: var(--ink); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-.particleTextureTile small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 9px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.particleTextureTile[data-availability='standby'] { cursor: not-allowed; filter: saturate(.55); opacity: .66; }
+.particleTextureCopy { min-width: 0; display: grid; gap: 3px; }
+.particleTextureTitle { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.particleTextureTile strong { min-width: 0; overflow: hidden; color: var(--ink); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.particleTextureStatus { flex: 0 0 auto; color: var(--muted); font-size: 8px; line-height: 1.2; white-space: nowrap; }
+.particleTextureStatus[data-status='active'] { color: #9ee6ce; }
+.particleTextureDescription { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 9px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .particleStandbyNote { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
 .particleTextureSwatch { position: relative; display: block; height: 50px; overflow: hidden; border: 1px solid #ffffff20; border-radius: 5px; background: radial-gradient(ellipse at 50% 80%, #55425e, #151522 72%); }
 .particleTextureSwatch > i { position: absolute; top: 48%; left: 48%; width: 8px; height: 6px; border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #fff, color-mix(in oklab, var(--particle-color) 70%, white) 35%, var(--particle-color)); box-shadow: 0 0 4px color-mix(in oklab, var(--particle-color) 60%, transparent); transform: rotate(-18deg); }
