@@ -71,9 +71,11 @@ export function CardEffectsStudio({
   const selectedId = focusedEffect && passes[focusedEffect] ? focusedEffect : activeEffects[0]?.id ?? null;
   const selectedEffect = foilOptions.find(effect => effect.id === selectedId) ?? null;
   const selectedPass = selectedId ? passes[selectedId] : null;
+  const effectControlsLocked = Boolean(selectedId && selectedPass && !availableIds.has(selectedId));
   const selectedEffectOtherTargets = selectedEffect?.allowedTargets
     .filter(plane => plane !== selectedEffect.defaultTarget)
     .map(effectPlaneLabel) ?? [];
+  const selectedEffectAllowedTargets = selectedEffect?.allowedTargets.map(effectPlaneLabel) ?? [];
   const activeIds = new Set(activeEffects.map(effect => effect.id));
   const appliedPreset = foilPresets.find(preset => preset.effects.length === activeIds.size && preset.effects.every(effect => activeIds.has(effect))
     && (!preset.tone || passes.metallic?.tone === preset.tone));
@@ -172,7 +174,7 @@ export function CardEffectsStudio({
         <div><small>Suggested layer</small><strong>{effectPlaneLabel(selectedEffect.defaultTarget)}</strong></div>
         <div><small>Also allowed on</small><strong>{selectedEffectOtherTargets.length ? selectedEffectOtherTargets.join(' · ') : 'This layer only'}</strong></div>
       </div>
-      {!availableIds.has(selectedId) && <p role="note">This saved finish is outside the current catalog placement for {targetLabel}.</p>}
+      {effectControlsLocked && <p role="note">This saved finish isn’t supported on {targetLabel}. Its settings are locked. Remove it here, then reapply it on {selectedEffectAllowedTargets.join(' · ')}.</p>}
       <details className={styles.engineNotes}>
         <summary><strong>Availability in game</strong><small>{selectedEffect.runtime.web} · Catalog: {catalogReviewLabel(selectedEffect.status)} · {unitySupportLabel(selectedEffect.availability?.unity)}</small></summary>
         <p>{selectedEffect.runtime.collection}</p>
@@ -181,7 +183,7 @@ export function CardEffectsStudio({
       {Boolean(selectedEffect.referenceFamilies?.length) && <p className={styles.effectReferenceLine}>
         Style lineage <span>{selectedEffect.referenceFamilies?.join(' · ')}</span>
       </p>}
-      {selectedId === 'metallic' && <fieldset className={styles.metalTonePicker} disabled={disabled}>
+      {selectedId === 'metallic' && <fieldset className={styles.metalTonePicker} disabled={disabled || effectControlsLocked}>
         <legend>Metal tone</legend>
         <div className={styles.metalToneGrid}>
           {([
@@ -195,7 +197,7 @@ export function CardEffectsStudio({
       <label className={styles.intensityControl}>
         <span>Intensity <output>{selectedPass.intensity}%</output></span>
         <input type="range" min="0" max="100" value={selectedPass.intensity}
-          onChange={event => onIntensityChange(selectedId, Number(event.currentTarget.value))} disabled={disabled}
+          onChange={event => onIntensityChange(selectedId, Number(event.currentTarget.value))} disabled={disabled || effectControlsLocked}
           aria-label={selectedEffect.label + ' intensity'} />
       </label>
       {selectedId === 'phase' && <div className={styles.phaseTextureInput}>
@@ -203,9 +205,9 @@ export function CardEffectsStudio({
         {selectedPass.phasePath && <img src={sceneMediaUrl(selectedPass.phasePath) ?? undefined} alt="Current holo phase texture" loading="lazy" />}
         <MediaUploadField id="card-effect-phase-texture" label="Import phase texture" hint="Upload a small tileable texture; grayscale works best for interference." accept="image/png,image/webp"
           value={selectedPass.phasePath ?? ''} onChange={path => onChoosePhaseTexture(selectedId, path)}
-          onUploadingChange={active => onUploadingChange(selectedId + '-phase', active)} disabled={disabled} />
+          onUploadingChange={active => onUploadingChange(selectedId + '-phase', active)} disabled={disabled || effectControlsLocked} />
       </div>}
-      {selectedId === 'shadow' ? <fieldset className={styles.shadowControls} disabled={disabled}>
+      {selectedId === 'shadow' ? <fieldset className={styles.shadowControls} disabled={disabled || effectControlsLocked}>
         <legend>Cutout shadow</legend>
         <label className={styles.shadowColorControl}><span>Shadow tint</span><input type="color" value={selectedPass.shadowColor ?? '#17111f'}
           onChange={event => onPassChange(selectedId, { shadowColor: event.currentTarget.value })} /></label>
@@ -227,19 +229,19 @@ export function CardEffectsStudio({
         <div className={styles.maskGallery} aria-label={`${selectedEffect.label} masks`}>
           {availableMasks.map(mask => <button key={mask.path} type="button" className={styles.maskTile}
             aria-pressed={selectedPass.maskPath === mask.path} data-suggested={mask.suggested || undefined}
-            onClick={() => onChooseMask(selectedId, mask.path)} disabled={disabled}>
+            onClick={() => onChooseMask(selectedId, mask.path)} disabled={disabled || effectControlsLocked}>
             <span className={styles.maskTileImage}><img src={sceneMediaUrl(mask.path) ?? undefined} alt="" loading="lazy" /></span>
             <span><strong>{mask.label}</strong><small>{mask.suggested ? 'Suggested · ' + mask.group : mask.group}</small></span>
           </button>)}
           <button type="button" className={styles.maskTile} aria-pressed={!selectedPass.maskPath}
-            onClick={() => onChooseMask(selectedId, null)} disabled={disabled}>
+            onClick={() => onChooseMask(selectedId, null)} disabled={disabled || effectControlsLocked}>
             <span className={styles.maskTileImage + ' ' + styles.noMask}><i>∅</i></span>
             <span><strong>Whole plane</strong><small>Use its PNG transparency</small></span>
           </button>
         </div>
         <MediaUploadField key={selectedId} id={`card-effect-${selectedId}-mask`} label="Import your mask" hint={selectedEffect.hint} artworkRole="mask"
           accept="image/png,image/webp" value={selectedPass.maskPath ?? ''} onChange={path => onUploadMask(selectedId, path)}
-          onUploadingChange={active => onUploadingChange(selectedId, active)} disabled={disabled} />
+          onUploadingChange={active => onUploadingChange(selectedId, active)} disabled={disabled || effectControlsLocked} />
         {selectedPass.maskPath && !cardMasks.some(({ path }) => path === selectedPass.maskPath) &&
           <ArtworkPlanePreview key={selectedPass.maskPath} path={selectedPass.maskPath} cutout mask label={selectedEffect.label + ' mask'} />}
       </>}
