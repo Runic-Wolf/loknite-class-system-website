@@ -5,7 +5,6 @@ import type { ClassLineageRoot, ClassRow } from '../classes/types';
 import type { CardItem, CardRow, CardWrite } from './types';
 import styles from './cards.module.css';
 import { MediaUploadField } from '../../ui/MediaUploadField';
-import { checkArtwork } from '../../ui/artwork-files';
 import { defaultSceneLayer, hasLayeredScene, hasSceneSources, isCustomSceneLayer, maxScenePlanes, normalizeLegacySceneFlair, sceneLayerBounds } from '../../../shared/card-scene.js';
 import { cardMasks } from '../../../shared/card-masks.js';
 import { cardFrameEffect, cardMotionEffect } from '../../../shared/card-effects.js';
@@ -22,6 +21,7 @@ import { CardEditorPreview } from './CardEditorPreview';
 import { CardEditorReviewStep } from './CardEditorReviewStep';
 import { CardEditorDetailsStep } from './CardEditorDetailsStep';
 import { cardEditorSchema, type FormValues } from './card-editor-form';
+import { CardEditorPlaneLibrary, type PlaneImageCheck } from './CardEditorPlaneLibrary';
 import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
 
@@ -177,9 +177,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   const [plannedPlaneCount, setPlannedPlaneCount] = useState(() => item?.artBrief?.planeCount ?? defaultPlaneCount);
   const [discardPrompt, setDiscardPrompt] = useState(false);
   const [uploadStates, setUploadStates] = useState<Record<string, boolean>>({});
-  const [planeImageChecks, setPlaneImageChecks] = useState<Record<string, {
-    path: string; available: boolean; issue: ReturnType<typeof checkArtwork>;
-  }>>({});
+  const [planeImageChecks, setPlaneImageChecks] = useState<Record<string, PlaneImageCheck>>({});
   const uploading = Object.values(uploadStates).some(Boolean);
   function markUpload(field: string, active: boolean) {
     setUploadStates(current => ({ ...current, [field]: active }));
@@ -890,67 +888,41 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
               <details className={styles.engineNotes}><summary>Availability in game</summary>
                 <p>{cardMotionEffect.runtime.collection}</p><p>{cardMotionEffect.runtime.unity}</p>
               </details>}
-            {(activeStep === 'artwork' || (finishScope === 'flairs' && finishPlanes.length > 1)) && <div className={styles.sceneLayerControls}>
-              <div className={styles.layerLibraryHead}><strong>{activeStep === 'artwork' ? 'Choose an artwork plane' : 'Choose a plane to finish'}</strong><small>{activeStep === 'artwork' ? 'Each file uses the same 5:7 canvas and crop.' : 'Materials and particle streams are independent for every plane.'}</small></div>
-              <div className={styles.layerTileGrid} aria-label="Card artwork layers">
-                {(activeStep === 'artwork' ? editableSceneLayers : finishPlanes).map(({ id, label }, index) => {
-                  const source = planePath(id, activeStep !== 'artwork');
-                  const required = plannedLayerIds.includes(id);
-                  const imageCheck = planeImageChecks[id]?.path === source ? planeImageChecks[id] : undefined;
-                  const imageIssue = imageCheck?.issue;
-                  const sourceStatus = source
-                    ? imageCheck
-                      ? !imageCheck.available ? 'Image unavailable · replace path'
-                        : imageIssue?.code === 'ratio' ? 'Canvas ratio · open file check'
-                          : imageIssue?.code === 'empty' ? 'Empty image · replace'
-                            : imageIssue?.code === 'background-alpha' ? 'Fill background gaps'
-                              : imageIssue?.code === 'cutout-alpha' ? 'Transparency needed'
-                                : imageIssue ? 'File check needed'
-                                  : demoPreview && !isCustomSceneLayer(id) ? 'Veyr demo image ready' : 'Image ready'
-                      : 'Checking image…'
-                    : required ? 'Image missing · required' : 'Optional · no image';
-                  return <button key={id} type="button" className={styles.layerTile}
-                    data-selected={selectedLayer === id} data-planned={required} data-linked={Boolean(source)}
-                    data-unavailable={Boolean(imageCheck && !imageCheck.available) || undefined}
-                    data-invalid={Boolean(imageIssue) || undefined}
-                    data-missing={required && !source || undefined} aria-pressed={selectedLayer === id}
-                    aria-label={`${label}${id === focusLayerId ? ', focus anchor' : ''}: ${sourceStatus}${imageIssue ? `. ${imageIssue.message}` : ''}`}
-                    onClick={() => {
-                      setSelectedLayer(activeStep === 'finish' ? id : selectedLayer === id ? null : id);
-                      setShowScene(true);
-                      if (!demoPreview) setShowSceneMotion(false);
-                    }}>
-                    <span className={styles.layerTileIndex}>{source ? <img src={sceneMediaUrl(source) ?? undefined} alt=""
-                      onLoad={event => {
-                        const issue = checkArtwork(event.currentTarget, id === 'back' ? 'background' : 'cutout');
-                        setPlaneImageChecks(current => {
-                          if (current[id]?.path === source && current[id]?.available) return current;
-                          return { ...current, [id]: { path: source, available: true, issue } };
-                        });
-                      }}
-                      onError={() => setPlaneImageChecks(current => current[id]?.path === source && !current[id]?.available
-                        ? current : { ...current, [id]: { path: source, available: false, issue: null } })} /> : String(index + 1).padStart(2, '0')}</span>
-                    <span><strong>{label}</strong><small>{id === focusLayerId ? 'Focus anchor · ' : ''}{sourceStatus}</small></span>
-                    <span className={styles.layerTileMark} aria-hidden="true">{source ? '●' : '＋'}</span>
-                  </button>;
-                })}
-                {activeStep === 'artwork' && <button type="button" className={`${styles.layerTile} ${styles.addLayerTile}`} disabled={plannedPlaneCount >= maxScenePlanes || saving}
-                  onClick={() => {
-                    const nextCount = Math.min(maxScenePlanes, Math.max(2, plannedPlaneCount + 1));
-                    const previous = new Set(scenePlanLayerIds(plannedPlaneCount));
-                    const nextLayer = scenePlanLayerIds(nextCount).find(id => !previous.has(id)) ?? sceneLayerId(nextCount);
-                    setPlannedPlaneCount(nextCount);
-                    setSelectedLayer(nextLayer);
-                    setShowScene(true);
-                    if (isCustomSceneLayer(nextLayer)) updateActiveSceneSettings(current => ({
-                      ...current, [nextLayer]: defaultSettingsFor(nextLayer, current[nextLayer]),
-                    }));
-                  }}>
-                  <span className={styles.layerTileIndex}>＋</span>
-                  <span><strong>Add a depth plane</strong><small>{plannedPlaneCount >= maxScenePlanes ? '11-plane limit reached' : 'One more aligned image layer'}</small></span>
-                  <span className={styles.layerTileMark} aria-hidden="true">{plannedPlaneCount >= maxScenePlanes ? '11' : '＋'}</span>
-                </button>}
-              </div>
+            {(activeStep === 'artwork' || (finishScope === 'flairs' && finishPlanes.length > 1)) && <CardEditorPlaneLibrary
+              mode={activeStep === 'artwork' ? 'artwork' : 'finish'}
+              layers={(activeStep === 'artwork' ? editableSceneLayers : finishPlanes).map(({ id, label }) => ({
+                id, label, source: planePath(id, activeStep !== 'artwork'), required: plannedLayerIds.includes(id),
+              }))}
+              imageChecks={planeImageChecks}
+              selectedLayer={selectedLayer}
+              focusLayerId={focusLayerId}
+              demoPreview={demoPreview}
+              plannedPlaneCount={plannedPlaneCount}
+              maxPlaneCount={maxScenePlanes}
+              saving={saving}
+              onSelectLayer={id => {
+                setSelectedLayer(activeStep === 'finish' ? id : selectedLayer === id ? null : id);
+                setShowScene(true);
+                if (!demoPreview) setShowSceneMotion(false);
+              }}
+              onImageLoaded={(id, path, issue) => setPlaneImageChecks(current => {
+                if (current[id]?.path === path && current[id]?.available) return current;
+                return { ...current, [id]: { path, available: true, issue } };
+              })}
+              onImageError={(id, path) => setPlaneImageChecks(current => current[id]?.path === path && !current[id]?.available
+                ? current : { ...current, [id]: { path, available: false, issue: null } })}
+              onAddLayer={() => {
+                const nextCount = Math.min(maxScenePlanes, Math.max(2, plannedPlaneCount + 1));
+                const previous = new Set(scenePlanLayerIds(plannedPlaneCount));
+                const nextLayer = scenePlanLayerIds(nextCount).find(id => !previous.has(id)) ?? sceneLayerId(nextCount);
+                setPlannedPlaneCount(nextCount);
+                setSelectedLayer(nextLayer);
+                setShowScene(true);
+                if (isCustomSceneLayer(nextLayer)) updateActiveSceneSettings(current => ({
+                  ...current, [nextLayer]: defaultSettingsFor(nextLayer, current[nextLayer]),
+                }));
+              }}
+            >
               {activeStep === 'finish' && <>
               <CardParticlePresetPicker value={activeParticlePreset} targets={finishPlanes} disabled={saving} onSelect={applyParticlePreset} />
               <button type="button" className={styles.allParticlePlanes} data-active={allParticlePlanesActive}
@@ -961,7 +933,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                 <i aria-hidden="true">{allParticlePlanesActive ? 'ON' : 'ADD'}</i>
               </button>
               </>}
-            </div>}
+            </CardEditorPlaneLibrary>}
             {activeStep === 'artwork' && selectedLayer && selectedSettings && <>
                 {(() => {
                   const layer = editableSceneLayers.find(candidate => candidate.id === selectedLayer)!;
