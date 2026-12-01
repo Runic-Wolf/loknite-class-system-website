@@ -22,6 +22,62 @@ type Usage = {
   effects: EffectUsage[];
 };
 const targetLabels: Record<string, string> = { back: 'Background', smoke: 'Atmosphere', mid: 'Subject', front: 'Foreground', frame: 'Frame' };
+const effectFamilyOrder: EffectUsage['group'][] = ['Material', 'Frame', 'Flair'];
+
+function CreatorMilestones({ data, scope }: { data: Usage; scope: 'saved' | 'published' }) {
+  const availableFamilies = effectFamilyOrder.filter(family =>
+    data.effects.some(effect => effect.group === family && effect.availability === 'active'));
+  const usedFamilies = availableFamilies.filter(family =>
+    data.effects.some(effect => effect.group === family && effect.availability === 'active' && effect.count > 0));
+  const familyProgress = availableFamilies.length ? usedFamilies.length / availableFamilies.length : 0;
+  const milestones = [
+    {
+      id: 'first-card',
+      title: 'Start your collection',
+      detail: data.total ? `${data.total} Full Art ${scope === 'saved' ? 'card' : 'publication'}${data.total === 1 ? '' : 's'} in this view.` : 'Save your first Full Art draft. You can finish it later.',
+      complete: data.total > 0,
+      progress: data.total > 0 ? '1 / 1' : '0 / 1',
+      action: 'Create your first Full Art draft',
+    },
+    {
+      id: 'first-finish',
+      title: 'Give a scene its signature',
+      detail: data.decorated ? `${data.decorated} ${scope === 'saved' ? 'card' : 'publication'}${data.decorated === 1 ? '' : 's'} with an active finish.` : 'Try a material, frame foil or Spirit mote on a visible plane.',
+      complete: data.decorated > 0,
+      progress: data.decorated > 0 ? '1 / 1' : '0 / 1',
+      action: 'Start a draft with a finish',
+    },
+    ...(availableFamilies.length ? [{
+      id: 'effect-families',
+      title: 'Explore the finish families',
+      detail: `${usedFamilies.length} of ${availableFamilies.length} active families appear in this view${usedFamilies.length < availableFamilies.length ? ` · next: ${availableFamilies.filter(family => !usedFamilies.includes(family)).join(', ')}` : ''}.`,
+      complete: usedFamilies.length === availableFamilies.length,
+      progress: `${usedFamilies.length} / ${availableFamilies.length}`,
+      value: familyProgress,
+      action: 'Explore effects in a draft',
+    }] : []),
+  ];
+  const completed = milestones.filter(milestone => milestone.complete).length;
+
+  return <section className={styles.creatorMilestones} aria-labelledby="creator-milestones-title">
+    <header className={styles.creatorMilestoneHeader}>
+      <div><span className="eyebrow">OPTIONAL CREATOR GOALS</span><h3 id="creator-milestones-title">Your studio path</h3>
+        <p>Every goal is optional. Progress reflects only the current {scope === 'saved' ? 'saved' : 'published'} view.</p></div>
+      <strong className={styles.creatorMilestoneScore} aria-label={`${completed} of ${milestones.length} milestones reached`}>{completed}<span> / {milestones.length} reached</span></strong>
+    </header>
+    <ol className={styles.creatorMilestoneGrid}>
+      {milestones.map((milestone, index) => <li key={milestone.id} data-complete={milestone.complete || undefined}>
+        <div className={styles.creatorMilestoneTop}><span aria-hidden="true">{milestone.complete ? '✓' : String(index + 1).padStart(2, '0')}</span>
+          <small>{milestone.complete ? 'Reached' : 'Optional goal'}</small></div>
+        <strong>{milestone.title}</strong>
+        <p>{milestone.detail}</p>
+        {milestone.value !== undefined && availableFamilies.length > 0 && <progress value={milestone.value} max={1} aria-label={`Active effect families explored: ${milestone.progress}`} />}
+        <span className={styles.creatorMilestoneProgress}>{milestone.progress}</span>
+        {!milestone.complete && <Link to="/?view=cards&create=1">{milestone.action} <span aria-hidden="true">→</span></Link>}
+      </li>)}
+    </ol>
+  </section>;
+}
 
 function CardLinks({ ids, cards }: { ids: string[]; cards: Usage['cards'] }) {
   return <ul>{ids.map(id => {
@@ -65,6 +121,7 @@ export function CardVisualUsage() {
         <span><strong>{data.effects.filter(effect => effect.availability === 'active' && effect.count === 0).length}</strong> available · unused</span>
         <span><strong>{data.effects.filter(effect => effect.availability === 'standby').length}</strong> standby · redesign</span>
       </div>
+      <CreatorMilestones data={data} scope={scope} />
       <div className={styles.visualUsageBar}>
         <div className={styles.visualUsageFilters} role="group" aria-label="Effect category">
           {(['All', 'Material', 'Frame', 'Flair'] as const).map(value => <button key={value} type="button" aria-pressed={group === value} onClick={() => setGroup(value)}>{value}</button>)}
