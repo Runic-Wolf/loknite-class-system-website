@@ -207,7 +207,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
         <textarea aria-labelledby={sceneLabelId} rows={3} maxLength={artBriefLimits.scene} value={scene} onChange={event => onDirectionChange({ scene: event.target.value })} placeholder="Ex.: Veyr ergue a lâmina enquanto a bruma abre caminho entre as árvores…" />
       </label>
       <label className={styles.field}><span>O que cruza o frame em primeiro plano?</span>
-        <input maxLength={artBriefLimits.gesture} value={gesture} onChange={event => onDirectionChange({ gesture: event.target.value })} placeholder="Ex.: a ponta da katana, pétalas ou um galho" />
+        <input maxLength={artBriefLimits.gesture} value={gesture} onChange={event => onDirectionChange({ gesture: event.target.value })} placeholder="Ex.: a ponta da katana, uma faixa de tecido ou um galho" />
       </label>
       <label className={styles.field}><span>Qual é o foco da ilustração?</span>
         <input maxLength={artBriefLimits.subject} value={subject} onChange={event => onDirectionChange({ subject: event.target.value })} placeholder="Ex.: rosto e mão na guarda, no centro superior" />
@@ -232,7 +232,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
                 names[planeIndex] = event.target.value;
                 onDirectionChange({ extraPlaneNames: names });
               }}
-              placeholder={planeNumber === 5 ? 'Ex.: pétalas próximas à câmera' : 'Ex.: faixa da capa entre personagem e fundo'} />
+              placeholder={planeNumber === 5 ? 'Ex.: um fragmento da capa próximo à câmera' : 'Ex.: faixa da capa entre personagem e fundo'} />
           </label>;
         })}
       </fieldset>}

@@ -73,4 +73,37 @@ describe('CardCreationBrief extra plane prompts', () => {
     expect(prompt).toContain('Other particle silhouettes are unavailable');
     expect(prompt).not.toMatch(/Prompt cues:[^\n]*(petals|snowflakes|feathers|crystals|wind ribbons|embers|volcanic ash)/i);
   });
+
+  it('copies every author choice into the generated art prompt', async () => {
+    const user = userEvent.setup();
+    const previousClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    try {
+      render(<BriefHarness />);
+
+      await user.type(screen.getByLabelText('O que está acontecendo na cena?'), 'A shield wall holds beneath the storm.');
+      await user.type(screen.getByLabelText('O que cruza o frame em primeiro plano?'), 'The katana point breaks the lower-right edge.');
+      await user.type(screen.getByLabelText('Qual é o foco da ilustração?'), 'A broad Juggernaut in a full helmet.');
+      await user.type(screen.getByLabelText('Paleta e estilo'), 'Slate steel, garnet cloth, amber stormlight.');
+      await user.type(screen.getByLabelText('Qual detalhe recebe o acabamento?'), 'A narrow gold highlight along the blade.');
+
+      await user.click(screen.getByRole('button', { name: 'Copiar prompt para IA' }));
+
+      expect(writeText).toHaveBeenCalledOnce();
+      const prompt = writeText.mock.calls[0]?.[0] as string;
+      expect(prompt).toContain('A shield wall holds beneath the storm.');
+      expect(prompt).toContain('The katana point breaks the lower-right edge.');
+      expect(prompt).toContain('A broad Juggernaut in a full helmet.');
+      expect(prompt).toContain('Slate steel, garnet cloth, amber stormlight.');
+      expect(prompt).toContain('A narrow gold highlight along the blade.');
+      expect(prompt).toContain('"title": "Veyr test"');
+      expect(prompt).toContain('"class": "Bushi"');
+      expect(prompt).toContain('"rules": "Mark an enemy."');
+      expect(prompt).toContain('composition-proof.png');
+    } finally {
+      if (previousClipboard) Object.defineProperty(navigator, 'clipboard', previousClipboard);
+      else Reflect.deleteProperty(navigator, 'clipboard');
+    }
+  });
 });
