@@ -106,4 +106,24 @@ describe('Dashboard query and metric navigation', () => {
     });
     client.clear();
   });
+
+  it('separates available unused effects from particles on redesign standby', async () => {
+    apiRequest.mockImplementation((path: string) => Promise.resolve(path.startsWith('/catalog/visual-usage')
+      ? {
+        total: 4, decorated: 1, cards: { 'card-1': { name: 'Spirit card', category: 'class' } }, layouts: [],
+        effects: [
+          { id: 'flair-motes', label: 'Spirit motes', group: 'Flair', availability: 'active', count: 1, targets: { mid: 1 }, cardIds: ['card-1'] },
+          { id: 'flair-petals', label: 'Sakura petals', group: 'Flair', availability: 'standby', count: 0, targets: {}, cardIds: [] },
+          { id: 'glint', label: 'Glints', group: 'Material', availability: 'active', count: 0, targets: {}, cardIds: [] },
+        ],
+      }
+      : { items: [] }));
+    const { client } = renderOverview();
+
+    expect(await screen.findByText('Standby · redesign')).toBeTruthy();
+    expect(screen.getByText(/available · unused/).textContent).toContain('1');
+    expect(screen.getByText(/standby · redesign/).textContent).toContain('1');
+    expect(screen.getByText('On standby for visual redesign; unavailable for new cards.')).toBeTruthy();
+    client.clear();
+  });
 });

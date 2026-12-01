@@ -9,6 +9,7 @@ type EffectUsage = {
   id: string;
   label: string;
   group: 'Material' | 'Frame' | 'Flair';
+  availability: 'active' | 'standby';
   count: number;
   targets: Record<string, number>;
   cardIds: string[];
@@ -40,7 +41,9 @@ export function CardVisualUsage() {
     staleTime: 0,
   });
   const effects = data?.effects.filter(effect => group === 'All' || group === effect.group)
-    .sort((left, right) => (leastFirst ? left.count - right.count : right.count - left.count) || left.label.localeCompare(right.label));
+    .sort((left, right) => (leastFirst ? left.count - right.count : right.count - left.count)
+      || Number(left.availability === 'standby') - Number(right.availability === 'standby')
+      || left.label.localeCompare(right.label));
 
   return <section className={styles.visualUsage} aria-labelledby="visual-usage-title">
     <header>
@@ -56,7 +59,8 @@ export function CardVisualUsage() {
       <div className={styles.visualUsageTotals}>
         <span><strong>{data.total}</strong> Full Art cards</span>
         <span><strong>{data.decorated}</strong> with effects</span>
-        <span><strong>{data.effects.filter(effect => effect.count === 0).length}</strong> unused effects</span>
+        <span><strong>{data.effects.filter(effect => effect.availability === 'active' && effect.count === 0).length}</strong> available · unused</span>
+        <span><strong>{data.effects.filter(effect => effect.availability === 'standby').length}</strong> standby · redesign</span>
       </div>
       <div className={styles.visualUsageBar}>
         <div className={styles.visualUsageFilters} role="group" aria-label="Effect category">
@@ -69,8 +73,9 @@ export function CardVisualUsage() {
         {(showAll ? effects : effects.slice(0, 8)).map(effect => {
           const share = data.total ? effect.count / data.total * 100 : 0;
           return <details key={effect.id}>
-            <summary><span><strong>{effect.label}</strong><small>{effect.group}</small></span><meter min={0} max={100} value={share} aria-label={effect.label + ' share'} /><span className={styles.visualUsageCount}>{effect.count} · {share.toFixed(share > 0 && share < 1 ? 1 : 0)}%</span></summary>
-            {effect.count === 0 ? <p>No cards use this effect.</p> : <div className={styles.visualUsageDetail}>
+            <summary><span><strong>{effect.label}</strong><small>{effect.group}<span className={styles.visualUsageStatus} data-status={effect.availability}>{effect.availability === 'standby' ? 'Standby · redesign' : 'Available'}</span></small></span><meter min={0} max={100} value={share} aria-label={effect.label + ' share'} /><span className={styles.visualUsageCount}>{effect.count} · {share.toFixed(share > 0 && share < 1 ? 1 : 0)}%</span></summary>
+            {effect.availability === 'standby' ? <p>On standby for visual redesign; unavailable for new cards.</p>
+              : effect.count === 0 ? <p>No cards use this effect.</p> : <div className={styles.visualUsageDetail}>
               <p>{Object.entries(effect.targets).map(([target, count]) => `${targetLabels[target] ?? target} ${count}`).join(' · ')}</p>
               <CardLinks ids={effect.cardIds} cards={data.cards} />
             </div>}

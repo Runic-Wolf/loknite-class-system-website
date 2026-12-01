@@ -192,7 +192,7 @@ label.queryField::after { grid-area: 2 / 1; place-self: center end; margin-inlin
 .visualUsageFilters button { min-height: 36px; padding: 0 10px; border: 1px solid var(--line-soft); border-radius: 6px; background: var(--panel-raised); color: var(--ink-soft); font-size: 11px; font-weight: 700; cursor: pointer; }
 .visualUsageFilters button:hover { border-color: var(--line-accent); }
 .visualUsageFilters button[aria-pressed='true'] { border-color: var(--line-accent); color: var(--gold-bright); background: var(--surface-hover); }
-.visualUsageTotals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.visualUsageTotals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 6px; }
 .visualUsageTotals span { padding: 8px clamp(6px, 1.5vw, 14px); border: 1px solid var(--line-soft); border-radius: 7px; background: var(--panel-raised); color: var(--muted); font-size: 11px; }
 .visualUsageTotals strong { display: block; margin-bottom: 2px; color: var(--ink); font-size: 22px; font-variant-numeric: tabular-nums; }
 .visualUsageRows details { border-top: 1px solid var(--line-soft); }
@@ -201,7 +201,9 @@ label.queryField::after { grid-area: 2 / 1; place-self: center end; margin-inlin
 .visualUsageRows summary::-webkit-details-marker { display: none; }
 .visualUsageRows summary:hover, .visualUsageRows details[open] summary { background: var(--panel-raised); }
 .visualUsageRows summary strong { font-size: 12px; }
-.visualUsageRows summary small { display: block; color: var(--muted); font-size: 10px; }
+.visualUsageRows summary small { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; color: var(--muted); font-size: 10px; }
+.visualUsageStatus { display: inline-flex; align-items: center; padding: 2px 6px; border: 1px solid color-mix(in oklab, #83d8b8 36%, transparent); border-radius: 999px; background: color-mix(in oklab, #83d8b8 9%, transparent); color: #a9e8d0; font-size: 9px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.visualUsageStatus[data-status='standby'] { border-color: color-mix(in oklab, var(--gold) 40%, transparent); background: color-mix(in oklab, var(--gold) 9%, transparent); color: var(--gold-bright); }
 .visualUsageRows meter { width: 100%; height: 12px; }
 .visualUsageRows meter::-webkit-meter-bar { background: var(--panel-raised); border: 1px solid var(--line-soft); }
 .visualUsageRows meter::-webkit-meter-optimum-value { background: var(--gold); }
