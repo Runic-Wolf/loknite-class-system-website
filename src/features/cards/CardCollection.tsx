@@ -205,7 +205,7 @@ function ComparedClassListViewport({ children, columnCount }: { children: ReactN
       data-scroll-end={scrollEdges.end ? 'true' : undefined}
       role="region"
       aria-label="Compared class lists"
-      tabIndex={0}
+      tabIndex={hasMoreColumns ? 0 : undefined}
     >{children}</div>
   </div>;
 }
