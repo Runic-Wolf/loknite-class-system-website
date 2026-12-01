@@ -26,6 +26,7 @@ import { CardEditorRangeControl } from './CardEditorRangeControl';
 import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
 import { defaultSceneSettingsFor, removeCustomSceneLayer, resetSceneSettingsFor, reusableDemoSceneSettings } from './card-editor-scene-model';
+import { applySceneFoilPreset, applySceneParticlePreset, changeSceneFoilPass, toggleSceneFoilPass, toggleSceneParticleFlight } from './card-editor-scene-effects-model';
 
 const livingPresets = [
   { id: 'sakura-crosswind', title: 'Moonlit Sakura', note: 'Violet Spirit motes and soft frame foil.', color: '#e6acd8', frame: 'bushi.v1', foil: 24 },
@@ -161,47 +162,14 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   }
   function toggleParticleFlight() {
     const enabled = !allParticlePlanesActive;
-    updateActiveSceneSettings(current => ({ ...current, ...Object.fromEntries(finishPlanes.map(({ id }) => {
-      const settings = defaultSceneSettingsFor(id, current[id]);
-      return [id, {
-        ...settings,
-        particles: enabled,
-        ...(enabled ? {
-          particleTexture: resolveCardParticleTexture(settings.particleTexture ?? defaultCardParticleTexture),
-          particleColor: settings.particleColor ?? defaultCardParticleColor,
-        } : {}),
-      }];
-    })) }));
+    updateActiveSceneSettings(current => toggleSceneParticleFlight(current, finishPlanes, enabled));
     if (enabled) setShowSceneMotion(true);
     setPosterError('');
   }
   function applyParticlePreset(presetId: string, living?: typeof livingPresets[number]) {
     const preset = cardParticlePresets.find(option => option.id === presetId);
     if (!preset) return;
-    updateActiveSceneSettings(current => {
-      const next: SceneSettings = { ...current };
-      for (const { id } of finishPlanes) {
-        const material = preset.layers[id as keyof typeof preset.layers] ?? preset.layers.front;
-        const layer = defaultSceneSettingsFor(id, current[id]);
-        next[id] = {
-          ...layer,
-          particles: true,
-          particleTexture: material.texture,
-          particleColor: material.color,
-        };
-        if (living && id === 'mid') {
-          const passes = layerFoilPasses(layer);
-          next[id] = { ...next[id], foilMaterial: null, foilMaskPath: null, foilPasses: {
-            ...passes, shadow: passes.shadow ?? { intensity: 32, maskPath: null },
-          } };
-        }
-      }
-      if (living) next.back = {
-        ...defaultSceneSettingsFor('back', next.back), frameFoil: living.foil, framePetals: false,
-        ...('arcaneFlairSpeed' in living ? { arcaneFlairSpeed: living.arcaneFlairSpeed } : {}),
-      };
-      return next;
-    });
+    updateActiveSceneSettings(current => applySceneParticlePreset(current, finishPlanes, preset, living));
     if (living) {
       setIsolateFinish(false);
       setShowScene(true);
@@ -210,52 +178,15 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     setPosterError('');
   }
   function changeFoilPass(layer: SceneLayer, material: SceneFoil, intensity: number, patch: Partial<SceneFoilPass>) {
-    updateActiveSceneSettings(current => {
-      const settings: SceneLayerSettings = defaultSceneSettingsFor(layer, current[layer]);
-      const passes = layerFoilPasses(settings);
-      return { ...current, [layer]: {
-        ...settings, foilMaterial: null, foilMaskPath: null,
-        foilPasses: { ...passes, [material]: { maskPath: null, ...passes[material], ...patch, intensity } },
-      } };
-    });
+    updateActiveSceneSettings(current => changeSceneFoilPass(current, layer, material, intensity, patch));
     setPosterError('');
   }
   function toggleFoilPass(layer: SceneLayer, material: SceneFoil) {
-    updateActiveSceneSettings(current => {
-      const settings: SceneLayerSettings = defaultSceneSettingsFor(layer, current[layer]);
-      const passes = layerFoilPasses(settings);
-      if (passes[material]) {
-        const nextPasses = { ...passes };
-        delete nextPasses[material];
-        return { ...current, [layer]: { ...settings, foilMaterial: null, foilMaskPath: null, foilPasses: nextPasses } };
-      }
-      const option = foilOptions.find(entry => entry.id === material);
-      const maskPath = cardMasks.find(mask => mask.id === option?.defaultMaskId)?.path ?? null;
-      return { ...current, [layer]: {
-        ...settings, foilMaterial: null, foilMaskPath: null,
-        foilPasses: { ...passes, [material]: {
-          maskPath, intensity: option?.intensity ?? 50,
-          ...(material === 'metallic' ? { tone: 'tier' as const } : {}),
-          ...(option && 'defaultPass' in option ? option.defaultPass : {}),
-        } },
-      } };
-    });
+    updateActiveSceneSettings(current => toggleSceneFoilPass(current, layer, material));
     setPosterError('');
   }
   function applyFoilPreset(layer: SceneLayer, materials: readonly SceneFoil[], tone?: SceneFoilPass['tone']) {
-    updateActiveSceneSettings(current => {
-      const settings: SceneLayerSettings = defaultSceneSettingsFor(layer, current[layer]);
-      const passes = Object.fromEntries(materials.map(material => {
-        const option = foilOptions.find(entry => entry.id === material);
-        return [material, {
-          maskPath: cardMasks.find(mask => mask.id === option?.defaultMaskId)?.path ?? null,
-          intensity: option?.intensity ?? 50,
-          ...(material === 'metallic' ? { tone: tone ?? 'tier' as const } : {}),
-          ...(option && 'defaultPass' in option ? option.defaultPass : {}),
-        }];
-      })) as Partial<Record<SceneFoil, SceneFoilPass>>;
-      return { ...current, [layer]: { ...settings, foilMaterial: null, foilMaskPath: null, foilPasses: passes } };
-    });
+    updateActiveSceneSettings(current => applySceneFoilPreset(current, layer, materials, tone));
     setPosterError('');
   }
   const sceneControls = useRef<HTMLDetailsElement>(null);
