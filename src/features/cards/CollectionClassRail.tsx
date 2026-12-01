@@ -93,6 +93,7 @@ export function CollectionClassRail({ roots, catalogLoading, catalogError, activ
     {roots.length > 0 && <ClassFamilyIconRail
       items={roots}
       activeSlot={activeSlot}
+      selectedSlots={selectedFamilySlots}
       sectionLabel="Class family filters"
       navLabel="Choose a class family"
       heading={`${roots.length} families`}

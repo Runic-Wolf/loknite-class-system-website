@@ -3,9 +3,10 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { ClassLineageRoot } from './types';
 import styles from './ClassFamilyIconRail.module.css';
 
-export function ClassFamilyIconRail({ items, activeSlot, sectionLabel, navLabel, heading, instruction, linkLabel, hrefForRoot, onSelectRoot, appearance = 'panel' }: {
+export function ClassFamilyIconRail({ items, activeSlot, selectedSlots, sectionLabel, navLabel, heading, instruction, linkLabel, hrefForRoot, onSelectRoot, appearance = 'panel' }: {
   items: ClassLineageRoot[];
   activeSlot: string | null;
+  selectedSlots?: string[];
   sectionLabel: string;
   navLabel: string;
   heading: string;
@@ -57,6 +58,7 @@ export function ClassFamilyIconRail({ items, activeSlot, sectionLabel, navLabel,
     >
       {roots.map(root => {
         const active = root.slot === activeSlot;
+        const selected = selectedSlots?.includes(root.slot) ?? active;
         const name = root.name || 'Name in progress';
         const content = <span className={styles.choiceContent} aria-hidden="true">
           <span className={styles.icon}>{root.icon ? <img src={root.icon} alt="" width="38" height="38" loading="lazy" /> : <span>◇</span>}</span>
@@ -66,7 +68,8 @@ export function ClassFamilyIconRail({ items, activeSlot, sectionLabel, navLabel,
           className={styles.choice}
           data-action="true"
           data-active={active ? 'true' : undefined}
-          aria-pressed={active}
+          data-selected={selected ? 'true' : undefined}
+          aria-pressed={selected}
           aria-label={linkLabel(root)}
           title={name}
           type="button"
