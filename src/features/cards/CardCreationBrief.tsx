@@ -6,10 +6,11 @@ import { artBriefLimits, extraPlaneNameLimit } from '../../../shared/card-art-br
 import { buildCardArtBriefModel, scenePlans, type ArtBrief, type ClassChoiceOption } from './card-art-brief-model';
 import { CardClassPicker } from './class-picker/CardClassPicker';
 import type { CardClassChoice } from './class-picker/CardClassPicker';
+import { ForegroundDirectionField } from './ForegroundDirectionField';
 import styles from './cards.module.css';
 
 export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCount, onPlaneCountChange, direction, onDirectionChange,
-  classOptions, classChoice, classChoiceLocked = false, onClassChoiceChange, classRoots = [], selectedClass, classCatalogState, onRetryClassCatalog, onClassSelected, suggestedRootSlot }: {
+  classOptions, classChoice, classChoiceLocked = false, onClassChoiceChange, onForegroundBreakoutChange, classRoots = [], selectedClass, classCatalogState, onRetryClassCatalog, onClassSelected, suggestedRootSlot }: {
   card: CardRow;
   rules: string;
   flavour: string;
@@ -18,6 +19,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
   onPlaneCountChange: (count: number) => void;
   direction: ArtBrief;
   onDirectionChange: (patch: Partial<ArtBrief>) => void;
+  onForegroundBreakoutChange: (enabled: boolean) => void;
   classOptions: ClassChoiceOption[];
   classChoice: string;
   classChoiceLocked?: boolean;
@@ -125,10 +127,10 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       <label className={styles.field}><span id={sceneLabelId}>What is happening in the scene?</span>
         <textarea aria-labelledby={sceneLabelId} rows={3} maxLength={artBriefLimits.scene} value={scene} onChange={event => onDirectionChange({ scene: event.target.value })} placeholder="Ex.: Veyr raises his blade as mist parts between the trees…" />
       </label>
-      <label className={styles.field}><span>What crosses the frame in the foreground?</span>
-        <input maxLength={artBriefLimits.gesture} value={gesture} onChange={event => onDirectionChange({ gesture: event.target.value })} placeholder="Ex.: the katana tip breaks the lower-left border; the arm stays on the subject plane" />
-        <small>{hasForegroundPlane ? 'This plan requires foreground.png. Describe what crosses the frame, or say “leave this plane empty.”' : 'This depth plan has no foreground.png. Choose 3 or 4 layers if you want a separate breakout.'}</small>
-      </label>
+      <ForegroundDirectionField value={gesture} hasForegroundPlane={hasForegroundPlane}
+        breakoutEnabled={sceneSettings.front?.breakout ?? false}
+        onDescriptionChange={value => onDirectionChange({ gesture: value })}
+        onBreakoutChange={onForegroundBreakoutChange} />
       <label className={styles.field}><span>What is the focal subject and where should it sit?</span>
         <input maxLength={artBriefLimits.subject} value={subject} onChange={event => onDirectionChange({ subject: event.target.value })} placeholder="Ex.: face and sword hand, in the upper center" />
       </label>
@@ -187,7 +189,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       </section>
       <div className={styles.briefActions}>
         <button type="button" className="button button-primary" onClick={() => void copyBrief()}>Copy art prompt</button>
-        <small role="status">{copyStatus || 'Your scene, depth transforms, class direction and selected finish settings are included.'}</small>
+        <small role="status">{copyStatus || 'Your scene, foreground mode, depth transforms, class direction and selected finish settings are included.'}</small>
       </div>
       <details ref={promptDisclosureRef} className={styles.generatedBrief}>
         <summary>Inspect the full prompt and project references</summary>

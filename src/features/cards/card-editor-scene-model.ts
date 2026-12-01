@@ -17,6 +17,19 @@ export function defaultSceneSettingsFor(layer: SceneLayer, current?: SceneLayerS
   };
 }
 
+/** Merge explicit author choices over reusable preview changes, per scene plane. */
+export function mergeSceneSettings(base: SceneSettings, overrides: SceneSettings): SceneSettings {
+  return Object.fromEntries(Object.entries({ ...base, ...overrides }).map(([key, layer]) => {
+    const id = key as SceneLayer;
+    return [id, { ...defaultSceneSettingsFor(id, base[id]), ...layer }];
+  })) as SceneSettings;
+}
+
+/** Apply one layer patch without dropping its required defaults or metadata. */
+export function patchSceneLayerSettings(settings: SceneSettings, layer: SceneLayer, patch: Partial<SceneLayerSettings>): SceneSettings {
+  return { ...settings, [layer]: { ...defaultSceneSettingsFor(layer, settings[layer]), ...patch } };
+}
+
 /** Reset effects and transforms while retaining a custom plane's name and image. */
 export function resetSceneSettingsFor(
   layer: SceneLayer,

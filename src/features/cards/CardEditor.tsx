@@ -31,7 +31,7 @@ import { CardEditorScenePlaneSettings } from './CardEditorScenePlaneSettings';
 import { CardEditorRangeControl } from './CardEditorRangeControl';
 import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
-import { defaultSceneSettingsFor, removeCustomSceneLayer, resetSceneSettingsFor, reusableDemoSceneSettings } from './card-editor-scene-model';
+import { defaultSceneSettingsFor, mergeSceneSettings, patchSceneLayerSettings, removeCustomSceneLayer, resetSceneSettingsFor, reusableDemoSceneSettings } from './card-editor-scene-model';
 import { applySceneFoilPreset, applySceneParticlePreset, changeSceneFoilPass, toggleSceneFoilPass, toggleSceneParticleFlight } from './card-editor-scene-effects-model';
 import { buildCardWrite } from './card-editor-submit-model';
 
@@ -144,8 +144,12 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   }));
   const posterSettingsChanged = posterFingerprint(sceneSettings) !== posterFingerprint(originalSceneSettings);
   function changeLayer(layer: SceneLayer, patch: Partial<SceneLayerSettings>) {
-    updateActiveSceneSettings(current => ({ ...current, [layer]: { ...defaultSceneSettingsFor(layer, current[layer]), ...patch } }));
+    updateActiveSceneSettings(current => patchSceneLayerSettings(current, layer, patch));
     setPosterError('');
+  }
+  function changeBriefSceneLayer(layer: SceneLayer, patch: Partial<SceneLayerSettings>) {
+    changeLayer(layer, patch);
+    if (demoPreview) setSceneSettings(current => patchSceneLayerSettings(current, layer, patch));
   }
   function toggleParticleFlight() {
     const enabled = !allParticlePlanesActive;
@@ -218,7 +222,9 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     const authored = reusableDemoSceneSettings(demoSceneSettings);
     if (Object.keys(authored).length) setSceneSettings(authored);
   }, [demoPreview, demoSceneSettings, item, sceneSettings]);
-  const sceneSettingsToSave = demoPreview ? reusableDemoSceneSettings(demoSceneSettings) : sceneSettings;
+  const sceneSettingsToSave = demoPreview
+    ? mergeSceneSettings(reusableDemoSceneSettings(demoSceneSettings), sceneSettings)
+    : sceneSettings;
   function updateActiveSceneSettings(update: (current: SceneSettings) => SceneSettings) {
     if (activeStep === 'finish') {
       setShowOriginal(false);
@@ -532,6 +538,10 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     <div className={styles.stepContent} ref={stepContentRef} role="region" aria-label={`${steps[stepIndex]?.short ?? 'Card'} step`} tabIndex={-1}>
     {activeStep === 'brief' && <CardCreationBrief key={item?.id ?? 'new'} card={previewRow} rules={values.ruleText ?? ''} flavour={values.flavourText ?? ''}
       sceneSettings={sceneSettingsToSave} planeCount={plannedPlaneCount} onPlaneCountChange={setPlannedPlaneCount}
+      onForegroundBreakoutChange={enabled => changeBriefSceneLayer('front', {
+        breakout: enabled,
+        ...(enabled ? { followFocusPlane: true } : {}),
+      })}
       direction={artBrief} onDirectionChange={patch => setArtBrief(current => ({ ...current, ...patch }))}
       classOptions={ownerOptions}
       classChoice={briefClassChoice}

@@ -77,7 +77,7 @@ export function buildCardArtBriefModel({ card, rules, flavour, sceneSettings, pl
     { id: 'scene', label: 'Scene moment', ready: Boolean(scene.trim()) },
     { id: 'subject', label: 'Focal subject and placement', ready: Boolean(subject.trim()) },
     ...(hasForegroundPlane
-      ? [{ id: 'foreground', label: 'Foreground content or “leave empty”', ready: Boolean(gesture.trim()) }]
+      ? [{ id: 'foreground', label: sceneSettings.front?.breakout ? 'Foreground breakout' : 'Foreground content or “leave empty”', ready: Boolean(gesture.trim()) }]
       : gesture.trim() ? [{ id: 'foreground-plan', label: 'Separate foreground plane for this breakout', ready: false }] : []),
     ...activeExtraPlanes.map(({ id, label }) => {
       const planeIndex = Number(id.slice(-2)) - 5;
@@ -102,7 +102,9 @@ export function buildCardArtBriefModel({ card, rules, flavour, sceneSettings, pl
     !scene.trim() ? 'what is happening in the illustration' : null,
     !subject.trim() ? 'the focal subject and where to place it' : null,
     hasForegroundPlane
-      ? !gesture.trim() ? 'what crosses the selected foreground plane, or confirm that it should remain transparent and empty' : null
+      ? !gesture.trim() ? (sceneSettings.front?.breakout
+        ? 'what should cross the card border, or confirm that the foreground cutout should remain empty'
+        : 'what belongs on the foreground plane, or confirm that it should remain transparent and empty') : null
       : gesture.trim() ? 'whether to add a separate foreground plane for the requested breakout' : null,
     ...activeExtraPlanes.flatMap(({ id }) => {
       const planeIndex = Number(id.slice(-2)) - 5;

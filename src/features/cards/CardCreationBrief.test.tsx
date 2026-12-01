@@ -36,7 +36,8 @@ function BriefHarness({ sceneSettings = {}, row = card }: { sceneSettings?: Scen
   return <CardCreationBrief card={row} rules="Mark an enemy." flavour="" sceneSettings={sceneSettings}
     planeCount={planeCount} onPlaneCountChange={setPlaneCount} direction={direction}
     onDirectionChange={patch => setDirection(current => ({ ...current, ...patch }))}
-    classOptions={classOptions} classChoice={classChoice} onClassChoiceChange={setClassChoice} />;
+    classOptions={classOptions} classChoice={classChoice} onClassChoiceChange={setClassChoice}
+    onForegroundBreakoutChange={() => {}} />;
 }
 
 afterEach(() => {

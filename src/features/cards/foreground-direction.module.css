@@ -1,0 +1,113 @@
+.foregroundDirection {
+  min-width: 0;
+  display: grid;
+  gap: .55rem;
+}
+
+.field {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-inset);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.field input:focus-visible {
+  border-color: var(--line-accent);
+  outline: 2px solid color-mix(in srgb, var(--focus) 45%, transparent);
+  outline-offset: 1px;
+}
+
+.field small,
+.breakoutCopy small {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.breakoutControl {
+  min-width: 0;
+  min-block-size: 48px;
+  display: grid;
+  grid-template-columns: 19px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--panel-raised) 68%, transparent);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.breakoutControl[data-enabled='true'] {
+  border-color: color-mix(in srgb, var(--accent) 62%, var(--line-soft));
+  background: color-mix(in srgb, var(--accent-wash) 66%, var(--panel-raised));
+}
+
+.breakoutInput {
+  appearance: none;
+  inline-size: 19px;
+  block-size: 19px;
+  display: grid;
+  place-content: center;
+  margin: 1px 0 0;
+  border: 1px solid var(--line-muted);
+  border-radius: 5px;
+  background: var(--panel-inset);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+
+.breakoutInput::before {
+  content: '✓';
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  scale: 0;
+}
+
+.breakoutInput:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.breakoutInput:checked::before { scale: 1; }
+.breakoutInput:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.breakoutInput:disabled { opacity: .55; cursor: not-allowed; }
+
+.breakoutCopy {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.breakoutCopy strong { color: var(--ink); font-size: 10px; line-height: 1.35; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .breakoutInput::before { transition: scale 120ms ease; }
+}
+
+@media (forced-colors: active) {
+  .breakoutInput { border-color: ButtonText; background: Canvas; color: CanvasText; }
+  .breakoutInput:checked { border-color: Highlight; background: Highlight; color: HighlightText; }
+  .breakoutInput:focus-visible { outline-color: Highlight; }
+}

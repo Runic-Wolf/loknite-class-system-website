@@ -109,7 +109,11 @@ export function buildCardArtPrompt({ card, rules, flavour, direction, sceneSetti
     }, null, 2),
     'AUTHOR ART DIRECTION — USE THESE ANSWERS IN THE IMAGE PROMPTS',
     `What is happening in the scene: ${scene.trim() || '(not provided; do not invent a specific story beat)'}`,
-    `What crosses the frame in the foreground: ${gesture.trim() || (hasForegroundPlane ? '(not provided; ask whether an object should cross the frame or whether this selected plane should remain transparent and empty)' : '(not provided; do not add a foreground breakout)')}`,
+    `Foreground plane instruction: ${hasForegroundPlane
+      ? sceneSettings.front?.breakout
+        ? `Border breakout enabled; only the described transparent cutout crosses above the card frame. ${gesture.trim() || '(not provided; ask what should cross, or whether this plane should remain empty)'}`
+        : `Border breakout disabled; keep this plane inside the card frame. ${gesture.trim() || '(not provided; ask what belongs here, or whether this plane should remain empty)'}`
+      : gesture.trim() ? `No foreground plane is selected; keep this direction inside the illustration and ask before adding a breakout. ${gesture.trim()}` : '(no foreground plane selected; do not add a breakout)'}`,
     `Focal subject and placement: ${subject.trim() || '(ask before locking the composition)'}`,
     `Palette and visual style: ${palette.trim() || '(use the class direction as the starting point)'}`,
     `Which surface or detail should catch the finish: ${finishFocus.trim() || '(none specified)'}`,
