@@ -167,14 +167,14 @@ export function MediaUploadField({ id, label, value, hint, artworkRole, accept =
         aria-describedby={uploadFailure ? `${id}-upload-error` : `${id}-upload-hint`}
       />
       <label className="button button-quiet" htmlFor={`${id}-file`}>Choose artwork</label>
-      <button className="button button-primary" type="button" onClick={() => void upload()} disabled={!file || disabled || uploading}>
+      <button className="button button-primary" type="button" onClick={() => void upload()} disabled={!file || disabled || uploading} aria-describedby={`${id}-upload-hint`}>
         {uploading ? 'Working…' : 'Upload to vault'}
       </button>
       {canConvertMask && <button className="button button-quiet" type="button" onClick={() => void convertMask()} disabled={disabled || uploading}>Convert to alpha mask</button>}
       {file && <span className={styles.fileName} title={file.name}>{file.name}</span>}
     </div>
     {hint && <small id={`${id}-hint`}>{hint}</small>}
-    <small id={`${id}-upload-hint`}>PNG, JPEG, or WebP · up to 12 MiB. Uploads are stored immediately in the vault and remain there if this form is canceled.</small>
+    <small id={`${id}-upload-hint`}>{file ? 'File selected. Upload it to add it to the vault.' : 'Choose an image first to enable upload. PNG, JPEG, or WebP · up to 12 MiB. Uploads are stored immediately in the vault and remain there if this form is canceled.'}</small>
     {error && <small id={`${id}-error`} className={styles.error} role="alert">{error}</small>}
     {status && <small className={styles.status} role="status" aria-live="polite">{status}</small>}
     {uploadFailure && <small id={`${id}-upload-error`} className={styles.error} role="alert">{uploadFailure}</small>}

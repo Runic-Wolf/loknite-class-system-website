@@ -14,9 +14,10 @@ img { max-width: 100%; }
 .button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent; color: var(--ink); font-size: 12px; font-weight: 750; cursor: pointer; transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease; }
 .button:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--line-muted); background: var(--surface-hover); }
 .button:active:not(:disabled) { transform: translateY(0); }
-.button:disabled { opacity: .62; cursor: wait; }
+.button:disabled { opacity: .62; cursor: not-allowed; }
 .button-primary { border-color: var(--accent-deep); background: var(--gold); color: var(--on-accent); }
 .button-primary:hover:not(:disabled) { border-color: var(--gold-bright); background: var(--gold-bright); }
+.button-primary:disabled { border-color: var(--line); background: var(--panel-raised); color: var(--muted); }
 .button-quiet { color: var(--ink-soft); }
 .skeleton-bar { display: block; border-radius: 99px; background: linear-gradient(90deg, var(--panel-raised), var(--surface-hover), var(--panel-raised)); background-size: 220% 100%; animation: skeleton-shimmer 1.6s ease-in-out infinite; }
 @keyframes skeleton-shimmer { to { background-position: -220% 0; } }
