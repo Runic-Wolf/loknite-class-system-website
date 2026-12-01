@@ -22,6 +22,7 @@ import { cardParticlePresets, defaultCardParticleColor, defaultCardParticleTextu
 import { ParticleMaterialPicker } from './ParticleMaterialPicker';
 import { CardParticlePresetPicker, CardParticleTargetMap } from './CardParticlePresetPicker';
 import { CardEditorPreview } from './CardEditorPreview';
+import { CardEditorReviewStep } from './CardEditorReviewStep';
 import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
 
@@ -762,42 +763,26 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
           onClick={() => openArtworkSlot(nextArtwork)} disabled={saving || uploading || Boolean(finishTrial)}>Add {nextArtwork.label.toLowerCase()}</button>}
       </section>}
     <div className={styles.formGrid}>
-      {activeStep === 'review' && <section className={styles.cardReview} aria-labelledby="card-review-heading">
-        <header className={styles.cardReviewHead}>
-          <div><span className="eyebrow">FINAL CHECK</span><h4 id="card-review-heading">Review your card</h4>
-            <p>A saved card stays a draft. You can come back to finish artwork and optional effects later.</p></div>
-          <span className={styles.reviewSaveState} data-state={hasCardTitle ? 'ready' : 'required'}>{hasCardTitle ? 'Draft can be saved' : 'Name needed to save'}</span>
-        </header>
-        {!hasCardTitle && <p className={styles.reviewNotice} role="status">Add a card name in Card details before saving. Artwork and finishes can stay incomplete.</p>}
-        <div className={styles.reviewGrid}>
-          <article className={styles.reviewTile}>
-            <div className={styles.reviewTileHead}><span>01 · CARD</span>{!visualOnly && <button type="button" aria-label="Edit card details" onClick={() => navigateToStep('card', true)}>Edit</button>}</div>
-            <strong>{values.name?.trim() || 'Untitled draft'}</strong>
-            <p>{[values.type || 'Type unassigned', values.element || 'Element unassigned', values.cost ? `${values.cost} mana` : 'Cost unassigned'].join(' · ')}</p>
-            <small>{values.ruleText?.trim() ? 'Rules text added' : 'Rules text not added'}</small>
-          </article>
-          <article className={styles.reviewTile}>
-            <div className={styles.reviewTileHead}><span>02 · CLASS &amp; FRAME</span>{!visualOnly && <button type="button" aria-label="Edit art direction" onClick={() => navigateToStep('brief')}>Edit</button>}</div>
-            <strong>{classIntentSummary}</strong>
-            <p>{values.visualProfile === 'full-art-v1' ? 'Full art layout' : 'Classic frame layout'} · {previewRow.category === 'class' ? 'Class card' : 'Independent card'}</p>
-          </article>
-          <article className={styles.reviewTile}>
-            <div className={styles.reviewTileHead}><span>03 · ARTWORK</span><button type="button" aria-label="Edit artwork planes" onClick={() => navigateToStep('artwork')}>Edit</button></div>
-            <strong>{reviewLinkedArtworkCount} of {reviewArtworkChecklist.length} paths assigned</strong>
-            <ul className={styles.reviewArtworkList}>{reviewArtworkChecklist.map(entry => <li key={entry.id} data-linked={entry.linked}>
-              <span>{entry.label}</span><small>{entry.linked ? 'Path assigned' : 'No path yet'}</small>
-            </li>)}</ul>
-            <small>This is a path assignment summary; detailed file checks stay in Artwork.</small>
-          </article>
-          <article className={styles.reviewTile}>
-            <div className={styles.reviewTileHead}><span>04 · FINISH</span><button type="button" aria-label="Edit finish effects" onClick={() => navigateToStep('finish')}>Edit</button></div>
-            <strong>{activeFinishCount ? `${activeFinishCount} material ${activeFinishCount === 1 ? 'pass' : 'passes'} applied` : 'No material passes applied'}</strong>
-            <p>{activeFlairPlaneCount ? `${activeFlairPlaneCount} plane${activeFlairPlaneCount === 1 ? '' : 's'} with particles` : 'No particle planes active'} · optional</p>
-            {mageFullArt && (reviewSceneSettings.back?.arcaneFlairSpeed ?? 0) > 0 && <small>Arcane circles active</small>}
-            <small>Finish effects stay attached to their selected target.</small>
-          </article>
-        </div>
-      </section>}
+      {activeStep === 'review' && <CardEditorReviewStep
+        card={{
+          name: values.name,
+          category: previewRow.category,
+          type: values.type,
+          element: values.element,
+          cost: values.cost,
+          visualProfile: values.visualProfile,
+          rulesTextAdded: Boolean(values.ruleText?.trim()),
+        }}
+        hasCardTitle={hasCardTitle}
+        visualOnly={visualOnly}
+        classSummary={classIntentSummary}
+        artworkChecklist={reviewArtworkChecklist}
+        linkedArtworkCount={reviewLinkedArtworkCount}
+        materialPassCount={activeFinishCount}
+        particlePlaneCount={activeFlairPlaneCount}
+        arcaneCirclesActive={mageFullArt && (reviewSceneSettings.back?.arcaneFlairSpeed ?? 0) > 0}
+        onEditStep={(step, focusName) => navigateToStep(step, focusName)}
+      />}
       {activeStep === 'card' && <>
       {!item && <Field label="Category" error={form.formState.errors.category?.message}><select {...form.register('category')}>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>}
       {!item && <>
