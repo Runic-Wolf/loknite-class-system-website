@@ -25,9 +25,11 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
   const promptDisclosureRef = useRef<HTMLDetailsElement>(null);
   const promptFieldRef = useRef<HTMLTextAreaElement>(null);
   const sceneLabelId = useId();
-  const { plan, readyAnchors, activeExtraPlanes, hasForegroundPlane, selectedEffects, particlePlanes, frameFoil, brief } = buildCardArtBriefModel({
+  const { plan, directionChecklist, activeExtraPlanes, hasForegroundPlane, selectedEffects, particlePlanes, frameFoil, brief } = buildCardArtBriefModel({
     card, rules, flavour, sceneSettings, planeCount, direction, classOptions, classChoice,
   });
+  const readyDirectionItems = directionChecklist.filter(item => item.ready).length;
+  const directionIsReady = readyDirectionItems === directionChecklist.length;
 
   async function copyBrief() {
     try {
@@ -93,9 +95,16 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       </div>
       </section>
       <section className={styles.briefReadiness} aria-label="Art direction readiness">
-        <div><span>{readyAnchors === 2 ? 'SCENE BRIEF READY' : 'SCENE BRIEF IN PROGRESS'}</span><strong>{readyAnchors}/2 scene anchors</strong></div>
-        <progress value={readyAnchors} max={2} aria-label="Scene and focal subject provided" />
-        <small>The image prompt follows your scene moment and focal subject. Optional style notes can come later.</small>
+        <div><span>{directionIsReady ? 'ART DIRECTION READY' : 'ART DIRECTION IN PROGRESS'}</span><strong>{readyDirectionItems}/{directionChecklist.length} essentials</strong></div>
+        <progress value={readyDirectionItems} max={directionChecklist.length} aria-label="Art direction essentials complete" />
+        <ul className={styles.briefChecklist} aria-label="Art direction essentials">
+          {directionChecklist.map(item => <li key={item.id} data-ready={item.ready}>
+            <span aria-hidden="true">{item.ready ? '✓' : '○'}</span>{item.label}
+          </li>)}
+        </ul>
+        <small>{directionIsReady
+          ? 'The art direction is complete. Any missing card details will still be called out in the prompt.'
+          : 'You can keep going with open art direction. The copied prompt will list what the image generator still needs to ask.'}</small>
       </section>
       <label className={styles.field}><span id={sceneLabelId}>What is happening in the scene?</span>
         <textarea aria-labelledby={sceneLabelId} rows={3} maxLength={artBriefLimits.scene} value={scene} onChange={event => onDirectionChange({ scene: event.target.value })} placeholder="Ex.: Veyr raises his blade as mist parts between the trees…" />

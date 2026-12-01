@@ -60,8 +60,6 @@ export function buildCardArtBriefModel({ card, rules, flavour, sceneSettings, pl
 }) {
   const { scene, gesture, subject, palette, finishFocus, extraPlaneNames } = direction;
   const plan = planForCount(planeCount, sceneSettings, extraPlaneNames);
-  const directionAnchors = [Boolean(scene.trim()), Boolean(subject.trim())];
-  const readyAnchors = directionAnchors.filter(Boolean).length;
   const activeExtraPlanes = plan.ids.filter(({ id }) => id.startsWith('extra-'));
   const activeExtraPlaneNames = activeExtraPlanes.map(({ id }) => extraPlaneNames[Number(id.slice(-2)) - 5]?.trim() ?? '').filter(Boolean);
   const hasForegroundPlane = plan.ids.some(({ id }) => id === 'front');
@@ -74,6 +72,18 @@ export function buildCardArtBriefModel({ card, rules, flavour, sceneSettings, pl
   const className = classChoice === 'independent' ? null : selectedClass?.name ?? (linkedClass ? card.ownerName : null);
   const classTier = classChoice === 'independent' ? null : selectedClass?.tier ?? (linkedClass ? card.ownerTier : null);
   const classChoiceComplete = classChoice === 'independent' || Boolean(classSlot);
+  const directionChecklist = [
+    { id: 'class', label: 'Class or independent card', ready: classChoiceComplete },
+    { id: 'scene', label: 'Scene moment', ready: Boolean(scene.trim()) },
+    { id: 'subject', label: 'Focal subject and placement', ready: Boolean(subject.trim()) },
+    ...(hasForegroundPlane
+      ? [{ id: 'foreground', label: 'Foreground content or “leave empty”', ready: Boolean(gesture.trim()) }]
+      : gesture.trim() ? [{ id: 'foreground-plan', label: 'Separate foreground plane for this breakout', ready: false }] : []),
+    ...activeExtraPlanes.map(({ id, label }) => {
+      const planeIndex = Number(id.slice(-2)) - 5;
+      return { id, label: `${label} contents`, ready: Boolean(extraPlaneNames[planeIndex]?.trim()) };
+    }),
+  ];
   const classPromptReference = classChoice === 'independent'
     ? 'Independent-card art direction: no class-specific palette, emblem, frame or class knowledge should be inferred.'
     : classReference(classSlot);
@@ -105,5 +115,5 @@ export function buildCardArtBriefModel({ card, rules, flavour, sceneSettings, pl
     arcanist, arcaneFlairSpeed, retrieved, retrievedKnowledge, missingChoices,
   });
 
-  return { plan, readyAnchors, activeExtraPlanes, hasForegroundPlane, selectedEffects, particlePlanes, frameFoil, brief };
+  return { plan, directionChecklist, activeExtraPlanes, hasForegroundPlane, selectedEffects, particlePlanes, frameFoil, brief };
 }
