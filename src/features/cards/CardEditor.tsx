@@ -722,7 +722,8 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       <p className={styles.previewHint}>{fanSceneLayers ? 'The depth planes separate for inspection; the foreground stays pinned to its source art.' : showScene && selectedLayer && (hasScene || demoPreview) ? 'Drag the selected layer in the preview, or use the position controls.' : 'Drag the artwork to reframe it. Use Artwork framing for precise zoom and position.'}</p>
     </section>
     <div className={styles.editorFields} ref={editorFieldsRef}>
-    <nav className={styles.editorSteps} data-visual-only={visualOnly || undefined} aria-label={visualOnly ? 'Visual editing steps' : 'Card creation steps'}>
+    <nav className={styles.editorSteps} data-visual-only={visualOnly || undefined}
+      aria-label={`${visualOnly ? 'Visual editing steps' : 'Card creation steps'}, step ${stepIndex + 1} of ${steps.length}`}>
       {steps.map((step, index) => <button key={step.id} type="button" className={styles.editorStep} data-active={activeStep === step.id}
         data-state={stepProgress[step.id].state}
         aria-label={`${step.label}: ${stepProgress[step.id].label}`}
@@ -730,11 +731,6 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
         <span>{String(index + 1).padStart(2, '0')}</span><strong>{step.short}</strong><small data-state={stepProgress[step.id].state}>{stepProgress[step.id].label}</small>
       </button>)}
     </nav>
-    <div className={styles.stageProgress}>
-      <span>STEP {stepIndex + 1} / {steps.length}</span>
-      <progress value={stepIndex + 1} max={steps.length} aria-label={`Creation stage ${stepIndex + 1} of ${steps.length}`} />
-      <strong>{steps[stepIndex]?.label ?? 'Card creation'}</strong>
-    </div>
     <div className={styles.stepContent} ref={stepContentRef} role="region" aria-label={`${steps[stepIndex]?.short ?? 'Card'} step`} tabIndex={-1}>
     {activeStep === 'brief' && <CardCreationBrief key={item?.id ?? 'new'} card={previewRow} rules={values.ruleText ?? ''} flavour={values.flavourText ?? ''}
       sceneSettings={sceneSettingsToSave} planeCount={plannedPlaneCount} onPlaneCountChange={setPlannedPlaneCount}
@@ -1225,13 +1221,15 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
         </div>
       </section>}
       {activeStep === 'card' && <>
-      <TagPickerField
-        value={form.watch('tags')}
-        onChange={tags => form.setValue('tags', tags, { shouldDirty: true, shouldValidate: true })}
-        cardElement={form.watch('element')}
-        disabled={saving || uploading}
-        error={form.formState.errors.tags?.message}
-      />
+      <div className={styles.fieldWide}>
+        <TagPickerField
+          value={form.watch('tags')}
+          onChange={tags => form.setValue('tags', tags, { shouldDirty: true, shouldValidate: true })}
+          cardElement={form.watch('element')}
+          disabled={saving || uploading}
+          error={form.formState.errors.tags?.message}
+        />
+      </div>
       <Field label="Rule text" error={form.formState.errors.ruleText?.message} wide><textarea {...form.register('ruleText')} rows={5} maxLength={12000} /></Field>
       <Field label="Flavour text" error={form.formState.errors.flavourText?.message} wide><textarea {...form.register('flavourText')} rows={4} maxLength={12000} /></Field>
       </>}
