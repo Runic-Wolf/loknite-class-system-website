@@ -71,10 +71,11 @@
 .rail[data-appearance='toolbar'] .choice:nth-last-child(-n + 2):hover .choiceContent,
 .rail[data-appearance='toolbar'] .choice:nth-last-child(-n + 2):focus-visible .choiceContent { flex-direction: row-reverse; }
 .rail[data-appearance='toolbar'] .choice:nth-last-child(-n + 2) .copy strong { text-align: end; }
-.rail:not([data-appearance='toolbar']) .choice:first-child:hover .choiceContent,
-.rail:not([data-appearance='toolbar']) .choice:first-child:focus-visible .choiceContent { inset-inline-start: 0; transform: translateY(-50%); }
-.rail:not([data-appearance='toolbar']) .choice:nth-last-child(-n + 2):hover .choiceContent,
-.rail:not([data-appearance='toolbar']) .choice:nth-last-child(-n + 2):focus-visible .choiceContent { inset-inline: auto 0; transform: translateY(-50%); }
+/* Only expanding rails need edge-aware label placement. The gallery rail stays icon-only. */
+.rail:not([data-appearance='toolbar']):not([data-appearance='toolbar-static']) .choice:first-child:hover .choiceContent,
+.rail:not([data-appearance='toolbar']):not([data-appearance='toolbar-static']) .choice:first-child:focus-visible .choiceContent { inset-inline-start: 0; transform: translateY(-50%); }
+.rail:not([data-appearance='toolbar']):not([data-appearance='toolbar-static']) .choice:nth-last-child(-n + 2):hover .choiceContent,
+.rail:not([data-appearance='toolbar']):not([data-appearance='toolbar-static']) .choice:nth-last-child(-n + 2):focus-visible .choiceContent { inset-inline: auto 0; transform: translateY(-50%); }
 
 @media (prefers-reduced-motion: reduce) {
   .choice, .copy, .rail[data-appearance='toolbar'] .choice, .rail[data-appearance='toolbar'] .copy { transition: none; }
