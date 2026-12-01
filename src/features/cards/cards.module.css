@@ -650,11 +650,6 @@
 .gameCardHeading > span { flex: 0 0 auto; color: var(--muted); font: 8px var(--mono); }
 .gameCardHeading > .confirmedStatus { color: var(--green); }
 .gameCardMeta { overflow: hidden; margin: 0; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-.cardTooltip { position: fixed; z-index: 100; width: min(320px, calc(100vw - 16px)); max-height: min(260px, 42dvh); overflow: auto; display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line-accent); border-radius: 9px; background: color-mix(in srgb, var(--panel) 97%, transparent); box-shadow: 0 12px 36px #000b; color: var(--ink); pointer-events: none; transform: translateX(-50%); backdrop-filter: blur(10px); }
-.cardTooltip[data-above='true'] { transform: translate(-50%, -100%); }
-.cardTooltip strong { font-size: 11px; }
-.cardTooltip > span { color: var(--gold-bright); font: 9px var(--mono); }
-.cardTooltip p { margin: 0; color: var(--ink-soft); font-size: 10px; line-height: 1.5; white-space: pre-wrap; }
 .collectionSkeleton { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 176px), 1fr)); gap: 12px; padding: 14px; }
 .collectionSkeleton.collectionSkeletonList { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 10px 12px; }
 .skeletonCard { min-width: 0; display: grid; gap: 8px; padding: 7px; border: 1px solid var(--line-soft); border-radius: 9px; background: var(--panel-raised); }
