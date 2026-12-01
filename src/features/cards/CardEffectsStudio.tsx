@@ -112,7 +112,7 @@ export function CardEffectsStudio({
     </header>
     <p className={styles.studioIntro}>Every finish previews on this target. Catalog status is visual review; Unity status is game support.</p>
 
-      <div className={styles.studioSectionHead}><strong>Quick looks</strong><small>Preview a look · it replaces finishes on {targetLabel}.</small></div>
+      <div className={styles.studioSectionHead}><strong>Quick looks</strong><small>Preview a recipe · replaces finishes on {targetLabel} only.</small></div>
     <div className={styles.presetRail} aria-label="Effect combinations">
       {targetPresets.map(preset => <button key={preset.id} type="button" className={styles.effectPreset}
         aria-pressed={appliedPreset?.id === preset.id} data-applied={appliedPreset?.id === preset.id}

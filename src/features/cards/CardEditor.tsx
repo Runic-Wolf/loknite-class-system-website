@@ -882,9 +882,19 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                   <button className="button button-primary" type="button" disabled={uploading} onClick={() => closeFinishTrial(true)}>Apply to draft</button>
                 </>}
               </div>
+              {finishPlanes.length > 0 && <div className={styles.finishTargetIntro}>
+                <span className="eyebrow">FINISH BY TARGET</span>
+                <strong>Choose what you want to finish</strong>
+                <small>Effects in the library below apply only to the selected target. Whole-card looks are separate.</small>
+              </div>}
+              <CardFinishTargets planes={finishPlanes} settings={activeSceneSettings} mageFullArt={mageFullArt}
+                scope={finishScope} selectedLayer={selectedLayer}
+                onSelectFrame={() => setFinishScope('frame')}
+                onSelectPlane={id => { setFinishScope('art'); setSelectedLayer(id); setShowScene(true); }}
+                onSelectFlairs={() => { setFinishScope('flairs'); setSelectedLayer(current => current ?? 'back'); setShowScene(true); }} />
               {finishPlanes.length > 1 && previewRow.visualProfile === 'full-art-v1' && <div className={styles.livingPresetShelf}>
-                <div className={styles.layerLibraryHead}><strong>Living Full Art presets</strong><small>Preview Spirit motes, frame foil and subject depth.</small></div>
-                <div className={styles.livingPresetGrid} role="group" aria-label="Living Full Art presets">
+                <div className={styles.layerLibraryHead}><strong>Whole-card looks</strong><small>Preview a coordinated finish across the frame and several art planes.</small></div>
+                <div className={styles.livingPresetGrid} role="group" aria-label="Whole-card looks">
                   {livingPresets.filter(preset => !preset.frame || preset.frame === previewFrameId).map(preset => {
                     const particlePreset = cardParticlePresets.find(option => option.id === preset.id);
                     return <button key={preset.id} type="button" onClick={() => applyParticlePreset(preset.id, preset)}>
@@ -902,11 +912,6 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                   })}
                 </div>
               </div>}
-              <CardFinishTargets planes={finishPlanes} settings={activeSceneSettings} mageFullArt={mageFullArt}
-                scope={finishScope} selectedLayer={selectedLayer}
-                onSelectFrame={() => setFinishScope('frame')}
-                onSelectPlane={id => { setFinishScope('art'); setSelectedLayer(id); setShowScene(true); }}
-                onSelectFlairs={() => { setFinishScope('flairs'); setSelectedLayer(current => current ?? 'back'); setShowScene(true); }} />
               {finishPlanes.length > 0 && <label className={styles.finishIsolation}>
                 <input type="checkbox" checked={isolateFinish} onChange={event => {
                   setIsolateFinish(event.currentTarget.checked);
