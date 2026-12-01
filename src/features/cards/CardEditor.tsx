@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { ClassLineageRoot, ClassRow } from '../classes/types';
 import type { CardItem, CardRow, CardWrite } from './types';
 import styles from './cards.module.css';
+import editorStyles from './CardEditor.module.css';
 import { MediaUploadField } from '../../ui/MediaUploadField';
 import { defaultSceneLayer, hasLayeredScene, hasSceneSources, isCustomSceneLayer, maxScenePlanes, normalizeLegacySceneFlair } from '../../../shared/card-scene.js';
 import { cardMasks } from '../../../shared/card-masks.js';
@@ -415,7 +416,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     else onCancel();
   }
 
-  return <form className={styles.editor} onSubmit={form.handleSubmit(async values => {
+  return <form className={editorStyles.editor} onSubmit={form.handleSubmit(async values => {
     if (finishTrial) return;
     const next = submitNext.current;
     submitNext.current = 'close';
@@ -483,8 +484,8 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       requestAnimationFrame(() => nameInput.current?.focus());
     }
   })}>
-    <div className={styles.editorHead}><div><span className="eyebrow">{item ? 'CARD RECORD' : 'NEW CARD'}</span>{!item && !visualOnly ? <h2 id="card-detail-title">Create a draft</h2> : <h3 id="card-detail-title">{visualOnly ? 'Edit saved appearance' : 'Edit card'}</h3>}</div><span className={styles.draftBadge}>{visualOnly ? 'VISUAL DRAFT' : 'RASCUNHO'}</span></div>
-    <div className={styles.editorWorkspace}>
+    <div className={editorStyles.editorHead}><div><span className="eyebrow">{item ? 'CARD RECORD' : 'NEW CARD'}</span>{!item && !visualOnly ? <h2 id="card-detail-title">Create a draft</h2> : <h3 id="card-detail-title">{visualOnly ? 'Edit saved appearance' : 'Edit card'}</h3>}</div><span className={editorStyles.draftBadge}>{visualOnly ? 'VISUAL DRAFT' : 'RASCUNHO'}</span></div>
+    <div className={editorStyles.editorWorkspace}>
     <CardEditorPreview
       previewRef={previewColumnRef}
       row={livePreviewRow}
@@ -530,13 +531,13 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
         setActiveStep('artwork');
       }}
     />
-    <div className={styles.editorFields} ref={editorFieldsRef} id="card-editor-fields">
+    <div className={editorStyles.editorFields} ref={editorFieldsRef} id="card-editor-fields">
     <CardEditorStepNavigation steps={steps} activeStep={activeStep} progress={stepProgress} visualOnly={visualOnly}
       finishTrial={Boolean(finishTrial)} stepNumber={stepIndex + 1} onNavigate={navigateToStep} />
-    <button type="button" className={styles.mobilePreviewJump} onClick={() => scrollToSection(previewColumnRef.current)}>
+    <button type="button" className={editorStyles.mobilePreviewJump} onClick={() => scrollToSection(previewColumnRef.current)}>
       Preview card <span aria-hidden="true">↓</span>
     </button>
-    <div className={styles.stepContent} ref={stepContentRef} role="region" aria-label={`${steps[stepIndex]?.short ?? 'Card'} step`} tabIndex={-1}>
+    <div className={editorStyles.stepContent} ref={stepContentRef} role="region" aria-label={`${steps[stepIndex]?.short ?? 'Card'} step`} tabIndex={-1}>
     {activeStep === 'brief' && <CardCreationBrief key={item?.id ?? 'new'} card={previewRow} rules={values.ruleText ?? ''} flavour={values.flavourText ?? ''}
       sceneSettings={sceneSettingsToSave} planeCount={plannedPlaneCount} onPlaneCountChange={setPlannedPlaneCount}
       onForegroundBreakoutChange={enabled => changeBriefSceneLayer('front', {
@@ -562,7 +563,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       visualOnly={visualOnly} linkedCount={linkedArtworkCount} checklist={artworkChecklist} nextArtwork={nextArtwork}
       disabled={saving || uploading || Boolean(finishTrial)} onOpenSlot={openArtworkSlot}
     />
-    <div className={styles.formGrid}>
+    <div className={editorStyles.formGrid}>
       {activeStep === 'review' && <CardEditorReviewStep
         card={{
           name: values.name,
@@ -604,7 +605,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       {activeStep === 'artwork' && <>
       {visualOnly ? <p className={styles.inlineHint}>The confirmed artwork source is locked. You can adjust framing and upload scene planes.</p>
         : values.visualProfile === 'full-art-v1' && plannedPlaneCount > 1 && !values.artPath?.trim()
-          ? <p className={styles.studioRule}><strong>Layered scene selected.</strong> Upload each aligned piece in Full art studio below; this scene does not need a single-image artwork file.</p>
+          ? <p className={editorStyles.studioRule}><strong>Layered scene selected.</strong> Upload each aligned piece in Full art studio below; this scene does not need a single-image artwork file.</p>
           : <MediaUploadField
         id="card-artwork"
         label={values.visualProfile === 'full-art-v1' && plannedPlaneCount === 1 ? 'Full illustration' : values.visualProfile === 'full-art-v1' && plannedPlaneCount > 1 ? 'Fallback artwork (optional)' : 'Artwork path'}
@@ -647,8 +648,8 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       </>}
       {(activeStep === 'artwork' || activeStep === 'finish') && values.type !== 'Class Mechanic' && (values.visualProfile === 'full-art-v1' || sceneLayers.some(({ field }) => values[field])) && (
         <CardEditorDisclosure title="Full art studio" wide disabled={saving} detailsRef={sceneControls} initiallyOpen>
-            {activeStep === 'artwork' && <p className={styles.studioRule}>Build from aligned 1000 × 1400 planes. Select one plane to upload it and adjust its crop; optional effects stay separate from the source art.</p>}
-            {hasPartialScene && <p className={styles.studioRule} role="status">
+            {activeStep === 'artwork' && <p className={editorStyles.studioRule}>Build from aligned 1000 × 1400 planes. Select one plane to upload it and adjust its crop; optional effects stay separate from the source art.</p>}
+            {hasPartialScene && <p className={editorStyles.studioRule} role="status">
               {values.sceneBackPath ? 'Add another plane to preview the full scene.' : 'Add the background to preview the full scene.'}
               {!visualOnly && ' You can save this draft and finish the uploads later.'}
             </p>}
@@ -739,9 +740,9 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
             >
               {activeStep === 'finish' && <>
               <CardParticlePresetPicker value={activeParticlePreset} targets={finishPlanes} disabled={saving} onSelect={applyParticlePreset} />
-              <button type="button" className={styles.allParticlePlanes} data-active={allParticlePlanesActive}
+              <button type="button" className={editorStyles.allParticlePlanes} data-active={allParticlePlanesActive}
                 aria-pressed={allParticlePlanesActive} onClick={toggleParticleFlight}>
-                <span className={styles.particleFlightGlyph} aria-hidden="true">✦</span>
+                <span className={editorStyles.particleFlightGlyph} aria-hidden="true">✦</span>
                 <span><strong>Flight across loaded planes</strong><small>Toggle the stream on each available art plane.</small>
                   <CardRuntimeSupportBadge support={cardMotionEffect.availability?.unity} /></span>
                 <i aria-hidden="true">{allParticlePlanesActive ? 'ON' : 'ADD'}</i>
@@ -802,7 +803,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                 clearFinishes: () => changeLayer(selectedLayer, { foilPasses: {}, foilMaterial: null, foilMaskPath: null }),
               }}
             />}
-            {activeStep === 'artwork' && <div className={styles.atmosphereLibrary}>
+            {activeStep === 'artwork' && <div className={editorStyles.atmosphereLibrary}>
               <div className={styles.layerLibraryHead}><strong>Atmosphere pieces</strong><small>Catalog textures can be used as a base, then replaced with author artwork.</small></div>
               <div className={styles.maskGallery} aria-label="Atmosphere presets">
                 {cardMasks.filter(mask => mask.group === 'Atmosphere').map(mask => <button key={mask.id} type="button" className={styles.maskTile}
@@ -844,7 +845,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     {activeStep === 'finish' && <CardEditorTypographyControls values={values} disabled={saving}
       onChange={(field, value) => form.setValue(field, value, { shouldDirty: true })} />}
     </div>
-    <div className={styles.stepActions}>
+    <div className={editorStyles.stepActions}>
       <button className="button button-quiet" type="button" disabled={!previousStep || Boolean(finishTrial)} onClick={() => previousStep && navigateToStep(previousStep.id)}>
         Back{previousStep ? ` to ${previousStep.short}` : ''}
       </button>
@@ -858,8 +859,8 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     </div>
     {discardPrompt && <div className={styles.discardNotice} role="alert"><p>Discard the changes in this draft?</p><button className="button button-quiet" type="button" onClick={() => setDiscardPrompt(false)}>Continue editing</button><button className="button button-danger" type="button" onClick={onCancel}>Discard</button></div>}
     {posterError && <p className={styles.fieldError} role="alert">{posterError}</p>}
-    <div className={styles.formActions}>
-      <span className={styles.formStatus}>{bakingPoster ? 'Building scene poster…' : uploading ? 'Uploading artwork…' : hasUnsavedChanges ? 'Unsaved changes' : 'All changes saved'}</span>
+    <div className={editorStyles.formActions}>
+      <span className={editorStyles.formStatus}>{bakingPoster ? 'Building scene poster…' : uploading ? 'Uploading artwork…' : hasUnsavedChanges ? 'Unsaved changes' : 'All changes saved'}</span>
       <button className="button button-quiet" type="button" onClick={cancel} disabled={uploading || saving}>Cancel</button>
     </div>
   </form>;
