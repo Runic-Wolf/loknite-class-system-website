@@ -937,7 +937,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                     {layer.custom && <label className={styles.field}><span>Plane name</span>
                       <input maxLength={48} value={selectedSettings.label ?? layer.label} onChange={event => changeLayer(selectedLayer, {
                         custom: true, label: event.currentTarget.value.slice(0, 48),
-                      })} placeholder="Ex.: Katana, folhas próximas, partículas de fogo" />
+                      })} placeholder="Ex.: Katana, fragmento da capa, galho próximo" />
                     </label>}
                     <MediaUploadField
                       key={selectedLayer}

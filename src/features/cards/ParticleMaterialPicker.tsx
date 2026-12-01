@@ -37,7 +37,7 @@ export function ParticleMaterialPicker({ texture, color, disabled = false, onTex
         })}
       </div>
       {activeCardParticleTextures.length > 0 && <p className={styles.particleStandbyNote}>
-        Spirit motes is the only active particle effect. Standby silhouettes stay visible as future redesign references.
+        Spirit Motes is the only active particle effect. Other silhouettes stay disabled until their visual redesign is reviewed.
       </p>}
     </fieldset>
     <fieldset className={styles.particleColorPicker} disabled={disabled}>
