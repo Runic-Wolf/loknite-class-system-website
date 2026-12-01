@@ -50,6 +50,12 @@ export const cardProductionKnowledge = [
     text: 'View-reactive foil follows the bounded pointer pose; ambient Living Flair is a separate procedural animation. Place particle streams between depth planes and in a dedicated foreground pass when they cross the card edge. Never animate the entire artwork cutout to imitate particles; honor reduced-motion preferences.',
   },
   {
+    id: 'living-flair-catalog-state-v1', source: 'Lok’nite Studio · current Living Flair catalog status · 2026-11-30',
+    status: 'current',
+    tags: ['particle', 'particles', 'flair', 'living flair', 'spirit motes', 'petals', 'sakura', 'leaves', 'maple', 'ash', 'embers', 'snow', 'snowflakes', 'feathers', 'crystals', 'wind', 'ribbons', 'particula', 'particulas', 'petalas', 'folhas', 'cinza', 'brasas', 'neve', 'penas', 'cristais', 'vento'],
+    text: 'Current editor status: Spirit motes are the only active procedural particle shape. Sakura petals, autumn leaves, volcanic ash, embers, snowflakes, feathers, orbiting crystals and wind ribbons are on standby pending visual redesign; never request these standby shapes as active effects or as author-provided particle art. Keep the layer, depth and color controls for Spirit motes. Re-enable a shape only after its visual remake and independent review.',
+  },
+  {
     id: 'bushi-registered-blade-v1', source: 'Lok’nite Studio · Bushi art direction',
     status: 'experimental',
     tags: ['C1_10', 'bushi', 'before the cut', 'katana', 'blade', 'lamina', 'bainha', 'laca', 'metallic', 'foreground'],

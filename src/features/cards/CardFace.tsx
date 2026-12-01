@@ -12,7 +12,7 @@ import { layerFoilPasses, sceneLayers, scenePlanesFor, type SceneLayer, type Sce
 import { CardBreakoutPlane, CardParallax } from './CardParallax';
 import { CardParticleField } from './CardParticleField';
 import { useCardMotion } from './useCardMotion';
-import { defaultCardParticleColor, defaultCardParticleTexture } from '../../../shared/card-particles.js';
+import { defaultCardParticleColor, defaultCardParticleTexture, resolveCardParticleTexture } from '../../../shared/card-particles.js';
 
 const classNames = ['FIGHTER', 'BARBARIAN', 'NATURALIST', 'ROGUE', 'ARCANIST', 'CLERIC', 'INNOVATOR', 'SORCERER', 'ACOLYTE', 'DISCIPLE', 'BUSHI', 'SPIRITUALIST', 'ARTIST', 'OUTLAW', 'SWORDSMAN'];
 const tierFolders: Record<string, string> = { C1: '01_C1_BRONZE', C2: '02_C2_PRATA', C3: '03_C3_OURO' };
@@ -303,7 +303,7 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
       </div>
       {!compositedScene && <>{orbit('rear')}{orbit('front')}</>}
       {fullArt && (arcanist ? <ArcanistFrame reactive={motionActive} flairSpeed={arcaneFlairSpeed} foilIntensity={frameFoilIntensity} /> : bushi
-        ? <BushiFrame reactive={motionActive} animateFlair={Boolean(sceneSettings.back?.framePetals && motionActive)} foilIntensity={frameFoilIntensity} />
+        ? <BushiFrame reactive={motionActive} animateFlair={false} foilIntensity={frameFoilIntensity} />
         : <FullArtFrame fighter={fighter} reactive={motionActive} bronze={tier === 'C1'} foilIntensity={frameFoilIntensity} />)}
       {frame && <img className={styles.cardFrame} src={frame} alt="" loading="lazy" decoding="async" />}
       {!mechanic && <ManaSlot cost={row.cost || '0'} animated={animatedMana && motionActive} editable={editable && Boolean(onSelectField)} frameSrc={frame} backgroundSrc={fullArt ? null : background} aboveArt={fullArt} onSelectCost={() => onSelectField?.('cost')} />}
@@ -331,7 +331,7 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
     </div>)}
     {hasParticleScene && particlePlanes.length > 0 && <div className={styles.breakoutWindow} style={{ zIndex: 3 + breakoutPlanes.length }}>
     {particlePlanes.map(({ id, settings }, index) => {
-      return <CardParticleField key={`breakout-${id}`} layer={id} texture={settings.particleTexture ?? defaultCardParticleTexture}
+      return <CardParticleField key={`breakout-${id}`} layer={id} texture={resolveCardParticleTexture(settings.particleTexture ?? defaultCardParticleTexture)}
         color={settings.particleColor ?? defaultCardParticleColor} layerSettings={settings} focusDepth={focusDepth}
         breakout animate={motionActive} stackOrder={index + 1} />;
     })}

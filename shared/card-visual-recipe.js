@@ -1,5 +1,5 @@
 import { cardEffectCatalog } from './card-effects.js';
-import { defaultCardParticleColor, defaultCardParticleTexture } from './card-particles.js';
+import { defaultCardParticleColor, defaultCardParticleTexture, resolveCardParticleTexture } from './card-particles.js';
 import { defaultSceneLayer, isCustomSceneLayer, normalizeLegacySceneFlair, sceneLayerPaths, validSceneSettings } from './card-scene.js';
 
 export const visualRecipeVersion = 1;
@@ -65,7 +65,7 @@ export function normalizeCardVisualRecipe(card, { frameId, visualRevision }) {
     }
     if (layer.particles) emitters.push({
       target: id, clip: breakout ? 'breakout' : 'art-window',
-      texture: layer.particleTexture ?? defaultCardParticleTexture,
+      texture: resolveCardParticleTexture(layer.particleTexture ?? defaultCardParticleTexture),
       color: layer.particleColor ?? defaultCardParticleColor,
     });
     return {
@@ -94,7 +94,7 @@ export function normalizeCardVisualRecipe(card, { frameId, visualRevision }) {
       ...(card.artFlipX ? { flipX: true } : {}),
     },
     focusPlaneId, planes, effects, emitters,
-    framePetals: settings.back?.framePetals ?? false,
+    framePetals: false,
     ...(frameId === 'arcanist.v1' && settings.back?.arcaneFlairSpeed > 0
       ? { arcaneFlair: { speed: settings.back.arcaneFlairSpeed / 100 } } : {}),
     posterAssetId, assets: [...sources.values()],

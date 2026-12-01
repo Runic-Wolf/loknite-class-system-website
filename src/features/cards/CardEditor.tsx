@@ -19,7 +19,7 @@ import { artBriefLimits, emptyArtBrief } from '../../../shared/card-art-brief.js
 import { ArtworkPlanePreview } from './ArtworkPlanePreview';
 import { CardEffectsStudio } from './CardEffectsStudio';
 import { CardFinishTargets, type FinishTargetScope } from './CardFinishTargets';
-import { cardParticlePresets, defaultCardParticleColor, defaultCardParticleTexture } from '../../../shared/card-particles.js';
+import { cardParticlePresets, defaultCardParticleColor, defaultCardParticleTexture, resolveCardParticleTexture } from '../../../shared/card-particles.js';
 import { ParticleMaterialPicker } from './ParticleMaterialPicker';
 import { CardParticlePresetPicker, CardParticleTargetMap } from './CardParticlePresetPicker';
 import { CardArtMapShelf } from './CardArtMapShelf';
@@ -27,10 +27,10 @@ import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
 
 const livingPresets = [
-  { id: 'sakura-crosswind', title: 'Moonlit Sakura', note: 'Violet petals, animated ornaments and soft frame foil.', color: '#e6acd8', frame: 'bushi.v1', foil: 24, framePetals: true },
-  { id: 'ash-and-embers', title: 'Last Bastion', note: 'Drifting cinders, rising embers and aged metal.', color: '#efab76', frame: 'fighter.v1', foil: 32 },
-  { id: 'crystal-snowfall', title: 'Celestial Gate', note: 'Pale crystal, frame foil and orbiting arcane circles.', color: '#c7b4ff', frame: 'arcanist.v1', foil: 38, arcaneFlairSpeed: 38 },
-  { id: 'gilded-aura', title: 'Golden Hour', note: 'Gold motes on every art plane and a warm frame reflection.', color: '#eac76d', frame: null, foil: 44 },
+  { id: 'sakura-crosswind', title: 'Moonlit Sakura', note: 'Violet Spirit motes and soft frame foil.', color: '#e6acd8', frame: 'bushi.v1', foil: 24 },
+  { id: 'ash-and-embers', title: 'Last Bastion', note: 'Warm spirit motes, restrained glow and aged metal.', color: '#efab76', frame: 'fighter.v1', foil: 32 },
+  { id: 'crystal-snowfall', title: 'Celestial Gate', note: 'Cool spirit motes, frame foil and arcane circles.', color: '#c7b4ff', frame: 'arcanist.v1', foil: 38, arcaneFlairSpeed: 38 },
+  { id: 'gilded-aura', title: 'Golden Hour', note: 'Gold spirit motes and a warm frame reflection.', color: '#eac76d', frame: null, foil: 44 },
 ] as const;
 
 const cardTypes = ['Attack', 'Skill', 'Power', 'Other', 'Class Mechanic'] as const;
@@ -256,7 +256,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
         ...settings,
         particles: enabled,
         ...(enabled ? {
-          particleTexture: settings.particleTexture ?? defaultCardParticleTexture,
+          particleTexture: resolveCardParticleTexture(settings.particleTexture ?? defaultCardParticleTexture),
           particleColor: settings.particleColor ?? defaultCardParticleColor,
         } : {}),
       }];
@@ -286,8 +286,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
         }
       }
       if (living) next.back = {
-        ...defaultSettingsFor('back', next.back), frameFoil: living.foil,
-        ...('framePetals' in living ? { framePetals: living.framePetals } : {}),
+        ...defaultSettingsFor('back', next.back), frameFoil: living.foil, framePetals: false,
         ...('arcaneFlairSpeed' in living ? { arcaneFlairSpeed: living.arcaneFlairSpeed } : {}),
       };
       return next;
@@ -464,7 +463,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   const activeParticlePreset = finishPlanes.length ? cardParticlePresets.find(preset => finishPlanes.every(({ id }) => {
     const current = activeSceneSettings[id];
     const material = preset.layers[id as keyof typeof preset.layers] ?? (isCustomSceneLayer(id) ? preset.layers.front : undefined);
-    return current?.particles && current.particleTexture === material?.texture && current.particleColor?.toLowerCase() === material?.color;
+    return current?.particles && resolveCardParticleTexture(current.particleTexture) === material?.texture && current.particleColor?.toLowerCase() === material?.color;
   }))?.id ?? null : null;
   const linkedMasks = new Map<string, string>();
   for (const { id, label } of editableSceneLayers) {
@@ -794,7 +793,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                 </>}
               </div>
               {finishPlanes.length > 1 && previewRow.visualProfile === 'full-art-v1' && <div className={styles.livingPresetShelf}>
-                <div className={styles.layerLibraryHead}><strong>Living Full Art presets</strong><small>Preview coordinated flairs, frame foil and subject depth.</small></div>
+                <div className={styles.layerLibraryHead}><strong>Living Full Art presets</strong><small>Preview Spirit motes, frame foil and subject depth.</small></div>
                 <div className={styles.livingPresetGrid} role="group" aria-label="Living Full Art presets">
                   {livingPresets.filter(preset => !preset.frame || preset.frame === previewFrameId).map(preset => {
                     const particlePreset = cardParticlePresets.find(option => option.id === preset.id);
@@ -806,7 +805,6 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                       <span className={styles.livingPresetEffects}>
                         <span>Frame foil · {preset.foil}%</span>
                         <span>Subject shadow</span>
-                        {'framePetals' in preset && preset.framePetals && <span>Moving frame petals</span>}
                         {'arcaneFlairSpeed' in preset && <span>Arcane circles · {preset.arcaneFlairSpeed}%</span>}
                       </span>
                       {particlePreset && <CardParticleTargetMap preset={particlePreset} targets={finishPlanes} />}
@@ -839,13 +837,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
             </div>}
             {activeStep === 'finish' && finishScope === 'frame' && (previewRow.ownerSlot
               ? /^C1_10(?:\/|$)/.test(previewRow.ownerSlot) : previewRow.category === 'class' && previewRow.slot === 10) &&
-              <label className={styles.flairOption}>
-                <input type="checkbox" checked={activeSceneSettings.back?.framePetals ?? false}
-                  onChange={event => changeLayer('back', { framePetals: event.currentTarget.checked })} />
-                <span className={styles.flairGlyph} aria-hidden="true">✿</span>
-                <span><strong>Animate Bushi ornaments</strong><small>Moves the petals drawn on this frame.</small>
-                  <RuntimeSupportBadge support="pending" /></span>
-              </label>}
+              <p className={styles.particleStandbyNote} role="note">Bushi frame petals are on standby for a visual remake. Fixed blossoms remain part of the frame.</p>}
             {activeStep === 'finish' && finishScope === 'flairs' && mageFullArt &&
               <div className={styles.frameFoilControl}>
                 <label className={styles.flairOption}>
@@ -1038,7 +1030,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                     changeLayer(selectedLayer, {
                       particles: enabled,
                       ...(enabled ? {
-                        particleTexture: selectedSettings.particleTexture ?? defaultCardParticleTexture,
+                        particleTexture: resolveCardParticleTexture(selectedSettings.particleTexture ?? defaultCardParticleTexture),
                         particleColor: selectedSettings.particleColor ?? defaultCardParticleColor,
                       } : {}),
                     });
@@ -1052,7 +1044,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                     ? 'Crosses the frame with this artwork.' : 'Stays inside the frame, just above this artwork.'}</small></span>
                 </label>
                 {selectedSettings.particles && <ParticleMaterialPicker
-                  texture={selectedSettings.particleTexture ?? defaultCardParticleTexture}
+                  texture={resolveCardParticleTexture(selectedSettings.particleTexture ?? defaultCardParticleTexture)}
                   color={selectedSettings.particleColor ?? defaultCardParticleColor}
                   disabled={saving}
                   onTextureChange={particleTexture => changeLayer(selectedLayer, { particleTexture })}

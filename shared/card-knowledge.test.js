@@ -12,3 +12,12 @@ test('Mage prompts retrieve the class-exclusive procedural orbit guidance', () =
   assert.match(record.text, /reduced-motion preference/i);
   assert.match(record.text, /Unity support is pending/i);
 });
+
+test('particle prompts retrieve the current Spirit motes availability and standby state', () => {
+  const records = retrieveCardKnowledge('petals snowflakes particles Spirit motes', 6);
+  const record = records.find(entry => entry.id === 'living-flair-catalog-state-v1');
+
+  assert.ok(record);
+  assert.match(record.text, /only active procedural particle shape/i);
+  assert.match(record.text, /on standby pending visual redesign/i);
+});

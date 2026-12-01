@@ -985,6 +985,10 @@
 .removeEffect:hover { border-color: var(--red); color: var(--red); }
 .effectBinding > p { margin: 0; color: var(--ink-soft); font-size: 9px; line-height: 1.45; }
 .effectBinding > p span { display: block; margin-top: 3px; color: var(--muted); }
+.effectPlacement { min-width: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 8px 9px; border: 1px solid var(--line-soft); border-radius: 7px; background: var(--panel-inset); }
+.effectPlacement > div { min-width: 125px; flex: 1 1 125px; display: grid; align-content: start; gap: 3px; }
+.effectPlacement small { color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.effectPlacement strong { color: var(--ink-soft); font-size: 10px; line-height: 1.45; }
 .effectBinding > .effectReferenceLine { padding-top: 5px; border-top: 1px solid var(--line-soft); color: var(--gold-bright); }
 .effectBinding > .effectReferenceLine span { color: var(--muted); }
 .metalTonePicker { min-width: 0; display: grid; gap: 6px; margin: 0; padding: 8px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel-inset); }
@@ -1074,6 +1078,7 @@
 .particleTextureTile > span:last-child { min-width: 0; display: grid; gap: 3px; }
 .particleTextureTile strong { overflow: hidden; color: var(--ink); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .particleTextureTile small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 9px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.particleStandbyNote { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
 .particleTextureSwatch { position: relative; display: block; height: 50px; overflow: hidden; border: 1px solid #ffffff20; border-radius: 5px; background: radial-gradient(ellipse at 50% 80%, #55425e, #151522 72%); }
 .particleTextureSwatch > i { position: absolute; top: 48%; left: 48%; width: 8px; height: 6px; border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #fff, color-mix(in oklab, var(--particle-color) 70%, white) 35%, var(--particle-color)); box-shadow: 0 0 4px color-mix(in oklab, var(--particle-color) 60%, transparent); transform: rotate(-18deg); }
 .particleTextureSwatch > i:nth-child(1) { top: 13%; left: 14%; }

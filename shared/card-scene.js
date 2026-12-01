@@ -1,5 +1,5 @@
 import { cardEffectCatalog, cardEffectSupportsPlane } from './card-effects.js';
-import { isCardParticleColor, isCardParticleTexture } from './card-particles.js';
+import { defaultCardParticleTexture, isActiveCardParticleTexture, isCardParticleColor, isCardParticleTexture } from './card-particles.js';
 
 export const sceneLayerPaths = {
   back: 'sceneBackPath',
@@ -104,6 +104,19 @@ export function validNewSceneEffectTargets(settings, previousSettings = null) {
       if (!previous || Object.keys(previous).length !== Object.keys(pass).length) return false;
       return Object.entries(pass).every(([key, value]) => previous[key] === value);
     }));
+}
+
+/** New Flair assignments use active particle textures; unchanged legacy textures remain editable. */
+export function validNewSceneParticleTextures(settings, previousSettings = null) {
+  if (settings == null) return true;
+  if (settings.back?.framePetals === true && previousSettings?.back?.framePetals !== true) return false;
+  return Object.entries(settings).every(([layer, values]) => {
+    if (!values?.particles) return true;
+    const texture = values.particleTexture ?? defaultCardParticleTexture;
+    if (isActiveCardParticleTexture(texture)) return true;
+    const previous = previousSettings?.[layer];
+    return previous?.particles === true && previous.particleTexture === texture;
+  });
 }
 
 export function validSceneSettings(settings) {

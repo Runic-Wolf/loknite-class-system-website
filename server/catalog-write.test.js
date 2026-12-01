@@ -160,6 +160,33 @@ describe('card artwork drafts', () => {
     expect(saved.item.sceneSettings.mid.foilPasses.shadow.intensity).toBe(38);
   });
 
+  it('allows only Spirit motes for new particle assignments', () => {
+    const storage = makeStorage();
+    const id = 'card-movable';
+    const asset = 'media_vault/imported/spirit-motes.png';
+    database.prepare("INSERT INTO media_objects VALUES (?, 'spirit-motes', 'image/png', 1)").run(asset);
+    const sources = { sceneBackPath: asset, sceneMidPath: asset };
+    const write = input => mutateCatalog(storage, {
+      table: 'cards', id, expected: recordFor(storage.sql, 'cards', id).version, input,
+      owner: 'artist@example.test', action: 'update',
+    });
+    const mid = { x: 0, y: 0, zoom: 100, opacity: 100, depth: 160, visible: true };
+
+    expect(() => write({ ...sources, sceneSettings: {
+      mid: { ...mid, particles: true, particleTexture: 'snow', particleColor: '#d6e7f0' },
+    } })).toThrow('Esse efeito de partículas está em standby para redesign.');
+    expect(recordFor(storage.sql, 'cards', id).item.sceneSettings).toBeUndefined();
+
+    const saved = write({ ...sources, sceneSettings: {
+      mid: { ...mid, particles: true, particleTexture: 'motes', particleColor: '#d6e7f0' },
+    } });
+    expect(saved.item.sceneSettings.mid.particleTexture).toBe('motes');
+
+    expect(() => write({ ...sources, sceneSettings: {
+      back: { x: 0, y: 0, zoom: 100, opacity: 100, depth: 0, visible: true, framePetals: true },
+    } })).toThrow('Esse efeito de partículas está em standby para redesign.');
+  });
+
   it('preserves unchanged legacy passes on unrelated card edits until the author removes them', () => {
     const storage = makeStorage();
     const id = 'card-movable';

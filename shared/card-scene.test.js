@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { normalizeLegacySceneFlair, defaultSceneLayer, validNewSceneEffectTargets } from './card-scene.js';
+import { normalizeLegacySceneFlair, defaultSceneLayer, validNewSceneEffectTargets, validNewSceneParticleTextures } from './card-scene.js';
 import { normalizeCardVisualRecipe } from './card-visual-recipe.js';
+import { activeCardParticleTextures, cardParticlePresets, resolveCardParticleTexture, standbyCardParticleTextures } from './card-particles.js';
 
 const legacyScene = (patch = {}) => ({
   back: defaultSceneLayer('back'),
@@ -62,7 +63,52 @@ test('Unity recipe uses explicit plane breakout and independent Bushi petals', (
   const foreground = recipe.planes.find(plane => plane.id === 'front');
   assert.equal(foreground.clip, 'breakout');
   assert.equal(foreground.anchorTo, 'mid');
-  assert.equal(recipe.framePetals, true);
+  assert.equal(recipe.framePetals, false);
+});
+
+test('Spirit motes are the only active particle texture and retired textures render as motes', () => {
+  assert.deepEqual(activeCardParticleTextures.map(({ id }) => id), ['motes']);
+  assert.equal(standbyCardParticleTextures.length, 8);
+  assert.equal(resolveCardParticleTexture('crystals'), 'motes');
+  assert.equal(resolveCardParticleTexture('motes'), 'motes');
+  assert.ok(cardParticlePresets.every(preset => Object.values(preset.layers).every(({ texture }) => texture === 'motes')));
+});
+
+test('new particle assignments must use Spirit motes while unchanged legacy types can be removed', () => {
+  const legacy = {
+    front: { ...defaultSceneLayer('front'), particles: true, particleTexture: 'snow', particleColor: '#d6e7f0' },
+  };
+  const newStandby = structuredClone(legacy);
+  newStandby.front.particleTexture = 'feathers';
+  const turnedOff = structuredClone(legacy);
+  turnedOff.front.particles = false;
+  const motes = structuredClone(legacy);
+  motes.front.particleTexture = 'motes';
+
+  assert.equal(validNewSceneParticleTextures(legacy), false);
+  assert.equal(validNewSceneParticleTextures(newStandby, legacy), false);
+  assert.equal(validNewSceneParticleTextures(legacy, legacy), true);
+  assert.equal(validNewSceneParticleTextures(turnedOff, legacy), true);
+  assert.equal(validNewSceneParticleTextures(motes), true);
+});
+
+test('Bushi frame petals cannot be enabled while their visual remake is on standby', () => {
+  const newPetals = { back: { ...defaultSceneLayer('back'), framePetals: true } };
+  assert.equal(validNewSceneParticleTextures(newPetals), false);
+  assert.equal(validNewSceneParticleTextures(newPetals, structuredClone(newPetals)), true);
+  assert.equal(validNewSceneParticleTextures({ back: { ...defaultSceneLayer('back'), framePetals: false } }), true);
+});
+
+test('Unity recipes replace a legacy standby particle texture with the active Spirit motes renderer', () => {
+  const recipe = normalizeCardVisualRecipe({
+    id: 'legacy-particle-card',
+    visualProfile: 'full-art-v1',
+    sceneBackPath: 'media_vault/cards/legacy/back.webp',
+    sceneFrontPath: 'media_vault/cards/legacy/front.webp',
+    sceneSettings: legacyScene({ particles: true, particleTexture: 'wind', particleColor: '#72d8c5' }),
+  }, { frameId: 'fighter.v1', visualRevision: 1 });
+
+  assert.deepEqual(recipe.emitters.map(({ texture }) => texture), ['motes']);
 });
 
 test('new effect passes must use catalog-supported planes', () => {

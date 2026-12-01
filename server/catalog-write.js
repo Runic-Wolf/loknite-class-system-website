@@ -1,4 +1,4 @@
-import { hasLayeredScene, hasSceneSources, sceneLayerPaths, validNewSceneEffectTargets, validSceneSettings } from '../shared/card-scene.js';
+import { hasLayeredScene, hasSceneSources, sceneLayerPaths, validNewSceneEffectTargets, validNewSceneParticleTextures, validSceneSettings } from '../shared/card-scene.js';
 import { validCardArtBrief } from '../shared/card-art-brief.js';
 import { HttpError } from './http.js';
 import { createHash } from 'node:crypto';
@@ -163,6 +163,9 @@ function changeCard(sql, before, input, id, action, revision) {
     if (!validSceneSettings(input.sceneSettings)) throw new HttpError(422, 'Ajustes de camadas inválidos.');
     if (!validNewSceneEffectTargets(input.sceneSettings, previous?.sceneSettings)) {
       throw new HttpError(422, 'Esse acabamento não pode ser aplicado a esse plano. Remova-o ou escolha um plano compatível.');
+    }
+    if (!validNewSceneParticleTextures(input.sceneSettings, previous?.sceneSettings)) {
+      throw new HttpError(422, 'Esse efeito de partículas está em standby para redesign. Use Spirit motes.');
     }
     next.sceneSettings = input.sceneSettings == null ? input.sceneSettings : Object.fromEntries(
       Object.entries(input.sceneSettings).map(([layer, settings]) => {

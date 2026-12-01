@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { defaultSceneLayer, sceneStackFanOffset } from '../../../shared/card-scene.js';
-import { defaultCardParticleColor, defaultCardParticleTexture } from '../../../shared/card-particles.js';
+import { defaultCardParticleColor, defaultCardParticleTexture, resolveCardParticleTexture } from '../../../shared/card-particles.js';
 import { foilOptions, layerFoilPasses, sceneMediaUrl, type SceneFoil, type SceneFoilPass, type SceneLayer, type SceneLayerSettings, type ScenePlaneSource, type SceneSettings } from './card-scene';
 import { CardParticleField } from './CardParticleField';
 import styles from './card-parallax.module.css';
@@ -218,7 +218,7 @@ export function CardParallax({ planes, settings, selectedLayer, tier = 'C1', mot
           </div>
         </div>}
         {layer.particles && !layer.breakout && <CardParticleField layer={id}
-          texture={layer.particleTexture ?? defaultCardParticleTexture}
+          texture={resolveCardParticleTexture(layer.particleTexture ?? defaultCardParticleTexture)}
           color={layer.particleColor ?? defaultCardParticleColor}
           layerSettings={layer} focusDepth={focusDepth} exploded={fanLayers}
           stackOrder={stackOrder} animate={motionActive} />}

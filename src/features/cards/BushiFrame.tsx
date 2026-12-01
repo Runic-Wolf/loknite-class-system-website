@@ -97,11 +97,11 @@ export function BushiFrame({ animateFlair, foilIntensity = 0, reactive = true }:
       <use href={ref('blossom')} transform="translate(457 63) rotate(-21) scale(.65)"/>
       <use href={ref('drifting-petal')} transform="translate(460 34) rotate(47) scale(.52)"/>
     </g>
-    <g data-bushi-flair={animateFlair ? 'true' : undefined}>
+    {animateFlair && <g data-bushi-flair="true">
       <g transform="translate(443 78) rotate(8) scale(.72)"><g className={styles.bushiPetal}><use href={ref('drifting-petal')}/></g></g>
       <g transform="translate(467 96) rotate(45) scale(.6)"><g className={styles.bushiPetal}><use href={ref('drifting-petal')}/></g></g>
       <g transform="translate(432 89) rotate(-20) scale(.42)"><g className={styles.bushiPetal}><use href={ref('drifting-petal')}/></g></g>
-    </g>
+    </g>}
     <g fill="none" stroke={paint('foil')} strokeWidth="3" opacity={foilIntensity / 100}>
       <path d={plaque}/><path d={roof}/><circle cx="52.5" cy="52.5" r="41.8"/>
     </g>

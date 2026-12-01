@@ -1,5 +1,5 @@
 import { foilOptions, layerFoilPasses, type SceneLayer, type SceneSettings } from './card-scene';
-import { cardParticleTextures, defaultCardParticleTexture } from '../../../shared/card-particles.js';
+import { cardParticleTextures, defaultCardParticleTexture, resolveCardParticleTexture } from '../../../shared/card-particles.js';
 import styles from './CardFinishTargets.module.css';
 
 export type FinishTargetScope = 'art' | 'frame' | 'flairs';
@@ -17,10 +17,9 @@ export function CardFinishTargets({
   onSelectPlane: (id: SceneLayer) => void;
   onSelectFlairs: () => void;
 }) {
-  const frameFinishCount = Number((settings.back?.frameFoil ?? 0) > 0) + Number(Boolean(settings.back?.framePetals));
+  const frameFinishCount = Number((settings.back?.frameFoil ?? 0) > 0);
   const frameEffectNames = [
     (settings.back?.frameFoil ?? 0) > 0 ? 'Frame foil' : '',
-    settings.back?.framePetals ? 'Bushi petals' : '',
   ].filter(Boolean);
   const frameFinishSummary = summarizeNames(frameEffectNames, 'No effects yet');
   const activeParticlePlanes = planes.filter(({ id }) => settings[id]?.particles);
@@ -98,6 +97,6 @@ function summarizeNames(names: string[], emptyLabel: string) {
 }
 
 function particleTextureLabel(textureId: string | undefined) {
-  const resolvedId = textureId ?? defaultCardParticleTexture;
-  return cardParticleTextures.find(texture => texture.id === resolvedId)?.label ?? 'Sakura petals';
+  const resolvedId = resolveCardParticleTexture(textureId ?? defaultCardParticleTexture);
+  return cardParticleTextures.find(texture => texture.id === resolvedId)?.label ?? 'Spirit motes';
 }

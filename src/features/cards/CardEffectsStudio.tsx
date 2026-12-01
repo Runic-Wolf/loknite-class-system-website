@@ -31,6 +31,14 @@ function catalogReviewLabel(status: string | undefined) {
   return 'Catalog · experimental';
 }
 
+const effectPlaneLabels: Record<string, string> = {
+  back: 'Background', smoke: 'Atmosphere', mid: 'Subject', front: 'Foreground', custom: 'Extra planes',
+};
+
+function effectPlaneLabel(plane: string) {
+  return effectPlaneLabels[plane] ?? plane;
+}
+
 export function CardEffectsStudio({
   target, targetLabel, passes, linkedMasks, disabled = false, previewOnly = false, onToggleEffect, onApplyPreset, onChooseMask, onChoosePhaseTexture, onIntensityChange, onToneChange, onPassChange, onUploadMask, onUploadingChange,
 }: {
@@ -63,6 +71,9 @@ export function CardEffectsStudio({
   const selectedId = focusedEffect && passes[focusedEffect] ? focusedEffect : activeEffects[0]?.id ?? null;
   const selectedEffect = foilOptions.find(effect => effect.id === selectedId) ?? null;
   const selectedPass = selectedId ? passes[selectedId] : null;
+  const selectedEffectOtherTargets = selectedEffect?.allowedTargets
+    .filter(plane => plane !== selectedEffect.defaultTarget)
+    .map(effectPlaneLabel) ?? [];
   const activeIds = new Set(activeEffects.map(effect => effect.id));
   const appliedPreset = foilPresets.find(preset => preset.effects.length === activeIds.size && preset.effects.every(effect => activeIds.has(effect))
     && (!preset.tone || passes.metallic?.tone === preset.tone));
@@ -157,6 +168,10 @@ export function CardEffectsStudio({
         <button type="button" className={styles.removeEffect} onClick={() => removeEffect(selectedId)} disabled={disabled}>Remove</button>
       </div>
       <p>{selectedEffect.summary}</p>
+      <div className={styles.effectPlacement} aria-label="Effect placement">
+        <div><small>Suggested layer</small><strong>{effectPlaneLabel(selectedEffect.defaultTarget)}</strong></div>
+        <div><small>Also allowed on</small><strong>{selectedEffectOtherTargets.length ? selectedEffectOtherTargets.join(' · ') : 'This layer only'}</strong></div>
+      </div>
       {!availableIds.has(selectedId) && <p role="note">This saved finish is outside the current catalog placement for {targetLabel}.</p>}
       <details className={styles.engineNotes}>
         <summary><strong>Availability in game</strong><small>{selectedEffect.runtime.web} · {catalogReviewLabel(selectedEffect.status)} · {unitySupportLabel(selectedEffect.availability?.unity)}</small></summary>

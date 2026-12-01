@@ -52,7 +52,7 @@ export const veyrLivingFullArt = {
     },
     smoke: {
       x: 0, y: 0, zoom: 108, opacity: 78, depth: 56, visible: true,
-      particles: false, particleTexture: 'wind', particleColor: '#72d8c5',
+      particles: false, particleTexture: 'motes', particleColor: '#72d8c5',
     },
     mid: {
       x: 0, y: 0, zoom: 110, opacity: 100, depth: 154, visible: true,
@@ -62,7 +62,7 @@ export const veyrLivingFullArt = {
     front: {
       x: 0, y: 0, zoom: 100, opacity: 100, depth: 430, visible: true,
       breakout: true, followFocusPlane: true,
-      particles: true, particleTexture: 'crystals', particleColor: '#f2d78b',
+      particles: true, particleTexture: 'motes', particleColor: '#f2d78b',
       foilPasses: {},
     },
   },

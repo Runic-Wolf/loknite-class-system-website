@@ -1,4 +1,4 @@
-import { cardParticleColors, cardParticlePresets, cardParticleTextures } from './card-particles.js';
+import { activeCardParticleTextures, cardParticleColors, cardParticlePresets } from './card-particles.js';
 
 /**
  * Shared visual effect catalog. The effect recipe belongs to the game;
@@ -250,11 +250,11 @@ export const cardFrameEffect = {
 
 export const cardMotionEffect = {
   id: 'living-flair', label: 'Living Flair', category: 'Motion',
-  summary: 'Procedural particles drift independently behind and in front of the subject, with optional ribbons or shards crossing the ornamental frame.',
+  summary: 'Spirit motes drift independently behind and in front of the subject. Other particle silhouettes are on standby for visual redesign.',
   activation: 'Persistent card cosmetic: stays visible whenever the equipped card is rendered. Triggered battle-only animations are a separate effect type.',
-  authorInputs: ['Choose a built-in procedural particle texture and accent color; no particle image or mask is required. Add a transparent author layer only for a unique silhouette or gesture.'],
+  authorInputs: ['Choose the active Spirit motes texture and an accent color; no particle image or mask is required. Other particle silhouettes are on standby for visual redesign. Add a transparent author layer only for a unique silhouette or gesture.'],
   promptHints: ['living full art', 'depth-aware particles', 'petals', 'snowflakes', 'feathers', 'orbiting crystals', 'wind ribbons', 'embers', 'volcanic ash', 'gold sparkles', 'golden aura', 'gilded halo', 'card cosmetic', 'crossing the frame'],
-  textureOptions: cardParticleTextures.map(({ id, label }) => ({ id, label })),
+  textureOptions: activeCardParticleTextures.map(({ id, label }) => ({ id, label })),
   colorOptions: cardParticleColors.map(({ id, label, value }) => ({ id, label, value })),
   presets: cardParticlePresets,
   planes: ['back', 'smoke', 'mid', 'front'],

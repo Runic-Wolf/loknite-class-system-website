@@ -10,11 +10,11 @@ import { sceneLayerPaths } from '../shared/card-scene.js';
 const cardCodec = codecs().find(codec => codec.table === 'cards');
 const layoutLabels = { 'bushi.v1': 'Bushi', 'fighter.v1': 'Fighter', 'arcanist.v1': 'Mage', 'neutral.v1': 'Neutral' };
 const catalog = [
-  ...cardEffectCatalog.map(({ id, label }) => ({ id, label, group: 'Material' })),
-  { id: 'frame-holo', label: 'Frame foil', group: 'Frame' },
-  { id: 'frame-petals', label: 'Bushi frame petals', group: 'Frame' },
-  { id: 'arcane-circles', label: 'Arcane circles', group: 'Flair' },
-  ...cardParticleTextures.map(({ id, label }) => ({ id: 'flair-' + id, label, group: 'Flair' })),
+  ...cardEffectCatalog.map(({ id, label }) => ({ id, label, group: 'Material', availability: 'active' })),
+  { id: 'frame-holo', label: 'Frame foil', group: 'Frame', availability: 'active' },
+  { id: 'frame-petals', label: 'Bushi frame petals', group: 'Frame', availability: 'standby' },
+  { id: 'arcane-circles', label: 'Arcane circles', group: 'Flair', availability: 'active' },
+  ...cardParticleTextures.map(({ id, label, status }) => ({ id: 'flair-' + id, label, group: 'Flair', availability: status })),
 ];
 
 export function cardVisualUsage(sql, scope) {
