@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import type { CardRow } from './types';
 import { emptyArtBrief } from '../../../shared/card-art-brief.js';
+import type { SceneSettings } from './card-scene';
 import { CardCreationBrief } from './CardCreationBrief';
 
 const { retrieveCardKnowledgeMock } = vi.hoisted(() => ({
@@ -19,10 +20,10 @@ const card: CardRow = {
   ownerIcon: null, ownerArtwork: null,
 };
 
-function BriefHarness() {
+function BriefHarness({ sceneSettings = {} }: { sceneSettings?: SceneSettings }) {
   const [planeCount, setPlaneCount] = useState(4);
   const [direction, setDirection] = useState(emptyArtBrief);
-  return <CardCreationBrief card={card} rules="Mark an enemy." flavour="" sceneSettings={{}}
+  return <CardCreationBrief card={card} rules="Mark an enemy." flavour="" sceneSettings={sceneSettings}
     planeCount={planeCount} onPlaneCountChange={setPlaneCount} direction={direction}
     onDirectionChange={patch => setDirection(current => ({ ...current, ...patch }))} />;
 }
@@ -55,5 +56,21 @@ describe('CardCreationBrief extra plane prompts', () => {
     await user.click(screen.getByRole('button', { name: /Four planes/ }));
     expect(retrieveCardKnowledgeMock.mock.calls.at(-1)?.[0]).not.toContain('pétalas-neon-xqz-07');
     expect(promptField.value).not.toContain('pétalas-neon-xqz-07');
+  });
+
+  it('resolves a legacy particle shape to Spirit motes and keeps standby shapes out of prompt cues', async () => {
+    const user = userEvent.setup();
+    render(<BriefHarness sceneSettings={{ mid: {
+      x: 0, y: 0, zoom: 100, opacity: 1, depth: 40, visible: true,
+      particles: true, particleTexture: 'petals', particleColor: '#e99ac8',
+    } }} />);
+
+    await user.click(screen.getByText('Ver prompt completo e contexto RAG'));
+    const prompt = (screen.getByLabelText('Prompt completo para IA') as HTMLTextAreaElement).value;
+
+    expect(prompt).toContain('"texture": "Spirit motes"');
+    expect(prompt).toContain('Prompt cues: living full art depth-aware Spirit motes');
+    expect(prompt).toContain('Other particle silhouettes are unavailable');
+    expect(prompt).not.toMatch(/Prompt cues:[^\n]*(petals|snowflakes|feathers|crystals|wind ribbons|embers|volcanic ash)/i);
   });
 });

@@ -250,10 +250,10 @@ export const cardFrameEffect = {
 
 export const cardMotionEffect = {
   id: 'living-flair', label: 'Living Flair', category: 'Motion',
-  summary: 'Spirit motes drift independently behind and in front of the subject. Other particle silhouettes are on standby for visual redesign.',
+  summary: 'Optional Spirit motes drift independently between selected depth planes. No other particle silhouette is currently active.',
   activation: 'Persistent card cosmetic: stays visible whenever the equipped card is rendered. Triggered battle-only animations are a separate effect type.',
-  authorInputs: ['Choose the active Spirit motes texture and an accent color; no particle image or mask is required. Other particle silhouettes are on standby for visual redesign. Add a transparent author layer only for a unique silhouette or gesture.'],
-  promptHints: ['living full art', 'depth-aware particles', 'petals', 'snowflakes', 'feathers', 'orbiting crystals', 'wind ribbons', 'embers', 'volcanic ash', 'gold sparkles', 'golden aura', 'gilded halo', 'card cosmetic', 'crossing the frame'],
+  authorInputs: ['Choose a color and target planes for the active Spirit motes. The mote texture is game-generated; no particle raster or mask is required. Other particle silhouettes are unavailable until their visual remakes pass independent review. Add a transparent author layer only when the scene needs a unique authored silhouette or gesture.'],
+  promptHints: ['living full art', 'depth-aware Spirit motes', 'soft luminous motes', 'multi-plane ambient motion', 'back and foreground motes', 'card cosmetic', 'crossing the frame'],
   textureOptions: activeCardParticleTextures.map(({ id, label }) => ({ id, label })),
   colorOptions: cardParticleColors.map(({ id, label, value }) => ({ id, label, value })),
   presets: cardParticlePresets,

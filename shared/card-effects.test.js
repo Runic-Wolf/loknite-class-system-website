@@ -34,3 +34,14 @@ test('silhouette dispersion is unavailable on the opaque background plate', () =
   assert.equal(cardEffectSupportsPlane(dispersion, 'front'), true);
   assert.equal(cardEffectSupportsPlane(dispersion, 'extra-05'), true);
 });
+
+test('Living Flair prompts only advertise the active Spirit motes silhouette', () => {
+  assert.deepEqual(cardMotionEffect.textureOptions.map(texture => texture.id), ['motes']);
+  assert.match(cardMotionEffect.summary, /optional Spirit motes/i);
+  assert.match(cardMotionEffect.authorInputs.join(' '), /other particle silhouettes are unavailable/i);
+
+  const promptCues = cardMotionEffect.promptHints.join(' ').toLowerCase();
+  for (const standbyShape of ['petals', 'snowflakes', 'feathers', 'orbiting crystals', 'wind ribbons', 'embers', 'volcanic ash']) {
+    assert.equal(promptCues.includes(standbyShape), false, `${standbyShape} must not be suggested as an active prompt cue`);
+  }
+});

@@ -59,7 +59,7 @@ export const cardProductionKnowledge = [
     id: 'bushi-registered-blade-v1', source: 'Lok’nite Studio · Bushi art direction',
     status: 'experimental',
     tags: ['C1_10', 'bushi', 'before the cut', 'katana', 'blade', 'lamina', 'bainha', 'laca', 'metallic', 'foreground'],
-    text: 'Plan a complete environment, a transparent subject with the hands in pose, and a separate foreground cutout only where the same prop crosses the frame. Test their join on the neutral proof. For metal limited to the blade and guard, use a coverage PNG aligned to the plane that owns the metal. Use procedural petals on two depth planes for air and overlap. Keep the name and rules clear of the gesture.',
+    text: 'Plan a complete environment, a transparent subject with the hands in pose, and a separate foreground cutout only where the same prop crosses the frame. Test their join on the neutral proof. For metal limited to the blade and guard, use a coverage PNG aligned to the plane that owns the metal. Treat Living Flair as optional and use Spirit motes only when the card recipe enables it; no other procedural particle silhouette is active. Sakura-petal particles stay on standby until their visual remake passes independent review. Fixed blossoms on a selected frame are frame decoration, not a particle asset. Keep the name and rules clear of the gesture.',
   },
   {
     id: 'arcanist-runic-orbits-v1', source: 'Lok’nite Studio · Arcanist class flair',

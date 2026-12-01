@@ -21,3 +21,13 @@ test('particle prompts retrieve the current Spirit motes availability and standb
   assert.match(record.text, /only active procedural particle shape/i);
   assert.match(record.text, /on standby pending visual redesign/i);
 });
+
+test('Bushi art direction does not prescribe standby petal particles', () => {
+  const records = retrieveCardKnowledge('Bushi blade petals Spirit motes', 8);
+  const bushi = records.find(entry => entry.id === 'bushi-registered-blade-v1');
+
+  assert.ok(bushi);
+  assert.match(bushi.text, /Spirit motes only when the card recipe enables it/i);
+  assert.match(bushi.text, /Sakura-petal particles stay on standby/i);
+  assert.doesNotMatch(bushi.text, /Use procedural petals/i);
+});
