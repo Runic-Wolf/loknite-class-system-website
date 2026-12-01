@@ -8,7 +8,6 @@ import styles from './cards.module.css';
 import { MediaUploadField } from '../../ui/MediaUploadField';
 import { checkArtwork } from '../../ui/artwork-files';
 import { TagPickerField } from '../tags/TagPickerField';
-import { CardFace } from './CardFace';
 import { defaultSceneLayer, hasLayeredScene, hasSceneSources, isCustomSceneLayer, maxScenePlanes, normalizeLegacySceneFlair, sceneLayerBounds } from '../../../shared/card-scene.js';
 import { cardMasks } from '../../../shared/card-masks.js';
 import { cardFrameEffect, cardMotionEffect } from '../../../shared/card-effects.js';
@@ -22,7 +21,7 @@ import { CardFinishTargets, type FinishTargetScope } from './CardFinishTargets';
 import { cardParticlePresets, defaultCardParticleColor, defaultCardParticleTexture, resolveCardParticleTexture } from '../../../shared/card-particles.js';
 import { ParticleMaterialPicker } from './ParticleMaterialPicker';
 import { CardParticlePresetPicker, CardParticleTargetMap } from './CardParticlePresetPicker';
-import { CardArtMapShelf } from './CardArtMapShelf';
+import { CardEditorPreview } from './CardEditorPreview';
 import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
 
@@ -232,9 +231,6 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   }
   const [showScene, setShowScene] = useState(true);
   const [showSceneMotion, setShowSceneMotion] = useState(!item);
-  const [fanSceneLayers, setFanSceneLayers] = useState(false);
-  const [showGuides, setShowGuides] = useState(false);
-  const [previewWidth, setPreviewWidth] = useState<160 | 220 | 320>(320);
   const [isolateFinish, setIsolateFinish] = useState(false);
   const [finishUndo, setFinishUndo] = useState<{ before: SceneSettings; after: SceneSettings } | null>(null);
   const [planeSelection, setSelectedLayer] = useState<SceneLayer | null>(item ? null : 'mid');
@@ -680,60 +676,51 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   })}>
     <div className={styles.editorHead}><div><span className="eyebrow">{item ? 'CARD RECORD' : 'NEW CARD'}</span>{!item && !visualOnly ? <h2 id="card-detail-title">Create a draft</h2> : <h3 id="card-detail-title">{visualOnly ? 'Edit saved appearance' : 'Edit card'}</h3>}</div><span className={styles.draftBadge}>{visualOnly ? 'VISUAL DRAFT' : 'RASCUNHO'}</span></div>
     <div className={styles.editorWorkspace}>
-    <section ref={previewColumnRef} id="card-preview" className={styles.previewColumn} aria-label="Live card preview" tabIndex={-1}>
-      <div className={styles.previewHeading}><strong>Card preview</strong>
-        <div className={styles.previewSizes} role="group" aria-label="Card preview size">
-          {([160, 220, 320] as const).map(width => <button key={width} type="button" aria-pressed={previewWidth === width}
-            onClick={() => setPreviewWidth(width)} aria-label={width === 320 ? 'Detail view' : `${width} pixel card`}>{width === 320 ? 'Detail' : width}</button>)}
-        </div>
-      </div>
-      <button type="button" className={styles.mobileEditorJump} onClick={() => scrollToSection(editorFieldsRef.current)}>
-        Back to editing <span aria-hidden="true">↑</span>
-      </button>
-      <div className={styles.previewMat} data-view-width={previewWidth}>
-      <div className={styles.livePreview}><CardFace row={livePreviewRow} fullRule={values.ruleText || (demoPreview ? veyrLivingFullArt.ruleText : '')} fullFlavour={values.flavourText || (demoPreview ? veyrLivingFullArt.flavourText : '')} artPreview={artPreview} editable={!saving && !canPreviewFinish} fitText previewScene={showScene && (hasScene || Boolean(values.sceneBackPath) || demoPreview || (singleArtwork && canPreviewFinish))} previewSceneMotion={showSceneMotion} freezeMotion={!showSceneMotion} fanLayers={fanSceneLayers} selectedLayer={selectedLayer} onSceneLayerMove={(layer, x, y) => changeLayer(layer, { x, y })} onSelectField={visualOnly ? undefined : selectPreviewField} onChooseArtwork={visualOnly ? undefined : () => filePicker.current?.()} onArtworkOffsetChange={(x, y) => {
+    <CardEditorPreview
+      previewRef={previewColumnRef}
+      row={livePreviewRow}
+      onBackToEditing={() => scrollToSection(editorFieldsRef.current)}
+      fullRule={values.ruleText || (demoPreview ? veyrLivingFullArt.ruleText : '')}
+      fullFlavour={values.flavourText || (demoPreview ? veyrLivingFullArt.flavourText : '')}
+      artPreview={artPreview}
+      saving={saving}
+      canPreviewFinish={canPreviewFinish}
+      visualOnly={visualOnly}
+      sceneExists={hasScene}
+      singleArtwork={singleArtwork}
+      demoPreview={demoPreview}
+      demoActionDisabled={saving || uploading || Boolean(finishTrial)}
+      showScene={showScene}
+      showSceneMotion={showSceneMotion}
+      selectedLayer={selectedLayer}
+      showFinishComparison={activeStep === 'finish' && Boolean(finishTrial)}
+      showOriginal={showOriginal}
+      onSceneLayerMove={(layer, x, y) => changeLayer(layer, { x, y })}
+      onSelectField={selectPreviewField}
+      onChooseArtwork={() => filePicker.current?.()}
+      onArtworkOffsetChange={(x, y) => {
         form.setValue('artOffsetXPercent', x, { shouldDirty: true });
         form.setValue('artOffsetYPercent', y, { shouldDirty: true });
-      }} />{showGuides && <div className={styles.compositionGuides} aria-hidden="true"><span /><i /><b /></div>}</div>
-      </div>
-      {activeStep === 'finish' && finishTrial && <div className={styles.previewComparison} role="group" aria-label="Compare test with original">
-        <button type="button" aria-pressed={showOriginal} onClick={() => { setShowOriginal(true); setShowSceneMotion(false); }}>Original</button>
-        <button type="button" aria-pressed={!showOriginal} onClick={() => { setShowOriginal(false); setShowSceneMotion(false); }}>Proof</button>
-      </div>}
-      {demoPreview && <><p className={styles.demoPreviewBadge}>VEYR · FOUR PLANES · PREVIEW ONLY</p>
-        <button type="button" className="button button-quiet" disabled={saving || uploading || Boolean(finishTrial)} onClick={() => {
-          for (const { id, field } of sceneLayers) {
-            if (id === 'back' || id === 'smoke' || id === 'mid' || id === 'front') {
-              form.setValue(field, veyrLivingFullArt.paths[id], { shouldDirty: true });
-            }
+      }}
+      onSceneVisibilityChange={setShowScene}
+      onSceneMotionChange={setShowSceneMotion}
+      onOriginalChange={visible => { setShowOriginal(visible); setShowSceneMotion(false); }}
+      onUseDemoArtwork={() => {
+        for (const { id, field } of sceneLayers) {
+          if (id === 'back' || id === 'smoke' || id === 'mid' || id === 'front') {
+            form.setValue(field, veyrLivingFullArt.paths[id], { shouldDirty: true });
           }
-          if (!values.name?.trim()) form.setValue('name', veyrLivingFullArt.title, { shouldDirty: true });
-          if (!values.ruleText?.trim()) form.setValue('ruleText', veyrLivingFullArt.ruleText, { shouldDirty: true });
-          if (!values.flavourText?.trim()) form.setValue('flavourText', veyrLivingFullArt.flavourText, { shouldDirty: true });
-          form.setValue('visualProfile', 'full-art-v1', { shouldDirty: true });
-          setSceneSettings(demoSceneSettings);
-          setSelectedLayer('mid');
-          setShowScene(true);
-          setActiveStep('artwork');
-        }}>Use Veyr artwork in this draft</button>
-        <details className={styles.referenceMaps}><summary>See the example’s auxiliary maps</summary><CardArtMapShelf /></details></>}
-      {(hasScene || demoPreview || (singleArtwork && canPreviewFinish)) && livePreviewRow.visualProfile === 'full-art-v1' && <div className={styles.scenePreviewControls}>
-        {(hasScene || demoPreview) && <label><input type="checkbox" checked={showScene} onChange={event => {
-          const visible = event.currentTarget.checked;
-          setShowScene(visible);
-          if (!visible) setFanSceneLayers(false);
-        }} /> Show scene layers</label>}
-        <label><input type="checkbox" checked={showSceneMotion} disabled={!showScene} onChange={event => {
-          setShowSceneMotion(event.currentTarget.checked);
-        }} /> Interactive light, depth and particles</label>
-        {(hasScene || demoPreview) && <button type="button" className={styles.sceneStackButton} aria-pressed={fanSceneLayers} disabled={!showScene}
-          onClick={() => setFanSceneLayers(value => !value)}>
-          <span aria-hidden="true">◫</span>{fanSceneLayers ? 'Collapse depth stack' : 'Inspect depth stack'}
-        </button>}
-      </div>}
-      <label className={styles.guideToggle}><input type="checkbox" checked={showGuides} onChange={event => setShowGuides(event.currentTarget.checked)} /> Composition guides</label>
-      <p className={styles.previewHint}>{fanSceneLayers ? 'The depth planes separate for inspection; the foreground stays pinned to its source art.' : showScene && selectedLayer && (hasScene || demoPreview) ? 'Drag the selected layer in the preview, or use the position controls.' : 'Drag the artwork to reframe it. Use Artwork framing for precise zoom and position.'}</p>
-    </section>
+        }
+        if (!values.name?.trim()) form.setValue('name', veyrLivingFullArt.title, { shouldDirty: true });
+        if (!values.ruleText?.trim()) form.setValue('ruleText', veyrLivingFullArt.ruleText, { shouldDirty: true });
+        if (!values.flavourText?.trim()) form.setValue('flavourText', veyrLivingFullArt.flavourText, { shouldDirty: true });
+        form.setValue('visualProfile', 'full-art-v1', { shouldDirty: true });
+        setSceneSettings(demoSceneSettings);
+        setSelectedLayer('mid');
+        setShowScene(true);
+        setActiveStep('artwork');
+      }}
+    />
     <div className={styles.editorFields} ref={editorFieldsRef} id="card-editor-fields">
     <nav className={styles.editorSteps} data-visual-only={visualOnly || undefined}
       aria-label={`${visualOnly ? 'Visual editing steps' : 'Card creation steps'}, step ${stepIndex + 1} of ${steps.length}`}>
