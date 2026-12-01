@@ -10,6 +10,6 @@ export function hrefWithParams(current: URLSearchParams, values: Record<string, 
 
 export function withoutRecordParams(current: URLSearchParams): URLSearchParams {
   const next = new URLSearchParams(current);
-  for (const key of ['id', 'focus', 'edit', 'saved', 'error']) next.delete(key);
+  for (const key of ['id', 'focus', 'edit', 'create', 'saved', 'error']) next.delete(key);
   return next;
 }
