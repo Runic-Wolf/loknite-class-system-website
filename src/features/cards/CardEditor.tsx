@@ -28,8 +28,9 @@ import { CardEditorArtworkChecklist, CardEditorStepNavigation, cardEditorSteps, 
 import { cardEditorSchema, type FormValues } from './card-editor-form';
 import { CardEditorPlaneLibrary, type PlaneImageCheck } from './CardEditorPlaneLibrary';
 import { CardEditorScenePlaneSettings } from './CardEditorScenePlaneSettings';
-import { CardEditorRangeControl } from './CardEditorRangeControl';
 import { CardArtworkFramingControl } from './CardArtworkFramingControl';
+import { CardEditorDisclosure } from './CardEditorDisclosure';
+import { CardEditorTypographyControls } from './CardEditorTypographyControls';
 import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
 import { defaultSceneSettingsFor, mergeSceneSettings, patchSceneLayerSettings, removeCustomSceneLayer, resetSceneSettingsFor, reusableDemoSceneSettings } from './card-editor-scene-model';
@@ -627,9 +628,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
         onOpenFilePickerChange={registerFilePicker}
       />}
       {values.visualProfile === 'full-art-v1' && values.type !== 'Class Mechanic' && values.artPath && !artPreview && (
-        <details className={`${styles.visualControls} ${styles.fieldWide}`}>
-          <summary><strong>Art materials</strong></summary>
-          <fieldset className={styles.visualFields} disabled={saving}>
+        <CardEditorDisclosure title="Art materials" wide disabled={saving}>
             <p>Use transparent PNGs with the same canvas and crop as the original artwork. Both masks follow its zoom and position.</p>
             {materialMasks.map(({ field, label, hint }) => (
               <MediaUploadField key={field}
@@ -644,14 +643,11 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                 onUploadingChange={active => markUpload(field, active)}
               />
             ))}
-          </fieldset>
-        </details>
+        </CardEditorDisclosure>
       )}
       </>}
       {(activeStep === 'artwork' || activeStep === 'finish') && values.type !== 'Class Mechanic' && (values.visualProfile === 'full-art-v1' || sceneLayers.some(({ field }) => values[field])) && (
-        <details className={`${styles.visualControls} ${styles.fieldWide}`} ref={sceneControls} open>
-          <summary><strong>Full art studio</strong></summary>
-          <fieldset className={styles.visualFields} disabled={saving}>
+        <CardEditorDisclosure title="Full art studio" wide disabled={saving} detailsRef={sceneControls} initiallyOpen>
             {activeStep === 'artwork' && <p className={styles.studioRule}>Build from aligned 1000 × 1400 planes. Select one plane to upload it and adjust its crop; optional effects stay separate from the source art.</p>}
             {hasPartialScene && <p className={styles.studioRule} role="status">
               {values.sceneBackPath ? 'Add another plane to preview the full scene.' : 'Add the background to preview the full scene.'}
@@ -871,8 +867,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                 setPosterError('');
               }}>Clear all scene layers</button>
             )}
-          </fieldset>
-        </details>
+        </CardEditorDisclosure>
       )}
       {activeStep === 'artwork' && <CardArtworkFramingControl
         artFlipX={values.artFlipX ?? false}
@@ -889,25 +884,8 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
         onFramingChange={(field, value) => form.setValue(field, value, { shouldDirty: true })}
       />}
     </div>
-    {activeStep === 'finish' && <details className={styles.visualControls}>
-      <summary><strong>Typography and text placement</strong><span>Optional fine tuning</span></summary>
-      <fieldset className={styles.visualFields} disabled={saving}>
-      <p>{values.visualProfile === 'full-art-v1' && values.type !== 'Class Mechanic'
-        ? 'The rules panel grows with its text. Adjust the preferred type sizes here.'
-        : 'Text automatically fits its card area. These settings adjust the preferred maximum and vertical placement.'}</p>
-      <div className={styles.visualGrid}>
-        <CardEditorRangeControl label="Name size" min={8} max={32} value={values.nameFontSize ?? 17} onChange={value => form.setValue('nameFontSize', value, { shouldDirty: true })} />
-        <CardEditorRangeControl label="Type size" min={4} max={24} value={values.typeFontSize ?? 6} onChange={value => form.setValue('typeFontSize', value, { shouldDirty: true })} />
-        <CardEditorRangeControl label="Element size" min={4} max={24} value={values.elementFontSize ?? 6} onChange={value => form.setValue('elementFontSize', value, { shouldDirty: true })} />
-        <CardEditorRangeControl label="Rules size" min={4} max={32} value={values.ruleFontSize ?? 10} onChange={value => form.setValue('ruleFontSize', value, { shouldDirty: true })} />
-        <CardEditorRangeControl label="Flavour size" min={4} max={32} value={values.flavourFontSize ?? 7} onChange={value => form.setValue('flavourFontSize', value, { shouldDirty: true })} />
-        {(values.visualProfile !== 'full-art-v1' || values.type === 'Class Mechanic') && <>
-          <CardEditorRangeControl label="Rules vertical position" min={-50} max={50} suffix=" px" value={values.ruleTextOffsetY ?? 0} onChange={value => form.setValue('ruleTextOffsetY', value, { shouldDirty: true })} />
-          <CardEditorRangeControl label="Flavour vertical position" min={-50} max={50} suffix=" px" value={values.flavourTextOffsetY ?? 0} onChange={value => form.setValue('flavourTextOffsetY', value, { shouldDirty: true })} />
-        </>}
-      </div>
-      </fieldset>
-    </details>}
+    {activeStep === 'finish' && <CardEditorTypographyControls values={values} disabled={saving}
+      onChange={(field, value) => form.setValue(field, value, { shouldDirty: true })} />}
     </div>
     <div className={styles.stepActions}>
       <button className="button button-quiet" type="button" disabled={!previousStep || Boolean(finishTrial)} onClick={() => previousStep && navigateToStep(previousStep.id)}>

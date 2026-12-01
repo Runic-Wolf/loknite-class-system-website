@@ -244,16 +244,6 @@
 .reviewArtworkList small { color: var(--muted); font-size: 8px; white-space: nowrap; }
 .editorFields { min-width: 0; display: grid; align-content: start; gap: 14px; }
 .stepContent { min-width: 0; display: grid; align-content: start; gap: 14px; scroll-margin-block-start: 12px; }
-.visualControls { min-width: 0; overflow: clip; border: 1px solid var(--line-soft); border-radius: 9px; background: var(--panel-inset); }
-.visualControls > summary { min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 11px; color: var(--ink-soft); cursor: pointer; list-style: none; }
-.visualControls > summary::-webkit-details-marker { display: none; }
-.visualControls > summary::after { width: 7px; height: 7px; flex: 0 0 7px; margin-inline-start: auto; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); content: ''; transform: rotate(45deg); transition: transform 140ms ease; }
-.visualControls[open] > summary::after { transform: rotate(225deg); }
-.visualControls > summary strong { font-size: 11px; }
-.visualControls > summary span { color: var(--muted); font-size: 9px; }
-.visualControls > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
-.visualFields { min-width: 0; display: grid; gap: 10px; margin: 0; padding: 12px; border: 0; border-top: 1px solid var(--line-soft); }
-.visualFields > p { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.45; }
 .visualGrid { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 13px; }
 .visualControl { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 8px; color: var(--ink-soft); font-size: 9px; }
 .visualControl output { color: var(--gold-bright); font: 9px var(--mono); }
