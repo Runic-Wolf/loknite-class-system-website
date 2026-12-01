@@ -11,10 +11,8 @@ import { cardMotionEffect } from '../../../shared/card-effects.js';
 import { foilOptions, isolateSceneFinish, layerFoilPasses, sceneLayerId, sceneLayers, sceneLayersFor, sceneMediaUrl, scenePlanLayerIds, uploadScenePoster, type SceneFoil, type SceneFoilPass, type SceneLayer, type SceneLayerDescriptor, type SceneLayerSettings, type SceneSettings } from './card-scene';
 import { CardCreationBrief } from './CardCreationBrief';
 import { artBriefLimits, emptyArtBrief } from '../../../shared/card-art-brief.js';
-import { CardEffectsStudio } from './CardEffectsStudio';
 import { type FinishTargetScope } from './CardFinishTargets';
-import { cardParticlePresets, defaultCardParticleColor, defaultCardParticleTexture, resolveCardParticleTexture } from '../../../shared/card-particles.js';
-import { ParticleMaterialPicker } from './ParticleMaterialPicker';
+import { cardParticlePresets, resolveCardParticleTexture } from '../../../shared/card-particles.js';
 import { CardParticlePresetPicker } from './CardParticlePresetPicker';
 import { CardRuntimeSupportBadge } from './CardRuntimeSupportBadge';
 import { type CardLivingPreset } from './card-living-presets';
@@ -31,6 +29,7 @@ import { CardEditorScenePlaneSettings } from './CardEditorScenePlaneSettings';
 import { CardArtworkFramingControl } from './CardArtworkFramingControl';
 import { CardEditorDisclosure } from './CardEditorDisclosure';
 import { CardEditorTypographyControls } from './CardEditorTypographyControls';
+import { CardEditorFinishLayerEffects } from './CardEditorFinishLayerEffects';
 import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
 import { defaultSceneSettingsFor, mergeSceneSettings, patchSceneLayerSettings, removeCustomSceneLayer, resetSceneSettingsFor, reusableDemoSceneSettings } from './card-editor-scene-model';
@@ -783,68 +782,26 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                 }}
               />;
             })()}
-            {activeStep === 'finish' && selectedLayer && selectedSettings && <>
-                {finishScope === 'flairs' && finishPlanes.length > 1 && <><label className={styles.flairOption}>
-                  <input type="checkbox" checked={selectedSettings.particles ?? false} onChange={event => {
-                    const enabled = event.currentTarget.checked;
-                    changeLayer(selectedLayer, {
-                      particles: enabled,
-                      ...(enabled ? {
-                        particleTexture: resolveCardParticleTexture(selectedSettings.particleTexture ?? defaultCardParticleTexture),
-                        particleColor: selectedSettings.particleColor ?? defaultCardParticleColor,
-                      } : {}),
-                    });
-                    if (enabled) {
-                      setShowScene(true);
-                      setShowSceneMotion(true);
-                    }
-                  }} />
-                  <span className={styles.flairGlyph} aria-hidden="true">✧</span>
-                  <span><strong>Particle stream on this plane</strong><small>{selectedSettings.breakout
-                    ? 'Crosses the frame with this artwork.' : 'Stays inside the frame, just above this artwork.'}</small></span>
-                </label>
-                {selectedSettings.particles && <ParticleMaterialPicker
-                  texture={resolveCardParticleTexture(selectedSettings.particleTexture ?? defaultCardParticleTexture)}
-                  color={selectedSettings.particleColor ?? defaultCardParticleColor}
-                  disabled={saving}
-                  onTextureChange={particleTexture => changeLayer(selectedLayer, { particleTexture })}
-                  onColorChange={particleColor => changeLayer(selectedLayer, { particleColor })}
-                />}</>}
-                {finishScope === 'art' && <CardEffectsStudio
-                  key={selectedLayer}
-                  target={selectedLayer}
-                  targetLabel={finishPlanes.find(layer => layer.id === selectedLayer)?.label ?? selectedLayer}
-                  passes={layerFoilPasses(selectedSettings)}
-                  previewOnly={Boolean(finishTrial)}
-                  linkedMasks={[...linkedMasks].map(([path, label]) => ({ path, label }))}
-                  disabled={saving}
-                  onToggleEffect={material => toggleFoilPass(selectedLayer, material)}
-                  onApplyPreset={(materials, tone) => applyFoilPreset(selectedLayer, materials, tone)}
-                  onChooseMask={(material, path) => changeFoilPass(selectedLayer, material,
-                    layerFoilPasses(selectedSettings)[material]?.intensity ?? 50, { maskPath: path })}
-                  onIntensityChange={(material, intensity) => changeFoilPass(selectedLayer, material, intensity, {})}
-                  onPassChange={(material, patch) => changeFoilPass(selectedLayer, material,
-                    layerFoilPasses(selectedSettings)[material]?.intensity ?? 50, patch)}
-                  onToneChange={(material, tone) => changeFoilPass(selectedLayer, material,
-                    layerFoilPasses(selectedSettings)[material]?.intensity ?? 50, { tone })}
-                  onUploadMask={(material, path) => changeFoilPass(selectedLayer, material,
-                    layerFoilPasses(selectedSettings)[material]?.intensity ?? 50, { maskPath: path.trim() || null })}
-                  onChoosePhaseTexture={(material, path) => changeFoilPass(selectedLayer, material,
-                    layerFoilPasses(selectedSettings)[material]?.intensity ?? 50, { phasePath: path.trim() || null })}
-                  onUploadingChange={(material, active) => markUpload(selectedLayer + '-' + material, active)}
-                />}
-                {finishScope === 'art' && (selectedSettings.breakout ?? false) &&
-                  selectedLayer !== focusLayerId && <label className={styles.flairOption}>
-                    <input type="checkbox" checked={selectedSettings.inheritFocusAura ?? false}
-                      onChange={event => changeLayer(selectedLayer, { inheritFocusAura: event.currentTarget.checked })} />
-                    <span className={styles.flairGlyph} aria-hidden="true">✧</span>
-                    <span><strong>Share the focus plane’s aura</strong><small>Give this cutout a warm rim when the focus plane has a golden aura.</small></span>
-                  </label>}
-                {finishScope === 'art' && <button type="button" className="button button-quiet" disabled={uploading} onClick={() => {
-                  changeLayer(selectedLayer, { foilPasses: {}, foilMaterial: null, foilMaskPath: null });
-                }}>Clear this plane’s finishes</button>}
-            </>}
-            {activeStep === 'finish' && finishScope === 'flairs' && finishPlanes.length > 1 && <p className={styles.inlineHint}>Particle streams are saved with the draft. They appear once a background and at least one transparent scene plane are in place.</p>}
+            {activeStep === 'finish' && selectedLayer && selectedSettings && <CardEditorFinishLayerEffects
+              target={finishPlanes.find(layer => layer.id === selectedLayer) ?? { id: selectedLayer, label: selectedLayer }}
+              planes={finishPlanes}
+              scope={finishScope}
+              settings={selectedSettings}
+              focusLayerId={focusLayerId}
+              previewOnly={Boolean(finishTrial)}
+              linkedMasks={[...linkedMasks].map(([path, label]) => ({ path, label }))}
+              saving={saving}
+              uploading={uploading}
+              actions={{
+                change: patch => changeLayer(selectedLayer, patch),
+                toggleEffect: material => toggleFoilPass(selectedLayer, material),
+                applyPreset: (materials, tone) => applyFoilPreset(selectedLayer, materials, tone),
+                changeEffect: (material, intensity, patch) => changeFoilPass(selectedLayer, material, intensity, patch),
+                markUpload: (material, active) => markUpload(selectedLayer + '-' + material, active),
+                enableSceneMotion: () => { setShowScene(true); setShowSceneMotion(true); },
+                clearFinishes: () => changeLayer(selectedLayer, { foilPasses: {}, foilMaterial: null, foilMaskPath: null }),
+              }}
+            />}
             {activeStep === 'artwork' && <div className={styles.atmosphereLibrary}>
               <div className={styles.layerLibraryHead}><strong>Atmosphere pieces</strong><small>Catalog textures can be used as a base, then replaced with author artwork.</small></div>
               <div className={styles.maskGallery} aria-label="Atmosphere presets">

@@ -1034,12 +1034,6 @@
 .maskTile strong { overflow: hidden; color: var(--ink); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .maskTile small { overflow: hidden; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .noMask { color: var(--muted); font: 18px var(--mono); }
-.flairOption { min-height: 55px; display: grid; grid-template-columns: 16px 30px minmax(0, 1fr); align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid color-mix(in srgb, #cda9e5 45%, var(--line-soft)); border-radius: 8px; background: linear-gradient(100deg, #6e4d8c18, var(--panel-raised)); cursor: pointer; }
-.flairOption > input { accent-color: #bd91e6; }
-.flairGlyph { color: #dfc2ff; font-size: 20px; text-shadow: 0 0 12px #bd91e6aa; }
-.flairOption > span:last-child { display: grid; gap: 3px; }
-.flairOption strong { color: var(--ink); font-size: 9px; }
-.flairOption small { color: var(--muted); font-size: 8px; line-height: 1.35; }
 .effectDataLegend { display: flex; flex-wrap: wrap; gap: 7px 14px; padding-top: 7px; border-top: 1px solid var(--line-soft); }
 .effectDataLegend > span { display: flex; align-items: center; gap: 5px; color: var(--ink-soft); font-size: 8px; }
 .effectDataLegend i { width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
