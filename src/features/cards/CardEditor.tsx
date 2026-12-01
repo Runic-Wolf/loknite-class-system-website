@@ -5,13 +5,12 @@ import type { ClassLineageRoot, ClassRow } from '../classes/types';
 import type { CardItem, CardRow, CardWrite } from './types';
 import styles from './cards.module.css';
 import { MediaUploadField } from '../../ui/MediaUploadField';
-import { defaultSceneLayer, hasLayeredScene, hasSceneSources, isCustomSceneLayer, maxScenePlanes, normalizeLegacySceneFlair, sceneLayerBounds } from '../../../shared/card-scene.js';
+import { defaultSceneLayer, hasLayeredScene, hasSceneSources, isCustomSceneLayer, maxScenePlanes, normalizeLegacySceneFlair } from '../../../shared/card-scene.js';
 import { cardMasks } from '../../../shared/card-masks.js';
 import { cardFrameEffect, cardMotionEffect } from '../../../shared/card-effects.js';
 import { foilOptions, isolateSceneFinish, layerFoilPasses, sceneLayerId, sceneLayers, sceneLayersFor, sceneMediaUrl, scenePlanLayerIds, uploadScenePoster, type SceneFoil, type SceneFoilPass, type SceneLayer, type SceneLayerDescriptor, type SceneLayerSettings, type SceneSettings } from './card-scene';
 import { CardCreationBrief } from './CardCreationBrief';
 import { artBriefLimits, emptyArtBrief } from '../../../shared/card-art-brief.js';
-import { ArtworkPlanePreview } from './ArtworkPlanePreview';
 import { CardEffectsStudio } from './CardEffectsStudio';
 import { CardFinishTargets, type FinishTargetScope } from './CardFinishTargets';
 import { cardParticlePresets, defaultCardParticleColor, defaultCardParticleTexture, resolveCardParticleTexture } from '../../../shared/card-particles.js';
@@ -22,6 +21,8 @@ import { CardEditorReviewStep } from './CardEditorReviewStep';
 import { CardEditorDetailsStep } from './CardEditorDetailsStep';
 import { cardEditorSchema, type FormValues } from './card-editor-form';
 import { CardEditorPlaneLibrary, type PlaneImageCheck } from './CardEditorPlaneLibrary';
+import { CardEditorScenePlaneSettings } from './CardEditorScenePlaneSettings';
+import { CardEditorRangeControl } from './CardEditorRangeControl';
 import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
 
@@ -859,7 +860,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
               <div className={styles.frameFoilCopy}><span className={styles.effectSwatch} data-effect-swatch="frame" aria-hidden="true"><i /><i /><i /></span>
                 <span><strong>Frame-only foil</strong><small>Uses the selected frame geometry as its mask.</small>
                   <RuntimeSupportBadge support={cardFrameEffect.availability?.unity} /></span></div>
-              <VisualControl label="Frame reflection" min={0} max={100} suffix="%" value={activeSceneSettings.back?.frameFoil ?? 0}
+              <CardEditorRangeControl label="Frame reflection" min={0} max={100} suffix="%" value={activeSceneSettings.back?.frameFoil ?? 0}
                 onChange={value => changeLayer('back', { frameFoil: value })} />
               <details className={styles.engineNotes}><summary>Availability in game</summary>
                 <p>{cardFrameEffect.runtime.collection}</p><p>{cardFrameEffect.runtime.unity}</p>
@@ -881,7 +882,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                     <RuntimeSupportBadge support="pending" /></span>
                 </label>
                 {(activeSceneSettings.back?.arcaneFlairSpeed ?? 0) > 0 &&
-                  <VisualControl label="Orbit speed" min={1} max={100} suffix="%" value={activeSceneSettings.back?.arcaneFlairSpeed ?? 45}
+                  <CardEditorRangeControl label="Orbit speed" min={1} max={100} suffix="%" value={activeSceneSettings.back?.arcaneFlairSpeed ?? 45}
                     onChange={value => changeLayer('back', { arcaneFlairSpeed: value })} />}
               </div>}
             {activeStep === 'finish' && finishScope === 'flairs' &&
@@ -934,99 +935,53 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
               </button>
               </>}
             </CardEditorPlaneLibrary>}
-            {activeStep === 'artwork' && selectedLayer && selectedSettings && <>
-                {(() => {
-                  const layer = editableSceneLayers.find(candidate => candidate.id === selectedLayer)!;
-                  return <>
-                    {layer.custom && <label className={styles.field}><span>Plane name</span>
-                      <input maxLength={48} value={selectedSettings.label ?? layer.label} onChange={event => changeLayer(selectedLayer, {
-                        custom: true, label: event.currentTarget.value.slice(0, 48),
-                      })} placeholder="Ex.: Katana, fragmento da capa, galho próximo" />
-                    </label>}
-                    <MediaUploadField
-                      key={selectedLayer}
-                      id={sceneUploadId(layer)}
-                      label={`${layer.label} image`}
-                      hint={layer.hint + ' Use a transparent PNG for cutout planes; keep the full 1000 × 1400 canvas.'}
-                      artworkRole={selectedLayer === 'back' ? 'background' : 'cutout'}
-                      value={layer.field ? values[layer.field] ?? '' : selectedSettings.sourcePath ?? ''}
-                      error={layer.field ? form.formState.errors[layer.field]?.message : undefined}
-                      onChange={path => {
-                        if (layer.field) {
-                          form.setValue(layer.field, path, { shouldDirty: true, shouldValidate: true });
-                        } else {
-                          changeLayer(selectedLayer, { custom: true, label: selectedSettings.label ?? layer.label, sourcePath: path.trim() || null });
-                        }
-                        setPosterError('');
-                      }}
-                      onUploadingChange={active => markUpload(layer.field ?? selectedLayer, active)}
-                    />
-                    <ArtworkPlanePreview key={planePath(selectedLayer, false)} path={planePath(selectedLayer, false)} cutout={selectedLayer !== 'back'} label={layer.label} />
-                  </>;
-                })()}
-                <div className={styles.visualGrid}>
-                  {([
-                    ['x', 'Layer horizontal position', '%'], ['y', 'Layer vertical position', '%'], ['zoom', 'Layer zoom', '%'],
-                    ['opacity', 'Layer opacity', '%'], ['depth', 'Parallax depth', ''],
-                  ] as const).map(([key, label, suffix]) => (
-                    <VisualControl key={key} label={label} min={sceneLayerBounds[key][0]!} max={sceneLayerBounds[key][1]!}
-                      suffix={suffix} value={selectedSettings[key]} onChange={value => changeLayer(selectedLayer, { [key]: value })} />
-                  ))}
-                </div>
-                <label><input type="checkbox" checked={selectedSettings.visible} onChange={event => changeLayer(selectedLayer, { visible: event.currentTarget.checked })} /> Show selected layer</label>
-                <div className={styles.focusPlaneControl}>
-                  <span><strong>Parallax focus</strong><small>This plane stays still; closer and farther planes move around it.</small></span>
-                  <button type="button" className="button button-quiet" aria-pressed={focusLayerId === selectedLayer}
-                    disabled={saving || focusLayerId === selectedLayer}
-                    onClick={() => changeLayer('back', { focusLayer: selectedLayer })}>
-                    {focusLayerId === selectedLayer ? 'Focus anchor' : 'Set as focus'}
-                  </button>
-                </div>
-                {(selectedLayer === 'front' || isCustomSceneLayer(selectedLayer)) && <label className={styles.flairOption}>
-                  <input type="checkbox" checked={selectedSettings.breakout ?? false} onChange={event => changeLayer(selectedLayer, { breakout: event.currentTarget.checked, ...(event.currentTarget.checked ? { followFocusPlane: selectedSettings.followFocusPlane ?? true } : {}) })} />
-                  <span className={styles.flairGlyph} aria-hidden="true">↗</span><span><strong>Cross the card frame</strong><small>This cutout stays anchored; particles can move around it.</small></span>
-                </label>}
-                {(selectedLayer === 'front' || isCustomSceneLayer(selectedLayer))
-                  && (selectedSettings.breakout ?? false)
-                  && <label className={styles.flairOption}>
-                    <input type="checkbox" checked={selectedSettings.followFocusPlane ?? true}
-                      onChange={event => changeLayer(selectedLayer, { followFocusPlane: event.currentTarget.checked })} />
-                    <span className={styles.flairGlyph} aria-hidden="true">⊙</span>
-                    <span><strong>Anchor to focus plane</strong><small>Follow its position and zoom. This cutout’s controls become fine offsets, so it stays attached as the composition changes.</small></span>
-                  </label>}
-                {(selectedLayer === 'front' || isCustomSceneLayer(selectedLayer))
-                  && (selectedSettings.breakout ?? false)
-                  && <label className={styles.flairOption}>
-                    <input type="checkbox" checked={selectedSettings.breakoutOverRules ?? false}
-                      onChange={event => changeLayer(selectedLayer, { breakoutOverRules: event.currentTarget.checked })} />
-                    <span className={styles.flairGlyph} aria-hidden="true">↓</span>
-                    <span><strong>Cross the rules panel</strong><small>Allow this cutout to overlap the rules and extend past the bottom edge.</small></span>
-                  </label>}
-                <button type="button" className="button button-quiet" disabled={uploading} onClick={() => {
+            {activeStep === 'artwork' && selectedLayer && selectedSettings && (() => {
+              const layer = editableSceneLayers.find(candidate => candidate.id === selectedLayer)!;
+              const imageValue = layer.field ? values[layer.field] ?? '' : selectedSettings.sourcePath ?? '';
+              return <CardEditorScenePlaneSettings
+                layer={layer}
+                settings={selectedSettings}
+                imageValue={imageValue}
+                previewPath={planePath(selectedLayer, false)}
+                imageError={layer.field ? form.formState.errors[layer.field]?.message : undefined}
+                uploadId={sceneUploadId(layer)}
+                focusLayerId={focusLayerId}
+                saving={saving}
+                uploading={uploading}
+                onNameChange={name => changeLayer(selectedLayer, { custom: true, label: name })}
+                onImageChange={path => {
+                  if (layer.field) form.setValue(layer.field, path, { shouldDirty: true, shouldValidate: true });
+                  else changeLayer(selectedLayer, { custom: true, label: selectedSettings.label ?? layer.label, sourcePath: path.trim() || null });
+                  setPosterError('');
+                }}
+                onUploadingChange={active => markUpload(layer.field ?? selectedLayer, active)}
+                onSettingsChange={patch => changeLayer(selectedLayer, patch)}
+                onSetFocus={() => changeLayer('back', { focusLayer: selectedLayer })}
+                onReset={() => {
                   updateActiveSceneSettings(current => ({ ...current, [selectedLayer]: resetSettingsFor(selectedLayer, current[selectedLayer]) }));
                   setPosterError('');
-                }}>Reset selected plane</button>
-                {isCustomSceneLayer(selectedLayer) && <button type="button" className="button button-quiet" disabled={uploading}
-                  onClick={() => {
-                    updateActiveSceneSettings(current => {
-                      const entries = Object.entries(current).filter(([id]) => !isCustomSceneLayer(id) || id !== selectedLayer)
-                        .sort(([left], [right]) => Number(left.slice(-2)) - Number(right.slice(-2)));
-                      const remap = new Map<string, string>();
-                      entries.filter(([id]) => isCustomSceneLayer(id)).forEach(([id], index) => remap.set(id, sceneLayerId(index + 5)));
-                      const next = Object.fromEntries(entries.map(([id, settings]) => [remap.get(id) ?? id, settings])) as SceneSettings;
-                      const focus = next.back?.focusLayer;
-                      if (focus === selectedLayer) next.back = { ...next.back!, focusLayer: 'mid' };
-                      else if (focus) {
-                        const nextFocus = remap.get(focus);
-                        if (nextFocus) next.back = { ...next.back!, focusLayer: nextFocus };
-                      }
-                      return next;
-                    });
-                    setPlannedPlaneCount(current => Math.max(4, current - 1));
-                    setSelectedLayer('mid');
-                    setPosterError('');
-                  }}>Remove depth plane</button>}
-            </>}
+                }}
+                onRemove={() => {
+                  updateActiveSceneSettings(current => {
+                    const entries = Object.entries(current).filter(([id]) => !isCustomSceneLayer(id) || id !== selectedLayer)
+                      .sort(([left], [right]) => Number(left.slice(-2)) - Number(right.slice(-2)));
+                    const remap = new Map<string, string>();
+                    entries.filter(([id]) => isCustomSceneLayer(id)).forEach(([id], index) => remap.set(id, sceneLayerId(index + 5)));
+                    const next = Object.fromEntries(entries.map(([id, settings]) => [remap.get(id) ?? id, settings])) as SceneSettings;
+                    const focus = next.back?.focusLayer;
+                    if (focus === selectedLayer) next.back = { ...next.back!, focusLayer: 'mid' };
+                    else if (focus) {
+                      const nextFocus = remap.get(focus);
+                      if (nextFocus) next.back = { ...next.back!, focusLayer: nextFocus };
+                    }
+                    return next;
+                  });
+                  setPlannedPlaneCount(current => Math.max(4, current - 1));
+                  setSelectedLayer('mid');
+                  setPosterError('');
+                }}
+              />;
+            })()}
             {activeStep === 'finish' && selectedLayer && selectedSettings && <>
                 {finishScope === 'flairs' && finishPlanes.length > 1 && <><label className={styles.flairOption}>
                   <input type="checkbox" checked={selectedSettings.particles ?? false} onChange={event => {
@@ -1123,9 +1078,9 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
           Rebuild scene poster on save
         </label>}
         <div className={styles.visualGrid}>
-          <VisualControl label="Zoom" min={50} max={200} suffix="%" value={values.artZoomPercent ?? 100} disabled={!canFrameArtwork} onChange={value => form.setValue('artZoomPercent', value, { shouldDirty: true })} />
-          <VisualControl label="Horizontal position" min={-50} max={50} suffix="%" value={values.artOffsetXPercent ?? 0} disabled={!canFrameArtwork} onChange={value => form.setValue('artOffsetXPercent', value, { shouldDirty: true })} />
-          <VisualControl label="Vertical position" min={-50} max={50} suffix="%" value={values.artOffsetYPercent ?? 0} disabled={!canFrameArtwork} onChange={value => form.setValue('artOffsetYPercent', value, { shouldDirty: true })} />
+          <CardEditorRangeControl label="Zoom" min={50} max={200} suffix="%" value={values.artZoomPercent ?? 100} disabled={!canFrameArtwork} onChange={value => form.setValue('artZoomPercent', value, { shouldDirty: true })} />
+          <CardEditorRangeControl label="Horizontal position" min={-50} max={50} suffix="%" value={values.artOffsetXPercent ?? 0} disabled={!canFrameArtwork} onChange={value => form.setValue('artOffsetXPercent', value, { shouldDirty: true })} />
+          <CardEditorRangeControl label="Vertical position" min={-50} max={50} suffix="%" value={values.artOffsetYPercent ?? 0} disabled={!canFrameArtwork} onChange={value => form.setValue('artOffsetYPercent', value, { shouldDirty: true })} />
         </div>
       </section>}
     </div>
@@ -1136,14 +1091,14 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
         ? 'The rules panel grows with its text. Adjust the preferred type sizes here.'
         : 'Text automatically fits its card area. These settings adjust the preferred maximum and vertical placement.'}</p>
       <div className={styles.visualGrid}>
-        <VisualControl label="Name size" min={8} max={32} value={values.nameFontSize ?? 17} onChange={value => form.setValue('nameFontSize', value, { shouldDirty: true })} />
-        <VisualControl label="Type size" min={4} max={24} value={values.typeFontSize ?? 6} onChange={value => form.setValue('typeFontSize', value, { shouldDirty: true })} />
-        <VisualControl label="Element size" min={4} max={24} value={values.elementFontSize ?? 6} onChange={value => form.setValue('elementFontSize', value, { shouldDirty: true })} />
-        <VisualControl label="Rules size" min={4} max={32} value={values.ruleFontSize ?? 10} onChange={value => form.setValue('ruleFontSize', value, { shouldDirty: true })} />
-        <VisualControl label="Flavour size" min={4} max={32} value={values.flavourFontSize ?? 7} onChange={value => form.setValue('flavourFontSize', value, { shouldDirty: true })} />
+        <CardEditorRangeControl label="Name size" min={8} max={32} value={values.nameFontSize ?? 17} onChange={value => form.setValue('nameFontSize', value, { shouldDirty: true })} />
+        <CardEditorRangeControl label="Type size" min={4} max={24} value={values.typeFontSize ?? 6} onChange={value => form.setValue('typeFontSize', value, { shouldDirty: true })} />
+        <CardEditorRangeControl label="Element size" min={4} max={24} value={values.elementFontSize ?? 6} onChange={value => form.setValue('elementFontSize', value, { shouldDirty: true })} />
+        <CardEditorRangeControl label="Rules size" min={4} max={32} value={values.ruleFontSize ?? 10} onChange={value => form.setValue('ruleFontSize', value, { shouldDirty: true })} />
+        <CardEditorRangeControl label="Flavour size" min={4} max={32} value={values.flavourFontSize ?? 7} onChange={value => form.setValue('flavourFontSize', value, { shouldDirty: true })} />
         {(values.visualProfile !== 'full-art-v1' || values.type === 'Class Mechanic') && <>
-          <VisualControl label="Rules vertical position" min={-50} max={50} suffix=" px" value={values.ruleTextOffsetY ?? 0} onChange={value => form.setValue('ruleTextOffsetY', value, { shouldDirty: true })} />
-          <VisualControl label="Flavour vertical position" min={-50} max={50} suffix=" px" value={values.flavourTextOffsetY ?? 0} onChange={value => form.setValue('flavourTextOffsetY', value, { shouldDirty: true })} />
+          <CardEditorRangeControl label="Rules vertical position" min={-50} max={50} suffix=" px" value={values.ruleTextOffsetY ?? 0} onChange={value => form.setValue('ruleTextOffsetY', value, { shouldDirty: true })} />
+          <CardEditorRangeControl label="Flavour vertical position" min={-50} max={50} suffix=" px" value={values.flavourTextOffsetY ?? 0} onChange={value => form.setValue('flavourTextOffsetY', value, { shouldDirty: true })} />
         </>}
       </div>
       </fieldset>
@@ -1168,11 +1123,4 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       <button className="button button-quiet" type="button" onClick={cancel} disabled={uploading || saving}>Cancel</button>
     </div>
   </form>;
-}
-
-function VisualControl({ label, min, max, value, suffix = ' px', disabled = false, onChange }: { label: string; min: number; max: number; value: number; suffix?: string; disabled?: boolean; onChange: (value: number) => void }) {
-  return <label className={styles.visualControl}>
-    <span>{label}</span><output>{value}{suffix}</output>
-    <input type="range" min={min} max={max} step={1} value={value} aria-label={label} disabled={disabled} onChange={event => onChange(Number(event.currentTarget.value))} />
-  </label>;
 }
