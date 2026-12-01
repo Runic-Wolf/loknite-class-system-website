@@ -18,7 +18,7 @@ export const categoryOptions: Array<[CardCategory | '', string]> = [
 
 export const cardTypeOptions: CardType[] = ['Class Mechanic', 'Power', 'Attack', 'Skill', 'Other'];
 export const galleryTypeOptions = cardTypeOptions.filter(type => type !== 'Class Mechanic');
-export const costOptions = ['0', '1', '2', '3'];
+export const costOptions = ['0', '1', '2', '3', 'X'];
 export const elementOptions: CardElement[] = ['Neutral', 'Fire', 'Earth', 'Water', 'Wind', 'Nature', 'Spiritual', 'Arcane', 'Profane', 'Holy'];
 export const roleTagOptions = ['DPS', 'TANK', 'HEAL', 'CTRL', 'BUFF', 'DEBUFF', 'BURST', 'DOT'];
 export const classTierOptions: Array<'C1' | 'C2' | 'C3' | 'SPEC'> = ['C1', 'C2', 'C3', 'SPEC'];

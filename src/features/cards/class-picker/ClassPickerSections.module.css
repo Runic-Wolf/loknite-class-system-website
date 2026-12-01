@@ -1,0 +1,6 @@
+.section { min-width: 0; display: grid; gap: 9px; }
+.sectionHeading { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sectionHeading > div { min-width: 0; display: grid; gap: 2px; }
+.sectionHeading h3 { margin: 0; color: var(--ink-soft); font-size: 12px; font-weight: 740; }
+.sectionHeading > span, .sectionHeading small { color: var(--muted); font: 9px var(--mono); }
+.sectionHeading > span { white-space: nowrap; }

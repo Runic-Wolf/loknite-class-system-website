@@ -14,7 +14,7 @@ export function ClassFamilyIconRail({ items, activeSlot, selectedSlots, sectionL
   linkLabel: (root: ClassLineageRoot) => string;
   hrefForRoot?: (root: ClassLineageRoot) => string;
   onSelectRoot?: (root: ClassLineageRoot) => void;
-  appearance?: 'panel' | 'embedded' | 'toolbar';
+  appearance?: 'panel' | 'embedded' | 'toolbar' | 'toolbar-static';
 }) {
   const roots = [...items].sort((a, b) => a.position !== undefined && b.position !== undefined
     ? a.position - b.position
@@ -52,7 +52,7 @@ export function ClassFamilyIconRail({ items, activeSlot, selectedSlots, sectionL
       ref={trackRef}
       className={styles.track}
       aria-label={navLabel}
-      aria-describedby={appearance === 'toolbar' && hasMoreFamilies ? hintId : undefined}
+      aria-describedby={(appearance === 'toolbar' || appearance === 'toolbar-static') && hasMoreFamilies ? hintId : undefined}
       data-scroll-start={scrollEdges.start ? 'true' : undefined}
       data-scroll-end={scrollEdges.end ? 'true' : undefined}
     >
@@ -86,6 +86,6 @@ export function ClassFamilyIconRail({ items, activeSlot, selectedSlots, sectionL
         >{content}</Link>;
       })}
     </nav>
-    {appearance === 'toolbar' && hasMoreFamilies && <small id={hintId} className={styles.scrollHint}>Scroll to browse all {roots.length} families</small>}
+    {(appearance === 'toolbar' || appearance === 'toolbar-static') && hasMoreFamilies && <small id={hintId} className={styles.scrollHint}>Scroll to browse all {roots.length} families</small>}
   </section>;
 }

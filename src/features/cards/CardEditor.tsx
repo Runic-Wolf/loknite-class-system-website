@@ -14,6 +14,7 @@ import { cardMasks } from '../../../shared/card-masks.js';
 import { cardFrameEffect, cardMotionEffect } from '../../../shared/card-effects.js';
 import { foilOptions, isolateSceneFinish, layerFoilPasses, sceneLayerId, sceneLayers, sceneLayersFor, sceneMediaUrl, scenePlanLayerIds, uploadScenePoster, type SceneFoil, type SceneFoilPass, type SceneLayer, type SceneLayerDescriptor, type SceneLayerSettings, type SceneSettings } from './card-scene';
 import { CardCreationBrief } from './CardCreationBrief';
+import { CardClassPicker } from './class-picker/CardClassPicker';
 import { artBriefLimits, emptyArtBrief } from '../../../shared/card-art-brief.js';
 import { ArtworkPlanePreview } from './ArtworkPlanePreview';
 import { CardEffectsStudio } from './CardEffectsStudio';
@@ -218,6 +219,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     artClassChoice: item?.artBrief?.artClassChoice ?? '',
     extraPlaneNames: item?.artBrief?.extraPlaneNames ?? [],
   }));
+  const [pickedClass, setPickedClass] = useState<ClassRow | null>(null);
   const [plannedPlaneCount, setPlannedPlaneCount] = useState(() => item?.artBrief?.planeCount ?? defaultPlaneCount);
   const [discardPrompt, setDiscardPrompt] = useState(false);
   const [uploadStates, setUploadStates] = useState<Record<string, boolean>>({});
@@ -492,7 +494,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     }
   }
   const nameRegistration = form.register('name');
-  const ownerOptions = [...new Map([...lineages, ...classOptions].map(option => [option.id, option])).values()];
+  const ownerOptions = [...new Map([...lineages, ...classOptions, ...(pickedClass ? [pickedClass] : [])].map(option => [option.id, option])).values()];
   const briefClassChoice = values.ownerId || item?.layoutClassId || item?.ownerId || artBrief.artClassChoice
     || (classCatalogState === 'empty' && !item ? 'independent' : '');
   const artClassChoice = briefClassChoice;
@@ -752,6 +754,12 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       classOptions={ownerOptions}
       classChoice={briefClassChoice}
       classChoiceLocked={Boolean(item && (item.ownerId || item.layoutClassId))}
+      classRoots={lineages}
+      selectedClass={ownerOptions.find(option => option.id === briefClassChoice) ?? null}
+      suggestedRootSlot={ownerOptions.find(option => option.id === briefClassChoice)?.slot.split('/')[0] ?? null}
+      classCatalogState={classCatalogState}
+      onRetryClassCatalog={onRetryClassCatalog}
+      onClassSelected={setPickedClass}
       onClassChoiceChange={choice => {
         if (!item) form.setValue('ownerId', choice === 'independent' ? '' : choice, { shouldDirty: true, shouldTouch: true });
         setArtBrief(current => ({ ...current, artClassChoice: !item ? (choice === 'independent' ? 'independent' : '') : choice }));
@@ -805,21 +813,26 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       </section>}
       {activeStep === 'card' && <>
       {!item && <Field label="Category" error={form.formState.errors.category?.message}><select {...form.register('category')}>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>}
-      {!item && <div className={styles.field}>
-        <label htmlFor="card-owner-id">Class lineage</label>
-        <select id="card-owner-id" {...form.register('ownerId')} aria-invalid={Boolean(form.formState.errors.ownerId)}
-          aria-describedby={`card-owner-hint${form.formState.errors.ownerId ? ' card-owner-error' : ''}`}>
-          <option value="">Independent card</option>
-          {ownerOptions.map(owner => <option value={owner.id} key={owner.id}>{owner.tier} · {owner.name || '?'} · {owner.slot}</option>)}
-        </select>
-        <small id="card-owner-hint">
-          {classCatalogState === 'empty' ? 'No class slots are available yet. This card can stay independent; linked classes become available after an administrator imports the team Vault.'
-            : classCatalogState === 'loading' ? <span role="status">Loading class slots…</span>
-              : classCatalogState === 'error' ? <span className={styles.catalogLoadError}><span role="alert">Class slots could not be loaded.</span><button className="button button-quiet" type="button" onClick={onRetryClassCatalog}>Retry</button></span>
-                : 'Optional. Links this card to a class slot.'}
-        </small>
-        {form.formState.errors.ownerId?.message && <small id="card-owner-error" className={styles.fieldError} role="alert">{form.formState.errors.ownerId.message}</small>}
-      </div>}
+      {!item && <>
+      <input type="hidden" {...form.register('ownerId')} />
+      <CardClassPicker
+        label="Class lineage"
+        hint="Optional. Links this card to a class and keeps its frame and art direction in sync."
+        roots={lineages}
+        value={briefClassChoice}
+        selectedClass={ownerOptions.find(option => option.id === briefClassChoice) ?? null}
+        suggestedRootSlot={ownerOptions.find(option => option.id === briefClassChoice)?.slot.split('/')[0] ?? null}
+        catalogState={classCatalogState}
+        onRetryRoots={onRetryClassCatalog}
+        error={form.formState.errors.ownerId?.message}
+        onChoose={choice => {
+          setPickedClass(choice);
+          const ownerId = choice?.id ?? '';
+          form.setValue('ownerId', ownerId, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
+          setArtBrief(current => ({ ...current, artClassChoice: choice ? '' : 'independent' }));
+        }}
+      />
+      </>}
       <Field label="Name" error={form.formState.errors.name?.message}><input {...nameRegistration} ref={node => { nameRegistration.ref(node); nameInput.current = node; }} autoComplete="off" maxLength={160} autoFocus={!item} /></Field>
       <Field label="Type" error={form.formState.errors.type?.message}><select {...form.register('type')} disabled={item?.type === 'Class Mechanic'}><option value="">Unassigned type</option>{cardTypes.map(value => <option key={value} value={value}>{value}</option>)}</select></Field>
       <Field label="Element" error={form.formState.errors.element?.message}><select {...form.register('element')}><option value="">Unassigned element</option>{cardElements.map(value => <option key={value} value={value}>{value}</option>)}</select></Field>

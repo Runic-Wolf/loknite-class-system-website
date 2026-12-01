@@ -116,7 +116,7 @@ export function CollectionClassRail({ roots, catalogLoading, catalogError, activ
               heading={`${roots.length} families`}
               instruction="Choose a family"
               linkLabel={root => `Open ${root.name || 'unnamed class'} progression`}
-              appearance="toolbar"
+              appearance="toolbar-static"
               onSelectRoot={onSelectFamily}
             />
           </section>}
@@ -152,7 +152,7 @@ export function CollectionClassRail({ roots, catalogLoading, catalogError, activ
       heading={`${roots.length} families`}
       instruction="Choose a family to filter cards"
       linkLabel={root => `Show ${root.name || 'unnamed class'} cards`}
-      appearance="toolbar"
+      appearance="toolbar-static"
       onSelectRoot={root => {
         setPendingOpenSlot(root.slot);
         onSelectFamily(root);

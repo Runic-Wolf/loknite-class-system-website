@@ -292,7 +292,7 @@ export function CardsPage() {
       }
       for (const [key, values, options] of [
         ['type', nextFilters.types, galleryTypeOptions],
-        ['cost', nextFilters.costs, ['0', '1', '2', '3']],
+        ['cost', nextFilters.costs, ['0', '1', '2', '3', 'X']],
         ['element', nextFilters.elements, ['Neutral', 'Fire', 'Earth', 'Water', 'Wind', 'Nature', 'Spiritual', 'Arcane', 'Profane', 'Holy']],
       ] as const) {
         next.delete(key);

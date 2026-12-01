@@ -1,0 +1,43 @@
+.pickerField { min-width: 0; display: grid; align-content: start; gap: 6px; color: var(--ink-soft); font-size: 10px; font-weight: 700; }
+.pickerLabel { color: var(--ink-soft); }
+.pickerTrigger {
+  min-width: 0;
+  min-height: 64px;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--accent) 8%, var(--panel-raised)), var(--panel-raised) 48%);
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+.pickerTrigger:hover:not(:disabled) { border-color: var(--line-accent); background-color: var(--surface-hover); transform: translateY(-1px); }
+.pickerTrigger[data-choice='class'] { border-color: color-mix(in srgb, var(--gold-bright) 46%, var(--line)); }
+.pickerTrigger[data-choice='independent'] { border-color: color-mix(in srgb, var(--line-accent) 44%, var(--line)); }
+.pickerTrigger:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pickerTrigger:disabled { opacity: .58; cursor: not-allowed; }
+.pickerIcon { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line-soft); border-radius: 9px; background: var(--panel-inset); color: var(--gold-bright); font-size: 19px; }
+.pickerIcon img { width: 38px; height: 38px; object-fit: contain; }
+.pickerCopy { min-width: 0; display: grid; gap: 4px; }
+.pickerCopy strong { overflow: hidden; color: var(--ink); font-size: 12px; font-weight: 740; text-overflow: ellipsis; white-space: nowrap; }
+.pickerCopy small { overflow: hidden; color: var(--muted); font: 9px/1.35 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.pickerAction { display: inline-flex; align-items: center; gap: 6px; color: var(--gold-bright); font: 9px var(--mono); white-space: nowrap; }
+.pickerAction b { font-size: 14px; font-weight: 500; }
+.pickerHint, .pickerError { color: var(--muted); font-size: 9px; font-weight: 450; line-height: 1.5; }
+.pickerError { color: var(--red); }
+
+@media (max-width: 430px) {
+  .pickerTrigger { grid-template-columns: 40px minmax(0, 1fr); gap: 8px; padding: 7px; }
+  .pickerIcon { width: 38px; height: 38px; }
+  .pickerIcon img { width: 34px; height: 34px; }
+  .pickerAction { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pickerTrigger { transition: none; }
+}

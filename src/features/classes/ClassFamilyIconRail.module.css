@@ -9,7 +9,9 @@
 }
 .rail[data-appearance='embedded'] { padding: 0; border: 0; border-radius: 0; background: transparent; }
 .rail[data-appearance='toolbar'] { min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.rail[data-appearance='toolbar-static'] { min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
 .rail[data-appearance='toolbar'] .heading { display: none; }
+.rail[data-appearance='toolbar-static'] .heading { display: none; }
 .rail[data-appearance='toolbar'] .track { height: 59px; align-items: center; justify-content: safe center; gap: 8px; padding: 2px 3px 5px; }
 .rail[data-appearance='toolbar'] .track[data-scroll-end='true'] { mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); scroll-padding-inline-end: 26px; }
 .rail[data-appearance='toolbar'] .track[data-scroll-start='true']:not([data-scroll-end='true']) { mask-image: linear-gradient(to right, transparent, #000 24px); scroll-padding-inline-start: 26px; }
@@ -107,4 +109,50 @@
   .icon { width: 30px; height: 30px; }
   .icon img { width: 28px; height: 28px; }
   .copy strong { max-width: 118px; font-size: 10px; }
+}
+
+/* Card Gallery stays icon-only at every input mode; Class Matrix keeps the expandable rail. */
+.rail[data-appearance='toolbar-static'] .track { height: 52px; align-items: center; justify-content: safe center; gap: 7px; padding: 1px 3px 3px; }
+.rail[data-appearance='toolbar-static'] .choice,
+.rail[data-appearance='toolbar-static'] .choice:hover,
+.rail[data-appearance='toolbar-static'] .choice:focus-visible {
+  width: 46px;
+  min-width: 46px;
+  height: 46px;
+  min-height: 46px;
+  flex: 0 0 46px;
+  display: flex;
+  grid-template: none;
+  justify-items: normal;
+  gap: 0;
+  padding: 3px;
+  transform: none;
+}
+.rail[data-appearance='toolbar-static'] .choiceContent,
+.rail[data-appearance='toolbar-static'] .choice:hover .choiceContent,
+.rail[data-appearance='toolbar-static'] .choice:focus-visible .choiceContent {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  pointer-events: none;
+}
+.rail[data-appearance='toolbar-static'] .icon,
+.rail[data-appearance='toolbar-static'] .icon img { width: 34px; height: 34px; }
+.rail[data-appearance='toolbar-static'] .copy,
+.rail[data-appearance='toolbar-static'] .choice:hover .copy,
+.rail[data-appearance='toolbar-static'] .choice:focus-visible .copy { display: none; }
+
+@media (max-width: 680px) {
+  .rail[data-appearance='toolbar-static'] .track { justify-content: flex-start; }
 }

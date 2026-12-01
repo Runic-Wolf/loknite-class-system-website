@@ -1,12 +1,15 @@
 import { useId, useRef, useState } from 'react';
 import type { CardRow } from './types';
+import type { ClassLineageRoot, ClassRow } from '../classes/types';
 import type { SceneSettings } from './card-scene';
 import { artBriefLimits, extraPlaneNameLimit } from '../../../shared/card-art-brief.js';
 import { buildCardArtBriefModel, scenePlans, type ArtBrief, type ClassChoiceOption } from './card-art-brief-model';
+import { CardClassPicker } from './class-picker/CardClassPicker';
+import type { CardClassChoice } from './class-picker/CardClassPicker';
 import styles from './cards.module.css';
 
 export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCount, onPlaneCountChange, direction, onDirectionChange,
-  classOptions, classChoice, classChoiceLocked = false, onClassChoiceChange }: {
+  classOptions, classChoice, classChoiceLocked = false, onClassChoiceChange, classRoots = [], selectedClass, classCatalogState, onRetryClassCatalog, onClassSelected, suggestedRootSlot }: {
   card: CardRow;
   rules: string;
   flavour: string;
@@ -19,6 +22,12 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
   classChoice: string;
   classChoiceLocked?: boolean;
   onClassChoiceChange: (choice: string) => void;
+  classRoots?: ClassLineageRoot[];
+  selectedClass?: CardClassChoice | null;
+  classCatalogState?: 'loading' | 'error' | 'empty' | 'ready';
+  onRetryClassCatalog?: (() => void) | undefined;
+  onClassSelected?: ((choice: ClassRow | null) => void) | undefined;
+  suggestedRootSlot?: string | null;
 }) {
   const { scene, gesture, subject, palette, finishFocus, extraPlaneNames } = direction;
   const [copyStatus, setCopyStatus] = useState('');
@@ -52,15 +61,21 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       <p>Choose the depth, describe the scene, then copy a brief that carries your choices into the image prompt and file checklist.</p>
     </header>
     <div className={styles.briefBody} onChange={() => setCopyStatus('')}>
-      <label className={styles.field}><span>Which class and frame should guide the artwork?</span>
-        <select aria-label="Class that guides the artwork" value={classChoice} disabled={classChoiceLocked}
-          onChange={event => onClassChoiceChange(event.currentTarget.value)}>
-          <option value="">Choose a class…</option>
-          {classOptions.map(option => <option value={option.id} key={option.id}>{option.tier} · {option.name} · {option.slot}</option>)}
-          <option value="independent">Independent card / no class</option>
-        </select>
-        <small>This adds class direction to the prompt. The Veyr preview never selects a class for you.</small>
-      </label>
+      <CardClassPicker
+        label="Which class and frame should guide the artwork?"
+        hint="Your choice feeds the card link and copied art prompt. The Veyr preview never selects a class for you."
+        roots={classRoots}
+        value={classChoice}
+        selectedClass={selectedClass ?? classOptions.find(option => option.id === classChoice) ?? null}
+        suggestedRootSlot={suggestedRootSlot}
+        catalogState={classCatalogState}
+        onRetryRoots={onRetryClassCatalog}
+        disabled={classChoiceLocked}
+        onChoose={choice => {
+          onClassSelected?.(choice);
+          onClassChoiceChange(choice?.id ?? 'independent');
+        }}
+      />
       <section className={styles.briefPlanPicker} aria-labelledby="plane-plan-heading">
         <header className={styles.briefPlanHeading}>
           <div><strong id="plane-plan-heading">Choose the artwork depth</strong><small>More layers create richer parallax. You can tune each layer later.</small></div>

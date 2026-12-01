@@ -1,0 +1,76 @@
+.treeState {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--panel-inset) 65%, transparent);
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+}
+.treeState p { margin: 0; }
+.retryButton { min-height: 32px; padding: 4px 10px; border: 1px solid var(--line-accent); border-radius: 7px; background: var(--panel-raised); color: var(--ink); font: 9px var(--mono); cursor: pointer; }
+.retryButton:hover { background: var(--surface-hover); }
+.retryButton:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.progressionTree { min-width: 0; display: grid; gap: 11px; }
+.rootChoice, .branchChoice, .pathChoice {
+  min-width: 0;
+  display: grid;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--line-soft);
+  background: var(--panel-inset);
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+.rootChoice { min-height: 62px; grid-template-columns: auto minmax(0, 1fr) auto; padding: 9px 12px; border-radius: 10px; }
+.rootChoice:hover, .branchChoice:hover, .pathChoice:hover { border-color: var(--line-accent); background: var(--surface-hover); }
+.rootChoice[aria-pressed='true'], .branchChoice[aria-pressed='true'], .pathChoice[aria-pressed='true'] { border-color: var(--gold-bright); background: color-mix(in srgb, var(--gold-bright) 9%, var(--panel-inset)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold-bright) 22%, transparent); }
+.rootChoice > span:nth-child(2) { min-width: 0; display: grid; gap: 3px; }
+.rootChoice strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.rootChoice small, .pathMeta small { color: var(--muted); font: 8px var(--mono); }
+.tierBadge { display: inline-flex; min-height: 20px; align-items: center; justify-content: center; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-soft); font: 8px var(--mono); white-space: nowrap; }
+.tierBadge[data-tier='C1'] { border-color: #b17b43; color: #edb96a; }
+.tierBadge[data-tier='C2'] { border-color: #a9bdca; color: #c5d8e5; }
+.tierBadge[data-tier='C3'] { border-color: #d7ae50; color: #f3cd76; }
+.selectMark { color: var(--muted); font: 8px var(--mono); text-align: end; white-space: nowrap; }
+[aria-pressed='true'] > .selectMark { color: var(--gold-bright); }
+.rootChoice:focus-visible, .branchChoice:focus-visible, .pathChoice:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.branchGrid { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 10px; }
+.branchPanel { min-width: 0; display: grid; gap: 7px; padding: 9px; border: 1px solid var(--line-soft); border-radius: 11px; background: color-mix(in srgb, var(--panel-inset) 76%, transparent); }
+.branchHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--accent-bright); font: 8px var(--mono); letter-spacing: .055em; }
+.branchHeader small { color: var(--muted); letter-spacing: 0; }
+.branchChoice { min-height: 50px; grid-template-columns: auto minmax(0, 1fr) auto; padding: 7px 9px; border-radius: 8px; }
+.branchChoice strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.pathList { min-width: 0; display: grid; gap: 5px; padding-inline-start: 9px; border-inline-start: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line-soft)); }
+.pathChoice { min-height: 55px; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 8px; padding: 7px 9px; border-radius: 7px; }
+.pathIndex { grid-column: 1 / -1; color: var(--muted); font: 7px var(--mono); letter-spacing: .06em; }
+.pathChoice > strong { min-width: 0; overflow: hidden; font-size: 10px; font-weight: 680; text-overflow: ellipsis; white-space: nowrap; }
+.pathMeta { min-width: 0; display: inline-flex; align-items: center; justify-content: end; gap: 6px; }
+.missingPath { margin: 0; padding: 10px; color: var(--muted); font-size: 9px; }
+
+@media (max-width: 700px) {
+  .branchGrid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 430px) {
+  .rootChoice { grid-template-columns: auto minmax(0, 1fr); }
+  .rootChoice > .selectMark { grid-column: 1 / -1; text-align: end; }
+  .branchChoice { grid-template-columns: auto minmax(0, 1fr); }
+  .branchChoice > .selectMark { grid-column: 1 / -1; text-align: end; }
+  .tierBadge { min-height: 18px; padding-inline: 5px; font-size: 7px; }
+  .pathMeta { gap: 4px; }
+  .pathMeta small { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rootChoice, .branchChoice, .pathChoice { transition: none; }
+}
