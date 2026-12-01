@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import type { CardRow } from './types';
+import type { ClassRow } from '../classes/types';
 import { emptyArtBrief } from '../../../shared/card-art-brief.js';
 import type { SceneSettings } from './card-scene';
 import { CardCreationBrief } from './CardCreationBrief';
@@ -16,16 +17,26 @@ vi.mock('../../../shared/card-knowledge.js', () => ({ retrieveCardKnowledge: ret
 const card: CardRow = {
   id: 'bushi-brief-test', name: 'Veyr test', category: 'class', type: 'Skill', element: 'Neutral', cost: '1',
   status: 'RASCUNHO', workflowStatus: 'draft', ruleTextPreview: 'Mark an enemy.', artPath: null,
-  ownerId: null, layoutClassId: null, slot: 10, ownerName: 'Bushi', ownerTier: 'C1', ownerSlot: 'C1_10',
+  ownerId: 'bushi-id', layoutClassId: 'bushi-id', slot: 10, ownerName: 'Bushi', ownerTier: 'C1', ownerSlot: 'C1_10',
   ownerIcon: null, ownerArtwork: null,
 };
 
-function BriefHarness({ sceneSettings = {} }: { sceneSettings?: SceneSettings }) {
+const classOptions: ClassRow[] = [
+  { id: 'fighter-id', name: 'Fighter', tier: 'C1', slot: 'C1_0', parentId: null, concept: null, tags: [], icon: null },
+  { id: 'bushi-id', name: 'Bushi', tier: 'C1', slot: 'C1_10', parentId: null, concept: null, tags: [], icon: null },
+];
+const unassignedDemoCard: CardRow = {
+  ...card, ownerId: null, layoutClassId: null, ownerName: 'Fighter', ownerTier: 'C1', ownerSlot: 'C1_0', slot: 0,
+};
+
+function BriefHarness({ sceneSettings = {}, row = card }: { sceneSettings?: SceneSettings; row?: CardRow }) {
   const [planeCount, setPlaneCount] = useState(4);
   const [direction, setDirection] = useState(emptyArtBrief);
-  return <CardCreationBrief card={card} rules="Mark an enemy." flavour="" sceneSettings={sceneSettings}
+  const [classChoice, setClassChoice] = useState(row.ownerId ?? '');
+  return <CardCreationBrief card={row} rules="Mark an enemy." flavour="" sceneSettings={sceneSettings}
     planeCount={planeCount} onPlaneCountChange={setPlaneCount} direction={direction}
-    onDirectionChange={patch => setDirection(current => ({ ...current, ...patch }))} />;
+    onDirectionChange={patch => setDirection(current => ({ ...current, ...patch }))}
+    classOptions={classOptions} classChoice={classChoice} onClassChoiceChange={setClassChoice} />;
 }
 
 afterEach(() => {
@@ -34,6 +45,47 @@ afterEach(() => {
 });
 
 describe('CardCreationBrief extra plane prompts', () => {
+  it('does not borrow Fighter class direction from the demo preview when no class is selected', async () => {
+    const user = userEvent.setup();
+    render(<BriefHarness row={unassignedDemoCard} />);
+
+    await user.click(screen.getByText('Ver prompt completo e contexto RAG'));
+    const prompt = (screen.getByLabelText('Prompt completo para IA') as HTMLTextAreaElement).value;
+
+    expect(prompt).toContain('"class": null');
+    expect(prompt).toContain('target class or an explicit choice that the card is independent');
+    expect(prompt).toContain('Do not infer a class from the example card or its preview');
+    expect(prompt).not.toContain('Fighter art direction:');
+  });
+
+  it('uses the selected class for the prompt and RAG context', async () => {
+    const user = userEvent.setup();
+    render(<BriefHarness row={unassignedDemoCard} />);
+
+    await user.selectOptions(screen.getByLabelText('Classe que orienta a arte'), 'bushi-id');
+    await user.click(screen.getByText('Ver prompt completo e contexto RAG'));
+    const prompt = (screen.getByLabelText('Prompt completo para IA') as HTMLTextAreaElement).value;
+
+    expect(prompt).toContain('"class": "Bushi"');
+    expect(prompt).toContain('"tier": "C1"');
+    expect(prompt).toContain('Bushi art direction:');
+    expect(prompt).not.toContain('Fighter art direction:');
+    expect(retrieveCardKnowledgeMock.mock.calls.at(-1)?.[0]).toContain('C1_10');
+    expect(retrieveCardKnowledgeMock.mock.calls.at(-1)?.[0]).not.toContain('C1_0');
+  });
+
+  it('accepts an explicit independent-card choice without asking for a target class', async () => {
+    const user = userEvent.setup();
+    render(<BriefHarness row={unassignedDemoCard} />);
+
+    await user.selectOptions(screen.getByLabelText('Classe que orienta a arte'), 'independent');
+    await user.click(screen.getByText('Ver prompt completo e contexto RAG'));
+    const prompt = (screen.getByLabelText('Prompt completo para IA') as HTMLTextAreaElement).value;
+
+    expect(prompt).toContain('"class": null');
+    expect(prompt).not.toContain('target class or an explicit choice that the card is independent');
+  });
+
   it('maps sparse author names to matching files and excludes hidden names from RAG', async () => {
     const user = userEvent.setup();
     render(<BriefHarness />);

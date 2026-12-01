@@ -84,6 +84,7 @@ const editorSteps = [
   { id: 'card', label: 'Card details', short: 'Card' },
   { id: 'artwork', label: 'Artwork planes', short: 'Artwork' },
   { id: 'finish', label: 'Materials and motion', short: 'Finish' },
+  { id: 'review', label: 'Final review', short: 'Review' },
 ] as const;
 
 type EditorStep = typeof editorSteps[number]['id'];
@@ -176,12 +177,13 @@ type Props = {
 
 export function CardEditor({ item, lineages, classOptions = [], classCatalogState = 'ready', onRetryClassCatalog, initialCategory, initialOwnerId, initialSlot, visualOnly = false, recordVersion, saving: savingRecord, onSave, onCancel }: Props) {
   const originalVersion = useRef(recordVersion);
-  const steps = visualOnly ? editorSteps.filter(step => step.id === 'artwork' || step.id === 'finish') : editorSteps;
+  const steps = visualOnly ? editorSteps.filter(step => step.id === 'artwork' || step.id === 'finish' || step.id === 'review') : editorSteps;
   const [activeStep, setActiveStep] = useState<EditorStep>(visualOnly ? 'artwork' : 'brief');
   const stepIndex = steps.findIndex(step => step.id === activeStep);
+  const canPreviewFinish = activeStep === 'finish' || activeStep === 'review';
   const editorFieldsRef = useRef<HTMLDivElement>(null);
   const stepContentRef = useRef<HTMLDivElement>(null);
-  function navigateToStep(nextStep: EditorStep) {
+  function navigateToStep(nextStep: EditorStep, focusName = false) {
     setActiveStep(nextStep);
     requestAnimationFrame(() => {
       editorFieldsRef.current?.scrollIntoView({ block: 'start' });
@@ -190,7 +192,8 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
           'button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)',
         );
         const firstControl = Array.from(controls ?? []).find(control => control.getClientRects().length > 0 && !control.closest('[hidden], [inert]'));
-        if (firstControl) firstControl.focus({ preventScroll: true });
+        if (focusName && nameInput.current) nameInput.current.focus({ preventScroll: true });
+        else if (firstControl) firstControl.focus({ preventScroll: true });
         else stepContentRef.current?.focus({ preventScroll: true });
       });
     });
@@ -203,6 +206,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   const [artBrief, setArtBrief] = useState<typeof emptyArtBrief>(() => ({
     ...emptyArtBrief,
     ...item?.artBrief,
+    artClassChoice: item?.artBrief?.artClassChoice ?? '',
     extraPlaneNames: item?.artBrief?.extraPlaneNames ?? [],
   }));
   const [plannedPlaneCount, setPlannedPlaneCount] = useState(() => item?.artBrief?.planeCount ?? defaultPlaneCount);
@@ -236,6 +240,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     || (!item && JSON.stringify(demoSceneSettings) !== JSON.stringify(veyrLivingFullArt.settings));
   const briefChanged = plannedPlaneCount !== (item?.artBrief?.planeCount ?? defaultPlaneCount)
     || (Object.keys(artBriefLimits) as (keyof typeof artBriefLimits)[]).some(field => artBrief[field] !== (item?.artBrief?.[field] ?? ''))
+    || artBrief.artClassChoice !== (item?.artBrief?.artClassChoice ?? '')
     || artBrief.extraPlaneNames.length !== (item?.artBrief?.extraPlaneNames?.length ?? 0)
     || artBrief.extraPlaneNames.some((name, index) => name !== item?.artBrief?.extraPlaneNames?.[index]);
   const posterFingerprint = (settings: SceneSettings) => JSON.stringify(sceneLayersFor(settings).map(({ id }) => {
@@ -479,6 +484,40 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   }
   const nameRegistration = form.register('name');
   const ownerOptions = [...new Map([...lineages, ...classOptions].map(option => [option.id, option])).values()];
+  const artClassChoice = values.ownerId || item?.layoutClassId || item?.ownerId || artBrief.artClassChoice || '';
+  const explicitClassIntent = Boolean(values.ownerId || item?.layoutClassId || item?.ownerId || artBrief.artClassChoice === 'independent');
+  const hasCardTitle = Boolean(values.name?.trim());
+  const hasBriefNotes = Boolean(artBrief.scene.trim() || artBrief.subject.trim());
+  const reviewArtworkChecklist = values.visualProfile === 'full-art-v1' && values.type !== 'Class Mechanic'
+    ? artworkChecklist
+    : [{ layer: null, label: 'Illustration', id: 'card-artwork-path', linked: Boolean(values.artPath?.trim()) }];
+  const reviewLinkedArtworkCount = reviewArtworkChecklist.filter(entry => entry.linked).length;
+  const allArtworkPathsLinked = reviewArtworkChecklist.length > 0 && reviewLinkedArtworkCount === reviewArtworkChecklist.length;
+  const reviewSceneSettings = demoPreview ? sceneSettingsToSave : sceneSettings;
+  const activeFinishCount = finishPlanes.reduce((count, layer) =>
+    count + Object.keys(layerFoilPasses(reviewSceneSettings[layer.id] ?? defaultSceneLayer(layer.id))).length, 0)
+    + Number((reviewSceneSettings.back?.frameFoil ?? 0) > 0);
+  const activeFlairPlaneCount = finishPlanes.filter(({ id }) => reviewSceneSettings[id]?.particles).length;
+  const briefHasDirection = Boolean(artBrief.scene.trim() && artBrief.subject.trim() && explicitClassIntent);
+  const stepProgress = {
+    brief: {
+      state: briefHasDirection ? 'ready' : hasBriefNotes || explicitClassIntent ? 'in-progress' : 'pending',
+      label: briefHasDirection ? 'Direction set' : hasBriefNotes || explicitClassIntent ? 'In progress' : 'Not started',
+    },
+    card: { state: hasCardTitle ? 'ready' : 'required', label: hasCardTitle ? 'Name set' : 'Name needed' },
+    artwork: {
+      state: allArtworkPathsLinked ? 'ready' : reviewLinkedArtworkCount ? 'in-progress' : 'pending',
+      label: allArtworkPathsLinked ? 'Paths linked' : reviewLinkedArtworkCount ? `${reviewLinkedArtworkCount}/${reviewArtworkChecklist.length} linked` : 'Not started',
+    },
+    finish: { state: activeFinishCount || activeFlairPlaneCount ? 'ready' : 'optional', label: activeFinishCount || activeFlairPlaneCount ? 'Finish applied' : 'Optional' },
+    review: { state: activeStep === 'review' ? 'current' : 'pending', label: activeStep === 'review' ? 'Current step' : 'Review' },
+  } as const;
+  const classIntentSummary = artClassChoice === 'independent'
+    ? 'Independent card · no class frame'
+    : ownerOptions.find(option => option.id === artClassChoice)?.name
+      ?? (item
+        ? item.ownerId || item.layoutClassId ? 'Linked class unavailable in this Vault' : 'Independent card · no class frame'
+        : 'Choose a class or mark this card independent');
   const previewOwner = ownerOptions.find(option => option.id === (values.ownerId || item?.layoutClassId || item?.ownerId)) ?? null;
   const previewRoot = previewOwner?.tier === 'C1'
     ? previewOwner
@@ -633,7 +672,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
         </div>
       </div>
       <div className={styles.previewMat} data-view-width={previewWidth}>
-      <div className={styles.livePreview}><CardFace row={livePreviewRow} fullRule={values.ruleText || (demoPreview ? veyrLivingFullArt.ruleText : '')} fullFlavour={values.flavourText || (demoPreview ? veyrLivingFullArt.flavourText : '')} artPreview={artPreview} editable={!saving && activeStep !== 'finish'} fitText previewScene={showScene && (hasScene || Boolean(values.sceneBackPath) || demoPreview || (singleArtwork && activeStep === 'finish'))} previewSceneMotion={showSceneMotion} freezeMotion={!showSceneMotion} fanLayers={fanSceneLayers} selectedLayer={selectedLayer} onSceneLayerMove={(layer, x, y) => changeLayer(layer, { x, y })} onSelectField={visualOnly ? undefined : selectPreviewField} onChooseArtwork={visualOnly ? undefined : () => filePicker.current?.()} onArtworkOffsetChange={(x, y) => {
+      <div className={styles.livePreview}><CardFace row={livePreviewRow} fullRule={values.ruleText || (demoPreview ? veyrLivingFullArt.ruleText : '')} fullFlavour={values.flavourText || (demoPreview ? veyrLivingFullArt.flavourText : '')} artPreview={artPreview} editable={!saving && !canPreviewFinish} fitText previewScene={showScene && (hasScene || Boolean(values.sceneBackPath) || demoPreview || (singleArtwork && canPreviewFinish))} previewSceneMotion={showSceneMotion} freezeMotion={!showSceneMotion} fanLayers={fanSceneLayers} selectedLayer={selectedLayer} onSceneLayerMove={(layer, x, y) => changeLayer(layer, { x, y })} onSelectField={visualOnly ? undefined : selectPreviewField} onChooseArtwork={visualOnly ? undefined : () => filePicker.current?.()} onArtworkOffsetChange={(x, y) => {
         form.setValue('artOffsetXPercent', x, { shouldDirty: true });
         form.setValue('artOffsetYPercent', y, { shouldDirty: true });
       }} />{showGuides && <div className={styles.compositionGuides} aria-hidden="true"><span /><i /><b /></div>}</div>
@@ -659,7 +698,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
           setActiveStep('artwork');
         }}>Use Veyr artwork in this draft</button>
         <details className={styles.referenceMaps}><summary>See the example’s auxiliary maps</summary><CardArtMapShelf /></details></>}
-      {(hasScene || demoPreview || (singleArtwork && activeStep === 'finish')) && livePreviewRow.visualProfile === 'full-art-v1' && <div className={styles.scenePreviewControls}>
+      {(hasScene || demoPreview || (singleArtwork && canPreviewFinish)) && livePreviewRow.visualProfile === 'full-art-v1' && <div className={styles.scenePreviewControls}>
         {(hasScene || demoPreview) && <label><input type="checkbox" checked={showScene} onChange={event => {
           const visible = event.currentTarget.checked;
           setShowScene(visible);
@@ -679,14 +718,28 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     <div className={styles.editorFields} ref={editorFieldsRef}>
     <nav className={styles.editorSteps} data-visual-only={visualOnly || undefined} aria-label={visualOnly ? 'Visual editing steps' : 'Card creation steps'}>
       {steps.map((step, index) => <button key={step.id} type="button" className={styles.editorStep} data-active={activeStep === step.id}
+        data-state={stepProgress[step.id].state}
+        aria-label={`${step.label}: ${stepProgress[step.id].label}`}
         disabled={Boolean(finishTrial) && step.id !== 'finish'} aria-current={activeStep === step.id ? 'step' : undefined} onClick={() => navigateToStep(step.id)}>
-        <span>{String(index + 1).padStart(2, '0')}</span><strong>{step.short}</strong><small>{step.label}</small>
+        <span>{String(index + 1).padStart(2, '0')}</span><strong>{step.short}</strong><small data-state={stepProgress[step.id].state}>{stepProgress[step.id].label}</small>
       </button>)}
     </nav>
+    <div className={styles.stageProgress}>
+      <span>STEP {stepIndex + 1} / {steps.length}</span>
+      <progress value={stepIndex + 1} max={steps.length} aria-label={`Creation stage ${stepIndex + 1} of ${steps.length}`} />
+      <strong>{steps[stepIndex]?.label ?? 'Card creation'}</strong>
+    </div>
     <div className={styles.stepContent} ref={stepContentRef} role="region" aria-label={`${steps[stepIndex]?.short ?? 'Card'} step`} tabIndex={-1}>
     {activeStep === 'brief' && <CardCreationBrief key={item?.id ?? 'new'} card={previewRow} rules={values.ruleText ?? ''} flavour={values.flavourText ?? ''}
       sceneSettings={sceneSettingsToSave} planeCount={plannedPlaneCount} onPlaneCountChange={setPlannedPlaneCount}
-      direction={artBrief} onDirectionChange={patch => setArtBrief(current => ({ ...current, ...patch }))} />}
+      direction={artBrief} onDirectionChange={patch => setArtBrief(current => ({ ...current, ...patch }))}
+      classOptions={ownerOptions}
+      classChoice={values.ownerId || item?.layoutClassId || item?.ownerId || artBrief.artClassChoice || ''}
+      classChoiceLocked={Boolean(item && (item.ownerId || item.layoutClassId))}
+      onClassChoiceChange={choice => {
+        if (!item) form.setValue('ownerId', choice === 'independent' ? '' : choice, { shouldDirty: true, shouldTouch: true });
+        setArtBrief(current => ({ ...current, artClassChoice: !item ? (choice === 'independent' ? 'independent' : '') : choice }));
+      }} />}
     {(activeStep === 'artwork' || activeStep === 'finish') && values.visualProfile === 'full-art-v1'
       && values.type !== 'Class Mechanic' && <section className={styles.artworkProgress} aria-label="Artwork checklist">
         <div>
@@ -698,6 +751,42 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
           onClick={() => openArtworkSlot(nextArtwork)} disabled={saving || uploading || Boolean(finishTrial)}>Add {nextArtwork.label.toLowerCase()}</button>}
       </section>}
     <div className={styles.formGrid}>
+      {activeStep === 'review' && <section className={styles.cardReview} aria-labelledby="card-review-heading">
+        <header className={styles.cardReviewHead}>
+          <div><span className="eyebrow">FINAL CHECK</span><h4 id="card-review-heading">Review your card</h4>
+            <p>A saved card stays a draft. You can come back to finish artwork and optional effects later.</p></div>
+          <span className={styles.reviewSaveState} data-state={hasCardTitle ? 'ready' : 'required'}>{hasCardTitle ? 'Draft can be saved' : 'Name needed to save'}</span>
+        </header>
+        {!hasCardTitle && <p className={styles.reviewNotice} role="status">Add a card name in Card details before saving. Artwork and finishes can stay incomplete.</p>}
+        <div className={styles.reviewGrid}>
+          <article className={styles.reviewTile}>
+            <div className={styles.reviewTileHead}><span>01 · CARD</span>{!visualOnly && <button type="button" aria-label="Edit card details" onClick={() => navigateToStep('card', true)}>Edit</button>}</div>
+            <strong>{values.name?.trim() || 'Untitled draft'}</strong>
+            <p>{[values.type || 'Type unassigned', values.element || 'Element unassigned', values.cost ? `${values.cost} mana` : 'Cost unassigned'].join(' · ')}</p>
+            <small>{values.ruleText?.trim() ? 'Rules text added' : 'Rules text not added'}</small>
+          </article>
+          <article className={styles.reviewTile}>
+            <div className={styles.reviewTileHead}><span>02 · CLASS &amp; FRAME</span>{!visualOnly && <button type="button" aria-label="Edit art direction" onClick={() => navigateToStep('brief')}>Edit</button>}</div>
+            <strong>{classIntentSummary}</strong>
+            <p>{values.visualProfile === 'full-art-v1' ? 'Full art layout' : 'Classic frame layout'} · {previewRow.category === 'class' ? 'Class card' : 'Independent card'}</p>
+          </article>
+          <article className={styles.reviewTile}>
+            <div className={styles.reviewTileHead}><span>03 · ARTWORK</span><button type="button" aria-label="Edit artwork planes" onClick={() => navigateToStep('artwork')}>Edit</button></div>
+            <strong>{reviewLinkedArtworkCount} of {reviewArtworkChecklist.length} paths assigned</strong>
+            <ul className={styles.reviewArtworkList}>{reviewArtworkChecklist.map(entry => <li key={entry.id} data-linked={entry.linked}>
+              <span>{entry.label}</span><small>{entry.linked ? 'Path assigned' : 'No path yet'}</small>
+            </li>)}</ul>
+            <small>This is a path assignment summary; detailed file checks stay in Artwork.</small>
+          </article>
+          <article className={styles.reviewTile}>
+            <div className={styles.reviewTileHead}><span>04 · FINISH</span><button type="button" aria-label="Edit finish effects" onClick={() => navigateToStep('finish')}>Edit</button></div>
+            <strong>{activeFinishCount ? `${activeFinishCount} material ${activeFinishCount === 1 ? 'pass' : 'passes'} applied` : 'No material passes applied'}</strong>
+            <p>{activeFlairPlaneCount ? `${activeFlairPlaneCount} plane${activeFlairPlaneCount === 1 ? '' : 's'} with particles` : 'No particle planes active'} · optional</p>
+            {mageFullArt && (reviewSceneSettings.back?.arcaneFlairSpeed ?? 0) > 0 && <small>Arcane circles active</small>}
+            <small>Finish effects stay attached to their selected target.</small>
+          </article>
+        </div>
+      </section>}
       {activeStep === 'card' && <>
       {!item && <Field label="Category" error={form.formState.errors.category?.message}><select {...form.register('category')}>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>}
       {!item && <div className={styles.field}>
@@ -1158,11 +1247,11 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     </div>
     <div className={styles.stepActions}>
       <button className="button button-quiet" type="button" disabled={stepIndex <= 0 || Boolean(finishTrial)} onClick={() => navigateToStep(steps[stepIndex - 1]!.id)}>Back</button>
-      <span>Step {stepIndex + 1} of {steps.length}</span>
-      {activeStep !== 'finish' && <button className="button button-primary" type="button" onClick={() => navigateToStep(steps[stepIndex + 1]!.id)}>Continue</button>}
-      {activeStep !== 'finish' && !visualOnly && <button className="button button-quiet" type="submit" disabled={saving || uploading}>{saving ? 'Saving…' : 'Save draft'}</button>}
-      {activeStep === 'finish' && !item && <button className="button button-quiet" type="submit" onClick={() => { submitNext.current = 'another'; }} disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : 'Create and add another'}</button>}
-      {activeStep === 'finish' && <button className="button button-primary" type="submit" onClick={() => { submitNext.current = 'close'; }} disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : visualOnly ? 'Save visual draft' : item ? 'Save card' : 'Create card'}</button>}
+      {activeStep !== 'review' && <span>You can save a draft at any stage.</span>}
+      {activeStep !== 'review' && <button className="button button-primary" type="button" onClick={() => navigateToStep(steps[stepIndex + 1]!.id)}>Continue</button>}
+      {activeStep !== 'review' && !visualOnly && <button className="button button-quiet" type="submit" disabled={saving || uploading}>{saving ? 'Saving…' : 'Save draft'}</button>}
+      {activeStep === 'review' && !item && !visualOnly && <button className="button button-quiet" type="submit" onClick={() => { submitNext.current = 'another'; }} disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : 'Create and add another'}</button>}
+      {activeStep === 'review' && <button className="button button-primary" type="submit" onClick={() => { submitNext.current = 'close'; }} disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : visualOnly ? 'Save visual draft' : item ? 'Save card' : 'Create card'}</button>}
     </div>
     </div>
     </div>

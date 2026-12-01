@@ -83,11 +83,12 @@ describe('card art briefing', () => {
     const storage = makeStorage();
     const id = 'card-movable';
     const legacyBrief = { planeCount: 6, scene: 'A lantern guard watches the bridge.', gesture: 'Katana tip', subject: 'Left hand', palette: 'Plum and brass', finishFocus: 'Blade edge' };
-    const brief = { ...legacyBrief, extraPlaneNames: ['', '', 'A few petals close to camera'] };
+    const brief = { ...legacyBrief, artClassChoice: 'independent', extraPlaneNames: ['', '', 'A few petals close to camera'] };
     expect(validCardArtBrief(legacyBrief)).toBe(true);
     expect(validCardArtBrief(brief)).toBe(true);
     expect(validCardArtBrief({ ...brief, extraPlaneNames: ['x'.repeat(101)] })).toBe(false);
     expect(validCardArtBrief({ ...brief, extraPlaneNames: Array(8).fill('layer') })).toBe(false);
+    expect(validCardArtBrief({ ...brief, artClassChoice: 'x'.repeat(201) })).toBe(false);
     expect(validCardArtBrief({ ...brief, ignoredField: 'unknown' })).toBe(false);
     const write = (input, expected = recordFor(storage.sql, 'cards', id).version) =>
       mutateCatalog(storage, { table: 'cards', id, expected, input, owner: 'artist@example.test', action: 'update' });

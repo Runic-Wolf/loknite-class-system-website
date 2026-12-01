@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import type { CardRow } from './types';
+import type { ClassRow } from '../classes/types';
 import { layerFoilPasses, sceneLayersFor, scenePlanLayerIds, type SceneSettings } from './card-scene';
 import { cardEffectCatalog, cardEffectEngineNotes, cardFrameEffect, cardMotionEffect, retrieveCardEffects } from '../../../shared/card-effects.js';
 import { retrieveCardKnowledge } from '../../../shared/card-knowledge.js';
@@ -8,6 +9,7 @@ import { artBriefLimits, extraPlaneNameLimit, type CardArtBrief } from '../../..
 import styles from './cards.module.css';
 
 type ArtBrief = Omit<CardArtBrief, 'planeCount'>;
+type ClassChoiceOption = Pick<ClassRow, 'id' | 'name' | 'tier' | 'slot'>;
 const scenePlans: { layers: number; label: string; assets: string[] }[] = [
   { layers: 1, label: 'Single illustration', assets: ['One finished 1000 × 1400 illustration. No parallax or frame breakout.'] },
   { layers: 2, label: 'Two planes', assets: ['Complete background plate', 'Transparent character / subject plane'] },
@@ -54,6 +56,7 @@ const sharedReferences = [
 
 function classReference(slot: string | null) {
   const root = slot?.split('/')[0];
+  if (!root) return 'Class art direction: not selected. Do not infer a class from the example card or its preview; wait for the author to choose a class or explicitly mark the card independent.';
   if (root === 'C1_4') return 'Arcanist / Mage art direction: a precise spellcaster and an authored grimoire motif, with restrained violet, indigo and warm-gold accents. The game frame supplies the book-shaped rules surface and the class-exclusive moving arcane rings around the artwork and mana crystal; leave those regions readable and never bake UI, runes or rings into the art.';
   if (root === 'C1_10') return 'Bushi art direction: indigo and lavender lacquer, wrapped cord, restrained gold, torii / katana geometry, poised silhouette, controlled movement and deliberate negative space.';
   if (root === 'C1_0') return 'Fighter art direction: crimson cloth, steel and stone, shield geometry, battlements, a clear defensive gesture and grounded materials.';
@@ -61,7 +64,8 @@ function classReference(slot: string | null) {
   return 'Use the selected class emblem and in-game frame as visual references. Keep class shape, accent palette and tier metal distinct.';
 }
 
-export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCount, onPlaneCountChange, direction, onDirectionChange }: {
+export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCount, onPlaneCountChange, direction, onDirectionChange,
+  classOptions, classChoice, classChoiceLocked = false, onClassChoiceChange }: {
   card: CardRow;
   rules: string;
   flavour: string;
@@ -70,6 +74,10 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
   onPlaneCountChange: (count: number) => void;
   direction: ArtBrief;
   onDirectionChange: (patch: Partial<ArtBrief>) => void;
+  classOptions: ClassChoiceOption[];
+  classChoice: string;
+  classChoiceLocked?: boolean;
+  onClassChoiceChange: (choice: string) => void;
 }) {
   const { scene, gesture, subject, palette, finishFocus, extraPlaneNames } = direction;
   const [copyStatus, setCopyStatus] = useState('');
@@ -87,12 +95,22 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
     color: cardParticleColors.find(color => color.value === settings.particleColor)?.label ?? settings.particleColor ?? 'default',
   }] : []);
   const frameFoil = (sceneSettings.back?.frameFoil ?? 0) > 0;
-  const arcanist = card.ownerSlot ? card.ownerSlot.split('/')[0] === 'C1_4' : card.category === 'class' && card.slot === 4;
+  const selectedClass = classOptions.find(option => option.id === classChoice) ?? null;
+  const linkedClass = Boolean(card.ownerId || card.layoutClassId);
+  const classSlot = classChoice === 'independent' ? null : selectedClass?.slot ?? (linkedClass ? card.ownerSlot : null);
+  const className = classChoice === 'independent' ? null : selectedClass?.name ?? (linkedClass ? card.ownerName : null);
+  const classTier = classChoice === 'independent' ? null : selectedClass?.tier ?? (linkedClass ? card.ownerTier : null);
+  const classChoiceComplete = classChoice === 'independent' || Boolean(classSlot);
+  const classPromptReference = classChoice === 'independent'
+    ? 'Independent-card art direction: no class-specific palette, emblem, frame or class knowledge should be inferred.'
+    : classReference(classSlot);
+  const arcanist = classSlot?.split('/')[0] === 'C1_4';
   const arcaneFlairSpeed = sceneSettings.back?.arcaneFlairSpeed ?? 0;
-  const retrievalQuery = `${card.ownerSlot ?? ''} ${card.name} ${card.type} ${card.element} ${rules} ${flavour} ${scene} ${gesture} ${subject} ${palette} ${finishFocus} ${activeExtraPlaneNames.join(' ')} ${planeCount > 1 ? 'planes layers parallax depth focus multiple 11-layer stack signed depth' : ''} ${selectedEffects.map(effect => effect.id).join(' ')} ${particlePlanes.map(effect => effect.texture).join(' ')}`;
+  const retrievalQuery = `${classSlot ?? ''} ${card.name} ${card.type} ${card.element} ${rules} ${flavour} ${scene} ${gesture} ${subject} ${palette} ${finishFocus} ${activeExtraPlaneNames.join(' ')} ${planeCount > 1 ? 'planes layers parallax depth focus multiple 11-layer stack signed depth' : ''} ${selectedEffects.map(effect => effect.id).join(' ')} ${particlePlanes.map(effect => effect.texture).join(' ')}`;
   const retrieved = retrieveCardEffects(retrievalQuery).slice(0, 6);
   const retrievedKnowledge = retrieveCardKnowledge(retrievalQuery, 6);
   const missingChoices = [
+    !classChoiceComplete ? 'target class or an explicit choice that the card is independent' : null,
     !card.name.trim() ? 'card name' : null,
     !card.type ? 'card type' : null,
     !card.element ? 'element' : null,
@@ -111,7 +129,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
     'Required output: (1) concise composition proposal, (2) one image-generation prompt per visual plane, (3) ordered asset manifest, (4) card-specific mask manifest for selected effects, and (5) any genuinely blocking questions. Do not silently omit an asset.',
     JSON.stringify({
       canvas: { width: 1000, height: 1400, ratio: '5:7 portrait', colorMode: 'sRGB', visualFiles: 'PNG with alpha on every cutout plane' },
-      card: { title: card.name || null, class: card.ownerName || null, tier: card.ownerTier || null, type: card.type || null, element: card.element || null, cost: card.cost || null, rules: rules.trim() || null, flavour: flavour.trim() || null },
+      card: { title: card.name || null, class: className || null, tier: classTier || null, type: card.type || null, element: card.element || null, cost: card.cost || null, rules: rules.trim() || null, flavour: flavour.trim() || null },
       storyMoment: scene.trim() || null,
       focalSubject: subject.trim() || null,
       paletteAndStyle: palette.trim() || null,
@@ -146,7 +164,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
     ...(!plan.ids.some(({ id }) => id === 'front') && gesture.trim() ? ['The current plan has no foreground slot. Keep the gesture inside the illustration, and ask whether to add a foreground plane before delivering a separate cutout.'] : []),
     'These are direct author instructions. Carry them into the composition proposal and the prompt for each relevant plane; do not replace them with generic examples.',
     'PROJECT KNOWLEDGE / RETRIEVED RAG',
-    classReference(card.ownerSlot ?? (card.category === 'class' ? `C1_${card.slot}` : null)),
+    classPromptReference,
     ...retrieved.map(effect => `Effect record ${effect.id}: ${effect.summary} Default plane: ${effect.defaultTarget}. Allowed targets: ${effect.allowedTargets.join(', ')}. Unity: ${effect.runtime.unity} Prompt cues: ${effect.promptHints.join(' ')} Author inputs: ${effect.authorInputs.join(' ')}`),
     ...retrievedKnowledge.map(record => `Study note [${record.id} · ${record.source}${'status' in record ? ` · ${record.status}` : ''}]: ${record.text}`),
     ...sharedReferences,
@@ -182,6 +200,15 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       <p>Escolha quantos planos vai gerar e descreva a cena. O prompt usa as regras do jogo, os efeitos ativos e as exigências reais de arquivo.</p>
     </header>
     <div className={styles.briefBody} onChange={() => setCopyStatus('')}>
+      <label className={styles.field}><span>Qual classe / moldura deve orientar a arte?</span>
+        <select aria-label="Classe que orienta a arte" value={classChoice} disabled={classChoiceLocked}
+          onChange={event => onClassChoiceChange(event.currentTarget.value)}>
+          <option value="">Escolha uma classe…</option>
+          {classOptions.map(option => <option value={option.id} key={option.id}>{option.tier} · {option.name} · {option.slot}</option>)}
+          <option value="independent">Carta independente / sem classe</option>
+        </select>
+        <small>Define a orientação visual e o conhecimento de classe incluído na prompt. O preview do Veyr não escolhe a classe por você.</small>
+      </label>
       <div className={styles.briefPlanChoices} role="group" aria-label="Quantidade de planos da arte">
         {scenePlans.map(({ layers, label, assets }) => <button key={layers} type="button" aria-pressed={planeCount === layers}
           className={styles.briefPlan} onClick={() => { onPlaneCountChange(layers); setCopyStatus(''); }}>
