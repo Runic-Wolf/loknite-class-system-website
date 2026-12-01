@@ -41,6 +41,23 @@ export function ClassFamilyIconRail({ items, activeSlot, selectedSlots, sectionL
       observer.disconnect();
     };
   }, [appearance, roots.length]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || appearance !== 'panel') return;
+    const revealExpandedChoice = (event: TransitionEvent) => {
+      if (event.propertyName !== 'flex-basis') return;
+      const choice = event.target;
+      const choiceClass = styles.choice;
+      if (!choiceClass || !(choice instanceof HTMLElement) || !choice.classList.contains(choiceClass)) return;
+      if (!choice.matches(':hover, :focus-visible')) return;
+      choice.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+
+    track.addEventListener('transitionend', revealExpandedChoice);
+    return () => track.removeEventListener('transitionend', revealExpandedChoice);
+  }, [appearance]);
+
   const hasMoreFamilies = scrollEdges.start || scrollEdges.end;
 
   return <section className={styles.rail} data-appearance={appearance} aria-label={sectionLabel}>
