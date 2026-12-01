@@ -26,9 +26,9 @@ function unitySupportLabel(support: string | undefined) {
 }
 
 function catalogReviewLabel(status: string | undefined) {
-  if (status === 'approved') return 'Catalog · approved';
-  if (status === 'unavailable') return 'Catalog · unavailable';
-  return 'Catalog · experimental';
+  if (status === 'approved') return 'Approved';
+  if (status === 'unavailable') return 'Unavailable';
+  return 'Experimental';
 }
 
 const effectPlaneLabels: Record<string, string> = {
@@ -145,7 +145,7 @@ export function CardEffectsStudio({
         const reviewStatus = effect.status ?? 'experimental';
         return <div key={effect.id} className={styles.effectTile} data-active={active} data-focused={focused}>
           <button type="button" className={styles.effectTileSelect} aria-pressed={focused}
-            aria-label={`${effect.label}, ${active ? 'active on this plane; select to configure' : 'click to apply and preview'}, ${catalogReviewLabel(reviewStatus)}, ${unitySupportLabel(unitySupport)}`}
+            aria-label={`${effect.label}, ${active ? 'active on this plane; select to configure' : 'click to apply and preview'}, catalog visual review: ${catalogReviewLabel(reviewStatus)}, Unity game support: ${unitySupportLabel(unitySupport)}`}
             onClick={() => selectEffect(effect.id)} disabled={disabled}>
             <span className={styles.effectSwatch} data-effect-swatch={effect.id} aria-hidden="true"><i /><i /><i /></span>
             <span className={styles.effectTileCopy}><strong>{effect.label}</strong><small>{effect.category}</small>
@@ -174,7 +174,7 @@ export function CardEffectsStudio({
       </div>
       {!availableIds.has(selectedId) && <p role="note">This saved finish is outside the current catalog placement for {targetLabel}.</p>}
       <details className={styles.engineNotes}>
-        <summary><strong>Availability in game</strong><small>{selectedEffect.runtime.web} · {catalogReviewLabel(selectedEffect.status)} · {unitySupportLabel(selectedEffect.availability?.unity)}</small></summary>
+        <summary><strong>Availability in game</strong><small>{selectedEffect.runtime.web} · Catalog: {catalogReviewLabel(selectedEffect.status)} · {unitySupportLabel(selectedEffect.availability?.unity)}</small></summary>
         <p>{selectedEffect.runtime.collection}</p>
         <p>{selectedEffect.runtime.unity}</p>
       </details>
