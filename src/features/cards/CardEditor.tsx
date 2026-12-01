@@ -25,6 +25,7 @@ import { CardEditorScenePlaneSettings } from './CardEditorScenePlaneSettings';
 import { CardEditorRangeControl } from './CardEditorRangeControl';
 import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
+import { defaultSceneSettingsFor, removeCustomSceneLayer, resetSceneSettingsFor, reusableDemoSceneSettings } from './card-editor-scene-model';
 
 const livingPresets = [
   { id: 'sakura-crosswind', title: 'Moonlit Sakura', note: 'Violet Spirit motes and soft frame foil.', color: '#e6acd8', frame: 'bushi.v1', foil: 24 },
@@ -48,33 +49,6 @@ function RuntimeSupportBadge({ support }: { support: string | undefined }) {
   return <small className={styles.effectSupportStatus} data-support={support ?? 'pending'}>{label}</small>;
 }
 
-function defaultSettingsFor(layer: SceneLayer, current?: SceneLayerSettings): SceneLayerSettings {
-  return {
-    ...defaultSceneLayer(layer),
-    ...(isCustomSceneLayer(layer) ? {
-      custom: true as const,
-      label: current?.label ?? `Depth plane ${layer.slice(-2)}`,
-      sourcePath: current?.sourcePath ?? null,
-    } : {}),
-    ...current,
-  };
-}
-
-function resetSettingsFor(layer: SceneLayer, current: SceneLayerSettings | undefined, keepComposition = false): SceneLayerSettings {
-  const defaults = defaultSettingsFor(layer);
-  if (!current) return defaults;
-  return {
-    ...defaults,
-    ...(isCustomSceneLayer(layer) ? {
-      custom: true as const,
-      label: current.label ?? defaults.label,
-      sourcePath: current.sourcePath ?? null,
-    } : {}),
-    ...(keepComposition ? {
-      x: current.x, y: current.y, zoom: current.zoom, opacity: current.opacity, depth: current.depth, visible: current.visible,
-    } : {}),
-  };
-}
 const editorSteps = [
   { id: 'brief', label: 'Art direction', short: 'Brief' },
   { id: 'card', label: 'Card details', short: 'Card' },
@@ -84,35 +58,6 @@ const editorSteps = [
 ] as const;
 
 type EditorStep = typeof editorSteps[number]['id'];
-
-function reusableDemoSettings(settings: SceneSettings): SceneSettings {
-  const demoPath = 'media_vault/official/card-demos/veyr-living-full-art/';
-  const originals = veyrLivingFullArt.settings as SceneSettings;
-  const changed = (value: unknown, original: unknown) => JSON.stringify(value) !== JSON.stringify(original);
-  return Object.fromEntries(Object.entries(settings).flatMap(([key, layer]) => {
-    if (!layer) return [];
-    const id = key as SceneLayer;
-    const original = originals[id];
-    const { foilPasses, foilMaskPath, ...fields } = layer;
-    const changes = Object.fromEntries(Object.entries(fields).filter(([field, value]) =>
-      changed(value, original?.[field as keyof SceneLayerSettings])));
-    const passes = Object.entries(foilPasses ?? {}).flatMap(([key, value]) => {
-      if (!value || !changed(value, original?.foilPasses?.[key as SceneFoil])) return [];
-      return [[key, {
-        ...value,
-        maskPath: value.maskPath?.startsWith(demoPath) ? null : value.maskPath,
-        phasePath: value.phasePath?.startsWith(demoPath) ? null : value.phasePath,
-      }]];
-    });
-    const mask = changed(foilMaskPath, original?.foilMaskPath) && foilMaskPath && !foilMaskPath.startsWith(demoPath)
-      ? { foilMaskPath } : {};
-    if (!Object.keys(changes).length && !passes.length && !Object.keys(mask).length) return [];
-    return [[id, {
-      ...defaultSettingsFor(id), ...changes, ...mask,
-      ...(passes.length ? { foilPasses: Object.fromEntries(passes) } : {}),
-    }]];
-  })) as SceneSettings;
-}
 
 type Props = {
   item?: CardItem | undefined;
@@ -211,13 +156,13 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   }));
   const posterSettingsChanged = posterFingerprint(sceneSettings) !== posterFingerprint(originalSceneSettings);
   function changeLayer(layer: SceneLayer, patch: Partial<SceneLayerSettings>) {
-    updateActiveSceneSettings(current => ({ ...current, [layer]: { ...defaultSettingsFor(layer, current[layer]), ...patch } }));
+    updateActiveSceneSettings(current => ({ ...current, [layer]: { ...defaultSceneSettingsFor(layer, current[layer]), ...patch } }));
     setPosterError('');
   }
   function toggleParticleFlight() {
     const enabled = !allParticlePlanesActive;
     updateActiveSceneSettings(current => ({ ...current, ...Object.fromEntries(finishPlanes.map(({ id }) => {
-      const settings = defaultSettingsFor(id, current[id]);
+      const settings = defaultSceneSettingsFor(id, current[id]);
       return [id, {
         ...settings,
         particles: enabled,
@@ -237,7 +182,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       const next: SceneSettings = { ...current };
       for (const { id } of finishPlanes) {
         const material = preset.layers[id as keyof typeof preset.layers] ?? preset.layers.front;
-        const layer = defaultSettingsFor(id, current[id]);
+        const layer = defaultSceneSettingsFor(id, current[id]);
         next[id] = {
           ...layer,
           particles: true,
@@ -252,7 +197,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
         }
       }
       if (living) next.back = {
-        ...defaultSettingsFor('back', next.back), frameFoil: living.foil, framePetals: false,
+        ...defaultSceneSettingsFor('back', next.back), frameFoil: living.foil, framePetals: false,
         ...('arcaneFlairSpeed' in living ? { arcaneFlairSpeed: living.arcaneFlairSpeed } : {}),
       };
       return next;
@@ -266,7 +211,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   }
   function changeFoilPass(layer: SceneLayer, material: SceneFoil, intensity: number, patch: Partial<SceneFoilPass>) {
     updateActiveSceneSettings(current => {
-      const settings: SceneLayerSettings = defaultSettingsFor(layer, current[layer]);
+      const settings: SceneLayerSettings = defaultSceneSettingsFor(layer, current[layer]);
       const passes = layerFoilPasses(settings);
       return { ...current, [layer]: {
         ...settings, foilMaterial: null, foilMaskPath: null,
@@ -277,7 +222,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   }
   function toggleFoilPass(layer: SceneLayer, material: SceneFoil) {
     updateActiveSceneSettings(current => {
-      const settings: SceneLayerSettings = defaultSettingsFor(layer, current[layer]);
+      const settings: SceneLayerSettings = defaultSceneSettingsFor(layer, current[layer]);
       const passes = layerFoilPasses(settings);
       if (passes[material]) {
         const nextPasses = { ...passes };
@@ -299,7 +244,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   }
   function applyFoilPreset(layer: SceneLayer, materials: readonly SceneFoil[], tone?: SceneFoilPass['tone']) {
     updateActiveSceneSettings(current => {
-      const settings: SceneLayerSettings = defaultSettingsFor(layer, current[layer]);
+      const settings: SceneLayerSettings = defaultSceneSettingsFor(layer, current[layer]);
       const passes = Object.fromEntries(materials.map(material => {
         const option = foilOptions.find(entry => entry.id === material);
         return [material, {
@@ -352,10 +297,10 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   const plannedLayerIds = scenePlanLayerIds(plannedPlaneCount);
   useEffect(() => {
     if (demoPreview || item || Object.keys(sceneSettings).length) return;
-    const authored = reusableDemoSettings(demoSceneSettings);
+    const authored = reusableDemoSceneSettings(demoSceneSettings);
     if (Object.keys(authored).length) setSceneSettings(authored);
   }, [demoPreview, demoSceneSettings, item, sceneSettings]);
-  const sceneSettingsToSave = demoPreview ? reusableDemoSettings(demoSceneSettings) : sceneSettings;
+  const sceneSettingsToSave = demoPreview ? reusableDemoSceneSettings(demoSceneSettings) : sceneSettings;
   function updateActiveSceneSettings(update: (current: SceneSettings) => SceneSettings) {
     if (activeStep === 'finish') {
       setShowOriginal(false);
@@ -920,7 +865,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                 setSelectedLayer(nextLayer);
                 setShowScene(true);
                 if (isCustomSceneLayer(nextLayer)) updateActiveSceneSettings(current => ({
-                  ...current, [nextLayer]: defaultSettingsFor(nextLayer, current[nextLayer]),
+                  ...current, [nextLayer]: defaultSceneSettingsFor(nextLayer, current[nextLayer]),
                 }));
               }}
             >
@@ -958,24 +903,11 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                 onSettingsChange={patch => changeLayer(selectedLayer, patch)}
                 onSetFocus={() => changeLayer('back', { focusLayer: selectedLayer })}
                 onReset={() => {
-                  updateActiveSceneSettings(current => ({ ...current, [selectedLayer]: resetSettingsFor(selectedLayer, current[selectedLayer]) }));
+                  updateActiveSceneSettings(current => ({ ...current, [selectedLayer]: resetSceneSettingsFor(selectedLayer, current[selectedLayer]) }));
                   setPosterError('');
                 }}
                 onRemove={() => {
-                  updateActiveSceneSettings(current => {
-                    const entries = Object.entries(current).filter(([id]) => !isCustomSceneLayer(id) || id !== selectedLayer)
-                      .sort(([left], [right]) => Number(left.slice(-2)) - Number(right.slice(-2)));
-                    const remap = new Map<string, string>();
-                    entries.filter(([id]) => isCustomSceneLayer(id)).forEach(([id], index) => remap.set(id, sceneLayerId(index + 5)));
-                    const next = Object.fromEntries(entries.map(([id, settings]) => [remap.get(id) ?? id, settings])) as SceneSettings;
-                    const focus = next.back?.focusLayer;
-                    if (focus === selectedLayer) next.back = { ...next.back!, focusLayer: 'mid' };
-                    else if (focus) {
-                      const nextFocus = remap.get(focus);
-                      if (nextFocus) next.back = { ...next.back!, focusLayer: nextFocus };
-                    }
-                    return next;
-                  });
+                  updateActiveSceneSettings(current => removeCustomSceneLayer(current, selectedLayer));
                   setPlannedPlaneCount(current => Math.max(4, current - 1));
                   setSelectedLayer('mid');
                   setPosterError('');
