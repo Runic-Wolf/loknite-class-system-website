@@ -1,4 +1,5 @@
 import { apiRequest, catalogPath, recordPath } from '../../app/api';
+import { galleryTypeOptions } from './filters';
 import type { CardCategory, CardList, CardRecord, CardRow, CardWrite, CardWriteResult, GalleryGroup, GalleryGroupList, GalleryGroupRenameResult } from './types';
 
 export function getCardList(params: URLSearchParams, signal?: AbortSignal): Promise<CardList> {
@@ -6,7 +7,8 @@ export function getCardList(params: URLSearchParams, signal?: AbortSignal): Prom
     q: params.get('q') ?? undefined,
     category: params.get('category') ?? undefined,
     origin: params.get('origin') ?? undefined,
-    type: params.getAll('type'),
+    type: params.getAll('type').filter(type => galleryTypeOptions.some(option => option === type)),
+    excludeType: ['Class Mechanic'],
     cost: params.getAll('cost'),
     element: params.getAll('element'),
     status: params.get('status') ?? undefined,

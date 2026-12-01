@@ -136,6 +136,14 @@ export function listRecords(sql, table, params, { maxLimit = 50 } = {}) {
       bindings.push(selected[0]);
     }
   }
+  const excludedTypes = [...new Set(params.getAll('excludeType').filter(Boolean))];
+  if (params.has('excludeType')) {
+    if (table !== 'cards' || excludedTypes.length === 0 || excludedTypes.some(type => !cardTypes.includes(type))) {
+      throw new HttpError(422, 'Filtro de tipo excluído inválido.');
+    }
+    clauses.push(`COALESCE(t.type, '') NOT IN (${excludedTypes.map(() => '?').join(', ')})`);
+    bindings.push(...excludedTypes);
+  }
   const lineage = params.get('lineage');
   if (lineage && table === 'classes') {
     if (!/^C1_(?:[0-9]|1[0-4])$/.test(lineage)) throw new HttpError(422, 'Linhagem inválida.');

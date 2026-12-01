@@ -17,6 +17,7 @@ export const categoryOptions: Array<[CardCategory | '', string]> = [
 ];
 
 export const cardTypeOptions: CardType[] = ['Class Mechanic', 'Power', 'Attack', 'Skill', 'Other'];
+export const galleryTypeOptions = cardTypeOptions.filter(type => type !== 'Class Mechanic');
 export const costOptions = ['0', '1', '2', '3'];
 export const elementOptions: CardElement[] = ['Neutral', 'Fire', 'Earth', 'Water', 'Wind', 'Nature', 'Spiritual', 'Arcane', 'Profane', 'Holy'];
 export const roleTagOptions = ['DPS', 'TANK', 'HEAL', 'CTRL', 'BUFF', 'DEBUFF', 'BURST', 'DOT'];
@@ -29,7 +30,7 @@ export function filtersFromParams(params: URLSearchParams): CardFilters {
     category: (params.get('category') ?? '') as CardCategory | '',
     status: (params.get('status') ?? '') as CardStatus | '',
     tags: params.getAll('tag'),
-    types: params.getAll('type') as CardType[],
+    types: params.getAll('type').filter((type): type is CardType => galleryTypeOptions.some(option => option === type)),
     costs: params.getAll('cost'),
     elements: params.getAll('element') as CardElement[],
     tiers: params.getAll('tier') as CardFilters['tiers'],
@@ -39,7 +40,10 @@ export function filtersFromParams(params: URLSearchParams): CardFilters {
 export function cardListParams(params: URLSearchParams): URLSearchParams {
   const list = new URLSearchParams();
   for (const key of ['q', 'category', 'status', 'tag', 'type', 'cost', 'element', 'tier', 'owner', 'origin', 'family', 'classId', 'compareClass', 'group', 'after']) {
-    for (const value of params.getAll(key)) if (value) list.append(key, value);
+    for (const value of params.getAll(key)) {
+      if (!value || key === 'type' && !galleryTypeOptions.some(option => option === value)) continue;
+      list.append(key, value);
+    }
   }
   return list;
 }

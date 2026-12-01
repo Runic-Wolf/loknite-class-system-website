@@ -14,7 +14,7 @@ import styles from './cards.module.css';
 import { useIdempotencyKey } from '../../ui/useIdempotencyKey';
 import { CardCollection } from './CardCollection';
 import { CardFilterBar } from './CardFilterBar';
-import { cardListParams, categoryOptions, filtersFromParams } from './filters';
+import { cardListParams, categoryOptions, filtersFromParams, galleryTypeOptions } from './filters';
 import type { CardFilters } from './filters';
 import { CollectionClassRail } from './CollectionClassRail';
 import { CollectionGroupRail } from './CollectionGroupRail';
@@ -291,7 +291,7 @@ export function CardsPage() {
         if (value) next.set(key, value); else next.delete(key);
       }
       for (const [key, values, options] of [
-        ['type', nextFilters.types, ['Class Mechanic', 'Power', 'Attack', 'Skill', 'Other']],
+        ['type', nextFilters.types, galleryTypeOptions],
         ['cost', nextFilters.costs, ['0', '1', '2', '3']],
         ['element', nextFilters.elements, ['Neutral', 'Fire', 'Earth', 'Water', 'Wind', 'Nature', 'Spiritual', 'Arcane', 'Profane', 'Holy']],
       ] as const) {

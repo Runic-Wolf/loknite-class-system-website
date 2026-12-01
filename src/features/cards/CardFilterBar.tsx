@@ -1,9 +1,7 @@
 import type { CardFilters } from './filters';
-import { cardTypeOptions, categoryOptions, costOptions, elementOptions } from './filters';
+import { categoryOptions, costOptions, elementOptions, galleryTypeOptions } from './filters';
 import type { CardElement } from './types';
 import styles from './cards.module.css';
-
-const galleryTypeOptions = cardTypeOptions.filter(([type]) => type !== 'Class Mechanic');
 
 type CardFilterBarProps = {
   values: CardFilters;
