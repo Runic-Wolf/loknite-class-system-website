@@ -3,6 +3,7 @@ import { HttpError } from './http.js';
 import { entities, decode } from './records.js';
 import catalog from './catalog.generated.json';
 import { readClassQuery } from '../shared/class-query.js';
+import { PARTY_CLASS_LIMIT } from '../shared/party-class-limit.js';
 import { classQueryCte, compileClassQueryRules } from './class-query-sql.js';
 
 export const tiers = ['C1', 'C2', 'C3', 'SPEC'];
@@ -154,13 +155,11 @@ export function listRecords(sql, table, params, { maxLimit = 50 } = {}) {
     }
   }
   const family = params.get('family');
-  const classId = params.get('classId');
+  const classIds = [...new Set(params.getAll('classId').filter(Boolean))];
   const comparedClassIds = [...new Set(params.getAll('compareClass').filter(Boolean))];
-  if ((family || classId) && (table !== 'cards' || params.get('category') !== 'class')) {
+  const selectedClassIds = [...new Set([...classIds, ...comparedClassIds])];
+  if ((family || selectedClassIds.length) && (table !== 'cards' || params.get('category') !== 'class')) {
     throw new HttpError(422, 'O escopo de classe só pode ser usado nas cartas de classe.');
-  }
-  if (comparedClassIds.length && (table !== 'cards' || params.get('category') !== 'class')) {
-    throw new HttpError(422, 'A comparação de classes só pode ser usada nas cartas de classe.');
   }
   const selectedTiers = [...new Set(params.getAll('tier').filter(Boolean))];
   if (selectedTiers.length) {
@@ -182,28 +181,24 @@ export function listRecords(sql, table, params, { maxLimit = 50 } = {}) {
     clauses.push('t.slot = ?');
     bindings.push(slot);
   }
-  let selectedClass = null;
-  if (comparedClassIds.length) {
-    const comparedClasses = comparedClassIds.map(validateId);
-    if (comparedClasses.length > 315) throw new HttpError(422, 'Selecione até 315 classes para comparação.');
-    const rows = sql.exec('SELECT id, tier, slot FROM classes WHERE id IN (SELECT value FROM json_each(?))', JSON.stringify(comparedClasses)).toArray();
-    if (rows.length !== comparedClasses.length || rows.some(item => !['C1', 'C2', 'C3'].includes(item.tier))) {
-      throw new HttpError(422, 'Uma das classes selecionadas não está disponível para comparação.');
+  if (selectedClassIds.length) {
+    const selectedClasses = selectedClassIds.map(validateId);
+    const rows = sql.exec('SELECT id, tier, slot FROM classes WHERE id IN (SELECT value FROM json_each(?))', JSON.stringify(selectedClasses)).toArray();
+    if (rows.length !== selectedClasses.length || rows.some(item => !['C1', 'C2', 'C3'].includes(item.tier))) {
+      throw new HttpError(422, 'Uma das classes selecionadas não está disponível para a galeria.');
+    }
+    const selectedFamilies = new Set(rows.map(item => item.slot.split('/')[0]));
+    if (selectedClasses.length > PARTY_CLASS_LIMIT || selectedFamilies.size !== selectedClasses.length) {
+      throw new HttpError(422, `Selecione até ${PARTY_CLASS_LIMIT} classes, uma por família C1.`);
+    }
+    const classIdRows = rows.filter(item => classIds.includes(item.id));
+    if (family && classIdRows.length === 1 && classIdRows[0].slot.split('/')[0] !== family) {
+      throw new HttpError(422, 'A classe selecionada não pertence à linhagem informada.');
     }
     const legacyRootSlots = rows.filter(item => item.tier === 'C1').map(item => Number(item.slot.slice(3)));
     clauses.push(`(c.id IN (SELECT value FROM json_each(?))
       OR (c.id IS NULL AND t.category = 'class' AND t.slot IN (SELECT value FROM json_each(?))))`);
-    bindings.push(JSON.stringify(comparedClasses), JSON.stringify(legacyRootSlots));
-  } else if (classId) {
-    selectedClass = sql.exec('SELECT id, tier, slot FROM classes WHERE id = ?', validateId(classId)).toArray()[0];
-    if (!selectedClass || !['C1', 'C2', 'C3'].includes(selectedClass.tier)) throw new HttpError(422, 'Classe de galeria inválida.');
-    if (family && selectedClass.slot.split('/')[0] !== family) throw new HttpError(422, 'A classe selecionada não pertence à linhagem informada.');
-    const legacyRootSlot = selectedClass.tier === 'C1' ? Number(selectedClass.slot.slice(3)) : null;
-    clauses.push(legacyRootSlot === null
-      ? 'c.id = ?'
-      : `(c.id = ? OR (c.id IS NULL AND t.category = 'class' AND t.slot = ?))`);
-    bindings.push(selectedClass.id);
-    if (legacyRootSlot !== null) bindings.push(legacyRootSlot);
+    bindings.push(JSON.stringify(selectedClasses), JSON.stringify(legacyRootSlots));
   } else if (family) {
     if (!/^C1_(?:[0-9]|1[0-4])$/.test(family)) throw new HttpError(422, 'Linhagem inválida.');
     const root = sql.exec("SELECT id FROM classes WHERE tier = 'C1' AND slot = ?", family).toArray()[0];

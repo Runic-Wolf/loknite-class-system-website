@@ -21,7 +21,7 @@ import { CollectionGroupRail } from './CollectionGroupRail';
 import { CardMoveControl } from './CardMoveControl';
 import { VisualPublicationHistory } from './VisualPublicationHistory';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
-import { getGalleryGroups } from './api';
+import { PARTY_CLASS_LIMIT } from '../../../shared/party-class-limit.js';
 import type { CardCategory } from './types';
 
 function useWideInspector() {
@@ -42,12 +42,50 @@ function mediaUrl(path: string | null): string | null {
   return path ? `/media/${path.split('/').map(encodeURIComponent).join('/')}` : null;
 }
 
+function ViewMenu({ density, layout, onDensityChange, onLayoutChange }: { density: 'compact' | 'normal' | 'large'; layout: 'grid' | 'list'; onDensityChange: (value: 'compact' | 'normal' | 'large') => void; onLayoutChange: (value: 'grid' | 'list') => void }) {
+  const menuRef = useRef<HTMLDetailsElement>(null);
+  const triggerRef = useRef<HTMLElement>(null);
+  const options = [['compact', 'Compact'], ['normal', 'Normal'], ['large', 'Large']] as const;
+
+  return <details className={styles.viewMenu} ref={menuRef} onKeyDown={event => {
+    if (event.key === 'Escape') {
+      menuRef.current?.removeAttribute('open');
+      triggerRef.current?.focus();
+    }
+  }}>
+    <summary ref={triggerRef} title={`View options · ${layout === 'list' ? 'List' : density}`} aria-label={`View options, current view ${layout === 'list' ? 'List' : density + ' grid'}`}><ViewGlyph layout={layout} density={density} /></summary>
+    <div className={styles.viewMenuPanel} role="group" aria-label="Card view">
+      <button className={styles.viewMenuChoice} data-selected={String(layout === 'list')} type="button" aria-pressed={layout === 'list'}
+        onClick={() => { onLayoutChange('list'); menuRef.current?.removeAttribute('open'); }}><ViewGlyph layout="list" density={density} />List</button>
+      <span className={styles.viewMenuDivider} aria-hidden="true" />
+      {options.map(([value, label]) => <button className={styles.viewMenuChoice} data-selected={String(layout === 'grid' && density === value)} type="button" key={value} aria-pressed={layout === 'grid' && density === value}
+        onClick={() => { onDensityChange(value); onLayoutChange('grid'); menuRef.current?.removeAttribute('open'); }}><ViewGlyph layout="grid" density={value} />{label} grid</button>)}
+    </div>
+  </details>;
+}
+
+function ViewGlyph({ layout, density }: { layout: 'grid' | 'list'; density: 'compact' | 'normal' | 'large' }) {
+  if (layout === 'list') return <svg className={styles.viewGlyph} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <rect x="2.5" y="3" width="5" height="5" rx="1" /><path d="M10 4h11M10 7h8" />
+    <rect x="2.5" y="10" width="5" height="5" rx="1" /><path d="M10 11h11M10 14h8" />
+    <rect x="2.5" y="17" width="5" height="5" rx="1" /><path d="M10 18h11M10 21h8" />
+  </svg>;
+  const cells = density === 'compact'
+    ? [[2, 2, 4, 6], [8, 2, 4, 6], [14, 2, 4, 6], [20, 2, 2, 6], [2, 10, 4, 6], [8, 10, 4, 6], [14, 10, 4, 6], [20, 10, 2, 6], [2, 18, 4, 4], [8, 18, 4, 4], [14, 18, 4, 4], [20, 18, 2, 4]]
+    : density === 'normal'
+      ? [[2, 2, 6, 9], [10, 2, 6, 9], [18, 2, 4, 9], [2, 13, 6, 9], [10, 13, 6, 9], [18, 13, 4, 9]]
+      : [[2, 2, 9, 9], [13, 2, 9, 9], [2, 13, 9, 9], [13, 13, 9, 9]];
+  return <svg className={styles.viewGlyph} viewBox="0 0 24 24" aria-hidden="true" focusable="false">{cells.map(([x, y, width, height], index) => <rect key={index} x={x} y={y} width={width} height={height} rx="1.2" />)}</svg>;
+}
+
 export function CardsPage() {
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();
   const comparisonIds = [...new Set(params.getAll('compareClass'))];
+  const selectedClassIds = [...new Set([...params.getAll('classId'), ...comparisonIds])];
   const listParams = cardListParams(params);
-  if (comparisonIds.length) for (const key of ['family', 'classId', 'origin']) listParams.delete(key);
+  if (selectedClassIds.length) listParams.delete('family');
+  if (comparisonIds.length) for (const key of ['family', 'origin']) listParams.delete(key);
   const queryString = listParams.toString();
   const filterStateParams = cardListParams(params);
   for (const key of ['origin', 'family', 'classId', 'compareClass', 'group', 'after', 'owner']) filterStateParams.delete(key);
@@ -57,7 +95,6 @@ export function CardsPage() {
   const id = params.get('id');
   const creating = params.get('create') === '1' && !id;
   const familySlot = params.get('family');
-  const exactClassId = params.get('classId');
   const categoryValue = params.get('category') ?? '';
   const appliedCategory = categoryOptions.find(([value]) => value === categoryValue)?.[0] || 'class';
   const groupCategory = categoryOptions.find(([value]) => value && value !== 'class' && value === categoryValue)?.[0] as Exclude<CardCategory, 'class'> | undefined;
@@ -68,6 +105,11 @@ export function CardsPage() {
       return saved === 'compact' || saved === 'large' ? saved : 'normal';
     } catch { return 'normal'; }
   });
+  const [layout, setLayout] = useState<'grid' | 'list'>(() => {
+    try { return localStorage.getItem('lcs-card-layout') === 'list' ? 'list' : 'grid'; }
+    catch { return 'grid'; }
+  });
+  const classListMode = layout === 'list' && appliedCategory === 'class' && Boolean(familySlot || selectedClassIds.length);
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [inspectorRequest, setInspectorRequest] = useState(0);
   const inspectorRef = useRef<HTMLElement | null>(null);
@@ -78,6 +120,7 @@ export function CardsPage() {
     queryKey: ['catalog', 'cards', 'list', queryString],
     queryFn: ({ signal }) => getCardList(new URLSearchParams(queryString), signal),
     placeholderData: previous => previous,
+    enabled: !classListMode,
   });
   const detail = useQuery({
     queryKey: ['catalog', 'cards', 'record', id],
@@ -85,20 +128,16 @@ export function CardsPage() {
     enabled: Boolean(id),
   });
   const overview = useQuery({ queryKey: ['catalog', 'overview'], queryFn: ({ signal }) => getOverview(signal) });
-  const groupData = useQuery({
-    queryKey: ['catalog', 'gallery-groups', groupCategory],
-    queryFn: ({ signal }) => getGalleryGroups(groupCategory!, signal),
-    enabled: Boolean(groupCategory),
-  });
   const lineage = useQuery({
     queryKey: ['catalog', 'classes', 'lineage', familySlot],
     queryFn: ({ signal }) => getClassLineage(familySlot ?? '', signal),
     enabled: Boolean(familySlot),
   });
-  const comparison = useQuery({
-    queryKey: ['catalog', 'classes', 'options', comparisonIds],
-    queryFn: ({ signal }) => getClassOptions(comparisonIds, signal),
-    enabled: comparisonIds.length > 0,
+  const classDetailIds = selectedClassIds;
+  const classDetails = useQuery({
+    queryKey: ['catalog', 'classes', 'options', classDetailIds],
+    queryFn: ({ signal }) => getClassOptions(classDetailIds, signal),
+    enabled: classDetailIds.length > 0,
   });
   const progression = lineage.data ? buildClassProgression(lineage.data) : null;
   const classOptions = progression ? [
@@ -111,7 +150,52 @@ export function CardsPage() {
     : vaultNotImported || (!overview.isError && lineages.length === 0) ? 'empty'
       : overview.isError ? 'error' : 'ready';
   const activeRoot = lineages.find(item => item.slot === familySlot);
-  const initialOwnerId = comparisonIds.length ? null : exactClassId ?? (activeRoot && params.get('classId') === null && params.has('family') ? activeRoot.id : null);
+  const initialOwnerId = selectedClassIds.length === 1 ? selectedClassIds[0] ?? null : activeRoot && selectedClassIds.length === 0 ? activeRoot.id : null;
+  const classDetailsById = new Map((classDetails.data?.items ?? []).map(item => [item.id, item]));
+  function rootSlotForClassId(classId: string): string | null {
+    const item = classDetailsById.get(classId) ?? classOptions.find(option => option.id === classId) ?? lineages.find(root => root.id === classId);
+    return item?.slot.split('/')[0] ?? familySlot;
+  }
+  const galleryClassIds = selectedClassIds;
+  const selectedFamilySlots = galleryClassIds.length
+    ? [...new Set(galleryClassIds.map(rootSlotForClassId).filter((slot): slot is string => Boolean(slot)))]
+    : activeRoot ? [activeRoot.slot] : [];
+  const galleryClassColumns = selectedFamilySlots
+    .map(slot => lineages.find(root => root.slot === slot))
+    .filter((root): root is ClassLineageRoot => Boolean(root));
+  const selectedClassLabels = selectedClassIds.map(classId => {
+    const item = classDetailsById.get(classId) ?? classOptions.find(option => option.id === classId);
+    return item ? `${item.tier} · ${item.name || 'Unnamed class'}` : classId;
+  });
+  const selectedClassByRoot = new Map<string, string>();
+  const selectedClassLabelByRoot = new Map<string, string>();
+  selectedClassIds.forEach((classId, index) => {
+    const slot = rootSlotForClassId(classId);
+    if (slot) {
+      selectedClassByRoot.set(slot, classId);
+      selectedClassLabelByRoot.set(slot, selectedClassLabels[index] ?? classId);
+    }
+  });
+  const unresolvedClassSelection = selectedClassIds.some(classId =>
+    !classDetailsById.has(classId) && !classOptions.some(option => option.id === classId) && !lineages.some(root => root.id === classId));
+  const invalidPartySelection = !unresolvedClassSelection && (
+    selectedClassIds.length > PARTY_CLASS_LIMIT || new Set(selectedClassIds.map(rootSlotForClassId)).size !== selectedClassIds.length
+  );
+  const classListError = classListMode
+    ? overview.isError ? apiErrorMessage(overview.error)
+      : classDetails.isError ? apiErrorMessage(classDetails.error)
+        : classDetails.data && unresolvedClassSelection ? 'A selected class is missing from the catalog. Remove its filter and choose a class again.'
+          : invalidPartySelection ? 'Choose up to four classes, with only one class from each C1 family.'
+            : !overview.isPending && galleryClassColumns.length === 0 ? 'This C1 family is no longer available in the catalog.'
+              : undefined
+    : undefined;
+  const classListLoading = classListMode && !classListError && (
+    overview.isPending || unresolvedClassSelection
+  );
+  const classListRetry = () => {
+    if (overview.isError) void overview.refetch();
+    else if (classDetails.isError) void classDetails.refetch();
+  };
 
   useEffect(() => setFilters(filtersFromParams(new URLSearchParams(filterStateKey))), [filterStateKey]);
   useEffect(() => {
@@ -128,6 +212,9 @@ export function CardsPage() {
   useEffect(() => {
     try { localStorage.setItem('lcs-card-density', density); } catch { /* Density remains active for this page session. */ }
   }, [density]);
+  useEffect(() => {
+    try { localStorage.setItem('lcs-card-layout', layout); } catch { /* View remains active for this page session. */ }
+  }, [layout]);
   useEffect(() => {
     if (creating) {
       setInspectorOpen(true);
@@ -175,7 +262,7 @@ export function CardsPage() {
       }
       for (const [key, values, options] of [
         ['type', nextFilters.types, ['Class Mechanic', 'Power', 'Attack', 'Skill', 'Other']],
-        ['cost', nextFilters.costs, ['X', '0', '1', '2', '3', '4', '5']],
+        ['cost', nextFilters.costs, ['0', '1', '2', '3']],
         ['element', nextFilters.elements, ['Neutral', 'Fire', 'Earth', 'Water', 'Wind', 'Nature', 'Spiritual', 'Arcane', 'Profane', 'Holy']],
       ] as const) {
         next.delete(key);
@@ -206,39 +293,60 @@ export function CardsPage() {
     setParams(current => {
       const next = new URLSearchParams(current);
       if (key === 'classScope') for (const scopeKey of ['family', 'classId', 'compareClass', 'tier']) next.delete(scopeKey);
+      else if (key === 'partyClass' && value !== undefined) {
+        const values = [...new Set([...current.getAll('classId'), ...current.getAll('compareClass')])].filter(item => item !== value);
+        next.delete('classId');
+        next.delete('compareClass');
+        for (const item of values) next.append('classId', item);
+        if (values.length === 0) next.delete('family');
+      }
       else if (value === undefined) next.delete(key);
       else {
         const values = next.getAll(key).filter(item => item !== value);
         next.delete(key);
         for (const item of values) next.append(key, item);
+        if (key === 'classId' && values.length === 0) next.delete('family');
       }
       for (const stateKey of ['after', 'id', 'focus', 'create', 'edit', 'saved', 'error']) next.delete(stateKey);
       return next;
     }, { replace: true });
   }
 
-  function toggleComparedClass(classId: string) {
-    setParams(current => {
-      const next = new URLSearchParams(current);
-      const selected = [...new Set(current.getAll('compareClass'))];
-      const values = selected.includes(classId) ? selected.filter(idValue => idValue !== classId) : [...selected, classId];
-      next.delete('compareClass');
-      for (const value of values) next.append('compareClass', value);
-      if (values.length) next.delete('origin');
-      for (const stateKey of ['after', 'id', 'focus', 'create', 'edit', 'saved', 'error']) next.delete(stateKey);
-      next.set('view', 'cards');
-      return next;
-    }, { replace: true });
-  }
-
-  function selectGalleryClass(classId: string) {
+  function toggleGalleryClass(classId: string) {
     setParams(current => {
       const next = new URLSearchParams(current);
       next.set('view', 'cards');
       next.set('category', 'class');
-      if (familySlot) next.set('family', familySlot);
-      next.set('classId', classId);
-      for (const key of ['origin', 'compareClass', 'tier', 'group', 'after', 'id', 'focus', 'create', 'edit', 'saved', 'error']) next.delete(key);
+      const allSelected = [...new Set([...current.getAll('classId'), ...current.getAll('compareClass')])];
+      const classRootSlot = rootSlotForClassId(classId);
+      if (!classRootSlot) return current;
+      const familySlots = new Set(allSelected.map(rootSlotForClassId).filter((slot): slot is string => Boolean(slot)));
+      const alreadySelected = allSelected.includes(classId);
+      if (!alreadySelected && !familySlots.has(classRootSlot) && familySlots.size >= PARTY_CLASS_LIMIT) return current;
+      const values = alreadySelected
+        ? allSelected.filter(idValue => idValue !== classId)
+        : [...allSelected.filter(idValue => rootSlotForClassId(idValue) !== classRootSlot), classId];
+      next.delete('classId');
+      next.delete('compareClass');
+      for (const value of values) next.append('classId', value);
+      if (values.length === 0) next.delete('family');
+      else next.set('family', familySlot ?? classRootSlot);
+      for (const key of ['origin', 'tier', 'group', 'after', 'id', 'focus', 'create', 'edit', 'saved', 'error']) next.delete(key);
+      return next;
+    }, { replace: true });
+  }
+
+  function selectGalleryFamily(root: ClassLineageRoot) {
+    setParams(current => {
+      const next = new URLSearchParams(current);
+      next.set('view', 'cards');
+      next.set('category', 'class');
+      next.set('family', root.slot);
+      const selected = [...new Set([...current.getAll('classId'), ...current.getAll('compareClass')])];
+      next.delete('classId');
+      next.delete('compareClass');
+      for (const classId of selected.length ? selected : [root.id]) next.append('classId', classId);
+      for (const key of ['origin', 'tier', 'group', 'after', 'id', 'focus', 'create', 'edit', 'saved', 'error']) next.delete(key);
       return next;
     }, { replace: true });
   }
@@ -264,23 +372,19 @@ export function CardsPage() {
 
   const filtered = ['q', 'status', 'tag', 'type', 'cost', 'element', 'tier', 'origin', 'family', 'classId', 'compareClass'].some(key => params.has(key));
   const originLabel = params.get('origin') ? lineages.find(root => root.slot === params.get('origin'))?.name ?? params.get('origin') : null;
-  const selectedScopeClass = classOptions.find(item => item.id === exactClassId);
-  const scopeLabel = activeRoot
-    ? selectedScopeClass ? `${classNodeLabel(selectedScopeClass)} · ${selectedScopeClass.tier}` : `All classes · ${activeRoot.name}`
-    : familySlot ?? null;
+  const scopeLabel = activeRoot ? `All classes · ${activeRoot.name}` : familySlot ?? null;
   const appliedFilters = [
     ...(params.get('q') ? [{ key: 'q', value: undefined, label: `Search “${params.get('q')}”` }] : []),
     ...params.getAll('type').map(value => ({ key: 'type', value, label: value })),
     ...params.getAll('cost').map(value => ({ key: 'cost', value, label: `Cost ${value}` })),
     ...params.getAll('element').map(value => ({ key: 'element', value, label: value })),
+    ...selectedClassIds.map((classId, index) => ({ key: 'partyClass', value: classId, label: selectedClassLabels[index] ?? 'Class' })),
     ...(params.get('status') ? [{ key: 'status', value: undefined, label: params.get('status') === 'CONFIRMADO' ? 'Confirmed' : 'Draft' }] : []),
     ...params.getAll('tag').map(value => ({ key: 'tag', value, label: `Tag ${value}` })),
     ...params.getAll('tier').map(value => ({ key: 'tier', value, label: `C-Tier ${value}` })),
     ...(originLabel ? [{ key: 'origin', value: undefined, label: `Legacy cards · ${originLabel}` }] : []),
-    ...(familySlot && !comparisonIds.length ? [{ key: 'classScope', value: undefined, label: scopeLabel ?? 'Class family' }] : []),
+    ...(familySlot && !selectedClassIds.length ? [{ key: 'classScope', value: undefined, label: scopeLabel ?? 'Class family' }] : []),
   ];
-  const comparedClassOptions = comparison.data?.items ?? [];
-  const comparedClassesById = new Map(comparedClassOptions.map(item => [item.id, item]));
   const inspectorPanel = (showInspector || creating) && <aside ref={inspectorRef} className={`${styles.inspectorColumn}${creating ? ` ${styles.createInspector}` : ''}`} id="card-inspector" aria-label={creating ? 'Card editor' : 'Card inspector'} tabIndex={-1}>
     {!creating && <header className={styles.inspectorHeading}><div><span className="eyebrow">INSPECT</span><h2>{detail.data?.item.name || 'Card details'}</h2></div>{!wideInspector && <button className="button button-quiet" type="button" onClick={closeInspector}>Close</button>}</header>}
     <CardDetail
@@ -303,7 +407,7 @@ export function CardsPage() {
         else if (idempotencyKey) result = await createCard(input, idempotencyKey);
         else throw new Error('The create attempt could not be identified. Try again.');
         queryClient.setQueryData(['catalog', 'cards', 'record', result.item.id], result);
-        await list.refetch();
+        await queryClient.invalidateQueries({ queryKey: ['catalog', 'cards', 'list'] });
         setInspectorOpen(true);
         setParams(current => {
           const next = new URLSearchParams(current);
@@ -333,7 +437,10 @@ export function CardsPage() {
         });
         return moved;
       }}
-      onRefresh={async () => { await detail.refetch(); await list.refetch(); }}
+      onRefresh={async () => {
+        await detail.refetch();
+        await queryClient.invalidateQueries({ queryKey: ['catalog', 'cards', 'list'] });
+      }}
     />
   </aside>;
 
@@ -347,46 +454,38 @@ export function CardsPage() {
     {inspectorPanel}
   </section>;
 
-  return <section className={styles.page} data-class-filter-visible={activeRoot ? 'true' : undefined}>
-    <header className={styles.pageHeading}>
-      <div><span className="eyebrow">CARD GALLERY <span aria-hidden="true">/</span> LOK’NITE</span><h1>Card collection</h1><p>Filter instantly, compare a class family or combine classes from your party.</p></div>
-      <button className="button button-primary" type="button" onClick={openNewCard}>New card</button>
-    </header>
+  return <section className={`${styles.page} ${styles.galleryPage}`}>
     <CardFilterBar values={filters} active={filtered} busy={list.isFetching} onChange={applyFilters} onClear={clearFilters} />
-    <div className={styles.appliedFilters} aria-live="polite">
-      <span className="eyebrow">ACTIVE</span>
-      {appliedFilters.map(filter => <button className={styles.appliedFilterRemove} type="button" key={`${filter.key}-${filter.value ?? 'single'}`} aria-label={`Remove ${filter.label} filter`} onClick={() => removeFilter(filter.key, filter.value)}><span>{filter.label}</span><span aria-hidden="true">×</span></button>)}
-      {comparisonIds.map(classId => {
-        const item = comparedClassesById.get(classId);
-        const label = item ? `${item.tier} · ${item.name || 'Unnamed class'}` : 'Selected class';
-        return <button className={styles.appliedFilterRemove} type="button" key={`compare-${classId}`} aria-label={`Remove ${label} from class comparison`} onClick={() => removeFilter('compareClass', classId)}><span>{label}</span><span aria-hidden="true">×</span></button>;
-      })}
-      {!appliedFilters.length && !comparisonIds.length && <span className={styles.mutedCopy}>No refinements</span>}
-      {comparisonIds.length > 0 && <span className={styles.appliedFilter}>{comparisonIds.length} classes compared</span>}
-      {comparisonIds.length > 0 && comparison.isPending && <span className={styles.mutedCopy}>Loading class names…</span>}
-    </div>
-    <CollectionClassRail
-      roots={lineages}
-      activeSlot={familySlot}
-      exactClassId={exactClassId}
-      progression={progression}
-      loading={lineage.isPending}
-      error={lineage.isError ? lineage.error : undefined}
-      params={params}
-      comparisonIds={comparisonIds}
-      onRetry={() => void lineage.refetch()}
-      onSelectClass={selectGalleryClass}
-      onClearClassScope={clearClassScope}
-      onToggleComparison={toggleComparedClass}
-    />
-    {groupCategory && <CollectionGroupRail category={groupCategory} categoryLabel={categoryOptions.find(([value]) => value === groupCategory)?.[1] ?? groupCategory} activeSlot={groupSlot} params={params} />}
     <div className={styles.galleryToolbar}>
-      <div className={styles.galleryContext}><span className="eyebrow">{comparisonIds.length ? 'PARTY COMPARISON' : familySlot ? 'CLASS SCOPE' : groupCategory ? 'CATEGORY SCOPE' : 'COLLECTION'}</span><strong>{comparisonIds.length ? `${comparisonIds.length} selected classes` : activeRoot ? `${activeRoot.name} · ${exactClassId ? 'exact class' : 'all classes'}` : groupCategory ? `${categoryOptions.find(([value]) => value === groupCategory)?.[1] ?? groupCategory}${groupSlot !== null ? ` · ${groupData.data?.items.find(group => String(group.slot) === groupSlot)?.name ?? `Group ${Number(groupSlot) + 1}`}` : ' · all 15 groups'}` : params.get('category') === 'class' ? 'Choose a class family' : 'All card categories'}</strong><small>{list.data?.items.length ?? '—'} cards on this page{list.isPlaceholderData ? ' · previous results while updating' : ''}</small></div>
+      <CollectionClassRail
+        roots={lineages}
+        catalogLoading={overview.isPending}
+        catalogError={overview.isError ? overview.error : undefined}
+        activeSlot={familySlot}
+        selectedClassIds={selectedClassIds}
+        selectedClassLabels={selectedClassLabels}
+        selectedFamilySlots={selectedFamilySlots}
+        progression={progression}
+        loading={lineage.isPending}
+        error={lineage.isError ? lineage.error : undefined}
+        onRetry={() => void lineage.refetch()}
+        onRetryCatalog={() => void overview.refetch()}
+        onToggleClass={toggleGalleryClass}
+        onSelectFamily={selectGalleryFamily}
+        onClearClassScope={clearClassScope}
+      />
       <div className={styles.galleryActions}>
-        <label className={styles.densityField}><span>Density</span><select value={density} onChange={event => setDensity(event.currentTarget.value as typeof density)} aria-label="Card grid density"><option value="compact">Compact</option><option value="normal">Normal</option><option value="large">Large</option></select></label>
+        <span className={styles.resultsCount} role="status">{classListMode ? `${selectedClassIds.length || 1}/${PARTY_CLASS_LIMIT} party slots` : `${list.data?.items.length ?? '—'} cards`}</span>
         {!wideInspector && id && <button ref={inspectorToggleRef} className="button button-quiet" type="button" aria-expanded={showInspector} aria-controls="card-inspector" onClick={() => showInspector ? setInspectorOpen(false) : revealInspector()}>{showInspector ? 'Hide Inspector' : 'Inspect card'}</button>}
+        <button className="button button-primary" type="button" onClick={openNewCard}>New card</button>
+        <ViewMenu density={density} layout={layout} onDensityChange={setDensity} onLayoutChange={setLayout} />
       </div>
     </div>
+    {(appliedFilters.length > 0 || (classDetailIds.length > 0 && classDetails.isPending)) && <div className={styles.appliedFilters} aria-live="polite">
+      {appliedFilters.map(filter => <button className={styles.appliedFilterRemove} type="button" key={`${filter.key}-${filter.value ?? 'single'}`} aria-label={`Remove ${filter.label} filter`} onClick={() => removeFilter(filter.key, filter.value)}><span>{filter.label}</span><span aria-hidden="true">×</span></button>)}
+      {classDetailIds.length > 0 && classDetails.isPending && <span className={styles.mutedCopy}>Loading class names…</span>}
+    </div>}
+    {groupCategory && <CollectionGroupRail category={groupCategory} categoryLabel={categoryOptions.find(([value]) => value === groupCategory)?.[1] ?? groupCategory} activeSlot={groupSlot} params={params} />}
     <div className={styles.workspace} data-inspector={showInspector ? 'open' : 'closed'}>
       <div className={styles.collectionColumn}>
         <CardCollection
@@ -394,12 +493,20 @@ export function CardsPage() {
           next={list.data?.next}
           params={params}
           density={density}
+          layout={layout}
           loading={list.isPending}
           busy={list.isFetching}
           error={list.isError ? apiErrorMessage(list.error) : undefined}
           onRetry={() => void list.refetch()}
+          classListMode={classListMode}
+          classListLoading={classListLoading}
+          classListError={classListError}
+          onRetryClassList={classListRetry}
           record={detail.data}
           classOptions={classOptions}
+          classColumns={galleryClassColumns}
+          selectedClassByRoot={selectedClassByRoot}
+          selectedClassLabelByRoot={selectedClassLabelByRoot}
           onInspect={revealInspector}
         />
       </div>

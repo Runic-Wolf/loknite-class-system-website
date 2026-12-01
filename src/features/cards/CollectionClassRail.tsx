@@ -1,41 +1,95 @@
-import { useRef } from 'react';
-import { hrefWithParams } from '../../app/urls';
+import { useEffect, useRef, useState } from 'react';
 import { apiErrorMessage } from '../../ui/feedback';
 import { ClassFamilyIconRail } from '../classes/ClassFamilyIconRail';
 import { classNodeLabel } from '../classes/progression';
 import type { ClassProgression } from '../classes/progression';
 import type { ClassLineageRoot } from '../classes/types';
+import { PARTY_CLASS_LIMIT } from '../../../shared/party-class-limit.js';
 import styles from './cards.module.css';
 
-export function CollectionClassRail({ roots, activeSlot, exactClassId, progression, loading, error, params, comparisonIds, onRetry, onSelectClass, onClearClassScope, onToggleComparison }: {
+export function CollectionClassRail({ roots, catalogLoading, catalogError, activeSlot, selectedClassIds, selectedClassLabels, selectedFamilySlots, progression, loading, error, onRetry, onRetryCatalog, onToggleClass, onSelectFamily, onClearClassScope }: {
   roots: ClassLineageRoot[];
+  catalogLoading: boolean;
+  catalogError?: unknown;
   activeSlot: string | null;
-  exactClassId: string | null;
+  selectedClassIds: string[];
+  selectedClassLabels: string[];
+  selectedFamilySlots: string[];
   progression: ClassProgression | null;
   loading: boolean;
   error?: unknown;
-  params: URLSearchParams;
-  comparisonIds: string[];
   onRetry: () => void;
-  onSelectClass: (classId: string) => void;
+  onRetryCatalog: () => void;
+  onToggleClass: (classId: string) => void;
+  onSelectFamily: (root: ClassLineageRoot) => void;
   onClearClassScope: () => void;
-  onToggleComparison: (classId: string) => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [pendingOpenSlot, setPendingOpenSlot] = useState<string | null>(null);
   const activeRoot = roots.find(root => root.slot === activeSlot);
-  const scopeClasses = progression
-    ? [progression.root, ...progression.branches.flatMap(branch => [branch.item, ...branch.classes.map(path => path.item)])]
-    : [];
-  const selectedClass = scopeClasses.find(item => item.id === exactClassId);
+  const partyFull = selectedFamilySlots.length >= PARTY_CLASS_LIMIT;
 
-  if (roots.length === 0 && !activeRoot) return null;
+  useEffect(() => {
+    if (!pendingOpenSlot || pendingOpenSlot !== activeSlot || loading) return;
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    setPendingOpenSlot(null);
+  }, [pendingOpenSlot, activeSlot, loading, progression, error]);
 
-  function selectClass(classId: string) {
-    dialogRef.current?.close();
-    onSelectClass(classId);
-  }
+  if (roots.length === 0 && !activeRoot) return <section className={`${styles.collectionClassRail} ${styles.classFamilyState}`} aria-label="Class family filters">
+    {catalogLoading ? <div className={styles.classFamilyLoading} aria-busy="true" aria-label="Loading class families">{Array.from({ length: 8 }, (_, index) => <i key={index} />)}</div>
+      : catalogError ? <div className={styles.classFamilyMessage} role="alert"><span>Class families unavailable</span><button type="button" onClick={onRetryCatalog}>Retry</button></div>
+        : <div className={styles.classFamilyMessage}><span>Import a class catalog to browse class families</span></div>}
+  </section>;
 
   return <section className={styles.collectionClassRail} aria-label="Class filters">
+    {activeRoot && <>
+      <div className={styles.classFilterDock}>
+        <button className={styles.classFilterTrigger} type="button" aria-haspopup="dialog"
+          aria-label={`Change class filter, ${selectedClassLabels.length ? selectedClassLabels.join(', ') : 'no classes selected'}`}
+          onClick={() => dialogRef.current?.showModal()}>
+          <span className={styles.classFilterIcon} aria-hidden="true">
+            {activeRoot.icon ? <img src={activeRoot.icon} alt="" width="32" height="32" /> : <span>◇</span>}
+          </span>
+          <span className={styles.classFilterCopy}>
+            <small>CLASS SCOPE · {activeRoot.name}</small>
+            <strong>{selectedClassLabels.length === 1 ? selectedClassLabels[0] : selectedClassLabels.length ? `${selectedClassLabels.length} classes selected` : 'Choose classes'}</strong>
+          </span>
+          <span className={styles.classFilterTier}>{selectedClassLabels.length || '—'} <i aria-hidden="true">⌃</i></span>
+        </button>
+        <button className={styles.classFilterClear} type="button" aria-label="Clear class filters" title="Clear class filters" onClick={onClearClassScope}>×</button>
+      </div>
+
+      <dialog ref={dialogRef} className={styles.classScopeDialog} aria-labelledby="class-scope-title" aria-describedby="class-scope-description">
+        <div className={styles.classScopeDialogBody}>
+          <header className={styles.classScopeDialogHeader}>
+            <div><span className="eyebrow">{activeRoot.name} · CLASS FAMILY</span><h1 id="class-scope-title">Choose classes</h1></div>
+            <button className={styles.classScopeClose} type="button" aria-label="Close class picker" onClick={() => dialogRef.current?.close()}>×</button>
+          </header>
+          <p id="class-scope-description" className={styles.classScopeDescription}>Choose one class from each C1 family. Compare up to four party slots; C1, C2, and C3 can each fill a slot.</p>
+          {loading && <ClassScopeSkeleton />}
+          {!!error && <div className={styles.collectionError} role="alert"><p>Class paths could not be loaded. {apiErrorMessage(error)}</p><button className="button button-quiet" type="button" onClick={onRetry}>Retry class paths</button></div>}
+          {progression && <div className={styles.scopeTree}>
+            <div className={styles.scopeRootChoice}>
+              <ScopeOption item={progression.root} tierLabel="C1 · BRONZE" current={selectedClassIds.includes(progression.root.id)} selectionLimitReached={partyFull && !selectedFamilySlots.includes(progression.root.slot)} onToggle={onToggleClass} />
+            </div>
+            <div className={styles.scopeBranches}>
+              {progression.branches.map((branch, branchIndex) => <section className={styles.scopeBranch} key={branch.item.id} aria-label={`C2 branch ${branchIndex + 1}: ${classNodeLabel(branch.item)}`}>
+                <div className={styles.scopeC2Choice}>
+                <ScopeOption item={branch.item} tierLabel="C2 · SILVER" current={selectedClassIds.includes(branch.item.id)} selectionLimitReached={partyFull && !selectedFamilySlots.includes(branch.item.slot.split('/')[0] ?? '')} onToggle={onToggleClass} />
+                </div>
+                <div className={styles.scopeC3Grid}>
+                  {branch.classes.map(path => <ScopeOption key={path.item.id} item={path.item} tierLabel="C3 · GOLD" current={selectedClassIds.includes(path.item.id)} selectionLimitReached={partyFull && !selectedFamilySlots.includes(path.item.slot.split('/')[0] ?? '')} onToggle={onToggleClass} />)}
+                </div>
+              </section>)}
+            </div>
+          </div>}
+          {!loading && !error && !progression && <p className={styles.scopeHint}>No progression is available for {activeRoot.name} yet.</p>}
+          <footer className={styles.classScopeDialogFooter}><span>{selectedClassIds.length}/{PARTY_CLASS_LIMIT} PARTY SLOTS</span><small>{partyFull ? 'Party full. Replace a selection to change its class.' : 'One class per C1 family · any tier.'}</small><button className="button button-primary" type="button" onClick={() => dialogRef.current?.close()}>Done</button></footer>
+        </div>
+      </dialog>
+    </>}
+
     {roots.length > 0 && <ClassFamilyIconRail
       items={roots}
       activeSlot={activeSlot}
@@ -44,85 +98,28 @@ export function CollectionClassRail({ roots, activeSlot, exactClassId, progressi
       heading={`${roots.length} families`}
       instruction="Choose a family to filter cards"
       linkLabel={root => `Show ${root.name || 'unnamed class'} cards`}
-      appearance="embedded"
-      hrefForRoot={root => hrefWithParams(params, {
-        view: 'cards', category: 'class', family: root.slot, classId: root.id,
-        origin: null, compareClass: null, tier: null, group: null,
-        after: null, id: null, focus: null, create: null, edit: null, saved: null, error: null,
-      })}
+      appearance="toolbar"
+      onSelectRoot={root => {
+        setPendingOpenSlot(root.slot);
+        onSelectFamily(root);
+      }}
     />}
-
-    {activeRoot && <>
-      <div className={styles.classFilterDock}>
-        <button className={styles.classFilterTrigger} type="button" aria-haspopup="dialog"
-          aria-label={`Change class filter, currently ${selectedClass ? classNodeLabel(selectedClass) : activeRoot.name}`}
-          onClick={() => dialogRef.current?.showModal()}>
-          <span className={styles.classFilterIcon} aria-hidden="true">
-            {activeRoot.icon ? <img src={activeRoot.icon} alt="" width="32" height="32" /> : <span>◇</span>}
-          </span>
-          <span className={styles.classFilterCopy}>
-            <small>CLASS FILTER</small>
-            <strong>{selectedClass ? classNodeLabel(selectedClass) : activeRoot.name}</strong>
-          </span>
-          <span className={styles.classFilterTier}>{selectedClass?.tier ?? 'C1'} <i aria-hidden="true">⌃</i></span>
-        </button>
-        <button className={styles.classFilterClear} type="button" aria-label="Clear class filter" title="Clear class filter" onClick={onClearClassScope}>×</button>
-      </div>
-
-      <dialog ref={dialogRef} className={styles.classScopeDialog} aria-labelledby="class-scope-title" aria-describedby="class-scope-description">
-        <div className={styles.classScopeDialogBody}>
-          <header className={styles.classScopeDialogHeader}>
-            <div><span className="eyebrow">{activeRoot.name} · CLASS FAMILY</span><h1 id="class-scope-title">Choose a class</h1></div>
-            <button className={styles.classScopeClose} type="button" aria-label="Close class picker" onClick={() => dialogRef.current?.close()}>×</button>
-          </header>
-          <p id="class-scope-description" className={styles.classScopeDescription}>Pick one class from its progression. The gallery updates as soon as you choose.</p>
-          {loading && <ClassScopeSkeleton />}
-          {!!error && <div className={styles.collectionError} role="alert"><p>Class paths could not be loaded. {apiErrorMessage(error)}</p><button className="button button-quiet" type="button" onClick={onRetry}>Retry class paths</button></div>}
-          {progression && <div className={styles.scopeTree}>
-            <div className={styles.scopeRootChoice}>
-              <ScopeOption item={progression.root} tierLabel="C1 · BRONZE" current={exactClassId === progression.root.id} onSelect={selectClass} comparisonIds={comparisonIds} onToggleComparison={onToggleComparison} />
-            </div>
-            <div className={styles.scopeBranches}>
-              {progression.branches.map((branch, branchIndex) => <section className={styles.scopeBranch} key={branch.item.id} aria-label={`C2 branch ${branchIndex + 1}: ${classNodeLabel(branch.item)}`}>
-                <div className={styles.scopeC2Choice}>
-                  <ScopeOption item={branch.item} tierLabel="C2 · SILVER" current={exactClassId === branch.item.id} onSelect={selectClass} comparisonIds={comparisonIds} onToggleComparison={onToggleComparison} />
-                </div>
-                <div className={styles.scopeC3Grid}>
-                  {branch.classes.map(path => <ScopeOption key={path.item.id} item={path.item} tierLabel="C3 · GOLD" current={exactClassId === path.item.id} onSelect={selectClass} comparisonIds={comparisonIds} onToggleComparison={onToggleComparison} />)}
-                </div>
-              </section>)}
-            </div>
-          </div>}
-          {!loading && !error && !progression && <p className={styles.scopeHint}>No progression is available for {activeRoot.name} yet.</p>}
-          <footer className={styles.classScopeDialogFooter}><span>1 C1 <i>·</i> 2 C2 <i>·</i> 6 C3</span><small>Use + to add a class to party comparison.</small></footer>
-        </div>
-      </dialog>
-    </>}
   </section>;
 }
 
-function ScopeOption({ item, tierLabel, current, onSelect, comparisonIds, onToggleComparison }: {
+function ScopeOption({ item, tierLabel, current, selectionLimitReached, onToggle }: {
   item: ClassProgression['root'];
   tierLabel: string;
   current: boolean;
-  onSelect: (id: string) => void;
-  comparisonIds: string[];
-  onToggleComparison: (id: string) => void;
+  selectionLimitReached: boolean;
+  onToggle: (id: string) => void;
 }) {
   const label = classNodeLabel(item);
   return <div className={styles.scopeOptionRow} data-current={String(current)}>
-    <button className={styles.scopeOption} type="button" aria-pressed={current} onClick={() => onSelect(item.id)}>
+    <button className={styles.scopeOption} type="button" aria-pressed={current} disabled={selectionLimitReached && !current} title={selectionLimitReached && !current ? `Party full (${PARTY_CLASS_LIMIT} classes). Remove a class selection below to add this one.` : undefined} onClick={() => onToggle(item.id)}>
       <span className={styles.scopeTier}>{tierLabel}</span><strong>{label}</strong>
     </button>
-    <CompareClassToggle item={item} selected={comparisonIds.includes(item.id)} onToggle={onToggleComparison} />
   </div>;
-}
-
-function CompareClassToggle({ item, selected, onToggle }: { item: ClassProgression['root']; selected: boolean; onToggle: (id: string) => void }) {
-  const label = `${item.tier} ${classNodeLabel(item)}`;
-  return <button className={styles.scopeCompareToggle} data-selected={String(selected)} type="button" aria-pressed={selected}
-    aria-label={`${selected ? 'Remove' : 'Add'} ${label} ${selected ? 'from' : 'to'} class comparison`} title={`${selected ? 'Remove' : 'Add'} ${label} ${selected ? 'from' : 'to'} comparison`}
-    onClick={() => onToggle(item.id)}><span aria-hidden="true">{selected ? '✓' : '+'}</span></button>;
 }
 
 function ClassScopeSkeleton() {

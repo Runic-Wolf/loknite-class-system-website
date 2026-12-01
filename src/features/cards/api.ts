@@ -14,7 +14,7 @@ export function getCardList(params: URLSearchParams, signal?: AbortSignal): Prom
     tag: params.getAll('tag'),
     tier: params.getAll('tier'),
     family: params.get('family') ?? undefined,
-    classId: params.get('classId') ?? undefined,
+    classId: params.getAll('classId'),
     compareClass: params.getAll('compareClass'),
     group: params.get('group') ?? undefined,
     after: params.get('after') ?? undefined,
