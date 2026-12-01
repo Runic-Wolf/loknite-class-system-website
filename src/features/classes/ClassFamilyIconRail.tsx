@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { ClassLineageRoot } from './types';
 import styles from './ClassFamilyIconRail.module.css';
 
@@ -17,12 +18,43 @@ export function ClassFamilyIconRail({ items, activeSlot, sectionLabel, navLabel,
   const roots = [...items].sort((a, b) => a.position !== undefined && b.position !== undefined
     ? a.position - b.position
     : a.slot.localeCompare(b.slot, undefined, { numeric: true }));
+  const trackRef = useRef<HTMLElement>(null);
+  const hintId = useId();
+  const [scrollEdges, setScrollEdges] = useState({ start: false, end: false });
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const updateEdges = () => {
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      const start = track.scrollLeft > 1;
+      const end = track.scrollLeft < maxScroll - 1;
+      setScrollEdges(current => current.start === start && current.end === end ? current : { start, end });
+    };
+    updateEdges();
+    track.addEventListener('scroll', updateEdges, { passive: true });
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(track);
+    return () => {
+      track.removeEventListener('scroll', updateEdges);
+      observer.disconnect();
+    };
+  }, [appearance, roots.length]);
+  const hasMoreFamilies = scrollEdges.start || scrollEdges.end;
+
   return <section className={styles.rail} data-appearance={appearance} aria-label={sectionLabel}>
     <header className={styles.heading}>
       <div><span className="eyebrow">CLASS FAMILIES</span><strong>{heading}</strong></div>
       <span>{instruction}</span>
     </header>
-    <nav className={styles.track} aria-label={navLabel}>
+    <nav
+      ref={trackRef}
+      className={styles.track}
+      aria-label={navLabel}
+      aria-describedby={appearance === 'toolbar' && hasMoreFamilies ? hintId : undefined}
+      data-scroll-start={scrollEdges.start ? 'true' : undefined}
+      data-scroll-end={scrollEdges.end ? 'true' : undefined}
+    >
       {roots.map(root => {
         const active = root.slot === activeSlot;
         const name = root.name || 'Name in progress';
@@ -51,5 +83,6 @@ export function ClassFamilyIconRail({ items, activeSlot, sectionLabel, navLabel,
         >{content}</Link>;
       })}
     </nav>
+    {appearance === 'toolbar' && hasMoreFamilies && <small id={hintId} className={styles.scrollHint}>Scroll to browse all {roots.length} families</small>}
   </section>;
 }

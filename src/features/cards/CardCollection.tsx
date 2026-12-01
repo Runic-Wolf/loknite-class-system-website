@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState, type CSSProperties, type FocusEvent as ReactFocusEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent as ReactFocusEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router';
 import { hrefWithParams } from '../../app/urls';
@@ -137,7 +137,8 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
         : classListLoading || classColumns.length === 0
           ? <CardCollectionSkeleton layout="list" />
           : <div className={styles.cardGrid} data-density={density} data-layout="list" data-focused={focusedId ? 'true' : undefined} aria-label="Cards by selected party class">
-            <div className={styles.deckListColumns} data-column-count={classColumns.length} style={{ '--list-column-count': classColumns.length } as CSSProperties} role="region" aria-label="Compared class lists" tabIndex={0}>
+            <ComparedClassListViewport columnCount={classColumns.length}>
+              <div className={styles.deckListColumns} data-column-count={classColumns.length} style={{ '--list-column-count': classColumns.length } as CSSProperties}>
               {classColumns.map(root => <ClassListColumn
                 key={root.slot}
                 root={root}
@@ -146,7 +147,8 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
                 params={params}
                 renderCard={row => renderCardLink(row, 'list')}
               />)}
-            </div>
+              </div>
+            </ComparedClassListViewport>
           </div>}
       {focusDialog}
     </div> : <>
@@ -166,6 +168,46 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
       <p>{tooltip.row.ruleTextPreview || 'No rules written yet.'}</p>
     </div>, document.body)}
   </section>;
+}
+
+function ComparedClassListViewport({ children, columnCount }: { children: ReactNode; columnCount: number }) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const hintId = useId();
+  const [scrollEdges, setScrollEdges] = useState({ start: false, end: false });
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const updateEdges = () => {
+      const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+      const start = viewport.scrollLeft > 1;
+      const end = viewport.scrollLeft < maxScroll - 1;
+      setScrollEdges(current => current.start === start && current.end === end ? current : { start, end });
+    };
+    updateEdges();
+    viewport.addEventListener('scroll', updateEdges, { passive: true });
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(viewport);
+    return () => {
+      viewport.removeEventListener('scroll', updateEdges);
+      observer.disconnect();
+    };
+  }, [columnCount]);
+
+  const hasMoreColumns = scrollEdges.start || scrollEdges.end;
+  return <div className={styles.deckListScrollFrame}>
+    {hasMoreColumns && <small id={hintId} className={styles.deckListScrollHint}>Scroll to compare all {columnCount} classes</small>}
+    <div
+      ref={viewportRef}
+      aria-describedby={hasMoreColumns ? hintId : undefined}
+      className={styles.deckListViewport}
+      data-scroll-start={scrollEdges.start ? 'true' : undefined}
+      data-scroll-end={scrollEdges.end ? 'true' : undefined}
+      role="region"
+      aria-label="Compared class lists"
+      tabIndex={0}
+    >{children}</div>
+  </div>;
 }
 
 function ClassListColumn({ root, selectedClassId, selectedClassLabel, params, renderCard }: {
