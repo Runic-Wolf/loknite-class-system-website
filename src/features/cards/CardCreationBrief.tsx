@@ -89,6 +89,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
   const readyAnchors = directionAnchors.filter(Boolean).length;
   const activeExtraPlanes = plan.ids.filter(({ id }) => id.startsWith('extra-'));
   const activeExtraPlaneNames = activeExtraPlanes.map(({ id }) => extraPlaneNames[Number(id.slice(-2)) - 5]?.trim() ?? '').filter(Boolean);
+  const hasForegroundPlane = plan.ids.some(({ id }) => id === 'front');
   const selectedEffects = cardEffectCatalog.flatMap(effect => {
     const layers = Object.entries(sceneSettings).flatMap(([id, settings]) => settings && layerFoilPasses(settings)[effect.id] ? [id] : []);
     return layers.length ? [{ ...effect, layers }] : [];
@@ -122,6 +123,9 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
     !rules.trim() ? 'rules text (or explicitly say “no rules text”)' : null,
     !scene.trim() ? 'what is happening in the illustration' : null,
     !subject.trim() ? 'the focal subject and where to place it' : null,
+    hasForegroundPlane
+      ? !gesture.trim() ? 'what crosses the selected foreground plane, or confirm that it should remain transparent and empty' : null
+      : gesture.trim() ? 'whether to add a separate foreground plane for the requested breakout' : null,
     ...activeExtraPlanes.flatMap(({ id }) => {
       const planeIndex = Number(id.slice(-2)) - 5;
       return extraPlaneNames[planeIndex]?.trim() ? [] : [`what belongs on depth plane ${String(planeIndex + 5).padStart(2, '0')}`];
@@ -162,7 +166,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
     }, null, 2),
     'AUTHOR ART DIRECTION — USE THESE ANSWERS IN THE IMAGE PROMPTS',
     `What is happening in the scene: ${scene.trim() || '(not provided; do not invent a specific story beat)'}`,
-    `What crosses the frame in the foreground: ${gesture.trim() || '(not provided; do not add a foreground breakout)'}`,
+    `What crosses the frame in the foreground: ${gesture.trim() || (hasForegroundPlane ? '(not provided; ask whether an object should cross the frame or whether this selected plane should remain transparent and empty)' : '(not provided; do not add a foreground breakout)')}`,
     `Focal subject and placement: ${subject.trim() || '(ask before locking the composition)'}`,
     `Palette and visual style: ${palette.trim() || '(use the class direction as the starting point)'}`,
     `Which surface or detail should catch the finish: ${finishFocus.trim() || '(none specified)'}`,
@@ -170,7 +174,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       const planeIndex = Number(id.slice(-2)) - 5;
       return `Depth plane ${String(planeIndex + 5).padStart(2, '0')} — ${extraPlaneNames[planeIndex]?.trim() || '(ask the author what this plane contains; do not invent a subject)'}`;
     }),
-    ...(!plan.ids.some(({ id }) => id === 'front') && gesture.trim() ? ['The current plan has no foreground slot. Keep the gesture inside the illustration, and ask whether to add a foreground plane before delivering a separate cutout.'] : []),
+    ...(!hasForegroundPlane && gesture.trim() ? ['The current plan has no foreground slot. Keep the gesture inside the illustration, and ask whether to add a foreground plane before delivering a separate cutout.'] : []),
     'These are direct author instructions. Carry them into the composition proposal and the prompt for each relevant plane; do not replace them with generic examples.',
     'PROJECT KNOWLEDGE / RETRIEVED RAG',
     classPromptReference,
@@ -270,6 +274,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       </label>
       <label className={styles.field}><span>What crosses the frame in the foreground?</span>
         <input maxLength={artBriefLimits.gesture} value={gesture} onChange={event => onDirectionChange({ gesture: event.target.value })} placeholder="Ex.: the katana tip breaks the lower-left border; the arm stays on the subject plane" />
+        <small>{hasForegroundPlane ? 'This plan requires foreground.png. Describe what crosses the frame, or say “leave this plane empty.”' : 'This depth plan has no foreground.png. Choose 3 or 4 layers if you want a separate breakout.'}</small>
       </label>
       <label className={styles.field}><span>What is the focal subject and where should it sit?</span>
         <input maxLength={artBriefLimits.subject} value={subject} onChange={event => onDirectionChange({ subject: event.target.value })} placeholder="Ex.: face and sword hand, in the upper center" />
