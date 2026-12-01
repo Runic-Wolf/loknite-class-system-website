@@ -38,6 +38,7 @@ export function CollectionClassRail({ roots, catalogLoading, catalogError, activ
   const [familyPickerOpen, setFamilyPickerOpen] = useState(false);
   const activeRoot = roots.find(root => root.slot === activeSlot);
   const partyFull = selectedFamilySlots.length >= PARTY_CLASS_LIMIT;
+  const isPartyComparison = selectedParty.length > 1;
 
   useEffect(() => {
     if (!pendingOpenSlot || pendingOpenSlot !== activeSlot || loading) return;
@@ -59,16 +60,20 @@ export function CollectionClassRail({ roots, catalogLoading, catalogError, activ
 
   return <section className={styles.collectionClassRail} aria-label="Class filters">
     {activeRoot && <>
-      <div className={styles.classFilterDock}>
+      <div className={`${styles.classFilterDock} ${isPartyComparison ? styles.classFilterDockParty : ''}`}>
         <button className={styles.classFilterTrigger} type="button" aria-haspopup="dialog"
-          aria-label={`Change class filter, ${selectedClassLabels.length ? selectedClassLabels.join(', ') : 'no classes selected'}`}
+          aria-label={`${isPartyComparison ? 'Change party comparison' : 'Change class filter'}, ${selectedClassLabels.length ? selectedClassLabels.join(', ') : 'no classes selected'}`}
           onClick={() => dialogRef.current?.showModal()}>
-          <span className={styles.classFilterIcon} aria-hidden="true">
-            {activeRoot.icon ? <img src={activeRoot.icon} alt="" width="32" height="32" /> : <span>◇</span>}
+          <span className={`${styles.classFilterIcon} ${isPartyComparison ? styles.classFilterIconParty : ''}`} aria-hidden="true">
+            {isPartyComparison
+              ? selectedParty.slice(0, PARTY_CLASS_LIMIT).map(item => <span className={styles.classFilterPartyIcon} key={item.id}>
+                  {item.familyIcon ? <img src={item.familyIcon} alt="" width="12" height="12" /> : <span>◇</span>}
+                </span>)
+              : activeRoot.icon ? <img src={activeRoot.icon} alt="" width="32" height="32" /> : <span>◇</span>}
           </span>
           <span className={styles.classFilterCopy}>
-            <small>CLASS SCOPE · {activeRoot.name}</small>
-            <strong>{selectedClassLabels.length === 1 ? selectedClassLabels[0] : selectedClassLabels.length ? `${selectedClassLabels.length} classes selected` : 'Choose classes'}</strong>
+            <small>{isPartyComparison ? 'PARTY COMPARISON' : `CLASS SCOPE · ${activeRoot.name}`}</small>
+            <strong>{isPartyComparison ? `${selectedParty.length} classes` : selectedClassLabels.length === 1 ? selectedClassLabels[0] : selectedClassLabels.length ? `${selectedClassLabels.length} classes selected` : 'Choose classes'}</strong>
           </span>
           <span className={styles.classFilterTier}>{selectedClassLabels.length || '—'} <i aria-hidden="true">⌃</i></span>
         </button>
