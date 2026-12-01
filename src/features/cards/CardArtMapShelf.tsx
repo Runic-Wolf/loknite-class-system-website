@@ -1,6 +1,6 @@
 import { cardDemoArtMaps } from '../../../shared/card-demo.js';
 import { sceneMediaUrl } from './card-scene';
-import styles from './cards.module.css';
+import styles from './CardArtMapShelf.module.css';
 
 export function CardArtMapShelf() {
   return <section className={styles.artMapShelf} aria-label="Veyr artwork maps">

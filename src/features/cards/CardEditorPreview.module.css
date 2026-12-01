@@ -1,0 +1,72 @@
+.mobileEditorJump { display: none; }
+.previewColumn { min-width: 0; display: grid; align-content: start; gap: 9px; padding: 11px; border: 1px solid var(--line-soft); border-radius: 9px; background: var(--panel-inset); }
+.previewHeading { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+.previewHeading strong { font-size: 11px; }
+.previewHeading > span { color: var(--muted); font-size: 9px; text-align: end; }
+.previewMat {
+  --preview-card-size: 320px;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 7px;
+  background: radial-gradient(ellipse at 50% 28%, #272938, #15161e 76%);
+}
+.previewMat[data-view-width='160'] { --preview-card-size: 160px; }
+.previewMat[data-view-width='220'] { --preview-card-size: 220px; }
+.livePreview { position: relative; width: min(100%, var(--preview-card-size, 275px)); justify-self: center; }
+.previewSizes, .previewComparison { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.previewSizes button, .previewComparison button {
+  min-height: 34px;
+  min-width: 38px;
+  border: 1px solid var(--line-soft);
+  border-radius: 5px;
+  padding-inline: 8px;
+  color: var(--muted);
+  background: var(--panel-raised);
+  font-size: 11px;
+  cursor: pointer;
+}
+.previewSizes button[aria-pressed='true'], .previewComparison button[aria-pressed='true'] {
+  border-color: #bc9b65;
+  color: #ffe7b1;
+  background: #342d26;
+}
+.previewSizes button:focus-visible, .previewComparison button:focus-visible { outline: 2px solid var(--focus); }
+.demoPreviewBadge { margin: 8px 0 0; color: #c3e3d4; font: 700 9px var(--mono); letter-spacing: .12em; text-align: center; }
+.referenceMaps { min-width: 0; }
+.referenceMaps > summary { padding: 5px 0; color: var(--muted); font-size: 9px; cursor: pointer; }
+.compositionGuideToggle { font-size: .8rem; color: var(--muted); }
+.compositionGuides { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+.compositionGuides span { position: absolute; inset: 4% 6%; border: 1px dashed #8fe3ed; }
+.compositionGuides i { position: absolute; inset: 0 50% 0 auto; border-left: 1px dashed #8fe3ed; }
+.compositionGuides b { position: absolute; inset: 50% 0 auto; border-top: 1px dashed #8fe3ed; }
+.livePreview:has(.compositionGuides) [data-composition-guide-target] { outline: 1px dashed #ffe2a3; }
+.previewHint { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.livePreview:has([data-over-rules='true'])::after {
+  content: '';
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / .224;
+}
+.mobileEditorJump { min-height: 44px; justify-self: end; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 1px solid var(--line-accent); border-radius: 7px; background: var(--surface-select); color: var(--ink); font: 10px var(--mono); cursor: pointer; }
+.mobileEditorJump:hover { background: var(--surface-hover); }
+.mobileEditorJump:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.scenePreviewControls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; font-size: .85rem; }
+.sceneStackButton { display: inline-flex; min-height: 30px; align-items: center; gap: 7px; padding: 5px 10px; border: 1px solid rgba(205, 181, 126, .36); border-radius: 999px; background: rgba(17, 22, 31, .86); color: #e9debd; font: inherit; font-size: 11px; font-weight: 650; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease; }
+.sceneStackButton:hover:not(:disabled), .sceneStackButton[aria-pressed='true'] { border-color: rgba(234, 204, 137, .78); background: rgba(91, 68, 37, .45); color: #fff1c7; }
+.sceneStackButton:disabled { opacity: .48; cursor: not-allowed; }
+
+@container (min-width: 760px) {
+  .previewColumn { position: sticky; top: 10px; }
+}
+@container (max-width: 759px) {
+  .previewColumn { order: 2; scroll-margin-top: 72px; }
+  .mobileEditorJump { display: inline-flex; }
+}
+@media (any-pointer: coarse) {
+  .previewSizes button, .previewComparison button { min-height: 44px; min-width: 44px; }
+  .sceneStackButton { min-height: 44px; }
+  .scenePreviewControls > label, .compositionGuideToggle { min-height: 44px; }
+}

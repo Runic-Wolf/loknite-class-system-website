@@ -36,6 +36,7 @@ export function FullArtPlate({ frame, title, metadata, rules, flavour, compact, 
   return <>
     <div className={styles.fullArtTitle} data-full-art-title>{title}</div>
     <div className={frame === 'arcanist' ? `${styles.fullArtCopy} ${arcanistBookClass}` : styles.fullArtCopy}
+      data-composition-guide-target="copy"
       data-full-art-plate data-compact-rules={compact}>
       {frame === 'arcanist' && <ArcanistGrimoire />}
       {frame === 'fighter' && <FighterFortress />}

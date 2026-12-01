@@ -1,0 +1,16 @@
+.artMapShelf { min-width: 0; display: grid; gap: 8px; margin-top: 10px; padding: 10px; border: 1px solid color-mix(in oklab, #9bcfc7 32%, var(--line-soft)); border-radius: 10px; background: radial-gradient(ellipse at 12% 0, #8ed1c31b, transparent 48%), linear-gradient(145deg, var(--panel-raised), var(--panel-inset)); }
+.artMapShelf > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.artMapShelf > header > div { display: grid; gap: 3px; }
+.artMapShelf > header strong { color: var(--ink); font-size: 12px; }
+.artMapShelf > header small, .artMapShelf > p { color: var(--muted); font-size: 9px; line-height: 1.45; }
+.artMapGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.artMapTile { min-width: 0; display: grid; gap: 4px; margin: 0; }
+.artMapTile > span { display: grid; height: 57px; place-items: center; overflow: hidden; border: 1px solid #ffffff20; border-radius: 5px; background-color: #11151b; background-image: linear-gradient(45deg,#ffffff0c 25%,transparent 25%),linear-gradient(-45deg,#ffffff0c 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ffffff0c 75%),linear-gradient(-45deg,transparent 75%,#ffffff0c 75%); background-size: 10px 10px; background-position: 0 0,0 5px,5px -5px,-5px 0; }
+.artMapTile img { width: 100%; height: 100%; object-fit: contain; }
+.artMapTile[data-kind='depth'] > span, .artMapTile[data-kind='relief'] > span { background-color: #38383b; }
+.artMapTile[data-kind='phase'] img { object-fit: cover; }
+.artMapTile[data-kind='mist'] > span { background-color: #334248; }
+.artMapTile figcaption { min-width: 0; display: grid; gap: 2px; }
+.artMapTile figcaption strong { overflow: hidden; color: var(--ink-soft); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.artMapTile figcaption small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 8px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.artMapShelf > p { margin: 0; }

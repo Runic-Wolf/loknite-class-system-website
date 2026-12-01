@@ -4,7 +4,7 @@ import type { SceneLayer } from './card-scene';
 import { CardFace } from './CardFace';
 import { CardArtMapShelf } from './CardArtMapShelf';
 import { veyrLivingFullArt } from '../../../shared/card-demo.js';
-import styles from './cards.module.css';
+import styles from './CardEditorPreview.module.css';
 
 type PreviewField = 'name' | 'type' | 'element' | 'cost' | 'ruleText' | 'flavourText';
 
@@ -92,7 +92,7 @@ export function CardEditorPreview({ previewRef, row, onBackToEditing, fullRule,
         <span aria-hidden="true">◫</span>{fanLayers ? 'Collapse depth stack' : 'Inspect depth stack'}
       </button>}
     </div>}
-    <label className={styles.guideToggle}><input type="checkbox" checked={showGuides} onChange={event => setShowGuides(event.currentTarget.checked)} /> Composition guides</label>
+    <label className={styles.compositionGuideToggle}><input type="checkbox" checked={showGuides} onChange={event => setShowGuides(event.currentTarget.checked)} /> Composition guides</label>
     <p className={styles.previewHint}>{fanLayers
       ? 'The depth planes separate for inspection; the foreground stays pinned to its source art.'
       : showScene && selectedLayer && hasVisibleLayers

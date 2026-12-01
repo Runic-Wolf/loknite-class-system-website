@@ -265,8 +265,8 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
     const minSize = className === 'printTitle' || className === 'mechanicTitle' ? 8 : className === 'printRules' || className === 'mechanicRules' ? 7 : 6;
     const fit = !fullArt || field === 'name' ? 'true' : undefined;
     return canEditText
-      ? <button className={classNameWithEdit} type="button" data-fit-text={fit} data-fit-min={minSize} style={styleWithSize} onClick={() => onSelectField?.(field)}>{content}</button>
-      : <span className={classNameWithEdit} data-fit-text={fit} data-fit-min={minSize} style={styleWithSize}>{content}</span>;
+      ? <button className={classNameWithEdit} type="button" data-fit-text={fit} data-fit-min={minSize} data-composition-guide-target={field === 'name' ? 'title' : undefined} style={styleWithSize} onClick={() => onSelectField?.(field)}>{content}</button>
+      : <span className={classNameWithEdit} data-fit-text={fit} data-fit-min={minSize} data-composition-guide-target={field === 'name' ? 'title' : undefined} style={styleWithSize}>{content}</span>;
   }
 
   const rules = fullRule ?? row.ruleTextPreview;
