@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router';
 import { hrefWithParams } from '../../app/urls';
 import type { CardItem, CardRecord, CardRow } from './types';
 import type { ClassLineageRoot, ClassRow } from '../classes/types';
-import styles from './cards.module.css';
+import sharedStyles from './cards.module.css';
+import collectionStyles from './CardCollection.module.css';
 import { CardSnapshot } from './CardSnapshot';
 import { CardDeckListRow } from './CardDeckListRow';
 import { CardFocusDialog } from './CardFocusDialog';
@@ -88,7 +89,7 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
     const href = hrefWithParams(params, { view: 'cards', id: row.id, focus: '1', create: null, edit: null, saved: null, error: null });
     const chosen = selected === row.id;
     return <Link
-      className={styles.gameCardLink}
+      className={collectionStyles.gameCardLink}
       data-selected={chosen ? 'true' : undefined}
       aria-current={chosen ? 'true' : undefined}
       aria-describedby={tooltip?.row.id === row.id ? CARD_GALLERY_TOOLTIP_ID : undefined}
@@ -101,21 +102,21 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
       onBlur={hideTooltip}
       key={row.id}
     >
-      {cardLayout === 'list' ? <CardDeckListRow row={row} selected={chosen} /> : <article className={styles.gameCard}>
+      {cardLayout === 'list' ? <CardDeckListRow row={row} selected={chosen} /> : <article className={collectionStyles.gameCard}>
         <CardSnapshot row={row} />
-        <header className={styles.gameCardHeading}><h3>{row.name || '?'}</h3><span className={row.status === 'CONFIRMADO' ? styles.confirmedStatus : undefined}>{row.status === 'CONFIRMADO' ? 'Confirmed' : 'Draft'}</span></header>
-        <p className={styles.gameCardMeta}>{row.category} · {row.type || 'Free Note'}{row.ownerName ? ' · ' + row.ownerName : ''}</p>
+        <header className={collectionStyles.gameCardHeading}><h3>{row.name || '?'}</h3><span className={row.status === 'CONFIRMADO' ? collectionStyles.confirmedStatus : undefined}>{row.status === 'CONFIRMADO' ? 'Confirmed' : 'Draft'}</span></header>
+        <p className={collectionStyles.gameCardMeta}>{row.category} · {row.type || 'Free Note'}{row.ownerName ? ' · ' + row.ownerName : ''}</p>
       </article>}
     </Link>;
   }
 
-  return <section className={styles.collectionPanel} aria-label="Card collection">
-    {classListMode ? <div className={styles.collectionViewport}>
+  return <section className={collectionStyles.collectionPanel} aria-label="Card collection">
+    {classListMode ? <div className={collectionStyles.collectionViewport}>
       {classListError
-        ? <div className={styles.collectionError} role="alert"><p>Class columns could not be loaded. {classListError}</p><button className="button button-quiet" type="button" onClick={onRetryClassList}>Retry class comparison</button></div>
+        ? <div className={sharedStyles.collectionError} role="alert"><p>Class columns could not be loaded. {classListError}</p><button className="button button-quiet" type="button" onClick={onRetryClassList}>Retry class comparison</button></div>
         : classListLoading || classColumns.length === 0
           ? <CardCollectionSkeleton layout="list" />
-          : <div className={styles.cardGrid} data-density={density} data-layout="list" data-focused={focusedId ? 'true' : undefined} aria-label="Cards by selected party class">
+          : <div className={collectionStyles.cardGrid} data-density={density} data-layout="list" data-focused={focusedId ? 'true' : undefined} aria-label="Cards by selected party class">
           <ComparedClassList
             columns={classColumns}
             selectedClassByRoot={selectedClassByRoot}
@@ -126,26 +127,26 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
           </div>}
       {focusDialog}
     </div> : <>
-      {error && <div className={styles.collectionError} role="alert"><p>Cards could not be loaded. {error}</p><button className="button button-quiet" type="button" onClick={onRetry}>Retry collection</button></div>}
-      {loading ? <CardCollectionSkeleton layout={layout} /> : rows?.length ? <div className={styles.collectionViewport}>
-        <div className={styles.cardGrid} data-density={density} data-layout={layout} data-focused={focusedId ? 'true' : undefined} aria-busy={busy} aria-label="Cards in this collection">
+      {error && <div className={sharedStyles.collectionError} role="alert"><p>Cards could not be loaded. {error}</p><button className="button button-quiet" type="button" onClick={onRetry}>Retry collection</button></div>}
+      {loading ? <CardCollectionSkeleton layout={layout} /> : rows?.length ? <div className={collectionStyles.collectionViewport}>
+        <div className={collectionStyles.cardGrid} data-density={density} data-layout={layout} data-focused={focusedId ? 'true' : undefined} aria-busy={busy} aria-label="Cards in this collection">
           {rows.map(row => renderCardLink(row, layout))}
         </div>
-        {next && <Link className={styles.nextPage} to={hrefWithParams(params, { after: next, id: null, focus: null, create: null, edit: null, saved: null })}>Next collection page <span aria-hidden="true">→</span></Link>}
+        {next && <Link className={collectionStyles.nextPage} to={hrefWithParams(params, { after: next, id: null, focus: null, create: null, edit: null, saved: null })}>Next collection page <span aria-hidden="true">→</span></Link>}
         {focusDialog}
         {selectedRow && <span className="sr-only" role="status">Selected {selectedRow.name || 'card'} in the collection.</span>}
-      </div> : !error && <div className={styles.emptyState}><strong>No cards in this collection</strong><p>Change a filter or choose another class scope. Your current category and family stay selected.</p></div>}
+      </div> : !error && <div className={collectionStyles.emptyState}><strong>No cards in this collection</strong><p>Change a filter or choose another class scope. Your current category and family stay selected.</p></div>}
     </>}
     <CardGalleryTooltip tooltip={tooltip} />
   </section>;
 }
 
 export function CardCollectionSkeleton({ layout = 'grid' }: { layout?: 'grid' | 'list' }) {
-  return <div className={`${styles.collectionSkeleton}${layout === 'list' ? ` ${styles.collectionSkeletonList}` : ''}`} aria-busy="true" aria-label="Loading card collection">
+  return <div className={`${collectionStyles.collectionSkeleton}${layout === 'list' ? ` ${collectionStyles.collectionSkeletonList}` : ''}`} aria-busy="true" aria-label="Loading card collection">
     <p className="sr-only" role="status">Loading card collection</p>
-    {Array.from({ length: 8 }, (_, index) => <div className={styles.skeletonCard} key={index} aria-hidden="true">
+    {Array.from({ length: 8 }, (_, index) => <div className={collectionStyles.skeletonCard} key={index} aria-hidden="true">
       <i />
-      <span><b className={index % 3 === 0 ? styles.skeletonShort : undefined} /><small /></span>
+      <span><b className={index % 3 === 0 ? collectionStyles.skeletonShort : undefined} /><small /></span>
     </div>)}
   </div>;
 }

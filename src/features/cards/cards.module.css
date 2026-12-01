@@ -39,11 +39,9 @@
 .rowCopy > span { color: var(--subtle); font-size: 10px; }
 .statusBadge { display: inline-flex; min-height: 22px; flex: 0 0 auto; align-items: center; padding: 0 7px; border: 1px solid var(--line-muted); border-radius: 99px; color: var(--muted); font: 8px var(--mono); }
 .confirmed { border-color: var(--green); color: var(--green); }
-.emptyState, .errorState { min-height: 180px; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 18px; border-top: 1px solid var(--line-soft); text-align: center; }
-.emptyState strong { font-size: 13px; }
-.emptyState p, .errorState p { max-width: 36ch; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.errorState { min-height: 180px; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 18px; border-top: 1px solid var(--line-soft); text-align: center; }
+.errorState p { max-width: 36ch; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
 .errorState p { color: var(--red); }
-.nextPage { min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding-inline: 14px; border-top: 1px solid var(--line-soft); color: var(--gold-bright); font-size: 11px; font-weight: 700; }
 .detailPlaceholder { min-height: 280px; display: grid; align-content: center; justify-items: center; gap: 9px; padding: 20px; text-align: center; }
 .placeholderGlyph { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--line-muted); border-radius: 12px; color: var(--gold); font-size: 18px; }
 .detailPlaceholder h2 { margin: 2px 0 0; font-size: 15px; }
@@ -386,22 +384,9 @@
 .inspectorHeading { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 13px; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; background: var(--panel); }
 .inspectorHeading h2 { overflow: hidden; margin: 4px 0 0; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .inspectorColumn > .detailPanel { border-radius: 0 0 var(--radius) var(--radius); }
-.collectionPanel { min-width: 0; overflow: clip; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
 .collectionError { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line-soft); }
 .collectionError p { flex: 1 1 250px; margin: 0; color: var(--red); font-size: 11px; line-height: 1.5; }
 .collectionError .button { min-height: 38px; }
-.collectionViewport { min-width: 0; }
-.cardGrid { --card-min: 176px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min)), 1fr)); gap: clamp(8px, 1vw, 13px); padding: clamp(10px, 1.25vw, 17px); transition: filter 170ms ease; }
-.cardGrid[data-density='compact'] { --card-min: 140px; gap: 8px; }
-.cardGrid[data-density='large'] { --card-min: 228px; gap: 15px; }
-.cardGrid[data-focused='true'] { filter: brightness(.36) saturate(.68); }
-.gameCardLink { min-width: 0; display: block; border-radius: 9px; color: inherit; text-decoration: none; }
-.gameCardLink:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-.gameCard { min-width: 0; display: grid; gap: 6px; padding: 7px; border: 1px solid var(--line-soft); border-radius: 9px; background: var(--panel-raised); transition: border-color 130ms ease, background-color 130ms ease, transform 130ms ease; }
-.gameCardLink:hover .gameCard { border-color: var(--line-accent); background: var(--surface-hover); transform: translateY(-2px); }
-.gameCardLink[data-selected='true'] .gameCard { border-color: var(--accent); background: var(--surface-select); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); }
-.cardGrid[data-layout='list'] { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 10px 12px; }
-.cardGrid[data-layout='list'] .gameCardLink { width: 100%; }
 .cardStack { position: relative; width: 100%; aspect-ratio: 5 / 7; overflow: hidden; isolation: isolate; container-type: inline-size; border: 1px solid color-mix(in srgb, var(--line) 72%, transparent); border-radius: 7px; background: radial-gradient(ellipse at 50% 24%, var(--surface-hover), var(--panel-inset) 78%); }
 .cardStack[data-scene-motion='true'] { transform: perspective(920px) rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg)); transform-style: preserve-3d; transition: transform 120ms ease-out; }
 .cardFace { position: absolute; inset: 0; overflow: hidden; isolation: isolate; color: var(--ink); container-type: inline-size; }
@@ -599,21 +584,6 @@
 .cardArt:hover .artPickerButton, .artPickerButton:hover, .artPickerButton:focus-visible { opacity: 1; }
 .artPickerButton:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
 @media (pointer: coarse) { .artPickerButton { opacity: .72; } }
-.gameCardHeading { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.gameCardHeading h3 { min-width: 0; overflow: hidden; margin: 0; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.gameCardHeading > span { flex: 0 0 auto; color: var(--muted); font: 8px var(--mono); }
-.gameCardHeading > .confirmedStatus { color: var(--green); }
-.gameCardMeta { overflow: hidden; margin: 0; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-.collectionSkeleton { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 176px), 1fr)); gap: 12px; padding: 14px; }
-.collectionSkeleton.collectionSkeletonList { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 10px 12px; }
-.skeletonCard { min-width: 0; display: grid; gap: 8px; padding: 7px; border: 1px solid var(--line-soft); border-radius: 9px; background: var(--panel-raised); }
-.skeletonCard > i { display: block; aspect-ratio: 5 / 7; border-radius: 6px; background: linear-gradient(105deg, var(--panel-inset) 25%, var(--surface-hover) 42%, var(--panel-inset) 64%); background-size: 240% 100%; animation: skeleton-shimmer 1.55s ease-in-out infinite; }
-.collectionSkeletonList .skeletonCard { min-height: 62px; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 10px; }
-.collectionSkeletonList .skeletonCard > i { width: 34px; height: 34px; aspect-ratio: auto; border-radius: 50%; }
-.skeletonCard > span { display: grid; gap: 6px; }
-.skeletonCard b, .skeletonCard small { display: block; width: 76%; height: 8px; border-radius: 99px; background: var(--surface-hover); }
-.skeletonCard small { width: 52%; height: 6px; }
-.skeletonCard .skeletonShort { width: 55%; }
 .collectionClassRail { min-width: 0; flex: 1 1 auto; display: flex; align-items: center; gap: 8px; }
 .collectionClassRail > section { min-width: 0; flex: 1 1 auto; order: 1; }
 .classFamilyState { min-height: 48px; display: flex; align-items: center; }
@@ -766,12 +736,6 @@
   .galleryToolbar { align-items: stretch; }
   .galleryActions { align-items: center; }
   .collectionClassRail { min-width: 0; }
-  .cardGrid { --card-min: 152px; }
-  .cardGrid[data-density='compact'] { --card-min: 122px; }
-  .cardGrid[data-density='large'] { --card-min: 190px; }
-  .gameCard { padding: 5px; }
-  .gameCardHeading h3 { font-size: 9px; }
-  .gameCardMeta { font-size: 8px; }
   .scopeBranches { grid-template-columns: minmax(0, 1fr); }
   .scopeC3Grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -780,10 +744,6 @@
   .galleryToolbar { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   .galleryActions { justify-content: space-between; }
   .collectionClassRail { align-items: stretch; flex-direction: column; }
-  .cardGrid { --card-min: 138px; gap: 7px; padding: 8px; }
-  .cardGrid[data-density='compact'] { --card-min: 112px; }
-  .cardGrid[data-density='large'] { --card-min: 164px; }
-  .collectionSkeleton { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; }
   .groupRail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scopeBranches { grid-template-columns: minmax(0, 1fr); }
   .scopeC3Grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -805,8 +765,7 @@
   .movePanel > footer .button { width: 100%; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .skeletonCard > i, .scopeSkeleton > i, .scopeSkeleton > div i, .groupRailSkeleton i, .moveSkeleton i, .classFamilyLoading > i { animation: none; }
-  .gameCard, .cardGrid { transition: none; }
+  .scopeSkeleton > i, .scopeSkeleton > div i, .groupRailSkeleton i, .moveSkeleton i, .classFamilyLoading > i { animation: none; }
 }
 
 .artSurface:has([data-parallax][data-ready='true']) > [data-artwork-poster] { visibility: hidden; }
