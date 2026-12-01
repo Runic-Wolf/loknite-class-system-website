@@ -4,6 +4,11 @@ import { checkArtwork, convertGrayscaleMask, loadSelectedArtwork, type ArtworkFi
 import styles from './media-upload.module.css';
 
 const maxFileSize = 12 * 1024 * 1024;
+const imageFormatNames: Record<string, string> = {
+  'image/png': 'PNG',
+  'image/jpeg': 'JPEG',
+  'image/webp': 'WebP',
+};
 
 type Props = {
   id: string;
@@ -25,15 +30,26 @@ function mediaUrl(path: string): string {
   return `/media/${path.split('/').map(encodeURIComponent).join('/')}`;
 }
 
-function uploadError(error: unknown): string {
+function acceptedFormatLabel(accept: string): string {
+  const formats = accept.split(',').map(type => type.trim()).filter(Boolean).map(type =>
+    imageFormatNames[type] ?? (type.startsWith('.') ? type.slice(1).toUpperCase() : type.endsWith('/*') ? 'image' : ''),
+  ).filter(Boolean);
+  if (!formats.length) return 'a supported image format';
+  if (formats.length === 1) return formats[0]!;
+  if (formats.length === 2) return `${formats[0]} or ${formats[1]}`;
+  return `${formats.slice(0, -1).join(', ')}, or ${formats.at(-1)}`;
+}
+
+function uploadError(error: unknown, formats: string): string {
   if (error instanceof ApiError && error.status === 403) return 'The team session is missing. Sign in again before uploading.';
-  if (error instanceof ApiError && error.status === 422) return 'Use a valid PNG, JPEG, or WebP image.';
+  if (error instanceof ApiError && error.status === 422) return `The server rejected this image. Check that its contents match an accepted file type (${formats}), then upload it again.`;
   if (error instanceof ApiError && error.status === 413) return 'This image is larger than the server upload limit.';
   if (error instanceof Error) return error.message;
   return 'The image could not be uploaded. Try again.';
 }
 
 export function MediaUploadField({ id, label, value, hint, artworkRole, accept = 'image/png,image/jpeg,image/webp', maxLength = 1024, error, disabled = false, onChange, onUploadingChange, onPreviewChange, onOpenFilePickerChange }: Props) {
+  const formats = acceptedFormatLabel(accept);
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -84,7 +100,7 @@ export function MediaUploadField({ id, label, value, hint, artworkRole, accept =
       setStatus('Artwork uploaded and linked to this draft. Save the record to keep the change.');
     } catch (reason) {
       setStatus('');
-      setUploadFailure(uploadError(reason));
+      setUploadFailure(uploadError(reason, formats));
     } finally {
       setUploading(false);
       onUploadingChange?.(false);
@@ -104,7 +120,7 @@ export function MediaUploadField({ id, label, value, hint, artworkRole, accept =
       if (pixels.size <= maxFileSize) setStatus('PNG mask ready. Upload it to link it to this draft.');
     } catch (reason) {
       setStatus('');
-      setUploadFailure(uploadError(reason));
+      setUploadFailure(uploadError(reason, formats));
     } finally {
       setUploading(false);
       onUploadingChange?.(false);
@@ -125,7 +141,7 @@ export function MediaUploadField({ id, label, value, hint, artworkRole, accept =
     }
     const allowedTypes = accept.split(',').map(type => type.trim()).filter(Boolean);
     if (!allowedTypes.includes(selected.type)) {
-      setUploadFailure('Choose one of the supported image formats for this field.');
+      setUploadFailure(`Choose a file in one of these formats: ${formats}.`);
       if (input.current) input.current.value = '';
       return;
     }
@@ -174,7 +190,7 @@ export function MediaUploadField({ id, label, value, hint, artworkRole, accept =
       {file && <span className={styles.fileName} title={file.name}>{file.name}</span>}
     </div>
     {hint && <small id={`${id}-hint`}>{hint}</small>}
-    <small id={`${id}-upload-hint`}>{file ? 'File selected. Upload it to add it to the vault.' : 'Choose an image first to enable upload. PNG, JPEG, or WebP · up to 12 MiB. Uploads are stored immediately in the vault and remain there if this form is canceled.'}</small>
+    <small id={`${id}-upload-hint`}>{file ? 'File selected. Upload it to add it to the vault.' : `Choose an image first to enable upload. Accepted: ${formats} · up to 12 MiB. Uploads are stored immediately in the vault and remain there if this form is canceled.`}</small>
     {error && <small id={`${id}-error`} className={styles.error} role="alert">{error}</small>}
     {status && <small className={styles.status} role="status" aria-live="polite">{status}</small>}
     {uploadFailure && <small id={`${id}-upload-error`} className={styles.error} role="alert">{uploadFailure}</small>}
