@@ -470,7 +470,7 @@ function CardDetail({ id, creating, record, pending, error, onRetry, lineages, c
 
   const saved = params.get('saved') === '1';
   return <article className={styles.detailPanel} aria-labelledby="card-detail-title">
-    <div className={styles.detailTopline}><Link className={styles.backLink} to={hrefWithParams(withoutRecordParams(params), { view: 'cards' })}><span aria-hidden="true">←</span><span>All cards</span></Link><span className={`${styles.statusBadge}${item?.status === 'CONFIRMADO' ? ` ${styles.confirmed}` : ''}`}>{item?.status === 'CONFIRMADO' ? 'Confirmed' : 'Draft'}</span></div>
+    {!creating && <div className={styles.detailTopline}><Link className={styles.backLink} to={hrefWithParams(withoutRecordParams(params), { view: 'cards' })}><span aria-hidden="true">←</span><span>All cards</span></Link><span className={`${styles.statusBadge}${item?.status === 'CONFIRMADO' ? ` ${styles.confirmed}` : ''}`}>{item?.status === 'CONFIRMADO' ? 'Confirmed' : 'Draft'}</span></div>}
     {creating || editing ? <>
       {saveError && <p className={styles.formError} role="alert">{saveError}</p>}
       {creating && saved && <p className={styles.successNotice} role="status">Draft created. Your category and collection slot are ready for the next card.</p>}

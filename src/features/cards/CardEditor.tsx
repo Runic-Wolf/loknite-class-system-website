@@ -662,7 +662,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       requestAnimationFrame(() => nameInput.current?.focus());
     }
   })}>
-    <div className={styles.editorHead}><div><span className="eyebrow">{item ? 'CARD RECORD' : 'NEW CARD'}</span><h3>{visualOnly ? 'Edit saved appearance' : item ? 'Edit card' : 'Create a draft'}</h3></div><span className={styles.draftBadge}>{visualOnly ? 'VISUAL DRAFT' : 'RASCUNHO'}</span></div>
+    <div className={styles.editorHead}><div><span className="eyebrow">{item ? 'CARD RECORD' : 'NEW CARD'}</span>{!item && !visualOnly ? <h2 id="card-detail-title">Create a draft</h2> : <h3 id="card-detail-title">{visualOnly ? 'Edit saved appearance' : 'Edit card'}</h3>}</div><span className={styles.draftBadge}>{visualOnly ? 'VISUAL DRAFT' : 'RASCUNHO'}</span></div>
     <div className={styles.editorWorkspace}>
     <section className={styles.previewColumn} aria-label="Live card preview">
       <div className={styles.previewHeading}><strong>Card preview</strong>
