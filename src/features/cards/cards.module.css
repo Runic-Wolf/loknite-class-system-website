@@ -109,6 +109,7 @@
 .deleteArea > .button { min-height: 38px; }
 .editor { display: grid; gap: 12px; padding: 14px 16px 16px; container-type: inline-size; }
 .editorWorkspace { min-width: 0; display: grid; gap: 16px; }
+.mobilePreviewJump, .mobileEditorJump { display: none; }
 .previewColumn { min-width: 0; display: grid; align-content: start; gap: 9px; padding: 11px; border: 1px solid var(--line-soft); border-radius: 9px; background: var(--panel-inset); }
 .previewHeading { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
 .previewHeading strong { font-size: 11px; }
@@ -384,6 +385,27 @@
 @container (min-width: 760px) {
   .editorWorkspace { grid-template-columns: minmax(205px, .72fr) minmax(0, 1.28fr); align-items: start; }
   .previewColumn { position: sticky; top: 10px; }
+}
+@container (max-width: 759px) {
+  .editorFields { order: 1; scroll-margin-top: 72px; }
+  .previewColumn { order: 2; scroll-margin-top: 72px; }
+  .mobilePreviewJump, .mobileEditorJump {
+    min-height: 44px;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid var(--line-accent);
+    border-radius: 7px;
+    background: var(--surface-select);
+    color: var(--ink);
+    font: 10px var(--mono);
+    cursor: pointer;
+  }
+  .mobilePreviewJump:hover, .mobileEditorJump:hover { background: var(--surface-hover); }
+  .mobilePreviewJump:focus-visible, .mobileEditorJump:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 }
 @container (max-width: 560px) {
   .formGrid { grid-template-columns: minmax(0, 1fr); }

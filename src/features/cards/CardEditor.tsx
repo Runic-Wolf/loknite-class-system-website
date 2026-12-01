@@ -183,7 +183,15 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   const nextStep = steps[stepIndex + 1];
   const canPreviewFinish = activeStep === 'finish' || activeStep === 'review';
   const editorFieldsRef = useRef<HTMLDivElement>(null);
+  const previewColumnRef = useRef<HTMLElement>(null);
   const stepContentRef = useRef<HTMLDivElement>(null);
+  function scrollToSection(section: HTMLElement | null) {
+    if (!section) return;
+    section.scrollIntoView({
+      block: 'start',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+  }
   function navigateToStep(nextStep: EditorStep, focusName = false) {
     setActiveStep(nextStep);
     requestAnimationFrame(() => {
@@ -670,13 +678,16 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   })}>
     <div className={styles.editorHead}><div><span className="eyebrow">{item ? 'CARD RECORD' : 'NEW CARD'}</span>{!item && !visualOnly ? <h2 id="card-detail-title">Create a draft</h2> : <h3 id="card-detail-title">{visualOnly ? 'Edit saved appearance' : 'Edit card'}</h3>}</div><span className={styles.draftBadge}>{visualOnly ? 'VISUAL DRAFT' : 'RASCUNHO'}</span></div>
     <div className={styles.editorWorkspace}>
-    <section className={styles.previewColumn} aria-label="Live card preview">
+    <section ref={previewColumnRef} id="card-preview" className={styles.previewColumn} aria-label="Live card preview" tabIndex={-1}>
       <div className={styles.previewHeading}><strong>Card preview</strong>
         <div className={styles.previewSizes} role="group" aria-label="Card preview size">
           {([160, 220, 320] as const).map(width => <button key={width} type="button" aria-pressed={previewWidth === width}
             onClick={() => setPreviewWidth(width)} aria-label={width === 320 ? 'Detail view' : `${width} pixel card`}>{width === 320 ? 'Detail' : width}</button>)}
         </div>
       </div>
+      <button type="button" className={styles.mobileEditorJump} onClick={() => scrollToSection(editorFieldsRef.current)}>
+        Back to editing <span aria-hidden="true">↑</span>
+      </button>
       <div className={styles.previewMat} data-view-width={previewWidth}>
       <div className={styles.livePreview}><CardFace row={livePreviewRow} fullRule={values.ruleText || (demoPreview ? veyrLivingFullArt.ruleText : '')} fullFlavour={values.flavourText || (demoPreview ? veyrLivingFullArt.flavourText : '')} artPreview={artPreview} editable={!saving && !canPreviewFinish} fitText previewScene={showScene && (hasScene || Boolean(values.sceneBackPath) || demoPreview || (singleArtwork && canPreviewFinish))} previewSceneMotion={showSceneMotion} freezeMotion={!showSceneMotion} fanLayers={fanSceneLayers} selectedLayer={selectedLayer} onSceneLayerMove={(layer, x, y) => changeLayer(layer, { x, y })} onSelectField={visualOnly ? undefined : selectPreviewField} onChooseArtwork={visualOnly ? undefined : () => filePicker.current?.()} onArtworkOffsetChange={(x, y) => {
         form.setValue('artOffsetXPercent', x, { shouldDirty: true });
@@ -721,7 +732,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       <label className={styles.guideToggle}><input type="checkbox" checked={showGuides} onChange={event => setShowGuides(event.currentTarget.checked)} /> Composition guides</label>
       <p className={styles.previewHint}>{fanSceneLayers ? 'The depth planes separate for inspection; the foreground stays pinned to its source art.' : showScene && selectedLayer && (hasScene || demoPreview) ? 'Drag the selected layer in the preview, or use the position controls.' : 'Drag the artwork to reframe it. Use Artwork framing for precise zoom and position.'}</p>
     </section>
-    <div className={styles.editorFields} ref={editorFieldsRef}>
+    <div className={styles.editorFields} ref={editorFieldsRef} id="card-editor-fields">
     <nav className={styles.editorSteps} data-visual-only={visualOnly || undefined}
       aria-label={`${visualOnly ? 'Visual editing steps' : 'Card creation steps'}, step ${stepIndex + 1} of ${steps.length}`}>
       {steps.map((step, index) => <button key={step.id} type="button" className={styles.editorStep} data-active={activeStep === step.id}
@@ -731,6 +742,9 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
         <span>{String(index + 1).padStart(2, '0')}</span><strong>{step.short}</strong><small data-state={stepProgress[step.id].state}>{stepProgress[step.id].label}</small>
       </button>)}
     </nav>
+    <button type="button" className={styles.mobilePreviewJump} onClick={() => scrollToSection(previewColumnRef.current)}>
+      Preview card <span aria-hidden="true">↓</span>
+    </button>
     <div className={styles.stepContent} ref={stepContentRef} role="region" aria-label={`${steps[stepIndex]?.short ?? 'Card'} step`} tabIndex={-1}>
     {activeStep === 'brief' && <CardCreationBrief key={item?.id ?? 'new'} card={previewRow} rules={values.ruleText ?? ''} flavour={values.flavourText ?? ''}
       sceneSettings={sceneSettingsToSave} planeCount={plannedPlaneCount} onPlaneCountChange={setPlannedPlaneCount}
