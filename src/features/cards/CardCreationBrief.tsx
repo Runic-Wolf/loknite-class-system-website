@@ -1,11 +1,11 @@
 import { useId, useRef, useState } from 'react';
 import type { CardRow } from './types';
 import type { ClassRow } from '../classes/types';
-import { layerFoilPasses, sceneLayersFor, scenePlanLayerIds, type SceneSettings } from './card-scene';
-import { cardEffectCatalog, cardEffectEngineNotes, cardFrameEffect, cardMotionEffect, retrieveCardEffects } from '../../../shared/card-effects.js';
+import { sceneLayersFor, scenePlanLayerIds, type SceneSettings } from './card-scene';
+import { cardEffectEngineNotes, cardFrameEffect, cardMotionEffect, retrieveCardEffects } from '../../../shared/card-effects.js';
 import { retrieveCardKnowledge } from '../../../shared/card-knowledge.js';
-import { cardParticleColors, cardParticleTextures, resolveCardParticleTexture } from '../../../shared/card-particles.js';
 import { artBriefLimits, extraPlaneNameLimit, type CardArtBrief } from '../../../shared/card-art-brief.js';
+import { activeArtEffectRecipes, activeParticleRecipes, artPlaneRecipe } from './card-art-prompt-context';
 import styles from './cards.module.css';
 
 type ArtBrief = Omit<CardArtBrief, 'planeCount'>;
@@ -90,15 +90,8 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
   const activeExtraPlanes = plan.ids.filter(({ id }) => id.startsWith('extra-'));
   const activeExtraPlaneNames = activeExtraPlanes.map(({ id }) => extraPlaneNames[Number(id.slice(-2)) - 5]?.trim() ?? '').filter(Boolean);
   const hasForegroundPlane = plan.ids.some(({ id }) => id === 'front');
-  const selectedEffects = cardEffectCatalog.flatMap(effect => {
-    const layers = Object.entries(sceneSettings).flatMap(([id, settings]) => settings && layerFoilPasses(settings)[effect.id] ? [id] : []);
-    return layers.length ? [{ ...effect, layers }] : [];
-  });
-  const particlePlanes = Object.entries(sceneSettings).flatMap(([id, settings]) => settings?.particles ? [{
-    plane: id,
-    texture: cardParticleTextures.find(texture => texture.id === resolveCardParticleTexture(settings.particleTexture))?.label ?? 'Spirit motes',
-    color: cardParticleColors.find(color => color.value === settings.particleColor)?.label ?? settings.particleColor ?? 'default',
-  }] : []);
+  const selectedEffects = activeArtEffectRecipes(sceneSettings, plan.ids);
+  const particlePlanes = activeParticleRecipes(sceneSettings, plan.ids);
   const frameFoil = (sceneSettings.back?.frameFoil ?? 0) > 0;
   const selectedClass = classOptions.find(option => option.id === classChoice) ?? null;
   const linkedClass = Boolean(card.ownerId || card.layoutClassId);
@@ -153,10 +146,22 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
         layerLabel: label,
         authorDescription: extraPlaneNames[Number(id.slice(-2)) - 5]?.trim() || null,
       })),
-      planePlan: { count: plan.layers, orderBackToFront: plan.ids, focusPlane: plan.layers === 1 ? 'back' : sceneSettings.back?.focusLayer ?? 'mid', requiredFiles: plan.files },
-      foregroundAnchor: { followsFocusPlane: sceneSettings.front?.followFocusPlane ?? true, authoredOffset: { x: sceneSettings.front?.x ?? 0, y: sceneSettings.front?.y ?? 0, zoom: sceneSettings.front?.zoom ?? 100 } },
-      activeCatalogEffects: selectedEffects.map(({ id, label, summary, authorInputs, promptHints, layers, defaultTarget, allowedTargets, status, runtime }) => ({
-        id, label, summary, promptHints, appliedToPlanes: layers, authorInputs, defaultTarget, allowedTargets, status, runtime,
+      planePlan: {
+        count: plan.layers,
+        orderBackToFront: plan.ids,
+        focusPlane: plan.layers === 1 ? 'back' : sceneSettings.back?.focusLayer ?? 'mid',
+        planes: artPlaneRecipe(sceneSettings, plan.ids),
+        requiredFiles: plan.files,
+      },
+      foregroundAnchor: hasForegroundPlane ? {
+        followsFocusPlane: sceneSettings.front?.followFocusPlane ?? true,
+        breakoutEnabled: sceneSettings.front?.breakout ?? false,
+        mayOverlapRules: sceneSettings.front?.breakoutOverRules ?? false,
+        authoredOffset: { x: sceneSettings.front?.x ?? 0, y: sceneSettings.front?.y ?? 0, zoom: sceneSettings.front?.zoom ?? 100 },
+      } : null,
+      activeCatalogEffects: selectedEffects.map(({ id, label, summary, authorInputs, promptHints, layers, placements, defaultTarget, allowedTargets, status, runtime }) => ({
+        id, label, summary, promptHints, appliedToPlanes: layers, placements,
+        authorInputs, defaultTarget, allowedTargets, status, runtime,
       })),
       frameEffect: frameFoil ? { ...cardFrameEffect, intensity: sceneSettings.back?.frameFoil } : null,
       livingFlair: particlePlanes.length ? { ...cardMotionEffect, planes: particlePlanes } : null,
@@ -182,6 +187,15 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
     ...retrievedKnowledge.map(record => `Study note [${record.id} · ${record.source}${'status' in record ? ` · ${record.status}` : ''}]: ${record.text}`),
     ...sharedReferences,
     ...cardEffectEngineNotes.map(note => `Renderer capability ${note.label} [${note.status}]: ${note.summary}`),
+    'RENDERER SETTINGS — PRESERVE AS SEPARATE GAME DATA',
+    'Numeric intensity, tone, coverage, texture, shadow, particle and transform values describe the live game recipe. Do not paint reflections, masks, shadows, glow, foil or animation into the source PNGs. Keep tone and color choices as material guidance only; the Studio applies the actual finish procedurally.',
+    ...selectedEffects.flatMap(effect => effect.placements.map(placement => {
+      const coverage = 'label' in placement.coverage ? placement.coverage.label : placement.coverage.mode;
+      const tone = 'metalTone' in placement ? ` · ${placement.metalTone} metal` : '';
+      const shadow = 'shadow' in placement ? ` · shadow ${placement.shadow.tint}, ${placement.shadow.softnessPx}px soft, ${placement.shadow.distancePx}px at ${placement.shadow.directionDegrees}°` : '';
+      return `- ${effect.label} on ${placement.planeLabel}: ${placement.intensityPercent}% intensity${tone} · coverage: ${coverage}${shadow}.`;
+    })),
+    ...particlePlanes.map(particle => `- Spirit motes on ${particle.planeLabel}: ${particle.color} (${particle.colorHex}); the game generates and animates this layer.`),
     'ASSET DELIVERY CHECKLIST',
     ...plan.files.map(file => `- REQUIRED: ${file.filename} [${file.plane}${file.plane.startsWith('extra-') ? ` · ${file.label}` : ''}] · ${file.content} · ${file.expectedAlpha}.`),
     ...(plan.layers > 1 ? ['- REQUIRED: composition-proof.png, a flattened review image made from the matching planes in the neutral pose, without frame or lettering.'] : []),
@@ -334,7 +348,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       </section>
       <div className={styles.briefActions}>
         <button type="button" className="button button-primary" onClick={() => void copyBrief()}>Copy art prompt</button>
-        <small role="status">{copyStatus || 'Your scene, layer plan, class direction and active effects are included.'}</small>
+        <small role="status">{copyStatus || 'Your scene, depth transforms, class direction and selected finish settings are included.'}</small>
       </div>
       <details ref={promptDisclosureRef} className={styles.generatedBrief}>
         <summary>Inspect the full prompt and project references</summary>
