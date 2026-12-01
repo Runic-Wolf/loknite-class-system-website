@@ -7,15 +7,20 @@ import styles from './cards.module.css';
 import { MediaUploadField } from '../../ui/MediaUploadField';
 import { defaultSceneLayer, hasLayeredScene, hasSceneSources, isCustomSceneLayer, maxScenePlanes, normalizeLegacySceneFlair } from '../../../shared/card-scene.js';
 import { cardMasks } from '../../../shared/card-masks.js';
-import { cardFrameEffect, cardMotionEffect } from '../../../shared/card-effects.js';
+import { cardMotionEffect } from '../../../shared/card-effects.js';
 import { foilOptions, isolateSceneFinish, layerFoilPasses, sceneLayerId, sceneLayers, sceneLayersFor, sceneMediaUrl, scenePlanLayerIds, uploadScenePoster, type SceneFoil, type SceneFoilPass, type SceneLayer, type SceneLayerDescriptor, type SceneLayerSettings, type SceneSettings } from './card-scene';
 import { CardCreationBrief } from './CardCreationBrief';
 import { artBriefLimits, emptyArtBrief } from '../../../shared/card-art-brief.js';
 import { CardEffectsStudio } from './CardEffectsStudio';
-import { CardFinishTargets, type FinishTargetScope } from './CardFinishTargets';
+import { type FinishTargetScope } from './CardFinishTargets';
 import { cardParticlePresets, defaultCardParticleColor, defaultCardParticleTexture, resolveCardParticleTexture } from '../../../shared/card-particles.js';
 import { ParticleMaterialPicker } from './ParticleMaterialPicker';
-import { CardParticlePresetPicker, CardParticleTargetMap } from './CardParticlePresetPicker';
+import { CardParticlePresetPicker } from './CardParticlePresetPicker';
+import { CardRuntimeSupportBadge } from './CardRuntimeSupportBadge';
+import { type CardLivingPreset } from './card-living-presets';
+import { CardFinishReviewPanel } from './CardFinishReviewPanel';
+import { CardFrameFinishControl } from './CardFrameFinishControl';
+import { CardMageArcaneFlairControl } from './CardMageArcaneFlairControl';
 import { CardEditorPreview } from './CardEditorPreview';
 import { CardEditorReviewStep } from './CardEditorReviewStep';
 import { CardEditorDetailsStep } from './CardEditorDetailsStep';
@@ -29,13 +34,6 @@ import { defaultSceneSettingsFor, removeCustomSceneLayer, resetSceneSettingsFor,
 import { applySceneFoilPreset, applySceneParticlePreset, changeSceneFoilPass, toggleSceneFoilPass, toggleSceneParticleFlight } from './card-editor-scene-effects-model';
 import { buildCardWrite } from './card-editor-submit-model';
 
-const livingPresets = [
-  { id: 'sakura-crosswind', title: 'Moonlit Sakura', note: 'Violet Spirit motes and soft frame foil.', color: '#e6acd8', frame: 'bushi.v1', foil: 24 },
-  { id: 'ash-and-embers', title: 'Last Bastion', note: 'Warm spirit motes, restrained glow and aged metal.', color: '#efab76', frame: 'fighter.v1', foil: 32 },
-  { id: 'crystal-snowfall', title: 'Celestial Gate', note: 'Cool spirit motes, frame foil and arcane circles.', color: '#c7b4ff', frame: 'arcanist.v1', foil: 38, arcaneFlairSpeed: 38 },
-  { id: 'gilded-aura', title: 'Golden Hour', note: 'Gold spirit motes and a warm frame reflection.', color: '#eac76d', frame: null, foil: 44 },
-] as const;
-
 const materialMasks = [
   { field: 'goldMaskPath', label: 'Gold outline mask', hint: 'Export the outline as a thin, opaque band on a transparent canvas.' },
   { field: 'prismMaskPath', label: 'Prism foil mask', hint: 'Use opacity to choose where the prism foil appears.' },
@@ -44,11 +42,6 @@ const emptyScene = { sceneBackPath: '', sceneMidPath: '', sceneFrontPath: '', sc
 
 function sceneUploadId(layer: SceneLayerDescriptor) {
   return layer.field ? `card-${layer.field}` : `card-${layer.id}-path`;
-}
-
-function RuntimeSupportBadge({ support }: { support: string | undefined }) {
-  const label = support === 'prototype' ? 'Unity prototype' : support === 'partial' ? 'Unity partial' : 'Unity pending';
-  return <small className={styles.effectSupportStatus} data-support={support ?? 'pending'}>{label}</small>;
 }
 
 const editorSteps = [
@@ -167,7 +160,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     if (enabled) setShowSceneMotion(true);
     setPosterError('');
   }
-  function applyParticlePreset(presetId: string, living?: typeof livingPresets[number]) {
+  function applyParticlePreset(presetId: string, living?: CardLivingPreset) {
     const preset = cardParticlePresets.find(option => option.id === presetId);
     if (!preset) return;
     updateActiveSceneSettings(current => applySceneParticlePreset(current, finishPlanes, preset, living));
@@ -673,81 +666,51 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
               {!visualOnly && ' You can save this draft and finish the uploads later.'}
             </p>}
             {activeStep === 'finish' && <>
-              <div className={styles.finishReview} role="group" aria-label="Finish draft controls">
-                <span role="status">{finishTrial ? 'Proof awaiting your decision' : 'Choose a finish to preview it'}</span>
-                {canUndoFinish && <button className="button button-quiet" type="button" onClick={undoFinish}>Undo last apply</button>}
-                {finishTrial && <>
-                  <button className="button button-quiet" type="button" disabled={uploading} onClick={() => closeFinishTrial(false)}>Cancel proof</button>
-                  <button className="button button-primary" type="button" disabled={uploading} onClick={() => closeFinishTrial(true)}>Apply to draft</button>
-                </>}
-              </div>
-              {finishPlanes.length > 0 && <div className={styles.finishTargetIntro}>
-                <span className="eyebrow">FINISH BY TARGET</span>
-                <strong>Choose what you want to finish</strong>
-                <small>Effects in the library below apply only to the selected target. Whole-card looks are separate.</small>
-              </div>}
-              <CardFinishTargets planes={finishPlanes} settings={activeSceneSettings} mageFullArt={mageFullArt}
-                scope={finishScope} selectedLayer={selectedLayer}
-                onSelectFrame={() => setFinishScope('frame')}
-                onSelectPlane={id => { setFinishScope('art'); setSelectedLayer(id); setShowScene(true); }}
-                onSelectFlairs={() => { setFinishScope('flairs'); setSelectedLayer(current => current ?? 'back'); setShowScene(true); }} />
-              {finishPlanes.length > 1 && previewRow.visualProfile === 'full-art-v1' && <div className={styles.livingPresetShelf}>
-                <div className={styles.layerLibraryHead}><strong>Whole-card looks</strong><small>Preview a coordinated finish across the frame and several art planes.</small></div>
-                <div className={styles.livingPresetGrid} role="group" aria-label="Whole-card looks">
-                  {livingPresets.filter(preset => !preset.frame || preset.frame === previewFrameId).map(preset => {
-                    const particlePreset = cardParticlePresets.find(option => option.id === preset.id);
-                    return <button key={preset.id} type="button" onClick={() => applyParticlePreset(preset.id, preset)}>
-                      <span className={styles.livingPresetIntro}>
-                        <i className={styles.livingPresetIcon} style={{ backgroundColor: preset.color }} aria-hidden="true">✦</i>
-                        <span><strong>{preset.title}</strong><small>{preset.note}</small></span>
-                      </span>
-                      <span className={styles.livingPresetEffects}>
-                        <span>Frame foil · {preset.foil}%</span>
-                        <span>Subject shadow</span>
-                        {'arcaneFlairSpeed' in preset && <span>Arcane circles · {preset.arcaneFlairSpeed}%</span>}
-                      </span>
-                      {particlePreset && <CardParticleTargetMap preset={particlePreset} targets={finishPlanes} />}
-                    </button>;
-                  })}
-                </div>
-              </div>}
-              {finishPlanes.length > 0 && <label className={styles.finishIsolation}>
-                <input type="checkbox" checked={isolateFinish} onChange={event => {
-                  setIsolateFinish(event.currentTarget.checked);
-                  if (event.currentTarget.checked) setShowScene(true);
-                }} /> Show only effects on this target
-              </label>}
-              {!finishPlanes.length && <p role="status">Add an illustration or scene in Artwork to unlock art finishes.</p>}
+              <CardFinishReviewPanel
+                state={{
+                  planes: finishPlanes,
+                  settings: activeSceneSettings,
+                  mageFullArt,
+                  scope: finishScope,
+                  selectedLayer,
+                  proofPending: Boolean(finishTrial),
+                  canUndo: canUndoFinish,
+                  uploading,
+                  frameId: previewFrameId,
+                  showWholeCardLooks: finishPlanes.length > 1 && previewRow.visualProfile === 'full-art-v1',
+                  isolateFinish,
+                }}
+                actions={{
+                  undo: undoFinish,
+                  cancelProof: () => closeFinishTrial(false),
+                  applyProof: () => closeFinishTrial(true),
+                  selectFrame: () => setFinishScope('frame'),
+                  selectPlane: id => { setFinishScope('art'); setSelectedLayer(id); setShowScene(true); },
+                  selectFlairs: () => { setFinishScope('flairs'); setSelectedLayer(current => current ?? 'back'); setShowScene(true); },
+                  applyLivingPreset: preset => applyParticlePreset(preset.id, preset),
+                  toggleIsolation: isolate => {
+                    setIsolateFinish(isolate);
+                    if (isolate) setShowScene(true);
+                  },
+                }}
+              />
             </>}
-            {activeStep === 'finish' && finishScope === 'frame' && <div className={styles.frameFoilControl}>
-              <div className={styles.frameFoilCopy}><span className={styles.effectSwatch} data-effect-swatch="frame" aria-hidden="true"><i /><i /><i /></span>
-                <span><strong>Frame-only foil</strong><small>Uses the selected frame geometry as its mask.</small>
-                  <RuntimeSupportBadge support={cardFrameEffect.availability?.unity} /></span></div>
-              <CardEditorRangeControl label="Frame reflection" min={0} max={100} suffix="%" value={activeSceneSettings.back?.frameFoil ?? 0}
-                onChange={value => changeLayer('back', { frameFoil: value })} />
-              <details className={styles.engineNotes}><summary>Availability in game</summary>
-                <p>{cardFrameEffect.runtime.collection}</p><p>{cardFrameEffect.runtime.unity}</p>
-              </details>
-            </div>}
+            {activeStep === 'finish' && finishScope === 'frame' && <CardFrameFinishControl
+              value={activeSceneSettings.back?.frameFoil ?? 0}
+              onChange={value => changeLayer('back', { frameFoil: value })}
+            />}
             {activeStep === 'finish' && finishScope === 'frame' && (previewRow.ownerSlot
               ? /^C1_10(?:\/|$)/.test(previewRow.ownerSlot) : previewRow.category === 'class' && previewRow.slot === 10) &&
               <p className={styles.particleStandbyNote} role="note">Bushi frame petals are on standby for a visual remake. Fixed blossoms remain part of the frame.</p>}
-            {activeStep === 'finish' && finishScope === 'flairs' && mageFullArt &&
-              <div className={styles.frameFoilControl}>
-                <label className={styles.flairOption}>
-                  <input type="checkbox" checked={(activeSceneSettings.back?.arcaneFlairSpeed ?? 0) > 0}
-                    onChange={event => {
-                      if (event.currentTarget.checked) setShowSceneMotion(true);
-                      changeLayer('back', { arcaneFlairSpeed: event.currentTarget.checked ? 45 : 0 });
-                    }} />
-                  <span className={styles.flairGlyph} aria-hidden="true">✧</span>
-                  <span><strong>Arcane circles</strong><small>Orbits the art and mana. Mage Full Art only.</small>
-                    <RuntimeSupportBadge support="pending" /></span>
-                </label>
-                {(activeSceneSettings.back?.arcaneFlairSpeed ?? 0) > 0 &&
-                  <CardEditorRangeControl label="Orbit speed" min={1} max={100} suffix="%" value={activeSceneSettings.back?.arcaneFlairSpeed ?? 45}
-                    onChange={value => changeLayer('back', { arcaneFlairSpeed: value })} />}
-              </div>}
+            {activeStep === 'finish' && finishScope === 'flairs' && mageFullArt && <CardMageArcaneFlairControl
+              enabled={(activeSceneSettings.back?.arcaneFlairSpeed ?? 0) > 0}
+              speed={activeSceneSettings.back?.arcaneFlairSpeed ?? 45}
+              onToggle={enabled => {
+                if (enabled) setShowSceneMotion(true);
+                changeLayer('back', { arcaneFlairSpeed: enabled ? 45 : 0 });
+              }}
+              onSpeedChange={value => changeLayer('back', { arcaneFlairSpeed: value })}
+            />}
             {activeStep === 'finish' && finishScope === 'flairs' &&
               <details className={styles.engineNotes}><summary>Availability in game</summary>
                 <p>{cardMotionEffect.runtime.collection}</p><p>{cardMotionEffect.runtime.unity}</p>
@@ -793,7 +756,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                 aria-pressed={allParticlePlanesActive} onClick={toggleParticleFlight}>
                 <span className={styles.particleFlightGlyph} aria-hidden="true">✦</span>
                 <span><strong>Flight across loaded planes</strong><small>Toggle the stream on each available art plane.</small>
-                  <RuntimeSupportBadge support={cardMotionEffect.availability?.unity} /></span>
+                  <CardRuntimeSupportBadge support={cardMotionEffect.availability?.unity} /></span>
                 <i aria-hidden="true">{allParticlePlanesActive ? 'ON' : 'ADD'}</i>
               </button>
               </>}
