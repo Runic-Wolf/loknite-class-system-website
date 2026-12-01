@@ -319,29 +319,6 @@ export function CardsPage() {
     }, { replace: true });
   }
 
-  function removeFilter(key: string, value?: string) {
-    setParams(current => {
-      const next = new URLSearchParams(current);
-      if (key === 'classScope') for (const scopeKey of ['family', 'classId', 'compareClass', 'tier']) next.delete(scopeKey);
-      else if (key === 'partyClass' && value !== undefined) {
-        const values = [...new Set([...current.getAll('classId'), ...current.getAll('compareClass')])].filter(item => item !== value);
-        next.delete('classId');
-        next.delete('compareClass');
-        for (const item of values) next.append('classId', item);
-        if (values.length === 0) next.delete('family');
-      }
-      else if (value === undefined) next.delete(key);
-      else {
-        const values = next.getAll(key).filter(item => item !== value);
-        next.delete(key);
-        for (const item of values) next.append(key, item);
-        if (key === 'classId' && values.length === 0) next.delete('family');
-      }
-      for (const stateKey of ['after', 'id', 'focus', 'create', 'edit', 'saved', 'error']) next.delete(stateKey);
-      return next;
-    }, { replace: true });
-  }
-
   function toggleGalleryClass(classId: string) {
     setParams(current => {
       const next = new URLSearchParams(current);
@@ -400,21 +377,7 @@ export function CardsPage() {
     setInspectorRequest(current => current + 1);
   }
 
-  const filtered = ['q', 'status', 'tag', 'type', 'cost', 'element', 'tier', 'origin', 'family', 'classId', 'compareClass'].some(key => params.has(key));
-  const originLabel = params.get('origin') ? lineages.find(root => root.slot === params.get('origin'))?.name ?? params.get('origin') : null;
-  const scopeLabel = activeRoot ? `All classes · ${activeRoot.name}` : familySlot ?? null;
-  const appliedFilters = [
-    ...(params.get('q') ? [{ key: 'q', value: undefined, label: `Search “${params.get('q')}”` }] : []),
-    ...params.getAll('type').map(value => ({ key: 'type', value, label: value })),
-    ...params.getAll('cost').map(value => ({ key: 'cost', value, label: `Cost ${value}` })),
-    ...params.getAll('element').map(value => ({ key: 'element', value, label: value })),
-    ...selectedClassIds.map((classId, index) => ({ key: 'partyClass', value: classId, label: selectedClassLabels[index] ?? 'Class' })),
-    ...(params.get('status') ? [{ key: 'status', value: undefined, label: params.get('status') === 'CONFIRMADO' ? 'Confirmed' : 'Draft' }] : []),
-    ...params.getAll('tag').map(value => ({ key: 'tag', value, label: `Tag ${value}` })),
-    ...params.getAll('tier').map(value => ({ key: 'tier', value, label: `C-Tier ${value}` })),
-    ...(originLabel ? [{ key: 'origin', value: undefined, label: `Legacy cards · ${originLabel}` }] : []),
-    ...(familySlot && !selectedClassIds.length ? [{ key: 'classScope', value: undefined, label: scopeLabel ?? 'Class family' }] : []),
-  ];
+  const hasActiveFilters = ['q', 'status', 'tag', 'type', 'cost', 'element', 'tier', 'origin', 'family', 'classId', 'compareClass'].some(key => params.has(key));
   const inspectorPanel = (showInspector || creating) && <aside ref={inspectorRef} className={`${styles.inspectorColumn}${creating ? ` ${styles.createInspector}` : ''}`} id="card-inspector" aria-label={creating ? 'Card editor' : 'Card inspector'} tabIndex={-1}>
     {!creating && <header className={styles.inspectorHeading}><div><span className="eyebrow">INSPECT</span><h2>{detail.data?.item.name || 'Card details'}</h2></div>{!wideInspector && <button className="button button-quiet" type="button" onClick={closeInspector}>Close</button>}</header>}
     <CardDetail
@@ -485,7 +448,7 @@ export function CardsPage() {
   </section>;
 
   return <section className={`${styles.page} ${styles.galleryPage}`}>
-    <CardFilterBar values={filters} active={filtered} busy={list.isFetching} onChange={applyFilters} onClear={clearFilters} />
+    <CardFilterBar values={filters} hasActiveFilters={hasActiveFilters} busy={list.isFetching} onChange={applyFilters} onClear={clearFilters} />
     <div className={styles.galleryToolbar}>
       <CollectionClassRail
         roots={lineages}
@@ -512,10 +475,6 @@ export function CardsPage() {
         <ViewMenu density={density} layout={layout} onDensityChange={setDensity} onLayoutChange={setLayout} />
       </div>
     </div>
-    {(appliedFilters.length > 0 || (classDetailIds.length > 0 && classDetails.isPending)) && <div className={styles.appliedFilters} aria-live="polite">
-      {appliedFilters.map(filter => <button className={styles.appliedFilterRemove} type="button" key={`${filter.key}-${filter.value ?? 'single'}`} aria-label={`Remove ${filter.label} filter`} onClick={() => removeFilter(filter.key, filter.value)}><span>{filter.label}</span><span aria-hidden="true">×</span></button>)}
-      {classDetailIds.length > 0 && classDetails.isPending && <span className={styles.mutedCopy}>Loading class names…</span>}
-    </div>}
     {groupCategory && <CollectionGroupRail category={groupCategory} categoryLabel={categoryOptions.find(([value]) => value === groupCategory)?.[1] ?? groupCategory} activeSlot={groupSlot} params={params} />}
     <div className={styles.workspace} data-inspector={showInspector ? 'open' : 'closed'}>
       <div className={styles.collectionColumn}>

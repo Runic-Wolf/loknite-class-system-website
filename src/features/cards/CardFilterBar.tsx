@@ -1,11 +1,11 @@
 import type { CardFilters } from './filters';
 import { categoryOptions, costOptions, elementOptions, galleryTypeOptions } from './filters';
 import type { CardElement } from './types';
-import styles from './cards.module.css';
+import styles from './CardFilterBar.module.css';
 
 type CardFilterBarProps = {
   values: CardFilters;
-  active: boolean;
+  hasActiveFilters: boolean;
   busy: boolean;
   onChange: (values: CardFilters, immediate?: boolean) => void;
   onClear: () => void;
@@ -21,7 +21,7 @@ function elementAsset(element: CardElement) {
   return `/media/media_vault/official/final/element/${elementAssetNames[element]}/transparent.png`;
 }
 
-export function CardFilterBar({ values, active, busy, onChange, onClear }: CardFilterBarProps) {
+export function CardFilterBar({ values, hasActiveFilters, busy, onChange, onClear }: CardFilterBarProps) {
   return <section className={styles.floatingFilterDock} role="search" aria-label="Filter card collection">
     <div className={styles.hudPrimaryFilters}>
       <div className={styles.hudFilterGroup} role="group" aria-label="Filter by mana cost">
@@ -64,7 +64,7 @@ export function CardFilterBar({ values, active, busy, onChange, onClear }: CardF
       </label>
       <div className={styles.hudFilterActions}>
         {busy && <span className={styles.filterStatus} role="status">Updating…</span>}
-        {active && <button className={styles.hudClearButton} type="button" onClick={onClear}>Clear</button>}
+        {hasActiveFilters && <button className={styles.hudClearButton} type="button" onClick={onClear}>Clear</button>}
       </div>
     </div>
   </section>;

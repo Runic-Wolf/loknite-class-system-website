@@ -1,0 +1,171 @@
+.multiFilter {
+  position: relative;
+  min-width: 0;
+}
+
+.multiFilter > summary {
+  min-height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-raised);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 11px;
+  list-style: none;
+}
+
+.multiFilter > summary::-webkit-details-marker { display: none; }
+.multiFilter > summary::after { content: '⌄'; color: var(--muted); }
+.multiFilter[open] > summary { border-color: var(--line-accent); border-radius: 8px 8px 0 0; }
+.multiFilter > summary small { overflow: hidden; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+
+.filterChipPanel {
+  position: absolute;
+  z-index: 20;
+  inset: calc(100% - 1px) auto auto 0;
+  width: max-content;
+  min-width: 210px;
+  max-width: min(340px, calc(100vw - 24px));
+  max-height: min(360px, 58dvh);
+  overflow: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 6px;
+  padding: 9px;
+  border: 1px solid var(--line-accent);
+  border-radius: 0 0 9px 9px;
+  background: var(--panel);
+  box-shadow: 0 14px 34px #0007;
+}
+
+.multiFilter:nth-last-child(2) .filterChipPanel { inset-inline: auto 0; }
+.filterChip { min-height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; border: 1px solid var(--line-muted); border-radius: 999px; background: var(--panel-raised); color: var(--ink-soft); cursor: pointer; font-size: 10px; line-height: 1.2; text-align: center; transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease; }
+.filterChip:hover { border-color: var(--line-accent); background: var(--surface-hover); color: var(--ink); }
+.filterChip[data-selected='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel-raised)); color: var(--accent-bright); }
+.filterChip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.filterStatus { color: var(--muted); font-size: 10px; }
+
+.floatingFilterDock {
+  position: fixed;
+  z-index: 25;
+  inset-inline-start: calc(72px + clamp(18px, 2.4vw, 48px));
+  inset-inline-end: clamp(18px, 2.4vw, 48px);
+  inset-block-end: max(12px, env(safe-area-inset-bottom, 0px));
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px 10px;
+  padding: 9px 12px;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--line-accent) 76%, var(--gold));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  box-shadow: 0 12px 34px #000b, inset 0 1px #ffffff12;
+  backdrop-filter: blur(16px);
+}
+
+.hudSearchRow { min-width: 0; max-width: 520px; flex: 1 1 320px; margin-inline-start: auto; display: flex; align-items: center; gap: 6px; }
+.hudSearch { width: 100%; min-width: 0; max-width: none; min-height: 42px; flex: 1 1 auto; margin: 0; display: flex; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-inset); color: var(--muted); }
+.hudSearch > span:first-child { font-size: 17px; line-height: 1; }
+.hudSearch input { width: 100%; min-width: 0; min-height: 40px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 11px; }
+.hudSearch:focus-within { border-color: var(--line-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 28%, transparent); }
+.hudSearch input::placeholder { color: var(--muted); }
+
+.hudPrimaryFilters { min-width: 0; display: flex; flex: 0 0 auto; align-items: center; gap: 9px; }
+.hudFilterGroup { min-width: 0; display: flex; align-items: center; }
+.hudDivider { width: 8px; height: 28px; flex: 0 0 8px; display: grid; place-items: center; color: var(--line-muted); font: 700 13px/1 var(--mono); }
+.hudCostChoices, .hudElementChoices { display: flex; align-items: center; gap: 4px; }
+.hudCostChoice { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; padding: 0; border: 1px solid #8bd9ff; border-radius: 50%; background: radial-gradient(circle at 31% 23%, #f0fdff 0%, #78d6ff 20%, #2788e5 43%, #0753ad 68%, #062d70 84%, #031832 100%); box-shadow: inset 0 1px 3px #fff9, inset 0 -3px 5px #03162e, 0 2px 6px #0009; color: #fff; cursor: pointer; font: 800 11px var(--mono); text-shadow: 0 1px 3px #001d46; transition: transform 120ms ease, filter 120ms ease, box-shadow 120ms ease; }
+.hudCostChoice:hover { transform: translateY(-1px); filter: brightness(1.12); }
+.hudCostChoice[data-selected='true'] { border-color: #d5f7ff; box-shadow: 0 0 0 2px #65caff88, 0 0 13px #2498ff99, inset 0 1px 3px #fff; }
+.hudCostChoice:focus-visible, .hudElementChoice:focus-visible, .hudClearButton:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hudElementChoices { gap: 3px; }
+.hudElementChoice { position: relative; width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; padding: 2px; border: 1px solid var(--line-soft); border-radius: 50%; background: var(--panel-inset); color: var(--ink-soft); cursor: pointer; transition: transform 120ms ease, border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease; }
+.hudElementChoice img { display: block; width: 25px; height: 25px; object-fit: contain; }
+.hudElementChoice:hover { z-index: 2; transform: translateY(-2px); border-color: var(--line-accent); background: var(--surface-hover); }
+.hudElementChoice[data-selected='true'] { border-color: var(--gold-bright); background: color-mix(in srgb, var(--gold) 16%, var(--panel-inset)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 48%, transparent), 0 0 12px color-mix(in srgb, var(--gold) 28%, transparent); }
+
+.hudUtilityFilters { min-width: 0; flex: 0 1 auto; display: flex; align-items: center; gap: 5px; }
+.hudUtilityFilters > .multiFilter { width: 132px; flex: 0 1 150px; }
+.hudUtilityFilters > :global(details) { min-width: 145px; flex: 0 1 160px; }
+.hudUtilityFilters :global(details > summary) { min-height: 38px; padding-inline: 9px; border-radius: 8px; font-size: 10px; }
+.hudUtilityFilters :global(details[open] > summary) { border-radius: 8px; }
+.floatingFilterDock .filterChipPanel { inset-block: auto calc(100% + 7px); border-radius: 9px; }
+.hudFilterActions { flex: 0 0 auto; display: flex; align-items: center; justify-content: end; gap: 7px; }
+.hudClearButton { min-height: 36px; padding: 0 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel-raised); color: var(--ink-soft); cursor: pointer; font-size: 10px; }
+.hudClearButton:hover { border-color: var(--line-accent); color: var(--ink); }
+
+@media (min-width: 2392px) {
+  .floatingFilterDock { inset-inline-start: calc(50vw - 1124px + clamp(18px, 2.4vw, 48px)); inset-inline-end: calc(50vw - 1196px + clamp(18px, 2.4vw, 48px)); }
+}
+
+@media (max-width: 1200px) {
+  .floatingFilterDock { gap: 6px 8px; padding: 8px; }
+  .hudPrimaryFilters { gap: 8px; }
+  .hudSearch { max-width: none; flex-basis: 260px; }
+}
+
+@media (max-width: 1120px) {
+  .floatingFilterDock { inset-inline-start: clamp(18px, 2.4vw, 48px); inset-inline-end: clamp(18px, 2.4vw, 48px); }
+}
+
+@media (max-width: 560px) {
+  .floatingFilterDock { inset-inline: 13px; }
+}
+
+@media (max-width: 760px) {
+  .floatingFilterDock { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px; }
+  .multiFilter { min-width: 0; }
+  .filterChipPanel { inset-inline: 50% auto; transform: translateX(-50%); width: min(340px, calc(100vw - 24px)); }
+  .multiFilter:nth-last-child(2) .filterChipPanel { inset-inline: 50% auto; }
+  .hudPrimaryFilters { grid-column: 1 / -1; justify-content: center; flex-wrap: wrap; }
+  .hudUtilityFilters { width: 100%; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .hudUtilityFilters > .multiFilter, .hudUtilityFilters > :global(details) { width: auto; min-width: 0; flex: initial; }
+  .hudFilterActions { grid-column: 1; justify-content: start; }
+  .hudSearchRow { width: 100%; max-width: none; grid-column: 1 / -1; margin: 0; }
+  .hudSearchRow .hudFilterActions { flex: 0 0 auto; }
+  .floatingFilterDock .filterChipPanel { inset-inline: auto 0; transform: none; width: min(340px, calc(100vw - 36px)); }
+}
+
+@media (max-width: 480px) {
+  .hudPrimaryFilters { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 8px minmax(0, 1fr); gap: 7px; justify-content: stretch; }
+  .hudDivider { width: 8px; flex-basis: 8px; }
+  .hudPrimaryFilters > .hudFilterGroup:last-child { justify-content: end; }
+  .hudElementChoices { display: grid; grid-template-columns: repeat(5, 27px); gap: 2px; }
+  .hudElementChoice { width: 27px; height: 27px; flex-basis: 27px; }
+  .hudElementChoice img { width: 22px; height: 22px; }
+  .hudCostChoices { gap: 3px; }
+  .hudCostChoice { width: 28px; height: 28px; flex-basis: 28px; }
+}
+
+@media (max-width: 360px) {
+  .hudPrimaryFilters { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .hudPrimaryFilters > .hudFilterGroup:last-child { justify-content: start; }
+  .hudDivider { width: 100%; height: 1px; flex-basis: 100%; color: transparent; background: var(--line-muted); }
+  .hudElementChoices { grid-template-columns: repeat(5, 28px); gap: 3px; }
+  .hudElementChoice { width: 28px; height: 28px; flex-basis: 28px; }
+  .hudCostChoice { width: 28px; height: 28px; flex-basis: 28px; }
+}
+
+@media (any-pointer: coarse) {
+  .hudCostChoice { width: 44px; height: 44px; flex-basis: 44px; }
+  .hudElementChoice { width: 44px; height: 44px; flex-basis: 44px; }
+  .hudElementChoice img { width: 30px; height: 30px; }
+}
+
+@media (max-width: 480px) and (any-pointer: coarse) {
+  .floatingFilterDock { grid-template-columns: minmax(0, 1fr); }
+  .hudPrimaryFilters { grid-column: 1; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  .hudPrimaryFilters > .hudFilterGroup:last-child { justify-content: start; }
+  .hudDivider { width: 100%; height: 1px; flex-basis: 100%; color: transparent; background: var(--line-muted); }
+  .hudElementChoices { grid-template-columns: repeat(5, 44px); gap: 4px; }
+  .hudSearchRow { grid-column: 1; }
+}
