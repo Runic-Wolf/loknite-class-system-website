@@ -27,6 +27,7 @@ import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
 import { defaultSceneSettingsFor, removeCustomSceneLayer, resetSceneSettingsFor, reusableDemoSceneSettings } from './card-editor-scene-model';
 import { applySceneFoilPreset, applySceneParticlePreset, changeSceneFoilPass, toggleSceneFoilPass, toggleSceneParticleFlight } from './card-editor-scene-effects-model';
+import { buildCardWrite } from './card-editor-submit-model';
 
 const livingPresets = [
   { id: 'sakura-crosswind', title: 'Moonlit Sakura', note: 'Violet Spirit motes and soft frame foil.', color: '#e6acd8', frame: 'bushi.v1', foil: 24 },
@@ -453,31 +454,17 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       scenePosterPath = null;
     }
 
-    const saved = await onSave({
-      ...(briefChanged ? { artBrief: { ...artBrief, planeCount: plannedPlaneCount } } : {}),
-      name: values.name,
-      type: values.type,
-      element: values.element,
-      cost: values.cost,
-      workflowStatus: values.workflowStatus,
-      ruleText: values.ruleText,
-      flavourText: values.flavourText,
-      artPath: values.artPath.trim() || null,
-      goldMaskPath: values.goldMaskPath.trim() || null,
-      prismMaskPath: values.prismMaskPath.trim() || null,
-      sceneSettings: Object.keys(sceneSettingsToSave).length ? sceneSettingsToSave : null,
+    const saved = await onSave(buildCardWrite({
+      values,
+      artBrief,
+      includeArtBrief: briefChanged,
+      plannedPlaneCount,
+      sceneSettings: sceneSettingsToSave,
       scenePosterPath,
-      sceneBackPath: values.sceneBackPath || null, sceneMidPath: values.sceneMidPath || null,
-      sceneFrontPath: values.sceneFrontPath || null, sceneSmokePath: values.sceneSmokePath || null,
-      ...(values.type !== 'Class Mechanic' ? { visualProfile: values.visualProfile } : {}),
-      tags: values.tags,
-      nameFontSize: values.nameFontSize, typeFontSize: values.typeFontSize, elementFontSize: values.elementFontSize,
-      ruleFontSize: values.ruleFontSize, flavourFontSize: values.flavourFontSize,
-      ruleTextOffsetY: values.ruleTextOffsetY, flavourTextOffsetY: values.flavourTextOffsetY,
-      artZoomPercent: values.artZoomPercent, artOffsetXPercent: values.artOffsetXPercent, artOffsetYPercent: values.artOffsetYPercent,
-      ...(values.artFlipX !== (item?.artFlipX ?? false) ? { artFlipX: values.artFlipX } : {}),
-      ...(!item ? { category: values.category, ownerId: values.ownerId || null, ...(initialSlot !== undefined ? { slot: initialSlot } : {}) } : {}),
-    }, next, originalVersion.current);
+      originalArtFlipX: item?.artFlipX ?? false,
+      isNew: !item,
+      initialSlot,
+    }), next, originalVersion.current);
     if (saved && next === 'another') {
       setSceneSettings({});
       setDemoSceneSettings(veyrLivingFullArt.settings as SceneSettings);
