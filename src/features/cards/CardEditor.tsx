@@ -76,6 +76,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   const steps = visualOnly ? cardEditorSteps.filter(step => step.id === 'artwork' || step.id === 'finish' || step.id === 'review') : cardEditorSteps;
   const [activeStep, setActiveStep] = useState<EditorStep>(visualOnly ? 'artwork' : 'brief');
   const stepIndex = steps.findIndex(step => step.id === activeStep);
+  const activeStepHeading = steps[stepIndex]?.heading ?? 'Create a draft';
   const previousStep = steps[stepIndex - 1];
   const nextStep = steps[stepIndex + 1];
   const canPreviewFinish = activeStep === 'finish' || activeStep === 'review';
@@ -401,7 +402,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       requestAnimationFrame(() => nameInput.current?.focus());
     }
   })}>
-    <div className={editorStyles.editorHead}><div><span className="eyebrow">{item ? 'CARD RECORD' : 'NEW CARD'}</span>{!item && !visualOnly ? <h2 id="card-detail-title">Create a draft</h2> : <h3 id="card-detail-title">{visualOnly ? 'Edit saved appearance' : 'Edit card'}</h3>}</div><span className={editorStyles.draftBadge}>{visualOnly ? 'VISUAL DRAFT' : 'RASCUNHO'}</span></div>
+    <div className={editorStyles.editorHead}><div><span className="eyebrow">{item ? 'CARD RECORD' : 'NEW CARD'}</span>{!item && !visualOnly ? <h2 id="card-detail-title">{activeStepHeading}</h2> : <h3 id="card-detail-title">{visualOnly ? 'Edit saved appearance' : 'Edit card'}</h3>}</div><span className={editorStyles.draftBadge}>{visualOnly ? 'VISUAL DRAFT' : 'RASCUNHO'}</span></div>
     <div className={editorStyles.editorWorkspace}>
     <CardEditorPreview
       previewRef={previewColumnRef}

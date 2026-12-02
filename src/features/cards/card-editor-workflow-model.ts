@@ -3,11 +3,11 @@ import type { CardItem } from './types';
 import type { SceneLayer } from './card-scene';
 
 export const cardEditorSteps = [
-  { id: 'brief', label: 'Art direction', short: 'Brief' },
-  { id: 'card', label: 'Card details', short: 'Card' },
-  { id: 'artwork', label: 'Artwork planes', short: 'Artwork' },
-  { id: 'finish', label: 'Materials and motion', short: 'Finish' },
-  { id: 'review', label: 'Final review', short: 'Review' },
+  { id: 'brief', label: 'Art direction', short: 'Brief', heading: 'Write the art brief' },
+  { id: 'card', label: 'Card details', short: 'Card', heading: 'Set the card details' },
+  { id: 'artwork', label: 'Artwork planes', short: 'Artwork', heading: 'Arrange the artwork' },
+  { id: 'finish', label: 'Materials and motion', short: 'Finish', heading: 'Shape the finish' },
+  { id: 'review', label: 'Final review', short: 'Review', heading: 'Review before saving' },
 ] as const;
 
 export type CardEditorStepId = typeof cardEditorSteps[number]['id'];
