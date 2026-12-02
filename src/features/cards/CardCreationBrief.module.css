@@ -352,6 +352,10 @@
 
 .briefChecklist > li[data-ready='true'] { border-color: color-mix(in srgb, var(--gold) 38%, var(--line-soft)); color: var(--ink-soft); }
 .briefChecklist > li > span { color: var(--gold-bright); font: 11px var(--mono); }
+.briefChecklistAction { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.briefChecklistAction > span { color: var(--gold-bright); }
+.briefChecklistAction:hover { color: var(--ink); }
+.briefChecklistAction:focus-visible { border-radius: 3px; outline: 2px solid var(--focus); outline-offset: 3px; }
 .briefChecklistState { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .extraPlaneBrief {

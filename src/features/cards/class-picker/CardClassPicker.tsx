@@ -7,7 +7,7 @@ import styles from './CardClassPicker.module.css';
 
 export type { CardClassChoice } from './types';
 
-export function CardClassPicker({ label, hint, roots, value, selectedClass, suggestedRootSlot, catalogState = 'ready',
+export function CardClassPicker({ fieldKey, label, hint, emptyChoiceHint, roots, value, selectedClass, suggestedRootSlot, catalogState = 'ready',
   onRetryRoots, disabled = false, error, onChoose }: CardClassPickerProps) {
   const [open, setOpen] = useState(false);
   const [activeFamilySlot, setActiveFamilySlot] = useState<string | null>(null);
@@ -51,7 +51,7 @@ export function CardClassPicker({ label, hint, roots, value, selectedClass, sugg
     closePicker();
   }
 
-  return <div className={styles.pickerField}>
+  return <div className={styles.pickerField} data-art-brief-field={fieldKey}>
     <span className={styles.pickerLabel} id={labelId}>{label}</span>
     <button
       className={styles.pickerTrigger}
@@ -75,7 +75,7 @@ export function CardClassPicker({ label, hint, roots, value, selectedClass, sugg
         <strong>{selectedLabel || (isIndependent ? 'Independent card' : 'Choose a class')}</strong>
         <small>{selectedIsKnown && selectedClass
           ? `${classTierLabel[selectedClass.tier]} · ${selectedClass.slot}`
-          : isIndependent ? 'No class frame or class-specific art direction' : value ? 'Class details are not in the current catalog view' : 'Optional · choose a family, then C1, C2 or C3'}</small>
+          : isIndependent ? 'No class frame or class-specific art direction' : value ? 'Class details are not in the current catalog view' : emptyChoiceHint ?? 'Optional · choose a family, then C1, C2 or C3'}</small>
       </span>
       <span className={styles.pickerAction} aria-hidden="true">{selectedIsKnown || isIndependent ? 'Change' : 'Browse'} <b>↗</b></span>
     </button>

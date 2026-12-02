@@ -65,7 +65,9 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
     </header>
     <div className={styles.briefBody} onChange={() => setCopyStatus('')}>
       <CardClassPicker
+        fieldKey="class"
         label="Which class and frame should guide the artwork?"
+        emptyChoiceHint="Choose a class tier or mark this card independent"
         hint="Your choice feeds the card link and copied art prompt. The Veyr preview never selects a class for you."
         roots={classRoots}
         value={classChoice}
@@ -119,10 +121,10 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
         </header>
         <div className={styles.briefDirectionFields}>
           <label className={`${sharedStyles.field} ${styles.briefFieldWide}`}><span id={sceneLabelId}>What is happening in the scene?</span>
-            <textarea aria-labelledby={sceneLabelId} rows={3} maxLength={artBriefLimits.scene} value={scene} onChange={event => onDirectionChange({ scene: event.target.value })} placeholder="Ex.: A scout raises a lantern as fog opens across the ravine…" />
+            <textarea data-art-brief-field="scene" aria-labelledby={sceneLabelId} rows={3} maxLength={artBriefLimits.scene} value={scene} onChange={event => onDirectionChange({ scene: event.target.value })} placeholder="Ex.: A scout raises a lantern as fog opens across the ravine…" />
           </label>
           <div className={styles.briefFieldWide}>
-            <ForegroundDirectionField value={gesture} hasForegroundPlane={hasForegroundPlane}
+            <ForegroundDirectionField fieldKey={hasForegroundPlane ? 'foreground' : 'foreground-plan'} value={gesture} hasForegroundPlane={hasForegroundPlane}
               breakoutEnabled={sceneSettings.front?.breakout ?? false}
               breakoutIntent={foregroundBreakoutIntent}
               onAddForegroundPlane={() => onPlaneCountChange(Math.max(3, planeCount))}
@@ -130,7 +132,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
               onBreakoutChange={onForegroundBreakoutChange} />
           </div>
           <label className={sharedStyles.field}><span>What is the focal subject and where should it sit?</span>
-            <input maxLength={artBriefLimits.subject} value={subject} onChange={event => onDirectionChange({ subject: event.target.value })} placeholder="Ex.: face and sword hand, in the upper center" />
+            <input data-art-brief-field="subject" maxLength={artBriefLimits.subject} value={subject} onChange={event => onDirectionChange({ subject: event.target.value })} placeholder="Ex.: face and sword hand, in the upper center" />
           </label>
           {activeExtraPlanes.length > 0 && <fieldset className={`${styles.extraPlaneBrief} ${styles.briefFieldWide}`}>
             <legend>Name each extra depth layer</legend>
@@ -140,7 +142,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
               const planeNumber = planeIndex + 5;
               return <label className={sharedStyles.field} key={id}>
                 <span>Layer {String(planeNumber).padStart(2, '0')}</span>
-                <input maxLength={extraPlaneNameLimit} value={extraPlaneNames[planeIndex] ?? ''}
+                <input data-art-brief-field={id} maxLength={extraPlaneNameLimit} value={extraPlaneNames[planeIndex] ?? ''}
                   onChange={event => {
                     const names = Array.from({ length: Math.max(extraPlaneNames.length, planeIndex + 1) }, (_, index) => extraPlaneNames[index] ?? '');
                     names[planeIndex] = event.target.value;
@@ -171,7 +173,10 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
         <progress value={readyDirectionItems} max={directionChecklist.length} aria-label="Art direction essentials complete" />
         <ul className={styles.briefChecklist} aria-label="Art direction essentials">
           {directionChecklist.map(item => <li key={item.id} data-ready={item.ready}>
-            <span aria-hidden="true">{item.ready ? '✓' : '○'}</span>{item.label}
+            <span aria-hidden="true">{item.ready ? '✓' : '○'}</span>
+            {item.ready ? item.label : <button type="button" className={styles.briefChecklistAction} onClick={() => focusDirectionField(item.id)} aria-label={`Go to ${item.label}`}>
+              {item.label}<span aria-hidden="true">↗</span>
+            </button>}
             <span className={styles.briefChecklistState}>{item.ready ? 'Complete' : 'Needs input'}</span>
           </li>)}
         </ul>
@@ -218,4 +223,18 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       </details>
     </div>
   </section>;
+}
+
+function focusDirectionField(fieldId: string) {
+  const field = Array.from(document.querySelectorAll<HTMLElement>('[data-art-brief-field]'))
+    .find(element => element.dataset.artBriefField === fieldId);
+  const control = fieldId === 'class'
+    ? field?.querySelector<HTMLElement>('button[aria-haspopup="dialog"]')
+    : field;
+  if (!control) return;
+  control.scrollIntoView({
+    block: 'center',
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+  });
+  requestAnimationFrame(() => control.focus({ preventScroll: true }));
 }

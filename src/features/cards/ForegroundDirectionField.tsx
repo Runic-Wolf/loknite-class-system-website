@@ -3,6 +3,7 @@ import { artBriefLimits } from '../../../shared/card-art-brief.js';
 import styles from './foreground-direction.module.css';
 
 type Props = {
+  fieldKey?: string;
   value: string;
   hasForegroundPlane: boolean;
   breakoutEnabled: boolean;
@@ -13,7 +14,7 @@ type Props = {
 };
 
 export function ForegroundDirectionField({
-  value, hasForegroundPlane, breakoutEnabled, breakoutIntent, onAddForegroundPlane, onDescriptionChange, onBreakoutChange,
+  fieldKey = 'foreground', value, hasForegroundPlane, breakoutEnabled, breakoutIntent, onAddForegroundPlane, onDescriptionChange, onBreakoutChange,
 }: Props) {
   const inputId = useId();
   const helperId = useId();
@@ -42,7 +43,7 @@ export function ForegroundDirectionField({
   return <section className={styles.foregroundDirection} aria-label="Foreground direction">
     <label className={styles.field} htmlFor={inputId}>
       <span>{label}</span>
-      <input id={inputId} aria-describedby={helperId} maxLength={artBriefLimits.gesture} value={value}
+      <input id={inputId} data-art-brief-field={fieldKey} aria-describedby={helperId} maxLength={artBriefLimits.gesture} value={value}
         onChange={event => onDescriptionChange(event.currentTarget.value)} placeholder={placeholder} />
       <small id={helperId}>{hint}</small>
     </label>

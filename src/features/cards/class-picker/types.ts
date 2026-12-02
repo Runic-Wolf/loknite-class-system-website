@@ -3,8 +3,10 @@ import type { ClassLineageRoot, ClassRow } from '../../classes/types';
 export type CardClassChoice = Pick<ClassRow, 'id' | 'name' | 'tier' | 'slot'>;
 
 export type CardClassPickerProps = {
+  fieldKey?: string | undefined;
   label: string;
   hint: string;
+  emptyChoiceHint?: string | undefined;
   roots: ClassLineageRoot[];
   value: string;
   selectedClass: CardClassChoice | null;
