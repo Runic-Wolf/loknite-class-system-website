@@ -26,13 +26,20 @@ export function buildCardEditorPreview({
   previewSettings,
   isolating,
 }: BuildCardEditorPreviewInput) {
-  const previewOwner = ownerOptions.find(option => option.id === (values.ownerId || item?.layoutClassId || item?.ownerId)) ?? null;
+  const requestedOwnerId = values.ownerId || item?.layoutClassId || item?.ownerId;
+  const previewOwner = ownerOptions.find(option => option.id === requestedOwnerId)
+    ?? lineages.find(root => root.id === requestedOwnerId)
+    ?? null;
   const previewRoot = previewOwner?.tier === 'C1'
     ? previewOwner
     : previewOwner
       ? ownerOptions.find(option => option.tier === 'C1' && previewOwner.slot.startsWith(option.slot)) ?? null
-      : lineages.find(option => Number(option.slot.slice(3)) === (item?.slot ?? initialSlot ?? 0)) ?? null;
-  const previewSlot = Number(previewRoot?.slot.slice(3) ?? item?.slot ?? initialSlot ?? 0);
+      : item
+        ? lineages.find(option => Number(option.slot.slice(3)) === item.slot) ?? null
+        : null;
+  // A new, unassigned class card must stay visually neutral until its class is chosen.
+  const previewCategory = values.category ?? item?.category ?? 'class';
+  const previewSlot = Number(previewRoot?.slot.slice(3) ?? item?.slot ?? (previewCategory === 'class' ? -1 : initialSlot ?? -1));
   const previewRow: CardRow = {
     id: item?.id ?? 'live-card-preview', name: values.name || '', category: values.category ?? item?.category ?? 'class',
     type: values.type ?? item?.type ?? 'Skill', element: values.element ?? item?.element ?? 'Neutral', cost: values.cost ?? item?.cost ?? '0',
@@ -45,8 +52,8 @@ export function buildCardEditorPreview({
     sceneFrontPath: values.sceneFrontPath?.trim() || null, sceneSmokePath: values.sceneSmokePath?.trim() || null,
     ownerId: values.ownerId || item?.ownerId || null, layoutClassId: previewOwner?.id ?? item?.layoutClassId ?? null,
     slot: previewSlot, ownerName: previewOwner?.name ?? previewRoot?.name ?? null,
-    ownerTier: previewOwner?.tier ?? ((values.category ?? item?.category ?? 'class') === 'class' ? 'C1' : null),
-    ownerSlot: previewOwner?.slot ?? previewRoot?.slot ?? ((values.category ?? item?.category ?? 'class') === 'class' ? `C1_${previewSlot}` : null),
+    ownerTier: previewOwner?.tier ?? (previewRoot ? 'C1' : null),
+    ownerSlot: previewOwner?.slot ?? previewRoot?.slot ?? null,
     ownerIcon: previewRoot?.icon ?? null, ownerArtwork: previewRoot?.artwork ?? null,
     nameFontSize: values.nameFontSize ?? 17, typeFontSize: values.typeFontSize ?? 6, elementFontSize: values.elementFontSize ?? 6,
     ruleFontSize: values.ruleFontSize ?? 10, flavourFontSize: values.flavourFontSize ?? 7,
