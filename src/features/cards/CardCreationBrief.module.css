@@ -22,7 +22,27 @@
   background: radial-gradient(ellipse at 94% 10%, color-mix(in srgb, var(--accent) 17%, transparent), transparent 35%), linear-gradient(115deg, color-mix(in srgb, var(--gold) 7%, transparent), transparent 66%);
 }
 
-.briefIntro::after { position: absolute; z-index: -1; inset: -42px 27px auto auto; inline-size: 152px; aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 50%; background: radial-gradient(circle, transparent 40%, color-mix(in srgb, var(--accent) 10%, transparent) 41% 42%, transparent 43% 57%, color-mix(in srgb, var(--metal-gold) 20%, transparent) 58% 59%, transparent 60%), linear-gradient(28deg, transparent 49.6%, color-mix(in srgb, var(--accent) 18%, transparent) 50%, transparent 50.5%), linear-gradient(148deg, transparent 49.6%, color-mix(in srgb, var(--metal-gold) 14%, transparent) 50%, transparent 50.5%); content: ''; opacity: .75; pointer-events: none; }
+.briefIntro::after {
+  position: absolute;
+  z-index: -1;
+  inset: 25px 54px auto auto;
+  inline-size: 76px;
+  block-size: 106px;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line-soft));
+  border-radius: 6px;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--accent) 15%, transparent), transparent 64%),
+    linear-gradient(180deg, color-mix(in srgb, var(--panel-raised) 88%, var(--accent)), color-mix(in srgb, var(--panel-inset) 94%, var(--accent)));
+  box-shadow:
+    9px -7px 0 -1px var(--panel-inset),
+    9px -7px 0 0 color-mix(in srgb, var(--metal-silver) 35%, var(--line-soft)),
+    18px -14px 0 -1px var(--panel-inset),
+    18px -14px 0 0 color-mix(in srgb, var(--metal-gold) 36%, var(--line-soft));
+  content: '';
+  opacity: .44;
+  pointer-events: none;
+  transform: rotate(8deg);
+}
 
 .briefIntro h4 {
   margin: 0;
@@ -505,7 +525,7 @@
 
 @container art-brief (max-width: 560px) {
   .briefIntro { padding: 19px 16px 16px; }
-  .briefIntro::after { inset-inline-end: -37px; opacity: .48; }
+  .briefIntro::after { inset-block-start: 21px; inset-inline-end: 34px; inline-size: 45px; block-size: 64px; opacity: .36; }
   .briefBody { gap: 12px; padding: 12px; }
   .briefPlanPicker,
   .briefDirection,
