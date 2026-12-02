@@ -257,3 +257,182 @@
 @media (max-width: 680px) {
   .rail[data-appearance='toolbar-static'] .track { justify-content: flex-start; }
 }
+
+/* Card Gallery: the hovered family opens in the rail and makes room instead of covering a neighbour. */
+.rail[data-appearance='gallery-menu'] {
+  container: gallery-families / inline-size;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.rail[data-appearance='gallery-menu'] .heading { display: none; }
+.rail[data-appearance='gallery-menu'] .track {
+  min-width: 0;
+  height: 52px;
+  align-items: center;
+  justify-content: safe center;
+  gap: clamp(3px, .38vw, 6px);
+  overflow: visible;
+  padding: 3px 2px;
+  scroll-snap-type: none;
+}
+.rail[data-appearance='gallery-menu'] .choice,
+.rail[data-appearance='gallery-menu'] .choice:hover,
+.rail[data-appearance='gallery-menu'] .choice:focus-visible {
+  width: auto;
+  min-width: 30px;
+  max-width: 52px;
+  height: 46px;
+  min-height: 46px;
+  flex: 1 1 42px;
+  justify-content: center;
+  gap: 0;
+  padding: 3px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 92%, var(--accent-wash)), var(--panel-inset));
+  box-shadow: inset 0 1px 0 var(--edge-glint), 0 3px 8px #0002;
+  transition: flex-basis 220ms cubic-bezier(.16,1,.3,1), max-width 220ms cubic-bezier(.16,1,.3,1), transform 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+.rail[data-appearance='gallery-menu'] .choice:hover,
+.rail[data-appearance='gallery-menu'] .choice:focus-visible {
+  z-index: 20;
+  max-width: 174px;
+  flex: 0 0 174px;
+  border-color: color-mix(in srgb, var(--line-accent) 72%, var(--gold));
+  background: linear-gradient(145deg, var(--surface-hover), var(--panel-raised));
+  box-shadow: inset 0 1px 0 #ffffff20, 0 6px 15px #0005, 0 0 0 1px color-mix(in srgb, var(--gold) 18%, transparent);
+  transform: translateY(-1px);
+}
+.rail[data-appearance='gallery-menu'] .choiceContent,
+.rail[data-appearance='gallery-menu'] .choice:hover .choiceContent,
+.rail[data-appearance='gallery-menu'] .choice:focus-visible .choiceContent {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  pointer-events: none;
+}
+.rail[data-appearance='gallery-menu'] .choice:hover .choiceContent,
+.rail[data-appearance='gallery-menu'] .choice:focus-visible .choiceContent { justify-content: flex-start; gap: 8px; }
+.rail[data-appearance='gallery-menu'] .icon,
+.rail[data-appearance='gallery-menu'] .icon img { width: 38px; height: 38px; }
+.rail[data-appearance='gallery-menu'] .icon { flex: 0 0 38px; background: transparent; }
+.rail[data-appearance='gallery-menu'] .copy { flex: 0 1 0; width: 0; max-width: 0; overflow: hidden; transition: flex-basis 180ms cubic-bezier(.16,1,.3,1), max-width 180ms ease-out, opacity 120ms ease-out, transform 120ms ease-out, visibility 0s linear 120ms; }
+.rail[data-appearance='gallery-menu'] .copy strong { max-width: 112px; overflow: hidden; overflow-wrap: normal; text-overflow: ellipsis; white-space: nowrap; }
+.rail[data-appearance='gallery-menu'] .choice:hover .copy,
+.rail[data-appearance='gallery-menu'] .choice:focus-visible .copy { flex-basis: 112px; width: auto; max-width: 112px; opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.rail[data-appearance='gallery-menu'] .choice:nth-last-child(-n + 2):hover .choiceContent,
+.rail[data-appearance='gallery-menu'] .choice:nth-last-child(-n + 2):focus-visible .choiceContent { flex-direction: row-reverse; }
+.rail[data-appearance='gallery-menu'] .choice:nth-last-child(-n + 2) .copy strong { text-align: end; }
+.rail[data-appearance='gallery-menu'] .choice[data-active='true'] {
+  border-color: color-mix(in srgb, var(--accent) 72%, var(--gold));
+  background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--accent-wash) 76%, transparent), transparent 78%), var(--surface-select);
+  box-shadow: inset 0 -2px var(--accent), inset 0 1px 0 #ffffff18, 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.rail[data-appearance='gallery-menu'] .choice[data-selected='true'] {
+  border-color: color-mix(in srgb, var(--gold-bright) 76%, var(--line-accent));
+  background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--gold) 18%, transparent), transparent 78%), var(--panel-inset);
+  box-shadow: inset 0 -2px var(--gold-bright), inset 0 1px 0 #ffffff18, 0 0 0 1px color-mix(in srgb, var(--gold) 24%, transparent), 0 3px 8px #0003;
+}
+.rail[data-appearance='gallery-menu'] .choice[data-selected='true']::after {
+  position: absolute;
+  inset: 5px 5px auto auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--gold-bright) 72%, transparent);
+  content: '';
+  pointer-events: none;
+}
+.rail[data-appearance='gallery-menu'] .choice[data-active='true'][data-selected='true'] {
+  border-color: color-mix(in srgb, var(--accent) 54%, var(--gold-bright));
+  box-shadow: inset 0 -2px var(--gold-bright), inset 0 1px 0 #ffffff20, 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 3px 8px #0003;
+}
+
+@container gallery-families (max-width: 640px) {
+  .rail[data-appearance='gallery-menu'] .track {
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    justify-content: stretch;
+    gap: 4px;
+    padding: 3px 2px;
+  }
+  .rail[data-appearance='gallery-menu'] .choice,
+  .rail[data-appearance='gallery-menu'] .choice:hover,
+  .rail[data-appearance='gallery-menu'] .choice:focus-visible {
+    width: min(100%, 48px);
+    min-width: 30px;
+    max-width: 48px;
+    justify-self: center;
+    height: 46px;
+    min-height: 46px;
+    flex: none;
+    transform: none;
+  }
+  .rail[data-appearance='gallery-menu'] .choice:hover .copy,
+  .rail[data-appearance='gallery-menu'] .choice:focus-visible .copy { display: none; }
+}
+
+@container gallery-families (max-width: 390px) {
+  .rail[data-appearance='gallery-menu'] .track { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+@media (hover: none) {
+  .rail[data-appearance='gallery-menu'] .track { justify-content: center; }
+  .rail[data-appearance='gallery-menu'] .choice,
+  .rail[data-appearance='gallery-menu'] .choice:hover,
+  .rail[data-appearance='gallery-menu'] .choice:focus-visible {
+    min-width: 44px;
+    min-height: 46px;
+    flex: 1 1 44px;
+    max-width: 52px;
+    transform: none;
+  }
+  .rail[data-appearance='gallery-menu'] .choiceContent,
+  .rail[data-appearance='gallery-menu'] .choice:hover .choiceContent,
+  .rail[data-appearance='gallery-menu'] .choice:focus-visible .choiceContent { position: relative; inset: auto; width: 100%; height: 100%; max-width: none; justify-content: center; gap: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none; }
+  .rail[data-appearance='gallery-menu'] .copy,
+  .rail[data-appearance='gallery-menu'] .choice:hover .copy,
+  .rail[data-appearance='gallery-menu'] .choice:focus-visible .copy { display: none; }
+}
+
+@media (hover: none) {
+  @container gallery-families (max-width: 700px) {
+    .rail[data-appearance='gallery-menu'] .track {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      justify-content: stretch;
+      gap: 4px;
+    }
+    .rail[data-appearance='gallery-menu'] .choice,
+    .rail[data-appearance='gallery-menu'] .choice:hover,
+    .rail[data-appearance='gallery-menu'] .choice:focus-visible {
+      width: min(100%, 48px);
+      min-width: 44px;
+      max-width: 48px;
+      justify-self: center;
+      flex: none;
+    }
+  }
+  @container gallery-families (max-width: 390px) {
+    .rail[data-appearance='gallery-menu'] .track { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail[data-appearance='gallery-menu'] .choice,
+  .rail[data-appearance='gallery-menu'] .copy { transition: none; }
+}

@@ -14,7 +14,7 @@ export function ClassFamilyIconRail({ items, activeSlot, selectedSlots, sectionL
   linkLabel: (root: ClassLineageRoot) => string;
   hrefForRoot?: (root: ClassLineageRoot) => string;
   onSelectRoot?: (root: ClassLineageRoot) => void;
-  appearance?: 'panel' | 'embedded' | 'toolbar' | 'toolbar-static';
+  appearance?: 'panel' | 'embedded' | 'toolbar' | 'toolbar-static' | 'gallery-menu';
 }) {
   const roots = [...items].sort((a, b) => a.position !== undefined && b.position !== undefined
     ? a.position - b.position
@@ -79,7 +79,7 @@ export function ClassFamilyIconRail({ items, activeSlot, selectedSlots, sectionL
         const name = root.name || 'Name in progress';
         const railEdge = index === 0 ? 'start' : index === roots.length - 1 ? 'end' : undefined;
         const content = <span className={styles.choiceContent} aria-hidden="true">
-          <span className={styles.icon}>{root.icon ? <img src={root.icon} alt="" width="38" height="38" loading={appearance === 'toolbar-static' ? 'eager' : 'lazy'} /> : <span>◇</span>}</span>
+          <span className={styles.icon}>{root.icon ? <img src={root.icon} alt="" width="38" height="38" loading={appearance === 'toolbar-static' || appearance === 'gallery-menu' ? 'eager' : 'lazy'} /> : <span>◇</span>}</span>
           <span className={styles.copy}><strong>{name}</strong></span>
         </span>;
         return onSelectRoot ? <button

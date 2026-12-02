@@ -216,22 +216,21 @@
 .searchField { grid-column: auto; }
 .filterActions { min-width: max-content; display: flex; align-items: center; justify-content: end; gap: 7px; }
 .filterActions .button { min-height: 43px; }
-.galleryPage { gap: 16px; padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
-.galleryToolbar { position: relative; z-index: 3; isolation: isolate; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 11px; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--line) 65%, var(--gold) 35%); border-radius: 15px; background: radial-gradient(ellipse at 6% 0, color-mix(in srgb, var(--accent-wash) 58%, transparent), transparent 48%), linear-gradient(150deg, color-mix(in srgb, var(--panel-raised) 90%, var(--metal-bronze) 10%), var(--panel-inset) 72%); box-shadow: var(--panel-inset-glint), 0 12px 28px #0003; }
-.galleryToolbar::before { position: absolute; z-index: -1; inset: 0 16px auto; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold-bright) 62%, transparent), color-mix(in srgb, var(--accent) 46%, transparent), transparent); content: ''; pointer-events: none; }
-.galleryToolbar::after { position: absolute; z-index: -1; inset: auto 12px 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--metal-bronze) 28%, transparent), color-mix(in srgb, var(--accent) 24%, transparent), transparent); content: ''; pointer-events: none; }
+.galleryPage { container: gallery-page / inline-size; gap: 14px; padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
+.galleryToolbar { position: relative; z-index: 3; isolation: isolate; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 7px 9px; border: 1px solid color-mix(in srgb, var(--line) 76%, var(--gold) 24%); border-radius: 13px; background: linear-gradient(180deg, color-mix(in srgb, var(--panel-raised) 94%, var(--accent-wash) 6%), var(--panel-inset)); box-shadow: inset 0 1px 0 #ffffff0b, 0 8px 22px #0002; }
+.galleryToolbar::before { position: absolute; z-index: -1; inset: 0 15px auto; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold-bright) 40%, transparent), color-mix(in srgb, var(--accent) 34%, transparent), transparent); content: ''; pointer-events: none; }
 .galleryToolbar > .collectionClassRail { grid-column: 1; }
-.galleryActions { min-width: 0; display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: 7px; }
+.galleryActions { min-width: 0; display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: 7px; padding-inline-start: 10px; border-inline-start: 1px solid color-mix(in srgb, var(--line-soft) 82%, var(--gold) 18%); }
 .galleryToolbar > .galleryActions { grid-column: 2; }
 .galleryActions > .button { min-height: 38px; padding-inline: 11px; font-size: 10px; }
-.resultsCount { padding-inline: 9px; border-inline-start: 1px solid color-mix(in srgb, var(--gold) 40%, var(--line-soft)); color: var(--ink-soft); font: 10px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.resultsCount { min-height: 28px; display: inline-flex; align-items: center; padding-inline: 8px; border: 1px solid var(--line-soft); border-radius: 8px; background: color-mix(in srgb, var(--panel-inset) 84%, transparent); color: var(--ink-soft); font: 10px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .viewMenu { position: relative; flex: 0 0 38px; }
-.viewMenu > summary { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line-soft); border-radius: 10px; background: linear-gradient(155deg, var(--edge-glint), transparent 58%), var(--panel-raised); box-shadow: inset 0 1px 0 var(--edge-glint); color: var(--ink-soft); cursor: pointer; line-height: 1; list-style: none; }
+.viewMenu > summary { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line-soft); border-radius: 9px; background: var(--panel-raised); color: var(--ink-soft); cursor: pointer; line-height: 1; list-style: none; }
 .viewMenu > summary::-webkit-details-marker { display: none; }
 .viewMenu > summary::after { content: none; }
 .viewMenu > summary:hover, .viewMenu[open] > summary { border-color: var(--line-accent); background: var(--surface-hover); color: var(--accent-bright); }
 .viewMenu > summary:focus-visible, .viewMenuChoice:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.viewMenuPanel { position: absolute; z-index: 26; inset: calc(100% + 5px) 0 auto auto; min-width: 142px; display: grid; gap: 3px; padding: 5px; border: 1px solid var(--line-accent); border-radius: 11px; background: linear-gradient(155deg, color-mix(in srgb, var(--accent-wash) 40%, var(--panel)), var(--panel) 55%); box-shadow: var(--panel-shadow), var(--panel-inset-glint); }
+.viewMenuPanel { position: absolute; z-index: 26; inset: calc(100% + 5px) 0 auto auto; min-width: 142px; display: grid; gap: 3px; padding: 5px; border: 1px solid var(--line-accent); border-radius: 10px; background: var(--panel); box-shadow: 0 12px 30px #0008, inset 0 1px 0 #ffffff0b; }
 .viewMenuChoice { min-height: 36px; padding: 0 9px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--ink-soft); cursor: pointer; font-size: 10px; text-align: start; }
 .viewMenuChoice:hover, .viewMenuChoice[data-selected='true'] { border-color: var(--line-soft); background: var(--surface-select); color: var(--accent-bright); }
 .viewMenuChoice { display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: center; gap: 8px; }
@@ -241,17 +240,17 @@
 .workspace { grid-template-columns: minmax(0, 1fr); }
 .collectionColumn, .inspectorColumn { min-width: 0; }
 
-@media (max-width: 1200px) {
-  .galleryPage { padding-bottom: calc(122px + env(safe-area-inset-bottom, 0px)); }
+@container gallery-page (max-width: 960px) {
   .galleryToolbar { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   .galleryToolbar > .collectionClassRail, .galleryToolbar > .galleryActions { grid-column: 1; }
-  .galleryActions { justify-content: end; }
+  .galleryToolbar > .galleryActions { justify-content: end; padding: 8px 1px 1px; border-inline-start: 0; border-block-start: 1px solid var(--line-soft); }
 }
-@media (max-width: 760px) {
-  .galleryPage { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
-  .galleryToolbar { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
-  .galleryToolbar > .collectionClassRail, .galleryToolbar > .galleryActions { grid-column: 1; }
+@container gallery-page (max-width: 520px) {
+  .galleryToolbar > .galleryActions { justify-content: space-between; gap: 5px; }
+  .galleryActions > .button { min-height: 38px; padding-inline: 9px; }
 }
+@media (max-width: 1200px) { .galleryPage { padding-bottom: calc(122px + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 760px) { .galleryPage { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)); } }
 @media (max-width: 480px) {
   .galleryPage { padding-bottom: calc(232px + env(safe-area-inset-bottom, 0px)); }
 }
