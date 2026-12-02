@@ -165,14 +165,14 @@ export function CardEffectsStudio({
           const reviewStatus = effect.status ?? 'experimental';
           return <div key={effect.id} className={catalogStyles.effectTile} data-active={active} data-focused={focused}>
             <button type="button" className={catalogStyles.effectTileSelect} aria-pressed={active}
-              aria-label={`${effect.label}, ${active ? 'active on this plane; select to configure' : 'click to apply and preview'}, catalog visual review: ${catalogReviewLabel(reviewStatus)}, Unity game support: ${unitySupportLabel(unitySupport)}`}
+              aria-label={`${effect.label}, ${effect.category}; visual review: ${catalogReviewLabel(reviewStatus)}; Unity support: ${unitySupportLabel(unitySupport)}`}
               onClick={() => selectEffect(effect.id)} disabled={disabled}>
               <span className={catalogStyles.effectSwatch} data-effect-swatch={effect.id} aria-hidden="true"><i /><i /><i /></span>
               <span className={catalogStyles.effectTileCopy}><strong>{effect.label}</strong><small>{effect.category}</small>
-                <span className={catalogStyles.effectStatusRow}>
-                  <small className={catalogStyles.effectReviewStatus} data-review={reviewStatus}>{catalogReviewLabel(reviewStatus)}</small>
-                  <small className={catalogStyles.effectSupportStatus} data-support={unitySupport}>{unitySupportLabel(unitySupport)}</small>
-                </span>
+                {(reviewStatus !== 'experimental' || unitySupport !== 'pending') && <span className={catalogStyles.effectStatusRow}>
+                  {reviewStatus !== 'experimental' && <small className={catalogStyles.effectReviewStatus} data-review={reviewStatus}>{catalogReviewLabel(reviewStatus)}</small>}
+                  {unitySupport !== 'pending' && <small className={catalogStyles.effectSupportStatus} data-support={unitySupport}>{unitySupportLabel(unitySupport)}</small>}
+                </span>}
               </span>
               <span className={catalogStyles.effectState} aria-hidden="true">{active ? '✓' : '+'}</span>
             </button>
