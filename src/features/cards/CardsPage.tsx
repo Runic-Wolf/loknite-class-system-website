@@ -257,6 +257,10 @@ export function CardsPage() {
     const frame = requestAnimationFrame(() => {
       const panel = inspectorRef.current;
       if (!panel) return;
+      if (creating) {
+        document.getElementById('card-create-title')?.focus();
+        return;
+      }
       if (!wideInspector) {
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         panel.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
@@ -264,7 +268,7 @@ export function CardsPage() {
       panel.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
-  }, [inspectorRequest, wideInspector]);
+  }, [inspectorRequest, wideInspector, creating]);
 
   function revealInspector() {
     setInspectorOpen(true);
@@ -441,7 +445,7 @@ export function CardsPage() {
     <header className={styles.createPageHeading}>
       <Link className={styles.createBack} to={hrefWithParams(withoutRecordParams(params), { view: 'cards' })}><span aria-hidden="true">←</span> All cards</Link>
       <span className="eyebrow">LOK’NITE · CARD STUDIO</span>
-      <h1>Create a card</h1>
+      <h1 id="card-create-title" tabIndex={-1}>Create a card</h1>
       <p>Set its rules, build the art planes, then give it a finish.</p>
     </header>
     {inspectorPanel}

@@ -47,7 +47,7 @@
 .sidebar[data-expanded='false'] .account form { display: none; }
 .sidebar[data-expanded='false'] .sidebarToggle { width: 48px; justify-content: center; gap: 0; margin-inline: auto; padding: 0; }
 .sidebar[data-expanded='false'] .sidebarToggle .navText { max-width: 0; opacity: 0; }
-.mainColumn { min-width: 0; display: flex; flex-direction: column; }
+.mainColumn { min-width: 0; display: flex; flex-direction: column; background: radial-gradient(ellipse 92% 420px at 78% -4%, color-mix(in srgb, var(--accent-wash) 62%, transparent), transparent 74%), linear-gradient(180deg, color-mix(in srgb, var(--panel) 28%, var(--page)) 0, var(--page) 460px); }
 .pageContent { width: min(100%, 2320px); min-width: 0; flex: 1; align-self: center; padding: clamp(20px, 2.2vw, 42px) clamp(18px, 2.4vw, 48px) 36px; }
 .footer { min-height: 42px; display: flex; align-items: center; gap: 11px; padding: 0 clamp(18px, 2.4vw, 48px); border-top: 1px solid var(--line-soft); color: var(--subtle); font: 9px var(--mono); letter-spacing: .08em; }
 .footer i { color: var(--gold); font-style: normal; }

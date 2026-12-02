@@ -159,7 +159,7 @@
 }
 
 /* Card Gallery stays icon-only at every input mode; Class Matrix keeps the expandable rail. */
-.rail[data-appearance='toolbar-static'] .track { height: 52px; align-items: center; justify-content: safe center; gap: 7px; padding: 1px 3px 3px; }
+.rail[data-appearance='toolbar-static'] .track { height: 52px; align-items: center; justify-content: safe center; gap: 8px; padding: 1px 3px 3px; }
 .rail[data-appearance='toolbar-static'] .choice,
 .rail[data-appearance='toolbar-static'] .choice:hover,
 .rail[data-appearance='toolbar-static'] .choice:focus-visible {
@@ -173,6 +173,10 @@
   justify-items: normal;
   gap: 0;
   padding: 3px;
+  border-color: color-mix(in srgb, var(--line-muted) 72%, transparent);
+  border-radius: 11px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 92%, var(--accent-wash)), var(--panel-inset));
+  box-shadow: inset 0 1px 0 var(--edge-glint), 0 3px 8px #0002;
   transform: none;
 }
 .rail[data-appearance='toolbar-static'] .choiceContent,
@@ -196,6 +200,8 @@
 }
 .rail[data-appearance='toolbar-static'] .icon,
 .rail[data-appearance='toolbar-static'] .icon img { width: 34px; height: 34px; }
+.rail[data-appearance='toolbar-static'] .choice:hover { border-color: color-mix(in srgb, var(--line-accent) 72%, var(--gold)); background: linear-gradient(145deg, var(--surface-hover), var(--panel-raised)); box-shadow: inset 0 1px 0 #ffffff20, 0 5px 12px #0004; }
+.rail[data-appearance='toolbar-static'] .choice[data-active='true'] { border-color: color-mix(in srgb, var(--accent) 72%, var(--gold)); background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--accent-wash) 76%, transparent), transparent 78%), var(--surface-select); box-shadow: inset 0 -2px var(--accent), inset 0 1px 0 #ffffff18, 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); }
 .rail[data-appearance='toolbar-static'] .copy,
 .rail[data-appearance='toolbar-static'] .choice:hover .copy,
 .rail[data-appearance='toolbar-static'] .choice:focus-visible .copy { display: none; }

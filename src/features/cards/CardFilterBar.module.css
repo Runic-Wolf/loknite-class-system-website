@@ -65,15 +65,16 @@
   gap: 7px 10px;
   padding: 9px 12px;
   box-sizing: border-box;
-  border: 1px solid color-mix(in srgb, var(--line-accent) 76%, var(--gold));
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--panel) 94%, transparent);
-  box-shadow: 0 12px 34px #000b, inset 0 1px #ffffff12;
+  border: 1px solid color-mix(in srgb, var(--line-accent) 64%, var(--gold) 36%);
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 8% 0, color-mix(in srgb, var(--accent-wash) 74%, transparent), transparent 48%), color-mix(in srgb, var(--panel) 96%, transparent);
+  box-shadow: var(--panel-shadow), var(--panel-inset-glint);
   backdrop-filter: blur(16px);
 }
+.floatingFilterDock::before { position: absolute; inset: 0 18px auto; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold-bright) 62%, transparent), color-mix(in srgb, var(--accent) 50%, transparent), transparent); content: ''; pointer-events: none; }
 
 .hudSearchRow { min-width: 0; max-width: 520px; flex: 1 1 320px; margin-inline-start: auto; display: flex; align-items: center; gap: 6px; }
-.hudSearch { width: 100%; min-width: 0; max-width: none; min-height: 42px; flex: 1 1 auto; margin: 0; display: flex; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-inset); color: var(--muted); }
+.hudSearch { width: 100%; min-width: 0; max-width: none; min-height: 42px; flex: 1 1 auto; margin: 0; display: flex; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid var(--line-soft); border-radius: 10px; background: linear-gradient(155deg, var(--edge-glint), transparent 55%), var(--panel-inset); color: var(--muted); }
 .hudSearch > span:first-child { font-size: 17px; line-height: 1; }
 .hudSearch input { width: 100%; min-width: 0; min-height: 40px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 11px; }
 .hudSearch:focus-within { border-color: var(--line-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 28%, transparent); }
@@ -96,7 +97,7 @@
 .hudUtilityFilters { min-width: 0; flex: 0 1 auto; display: flex; align-items: center; gap: 5px; }
 .hudUtilityFilters > .multiFilter { width: 132px; flex: 0 1 150px; }
 .hudUtilityFilters > :global(details) { min-width: 145px; flex: 0 1 160px; }
-.hudUtilityFilters :global(details > summary) { min-height: 38px; padding-inline: 9px; border-radius: 8px; font-size: 10px; }
+.hudUtilityFilters :global(details > summary) { min-height: 38px; padding-inline: 9px; border-radius: 9px; background: linear-gradient(155deg, var(--edge-glint), transparent 60%), var(--panel-raised); font-size: 10px; }
 .hudUtilityFilters :global(details[open] > summary) { border-radius: 8px; }
 .floatingFilterDock .filterChipPanel { inset-block: auto calc(100% + 7px); border-radius: 9px; }
 .hudFilterActions { flex: 0 0 auto; display: flex; align-items: center; justify-content: end; gap: 7px; }

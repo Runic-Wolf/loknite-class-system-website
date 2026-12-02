@@ -1,11 +1,11 @@
-.editor { display: grid; gap: 12px; padding: 14px 16px 16px; container-type: inline-size; }
-.editorWorkspace { min-width: 0; display: grid; gap: 16px; }
-.editorFields { min-width: 0; display: grid; align-content: start; gap: 14px; }
-.stepContent { min-width: 0; display: grid; align-content: start; gap: 14px; scroll-margin-block-start: 12px; }
+.editor { position: relative; display: grid; gap: 16px; padding: 20px; container-type: inline-size; }
+.editorWorkspace { min-width: 0; display: grid; gap: 18px; }
+.editorFields { min-width: 0; display: grid; align-content: start; gap: 18px; }
+.stepContent { min-width: 0; display: grid; align-content: start; gap: 17px; scroll-margin-block-start: 12px; }
 .mobilePreviewJump { display: none; }
-.editorHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.editorHead h2, .editorHead h3 { margin: 4px 0 0; font-size: 15px; }
-.draftBadge { padding: 5px 8px; border: 1px solid var(--gold); border-radius: 99px; color: var(--gold-bright); font: 9px var(--mono); }
+.editorHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 0 13px; border-bottom: 1px solid color-mix(in srgb, var(--gold) 34%, var(--line-soft)); }
+.editorHead h2, .editorHead h3 { margin: 4px 0 0; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: 20px; font-weight: 600; letter-spacing: -.025em; }
+.draftBadge { padding: 6px 9px; border: 1px solid color-mix(in srgb, var(--gold) 65%, var(--line-soft)); border-radius: 999px; background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 14%, var(--panel-raised)), var(--panel-inset)); box-shadow: inset 0 1px 0 var(--edge-glint); color: var(--gold-bright); font: 9px var(--mono); letter-spacing: .06em; }
 .formGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
 .formActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .formStatus { min-height: 20px; flex: 1; color: var(--muted); font-size: 10px; }

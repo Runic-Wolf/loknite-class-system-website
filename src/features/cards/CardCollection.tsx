@@ -90,6 +90,7 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
     const chosen = selected === row.id;
     return <Link
       className={collectionStyles.gameCardLink}
+      data-tier={row.ownerTier === 'SPEC' ? 'C3' : row.ownerTier ?? 'none'}
       data-selected={chosen ? 'true' : undefined}
       aria-current={chosen ? 'true' : undefined}
       aria-describedby={tooltip?.row.id === row.id ? CARD_GALLERY_TOOLTIP_ID : undefined}

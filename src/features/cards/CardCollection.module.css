@@ -1,21 +1,25 @@
-.collectionPanel { min-width: 0; overflow: clip; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.collectionPanel { position: relative; isolation: isolate; min-width: 0; overflow: clip; border: 1px solid color-mix(in srgb, var(--line) 78%, var(--gold) 22%); border-radius: 16px; background: radial-gradient(ellipse at 8% 0, color-mix(in srgb, var(--accent-wash) 48%, transparent), transparent 36%), linear-gradient(160deg, var(--panel-raised), var(--panel) 32%, var(--panel-inset)); box-shadow: var(--panel-inset-glint), var(--panel-shadow); }
+.collectionPanel::before { position: absolute; z-index: 2; inset: 0 18px auto; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold-bright) 54%, transparent), color-mix(in srgb, var(--accent) 42%, transparent), transparent); content: ''; pointer-events: none; }
 .collectionViewport { min-width: 0; }
 .cardGrid { --card-min: 176px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min)), 1fr)); gap: clamp(8px, 1vw, 13px); padding: clamp(10px, 1.25vw, 17px); transition: filter 170ms ease; }
 .cardGrid[data-density='compact'] { --card-min: 140px; gap: 8px; }
 .cardGrid[data-density='large'] { --card-min: 228px; gap: 15px; }
 .cardGrid[data-focused='true'] { filter: brightness(.36) saturate(.68); }
-.gameCardLink { min-width: 0; display: block; border-radius: 9px; color: inherit; text-decoration: none; }
+.gameCardLink { --rarity-metal: var(--line-soft); min-width: 0; display: block; border-radius: 11px; color: inherit; text-decoration: none; }
+.gameCardLink[data-tier='C1'] { --rarity-metal: #b77d52; }
+.gameCardLink[data-tier='C2'] { --rarity-metal: #bcc9d3; }
+.gameCardLink[data-tier='C3'] { --rarity-metal: #e0b957; }
 .gameCardLink:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-.gameCard { min-width: 0; display: grid; gap: 6px; padding: 7px; border: 1px solid var(--line-soft); border-radius: 9px; background: var(--panel-raised); transition: border-color 130ms ease, background-color 130ms ease, transform 130ms ease; }
-.gameCardLink:hover .gameCard { border-color: var(--line-accent); background: var(--surface-hover); transform: translateY(-2px); }
+.gameCard { min-width: 0; display: grid; gap: 8px; padding: 8px; border: 1px solid color-mix(in srgb, var(--rarity-metal) 56%, var(--line-soft)); border-radius: 11px; background: linear-gradient(155deg, color-mix(in srgb, var(--surface-hover) 44%, var(--panel-raised)), var(--panel-raised) 52%); box-shadow: inset 0 1px 0 var(--edge-glint), 0 5px 14px #0002; transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
+.gameCardLink:hover .gameCard { border-color: color-mix(in srgb, var(--rarity-metal) 48%, var(--line-accent)); background: linear-gradient(155deg, var(--surface-hover), var(--panel-raised) 62%); box-shadow: inset 0 1px 0 #ffffff1a, 0 11px 22px #0004; transform: translateY(-2px); }
 .gameCardLink[data-selected='true'] .gameCard { border-color: var(--accent); background: var(--surface-select); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); }
 .cardGrid[data-layout='list'] { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 10px 12px; }
 .cardGrid[data-layout='list'] .gameCardLink { width: 100%; }
 .gameCardHeading { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.gameCardHeading h3 { min-width: 0; overflow: hidden; margin: 0; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.gameCardHeading > span { flex: 0 0 auto; color: var(--muted); font: 8px var(--mono); }
-.gameCardHeading > .confirmedStatus { color: var(--green); }
-.gameCardMeta { overflow: hidden; margin: 0; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.gameCardHeading h3 { min-width: 0; overflow: hidden; margin: 0; font-size: 11px; font-weight: 720; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
+.gameCardHeading > span { flex: 0 0 auto; padding: 3px 5px; border: 1px solid var(--line-soft); border-radius: 99px; background: color-mix(in srgb, var(--panel-inset) 80%, transparent); color: var(--muted); font: 8px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.gameCardHeading > .confirmedStatus { border-color: color-mix(in srgb, var(--green) 38%, var(--line-soft)); background: var(--green-soft); color: var(--green); }
+.gameCardMeta { overflow: hidden; margin: 0; color: var(--muted); font-size: 9px; letter-spacing: .01em; text-overflow: ellipsis; white-space: nowrap; }
 .emptyState { min-height: 180px; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 18px; border-top: 1px solid var(--line-soft); text-align: center; }
 .emptyState strong { font-size: 13px; }
 .emptyState p { max-width: 36ch; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
@@ -36,7 +40,7 @@
   .cardGrid[data-density='compact'] { --card-min: 122px; }
   .cardGrid[data-density='large'] { --card-min: 190px; }
   .gameCard { padding: 5px; }
-  .gameCardHeading h3 { font-size: 9px; }
+  .gameCardHeading h3 { font-size: 10px; }
   .gameCardMeta { font-size: 8px; }
 }
 @media (max-width: 560px) {
