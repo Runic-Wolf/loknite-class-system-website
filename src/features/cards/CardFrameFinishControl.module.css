@@ -1,5 +1,5 @@
 .frameFoilControl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, .7fr); align-items: center; gap: 13px; padding: 10px; border: 1px solid color-mix(in srgb, var(--gold) 36%, var(--line-soft)); border-radius: 9px; background: color-mix(in srgb, var(--gold) 5%, var(--panel-inset)); }
-.frameFoilCopy { min-width: 0; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 9px; }
+.frameFoilCopy { min-width: 0; display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 11px; }
 .frameFoilCopy > span:last-child { min-width: 0; display: grid; gap: 3px; text-align: start; }
 .frameFoilCopy strong { color: var(--ink); font-size: 11px; }
 .frameFoilCopy small { color: var(--muted); font-size: 9px; line-height: 1.4; }

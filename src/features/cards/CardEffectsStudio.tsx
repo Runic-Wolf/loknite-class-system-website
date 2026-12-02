@@ -110,7 +110,7 @@ export function CardEffectsStudio({
     setFocusedEffect(current => current === effect ? null : current);
   }
 
-  return <section className={catalogStyles.effectsStudio} aria-labelledby="finish-catalog-title">
+  return <section className={catalogStyles.effectsStudio} data-target={target} aria-labelledby="finish-catalog-title">
     <header className={catalogStyles.studioHeading}>
       <div className={catalogStyles.headingCopy}>
         <span className={catalogStyles.studioEyebrow}>CARD FINISHES</span>
@@ -183,13 +183,13 @@ export function CardEffectsStudio({
       </div>
     </section>
 
-    {selectedEffect && selectedPass && selectedId && <section className={styles.effectBinding} aria-labelledby="effect-binding-title">
-      <div className={styles.effectBindingHead}>
+    {selectedEffect && selectedPass && selectedId && <section className={catalogStyles.effectBinding} aria-labelledby="effect-binding-title">
+      <div className={catalogStyles.effectBindingHead}>
         <div><span className="eyebrow">LIVE PREVIEW · THIS PLANE</span><h5 id="effect-binding-title">{selectedEffect.label}</h5></div>
-        <button type="button" className={styles.removeEffect} onClick={() => removeEffect(selectedId)} disabled={disabled}>Remove</button>
+        <button type="button" className={catalogStyles.removeEffect} onClick={() => removeEffect(selectedId)} disabled={disabled}>Remove</button>
       </div>
       <p>{selectedEffect.summary}</p>
-      <div className={styles.effectPlacement} aria-label="Effect placement">
+      <div className={catalogStyles.effectPlacement} aria-label="Effect placement">
         <div><small>Suggested layer</small><strong>{effectPlaneLabel(selectedEffect.defaultTarget)}</strong></div>
         <div><small>Also allowed on</small><strong>{selectedEffectOtherTargets.length ? selectedEffectOtherTargets.join(' · ') : 'This layer only'}</strong></div>
       </div>
@@ -199,62 +199,62 @@ export function CardEffectsStudio({
         <p>{selectedEffect.runtime.collection}</p>
         <p>{selectedEffect.runtime.unity}</p>
       </details>
-      {Boolean(selectedEffect.referenceFamilies?.length) && <p className={styles.effectReferenceLine}>
+      {Boolean(selectedEffect.referenceFamilies?.length) && <p className={catalogStyles.effectReferenceLine}>
         Style lineage <span>{selectedEffect.referenceFamilies?.join(' · ')}</span>
       </p>}
-      {selectedId === 'metallic' && <fieldset className={styles.metalTonePicker} disabled={disabled || effectControlsLocked}>
+      {selectedId === 'metallic' && <fieldset className={catalogStyles.metalTonePicker} disabled={disabled || effectControlsLocked}>
         <legend>Metal tone</legend>
-        <div className={styles.metalToneGrid}>
+        <div className={catalogStyles.metalToneGrid}>
           {([
             ['tier', 'Match card tier'], ['bronze', 'Bronze'], ['silver', 'Silver'], ['gold', 'Gold'],
-          ] as const).map(([tone, label]) => <button key={tone} type="button" className={styles.metalToneTile}
+          ] as const).map(([tone, label]) => <button key={tone} type="button" className={catalogStyles.metalToneTile}
             data-tone={tone} aria-pressed={(selectedPass.tone ?? 'tier') === tone} onClick={() => onToneChange(selectedId, tone)}>
             <i aria-hidden="true" /><span>{label}</span>
           </button>)}
         </div>
       </fieldset>}
-      <label className={styles.intensityControl}>
+      <label className={catalogStyles.intensityControl}>
         <span>Intensity <output>{selectedPass.intensity}%</output></span>
         <input type="range" min="0" max="100" value={selectedPass.intensity}
           onChange={event => onIntensityChange(selectedId, Number(event.currentTarget.value))} disabled={disabled || effectControlsLocked}
           aria-label={selectedEffect.label + ' intensity'} />
       </label>
-      {selectedId === 'phase' && <div className={styles.phaseTextureInput}>
+      {selectedId === 'phase' && <div className={catalogStyles.phaseTextureInput}>
         <div><strong>Holo phase texture</strong><small>A tileable material map. It controls the foil pattern, not where the foil appears.</small></div>
         {selectedPass.phasePath && <img src={sceneMediaUrl(selectedPass.phasePath) ?? undefined} alt="Current holo phase texture" loading="lazy" />}
         <MediaUploadField id="card-effect-phase-texture" label="Import phase texture" hint="Upload a small tileable texture; grayscale works best for interference." accept="image/png,image/webp"
           value={selectedPass.phasePath ?? ''} onChange={path => onChoosePhaseTexture(selectedId, path)}
           onUploadingChange={active => onUploadingChange(selectedId + '-phase', active)} disabled={disabled || effectControlsLocked} />
       </div>}
-      {selectedId === 'shadow' ? <fieldset className={styles.shadowControls} disabled={disabled || effectControlsLocked}>
+      {selectedId === 'shadow' ? <fieldset className={catalogStyles.shadowControls} disabled={disabled || effectControlsLocked}>
         <legend>Cutout shadow</legend>
-        <label className={styles.shadowColorControl}><span>Shadow tint</span><input type="color" value={selectedPass.shadowColor ?? '#17111f'}
+        <label className={catalogStyles.shadowColorControl}><span>Shadow tint</span><input type="color" value={selectedPass.shadowColor ?? '#17111f'}
           onChange={event => onPassChange(selectedId, { shadowColor: event.currentTarget.value })} /></label>
         {([
           ['shadowBlur', 'Softness', 0, 24], ['shadowDistance', 'Distance', 0, 24], ['shadowAngle', 'Direction', 0, 359],
-        ] as const).map(([key, label, min, max]) => <label className={styles.intensityControl} key={key}>
+        ] as const).map(([key, label, min, max]) => <label className={catalogStyles.intensityControl} key={key}>
           <span>{label}<output>{selectedPass[key] ?? (key === 'shadowBlur' ? 9 : key === 'shadowDistance' ? 8 : 135)}{key === 'shadowAngle' ? '°' : key === 'shadowDistance' ? 'px' : 'px'}</output></span>
           <input type="range" min={min} max={max} value={selectedPass[key] ?? (key === 'shadowBlur' ? 9 : key === 'shadowDistance' ? 8 : 135)}
             onChange={event => onPassChange(selectedId, { [key]: Number(event.currentTarget.value) })} aria-label={label} />
         </label>)}
-        <p className={styles.authorMaskNeeded}>Follows the alpha of this plane. No extra mask upload needed.</p>
+        <p className={catalogStyles.authorMaskNeeded}>Follows the alpha of this plane. No extra mask upload needed.</p>
       </fieldset> : <>
-        <div className={styles.maskGalleryHead}><strong>{selectedId === 'reverse-field' ? 'Protect an area (optional)' : 'Limit the effect (optional)'}</strong><small>Only affects {targetLabel}. Tiles show alpha on transparency; imported masks must align to this artwork plane.</small></div>
-        {suggestedMaskLabel && <p className={styles.maskRecommendation}>Suggested for {selectedEffect.label}: <strong>{suggestedMaskLabel}</strong>. Other catalog shapes remain available.</p>}
-        {!selectedPass.maskPath && <p className={styles.authorMaskNeeded} role="note">{selectedId === 'aura'
+        <div className={catalogStyles.maskGalleryHead}><strong>{selectedId === 'reverse-field' ? 'Protect an area (optional)' : 'Limit the effect (optional)'}</strong><small>Only affects {targetLabel}. Tiles show alpha on transparency; imported masks must align to this artwork plane.</small></div>
+        {suggestedMaskLabel && <p className={catalogStyles.maskRecommendation}>Suggested for {selectedEffect.label}: <strong>{suggestedMaskLabel}</strong>. Other catalog shapes remain available.</p>}
+        {!selectedPass.maskPath && <p className={catalogStyles.authorMaskNeeded} role="note">{selectedId === 'aura'
           ? 'The rim glow follows this image’s alpha and leaves its colors intact. Add a mask to confine the light further.'
           : selectedId === 'reverse-field' ? 'The reflection covers the whole plane. Choose a mask to protect that region from the foil.'
           : 'Showing on the whole transparent plane. Choose an artwork mask to keep the finish on a smaller detail.'}</p>}
-        <div className={styles.maskGallery} aria-label={`${selectedEffect.label} masks`}>
-          {availableMasks.map(mask => <button key={mask.path} type="button" className={styles.maskTile}
+        <div className={catalogStyles.maskGallery} aria-label={`${selectedEffect.label} masks`}>
+          {availableMasks.map(mask => <button key={mask.path} type="button" className={catalogStyles.maskTile}
             aria-pressed={selectedPass.maskPath === mask.path} data-suggested={mask.suggested || undefined}
             onClick={() => onChooseMask(selectedId, mask.path)} disabled={disabled || effectControlsLocked}>
-            <span className={styles.maskTileImage}><img src={sceneMediaUrl(mask.path) ?? undefined} alt="" loading="lazy" /></span>
+            <span className={catalogStyles.maskTileImage}><img src={sceneMediaUrl(mask.path) ?? undefined} alt="" loading="lazy" /></span>
             <span><strong>{mask.label}</strong><small>{mask.suggested ? 'Suggested · ' + mask.group : mask.group}</small></span>
           </button>)}
-          <button type="button" className={styles.maskTile} aria-pressed={!selectedPass.maskPath}
+          <button type="button" className={`${catalogStyles.maskTile} ${catalogStyles.wholePlaneMask}`} aria-pressed={!selectedPass.maskPath}
             onClick={() => onChooseMask(selectedId, null)} disabled={disabled || effectControlsLocked}>
-            <span className={styles.maskTileImage + ' ' + styles.noMask}><i>∅</i></span>
+            <span className={catalogStyles.maskTileImage + ' ' + catalogStyles.noMask}><i>∅</i></span>
             <span><strong>Whole plane</strong><small>Use its PNG transparency</small></span>
           </button>
         </div>
@@ -266,14 +266,14 @@ export function CardEffectsStudio({
       </>}
     </section>}
 
-    <div className={styles.effectDataLegend}>
+    <div className={catalogStyles.effectDataLegend}>
       <span><i data-legend="catalog" /> Game catalog <small>CSS recipe</small></span>
       <span><i data-legend="author" /> Card author <small>Art plane + mask</small></span>
     </div>
     <details className={styles.engineNotes}>
       <summary><strong>Renderer index</strong><small>CSS recipes and advanced engine techniques</small></summary>
-      <div className={styles.engineTechniqueGrid}>
-        {cardEffectEngineNotes.map(note => <article key={note.id} className={styles.engineTechnique}>
+      <div className={catalogStyles.engineTechniqueGrid}>
+        {cardEffectEngineNotes.map(note => <article key={note.id} className={catalogStyles.engineTechnique}>
           <span data-status={note.status.includes('WebGL') ? 'webgl' : 'live'}>{note.status}</span>
           <strong>{note.label}</strong><p>{note.summary}</p>
         </article>)}
