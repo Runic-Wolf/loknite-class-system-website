@@ -452,7 +452,7 @@ export function CardsPage() {
 
   return <section className={`${styles.page} ${styles.galleryPage}`}>
     <CardFilterBar values={filters} hasActiveFilters={hasActiveFilters} busy={list.isFetching} onChange={applyFilters} onClear={clearFilters} />
-    <div className={styles.galleryToolbar}>
+    <div className={styles.galleryToolbar} data-party-list={classListMode ? 'true' : undefined}>
       <CollectionClassRail
         roots={lineages}
         catalogLoading={overview.isPending}

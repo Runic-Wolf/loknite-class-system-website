@@ -240,6 +240,13 @@
 .workspace { grid-template-columns: minmax(0, 1fr); }
 .collectionColumn, .inspectorColumn { min-width: 0; }
 
+@container gallery-page (max-width: 1200px) {
+  .galleryToolbar[data-party-list='true'] { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+  .galleryToolbar[data-party-list='true'] > .collectionClassRail,
+  .galleryToolbar[data-party-list='true'] > .galleryActions { grid-column: 1; }
+  .galleryToolbar[data-party-list='true'] > .galleryActions { justify-content: end; padding: 8px 1px 1px; border-inline-start: 0; border-block-start: 1px solid var(--line-soft); }
+}
+
 @container gallery-page (max-width: 960px) {
   .galleryToolbar { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   .galleryToolbar > .collectionClassRail, .galleryToolbar > .galleryActions { grid-column: 1; }
