@@ -600,95 +600,12 @@
 .engineNotes[open] > summary::after { transform: rotate(225deg) translate(-2px, -1px); }
 .engineNotes > summary strong { font-size: 9px; }
 .engineNotes > summary small { flex: 1; color: var(--muted); font-size: 8px; text-align: end; }
-.particleTextureTile:focus-visible, .particleColorTile:focus-visible, .particleColorCustom input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.particleMaterialPicker { min-width: 0; display: grid; gap: 8px; padding: 9px; border: 1px solid color-mix(in oklab, #a780d8 26%, var(--line-soft)); border-radius: 9px; background: radial-gradient(ellipse at 90% 4%, #8c65bd12, transparent 44%), var(--panel-inset); }
-.particleTexturePicker, .particleColorPicker { min-width: 0; display: grid; gap: 6px; margin: 0; padding: 0; border: 0; }
-.particleTexturePicker legend, .particleColorPicker legend { padding: 0 3px; color: var(--ink-soft); font-size: 12px; font-weight: 700; }
-.particleTextureGrid { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
-.particleTextureTile { min-width: 0; min-height: 70px; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 8px; padding: 6px; border: 1px solid var(--line-soft); border-radius: 7px; background: linear-gradient(130deg, var(--panel-raised), var(--panel-inset)); color: inherit; text-align: start; cursor: pointer; transition: border-color 140ms ease, background 140ms ease, transform 140ms ease; }
-.particleTextureTile:not(:disabled):hover { border-color: var(--line-accent); transform: translateY(-1px); }
-.particleTextureTile[data-selected='true'] { border-color: #c49aed; background: linear-gradient(115deg, #a77bd520, var(--panel-raised)); box-shadow: inset 0 0 0 1px #c49aed30; }
-.particleTextureTile[data-availability='standby'] { cursor: not-allowed; filter: saturate(.55); opacity: .66; }
-.particleTextureCopy { min-width: 0; display: grid; gap: 3px; }
-.particleTextureTitle { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 5px; }
-.particleTextureTile strong { min-width: 0; overflow: hidden; color: var(--ink); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-.particleTextureStatus { flex: 0 0 auto; color: var(--muted); font-size: 8px; line-height: 1.2; white-space: nowrap; }
-.particleTextureStatus[data-status='active'] { color: #9ee6ce; }
-.particleTextureDescription { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 9px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.particleStandbyNote { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
-.particleTextureSwatch { position: relative; display: block; height: 50px; overflow: hidden; border: 1px solid #ffffff20; border-radius: 5px; background: radial-gradient(ellipse at 50% 80%, #55425e, #151522 72%); }
-.particleTextureSwatch > i { position: absolute; top: 48%; left: 48%; width: 8px; height: 6px; border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #fff, color-mix(in oklab, var(--particle-color) 70%, white) 35%, var(--particle-color)); box-shadow: 0 0 4px color-mix(in oklab, var(--particle-color) 60%, transparent); transform: rotate(-18deg); }
-.particleTextureSwatch > i:nth-child(1) { top: 13%; left: 14%; }
-.particleTextureSwatch > i:nth-child(2) { top: 34%; left: 61%; transform: rotate(39deg) scale(.78); }
-.particleTextureSwatch > i:nth-child(3) { top: 70%; left: 30%; transform: rotate(-57deg) scale(.62); }
-.particleTextureSwatch[data-texture='maple'] > i { clip-path: polygon(50% 0, 62% 23%, 82% 9%, 80% 35%, 100% 40%, 80% 57%, 91% 78%, 62% 71%, 50% 100%, 38% 71%, 9% 78%, 20% 57%, 0 40%, 20% 35%, 18% 9%, 38% 23%); border-radius: 0; }
-.particleTextureSwatch[data-texture='ash'] > i { clip-path: polygon(42% 0, 73% 13%, 100% 40%, 77% 62%, 86% 93%, 46% 79%, 13% 100%, 17% 60%, 0 28%); border-radius: 0; background: radial-gradient(circle at 72% 29%, #ffdba0 0 9%, var(--particle-color) 35%, #3b3d48 85%); }
-.particleTextureSwatch[data-texture='embers'] > i { border-radius: 50%; background: radial-gradient(circle at 27% 45%, #fff7d7, var(--particle-color) 50%, #6c3c38); }
-.particleTextureSwatch[data-texture='snow'] > i { clip-path: polygon(50% 0, 57% 31%, 76% 14%, 70% 39%, 100% 50%, 70% 61%, 76% 86%, 57% 69%, 50% 100%, 43% 69%, 24% 86%, 30% 61%, 0 50%, 30% 39%, 24% 14%, 43% 31%); border-radius: 0; background: color-mix(in oklab, var(--particle-color) 75%, white); }
-.particleTextureSwatch[data-texture='feathers'] > i { clip-path: polygon(50% 0, 63% 18%, 83% 33%, 72% 48%, 100% 64%, 73% 73%, 53% 100%, 31% 77%, 8% 63%, 31% 48%, 17% 32%, 39% 20%); border-radius: 0; }
-.particleTextureSwatch[data-texture='crystals'] > i { clip-path: polygon(50% 0, 91% 23%, 82% 76%, 50% 100%, 18% 76%, 9% 23%); border-radius: 0; background: linear-gradient(135deg, #fff 0 10%, var(--particle-color) 40%, #24243c 75%); }
-.particleTextureSwatch[data-texture='wind'] > i { width: 36px; height: 10px; clip-path: polygon(0 48%, 8% 30%, 21% 39%, 36% 17%, 52% 31%, 67% 13%, 78% 37%, 100% 46%, 77% 58%, 60% 51%, 43% 77%, 26% 57%, 11% 68%); border-radius: 0; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--particle-color) 32%, transparent), var(--particle-color), transparent); filter: drop-shadow(0 0 3px var(--particle-color)); }
-.particleTextureSwatch[data-texture='motes'] > i { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle, #fff, var(--particle-color) 30%, transparent 75%); }
-.particleColorGrid { min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
-.particleColorTile, .particleColorCustom { min-width: 0; min-height: 48px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 4px 2px; border: 1px solid var(--line-soft); border-radius: 7px; background: var(--panel-raised); color: var(--muted); font: inherit; cursor: pointer; }
-.particleColorTile:hover, .particleColorCustom:hover { border-color: var(--line-accent); color: var(--ink); }
-.particleColorTile[aria-pressed='true'] { border-color: var(--gold); color: var(--gold-bright); box-shadow: inset 0 0 0 1px #c49aed2a; }
-.particleColorTile > i { width: 17px; height: 17px; border: 1px solid #ffffff76; border-radius: 50%; background: radial-gradient(circle at 33% 28%, #fff9, transparent 33%), var(--particle-color); box-shadow: 0 0 7px color-mix(in oklab, var(--particle-color) 58%, transparent); }
-.particleColorTile > span, .particleColorCustom > span { max-width: 100%; overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-.particleColorCustom input { width: 18px; height: 18px; padding: 0; border: 1px solid #ffffff76; border-radius: 50%; background: transparent; cursor: pointer; }
-.particleColorCustom input::-webkit-color-swatch-wrapper { padding: 0; }
-.particleColorCustom input::-webkit-color-swatch { border: 0; border-radius: 50%; }
-.particleTexturePicker:disabled .particleTextureTile, .particleColorPicker:disabled .particleColorTile, .particleColorPicker:disabled .particleColorCustom { cursor: not-allowed; opacity: .55; }
-.particlePresetPicker { min-width: 0; display: grid; gap: 6px; padding: 8px; border: 1px solid color-mix(in oklab, #a780d8 32%, var(--line-soft)); border-radius: 9px; background: linear-gradient(135deg, #8d66bd0c, var(--panel-inset)); }
-.particlePresetHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.particlePresetHeading strong { color: var(--ink-soft); font-size: 12px; }
-.particlePresetHeading small { color: var(--muted); font-size: 10px; }
-.particlePresetGrid { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
-.particlePresetTile { min-width: 0; min-height: 60px; display: grid; grid-template-columns: 56px minmax(0, 1fr) 16px; align-items: center; gap: 8px; padding: 7px; border: 1px solid var(--line-soft); border-radius: 7px; background: linear-gradient(135deg, var(--panel-raised), var(--panel-inset)); color: inherit; text-align: start; cursor: pointer; transition: border-color 140ms ease, background 140ms ease, transform 140ms ease; }
-.particlePresetTile:hover { border-color: var(--line-accent); transform: translateY(-1px); }
-.particlePresetTile[data-selected='true'] { border-color: #c49aed; background: linear-gradient(115deg, #a77bd51f, var(--panel-raised)); box-shadow: inset 0 0 0 1px #c49aed30; }
-.particlePresetTile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.particlePresetSwatch { position: relative; display: flex; align-items: center; justify-content: space-around; height: 36px; overflow: hidden; border: 1px solid #ffffff20; border-radius: 5px; background: radial-gradient(ellipse at 50% 110%, #55425e, #151522 72%); }
-.particlePresetSwatch > i { display: block; width: 6px; height: 9px; border-radius: 100% 0 100% 0; background: radial-gradient(circle at 32% 30%, #fff, var(--particle-color) 50%, #171727); filter: drop-shadow(0 0 3px var(--particle-color)); transform: rotate(-21deg); }
-.particlePresetSwatch > i[data-depth='smoke'] { transform: translateY(-8px) rotate(24deg) scale(.75); }
-.particlePresetSwatch > i[data-depth='mid'] { transform: translateY(7px) rotate(-38deg) scale(1.1); }
-.particlePresetSwatch > i[data-depth='front'] { transform: translateY(-2px) rotate(45deg) scale(.65); }
-.particlePresetSwatch > i[data-texture='maple'] { clip-path: polygon(50% 0, 62% 23%, 82% 9%, 80% 35%, 100% 40%, 80% 57%, 91% 78%, 62% 71%, 50% 100%, 38% 71%, 9% 78%, 20% 57%, 0 40%, 20% 35%, 18% 9%, 38% 23%); border-radius: 0; }
-.particlePresetSwatch > i[data-texture='wind'] { width: 13px; height: 5px; clip-path: polygon(0 48%, 22% 31%, 43% 55%, 65% 18%, 100% 50%, 72% 76%, 48% 54%, 23% 82%); border-radius: 0; }
-.particlePresetSwatch > i[data-texture='snow'] { clip-path: polygon(50% 0, 57% 31%, 76% 14%, 70% 39%, 100% 50%, 70% 61%, 76% 86%, 57% 69%, 50% 100%, 43% 69%, 24% 86%, 30% 61%, 0 50%, 30% 39%, 24% 14%, 43% 31%); border-radius: 0; }
-.particlePresetSwatch > i[data-texture='feathers'] { width: 5px; height: 13px; clip-path: polygon(50% 0, 68% 20%, 100% 39%, 68% 58%, 57% 100%, 34% 71%, 0 50%, 32% 32%); border-radius: 0; }
-.particlePresetSwatch > i[data-texture='crystals'] { width: 7px; height: 13px; clip-path: polygon(50% 0, 95% 25%, 82% 77%, 50% 100%, 18% 77%, 5% 25%); border-radius: 0; }
-.particlePresetSwatch > i[data-texture='ash'] { width: 6px; height: 6px; clip-path: polygon(44% 0, 100% 37%, 78% 87%, 19% 100%, 0 38%); border-radius: 0; }
-.particlePresetSwatch > i[data-texture='embers'] { width: 6px; height: 4px; border-radius: 50%; }
-.particlePresetSwatch > i[data-texture='motes'] { width: 6px; height: 6px; border-radius: 50%; }
-.particlePresetCopy { min-width: 0; display: grid; gap: 3px; }
-.particlePresetCopy strong { overflow: hidden; color: var(--ink); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-.particlePresetCopy small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 10px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.particlePresetMark { color: var(--subtle); font-size: 11px; font-style: normal; text-align: center; }
-.particlePresetTile[data-selected='true'] .particlePresetMark { color: #d7b3ff; }
-.particlePresetTargets { grid-column: 1 / -1; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding-top: 5px; border-top: 1px solid var(--line-soft); }
-.particlePresetTarget { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 4px 6px; border: 1px solid var(--line-soft); border-radius: 5px; background: color-mix(in oklab, var(--panel-inset) 82%, transparent); }
-.particlePresetTarget > span:first-child { min-width: 0; display: grid; gap: 2px; }
-.particlePresetTarget > span:first-child small { overflow: hidden; color: var(--muted); font-size: 9px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
-.particlePresetTarget > span:first-child strong { overflow: hidden; color: var(--ink-soft); font-size: 10px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
-.particlePresetColor { min-width: 0; display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 9px; line-height: 1.2; }
-.particlePresetColor i { flex: 0 0 7px; width: 7px; height: 7px; border: 1px solid #ffffff55; border-radius: 50%; background: var(--particle-color); box-shadow: 0 0 5px color-mix(in oklab, var(--particle-color) 65%, transparent); }
-@media (max-width: 480px) {
-  .particlePresetGrid { grid-template-columns: minmax(0, 1fr); }
-  .particlePresetHeading { align-items: flex-start; flex-direction: column; }
-  .particleColorGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .particleTextureTile, .particlePresetTile { transition: none; }
-  .particleTextureTile:hover, .particlePresetTile:hover { transform: none; }
-}
+
+
 @media (max-width: 480px) {
   .effectMode > span { flex-basis: 100%; margin: 2px 7px 4px; }
   .layerLibraryHead { align-items: flex-start; flex-direction: column; }
   .maskGallery { grid-template-columns: minmax(0, 1fr); }
-  .particleColorGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .particlePresetGrid { grid-template-columns: minmax(0, 1fr); }
-  .particlePresetHeading { align-items: flex-start; flex-direction: column; }
 }
 
 

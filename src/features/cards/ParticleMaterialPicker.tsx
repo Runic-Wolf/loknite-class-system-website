@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
-import { activeCardParticleTextures, cardParticleColors, cardParticleTextures } from '../../../shared/card-particles.js';
-import styles from './cards.module.css';
+import { activeCardParticleTextures, cardParticleColors, cardParticleTextures, standbyCardParticleTextures } from '../../../shared/card-particles.js';
+import styles from './ParticleMaterialPicker.module.css';
 
 export type ParticleTexture = typeof activeCardParticleTextures[number]['id'];
 
@@ -15,30 +15,41 @@ export function ParticleMaterialPicker({ texture, color, disabled = false, onTex
   return <div className={styles.particleMaterialPicker}>
     <fieldset className={styles.particleTexturePicker} disabled={disabled}>
       <legend>Particle texture</legend>
+      <p className={styles.particleTextureIntro}>The current card particle material is Spirit Motes.</p>
       <div className={styles.particleTextureGrid}>
-        {cardParticleTextures.map(option => {
-          const active = option.status === 'active';
-          return <button key={option.id} type="button" className={styles.particleTextureTile}
-            data-availability={option.status} data-selected={active && texture === option.id}
-            aria-pressed={active ? texture === option.id : undefined} disabled={!active || disabled}
-            onClick={active ? () => onTextureChange(option.id) : undefined}>
+        {activeCardParticleTextures.map(option => <button key={option.id} type="button" className={styles.particleTextureTile}
+          data-selected={texture === option.id} aria-pressed={texture === option.id} disabled={disabled}
+          onClick={() => onTextureChange(option.id)}>
           <span className={styles.particleTextureSwatch} data-texture={option.id} aria-hidden="true" style={colorStyle(color)}>
             <i /><i /><i /><i />
           </span>
           <span className={styles.particleTextureCopy}>
             <span className={styles.particleTextureTitle}><strong>{option.label}</strong>
-              <small className={styles.particleTextureStatus} data-status={option.status}>
-                {active ? 'Active' : 'Standby · redesign'}
-              </small>
+              <small className={styles.particleTextureStatus}>Ready</small>
             </span>
             <small className={styles.particleTextureDescription}>{option.texture}</small>
           </span>
-        </button>;
-        })}
+          <span className={styles.particleTextureCheck} aria-hidden="true">✓</span>
+        </button>)}
       </div>
-      {activeCardParticleTextures.length > 0 && <p className={styles.particleStandbyNote}>
-        Spirit Motes is the only active particle effect. Other silhouettes stay disabled until their visual redesign is reviewed.
-      </p>}
+      {standbyCardParticleTextures.length > 0 && <details className={styles.particleStandby}>
+        <summary>Other particle shapes <span>{standbyCardParticleTextures.length} in redesign</span></summary>
+        <div className={styles.particleTextureGrid}>
+          {standbyCardParticleTextures.map(option => <button key={option.id} type="button" className={styles.particleTextureTile}
+            data-availability="standby" disabled aria-describedby={`particle-${option.id}-standby`}>
+            <span className={styles.particleTextureSwatch} data-texture={option.id} aria-hidden="true" style={colorStyle(color)}>
+              <i /><i /><i /><i />
+            </span>
+            <span className={styles.particleTextureCopy}>
+              <span className={styles.particleTextureTitle}><strong>{option.label}</strong>
+                <small className={styles.particleTextureStatus}>Standby</small>
+              </span>
+              <small className={styles.particleTextureDescription}>{option.texture}</small>
+              <span className="sr-only" id={`particle-${option.id}-standby`}>Unavailable until this particle shape is redesigned.</span>
+            </span>
+          </button>)}
+        </div>
+      </details>}
     </fieldset>
     <fieldset className={styles.particleColorPicker} disabled={disabled}>
       <legend>Color wash</legend>

@@ -1,0 +1,45 @@
+.particlePresetPicker { min-width: 0; display: grid; gap: 7px; padding: 9px; border: 1px solid color-mix(in oklab, #a780d8 32%, var(--line-soft)); border-radius: 10px; background: linear-gradient(135deg, #8d66bd0c, var(--panel-inset)); }
+.particlePresetHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.particlePresetHeading strong { color: var(--ink-soft); font-size: 12px; }
+.particlePresetHeading small { color: var(--muted); font-size: 10px; }
+.particlePresetGrid { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.particlePresetTile { min-width: 0; display: grid; grid-template-columns: 56px minmax(0, 1fr) 16px; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--line-soft); border-radius: 8px; background: linear-gradient(135deg, var(--panel-raised), var(--panel-inset)); color: inherit; text-align: start; cursor: pointer; transition: border-color 140ms ease, background 140ms ease, transform 140ms ease; }
+.particlePresetTile:hover { border-color: var(--line-accent); transform: translateY(-1px); }
+.particlePresetTile[data-selected='true'] { border-color: #c49aed; background: linear-gradient(115deg, #a77bd51f, var(--panel-raised)); box-shadow: inset 0 0 0 1px #c49aed30; }
+.particlePresetTile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.particlePresetSwatch { position: relative; display: flex; align-items: center; justify-content: space-around; height: 36px; overflow: hidden; border: 1px solid #ffffff20; border-radius: 5px; background: radial-gradient(ellipse at 50% 110%, #55425e, #151522 72%); }
+.particlePresetSwatch > i { display: block; width: 6px; height: 9px; border-radius: 100% 0 100% 0; background: radial-gradient(circle at 32% 30%, #fff, var(--particle-color) 50%, #171727); filter: drop-shadow(0 0 3px var(--particle-color)); transform: rotate(-21deg); }
+.particlePresetSwatch > i[data-depth='smoke'] { transform: translateY(-8px) rotate(24deg) scale(.75); }
+.particlePresetSwatch > i[data-depth='mid'] { transform: translateY(7px) rotate(-38deg) scale(1.1); }
+.particlePresetSwatch > i[data-depth='front'] { transform: translateY(-2px) rotate(45deg) scale(.65); }
+.particlePresetSwatch > i[data-texture='maple'] { clip-path: polygon(50% 0, 62% 23%, 82% 9%, 80% 35%, 100% 40%, 80% 57%, 91% 78%, 62% 71%, 50% 100%, 38% 71%, 9% 78%, 20% 57%, 0 40%, 20% 35%, 18% 9%, 38% 23%); border-radius: 0; }
+.particlePresetSwatch > i[data-texture='wind'] { width: 13px; height: 5px; clip-path: polygon(0 48%, 22% 31%, 43% 55%, 65% 18%, 100% 50%, 72% 76%, 48% 54%, 23% 82%); border-radius: 0; }
+.particlePresetSwatch > i[data-texture='snow'] { clip-path: polygon(50% 0, 57% 31%, 76% 14%, 70% 39%, 100% 50%, 70% 61%, 76% 86%, 57% 69%, 50% 100%, 43% 69%, 24% 86%, 30% 61%, 0 50%, 30% 39%, 24% 14%, 43% 31%); border-radius: 0; }
+.particlePresetSwatch > i[data-texture='feathers'] { width: 5px; height: 13px; clip-path: polygon(50% 0, 68% 20%, 100% 39%, 68% 58%, 57% 100%, 34% 71%, 0 50%, 32% 32%); border-radius: 0; }
+.particlePresetSwatch > i[data-texture='crystals'] { width: 7px; height: 13px; clip-path: polygon(50% 0, 95% 25%, 82% 77%, 50% 100%, 18% 77%, 5% 25%); border-radius: 0; }
+.particlePresetSwatch > i[data-texture='ash'] { width: 6px; height: 6px; clip-path: polygon(44% 0, 100% 37%, 78% 87%, 19% 100%, 0 38%); border-radius: 0; }
+.particlePresetSwatch > i[data-texture='embers'] { width: 6px; height: 4px; border-radius: 50%; }
+.particlePresetSwatch > i[data-texture='motes'] { width: 6px; height: 6px; border-radius: 50%; }
+.particlePresetCopy { min-width: 0; display: grid; gap: 3px; }
+.particlePresetCopy strong { overflow: hidden; color: var(--ink); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.particlePresetCopy small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 10px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.particlePresetMark { color: var(--subtle); font-size: 11px; font-style: normal; text-align: center; }
+.particlePresetTile[data-selected='true'] .particlePresetMark { color: #d7b3ff; }
+.particlePresetTargets { grid-column: 1 / -1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding-top: 7px; border-top: 1px solid var(--line-soft); }
+.particlePresetTarget { min-width: 0; display: grid; align-content: start; gap: 3px; }
+.particlePresetTarget > small { overflow: hidden; color: var(--muted); font-size: 8px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.particlePresetColor { min-width: 0; display: flex; align-items: center; gap: 4px; }
+.particlePresetColor i { flex: 0 0 8px; width: 8px; height: 8px; border: 1px solid #ffffff55; border-radius: 50%; background: var(--particle-color); box-shadow: 0 0 5px color-mix(in oklab, var(--particle-color) 65%, transparent); }
+.particlePresetColor strong { min-width: 0; overflow: hidden; color: var(--ink-soft); font-size: 9px; font-weight: 550; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.particlePresetTarget em { overflow: hidden; color: var(--subtle); font-size: 8px; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 480px) {
+  .particlePresetGrid { grid-template-columns: minmax(0, 1fr); }
+  .particlePresetHeading { align-items: flex-start; flex-direction: column; }
+  .particlePresetTargets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .particlePresetTile { transition: none; }
+  .particlePresetTile:hover { transform: none; }
+}
