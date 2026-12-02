@@ -1,48 +1,64 @@
 .creationBrief {
+  position: relative;
   min-inline-size: 0;
   container: art-brief / inline-size;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 5%, var(--panel-raised)), var(--panel-inset) 44%);
-  box-shadow: inset 0 1px 0 #ffffff08;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--metal-gold) 30%, var(--line-soft));
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--accent) 10%, transparent), transparent 42%), linear-gradient(155deg, color-mix(in srgb, var(--panel-raised) 92%, var(--accent)), var(--panel-inset) 54%);
+  box-shadow: inset 0 1px 0 #ffffff10, 0 12px 28px #0003;
 }
 
+.creationBrief::before { position: absolute; z-index: 2; inset: 0 0 auto; block-size: 2px; background: linear-gradient(90deg, var(--metal-gold), color-mix(in srgb, var(--accent) 55%, var(--metal-gold)) 58%, transparent); content: ''; pointer-events: none; }
+
 .briefIntro {
+  position: relative;
+  isolation: isolate;
   display: grid;
   gap: 6px;
-  padding: 16px 16px 13px;
-  border-block-end: 1px solid var(--line-soft);
+  overflow: hidden;
+  padding: 23px 22px 19px;
+  border-block-end: 1px solid color-mix(in srgb, var(--metal-gold) 22%, var(--line-soft));
+  background: radial-gradient(ellipse at 94% 10%, color-mix(in srgb, var(--accent) 17%, transparent), transparent 35%), linear-gradient(115deg, color-mix(in srgb, var(--gold) 7%, transparent), transparent 66%);
 }
+
+.briefIntro::after { position: absolute; z-index: -1; inset: -42px 27px auto auto; inline-size: 152px; aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 50%; background: radial-gradient(circle, transparent 40%, color-mix(in srgb, var(--accent) 10%, transparent) 41% 42%, transparent 43% 57%, color-mix(in srgb, var(--metal-gold) 20%, transparent) 58% 59%, transparent 60%), linear-gradient(28deg, transparent 49.6%, color-mix(in srgb, var(--accent) 18%, transparent) 50%, transparent 50.5%), linear-gradient(148deg, transparent 49.6%, color-mix(in srgb, var(--metal-gold) 14%, transparent) 50%, transparent 50.5%); content: ''; opacity: .75; pointer-events: none; }
 
 .briefIntro h4 {
   margin: 0;
   color: var(--ink);
-  font-size: 17px;
-  letter-spacing: -.025em;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(22px, 2.1vw, 28px);
+  font-weight: 600;
+  letter-spacing: -.035em;
+  text-shadow: 0 2px 18px #0005;
 }
 
 .briefIntro p {
-  max-inline-size: 58ch;
+  max-inline-size: 52ch;
   margin: 0;
   color: var(--muted);
-  font-size: 11px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.6;
 }
 
 .briefBody {
+  position: relative;
+  z-index: 1;
   display: grid;
-  gap: 14px;
-  padding: 14px;
+  gap: 17px;
+  padding: clamp(14px, 2vw, 22px);
 }
 
 .briefPlanPicker {
   min-inline-size: 0;
   display: grid;
-  gap: 10px;
-  padding: 14px 2px 2px;
-  border: 0;
-  border-block-start: 1px solid color-mix(in srgb, var(--metal-silver) 24%, var(--line-soft));
-  background: transparent;
+  gap: 13px;
+  padding: 15px;
+  border: 1px solid color-mix(in srgb, var(--metal-silver) 24%, var(--line-soft));
+  border-radius: 13px;
+  background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--accent) 7%, transparent), transparent 48%), linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 92%, var(--accent)), var(--panel-inset));
+  box-shadow: inset 0 1px 0 #ffffff0b, 0 5px 18px #0002;
 }
 
 .briefPlanHeading {
@@ -61,36 +77,42 @@
 .briefPlanHeading > div > span,
 .briefSectionHeading > div > span {
   color: var(--gold-bright);
-  font: 9px var(--mono);
-  letter-spacing: .08em;
+  font: 10px var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
 }
 
 .briefPlanHeading strong {
   color: var(--ink);
-  font-size: 13px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -.015em;
 }
 
 .briefPlanHeading small {
   color: var(--muted);
-  font-size: 10px;
-  line-height: 1.4;
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .briefPlanHeading > span {
   flex: 0 0 auto;
-  padding: 6px 9px;
-  border: 1px solid color-mix(in srgb, var(--gold) 38%, var(--line-soft));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--gold) 8%, var(--panel-inset));
+  padding: 7px 11px;
+  border: 1px solid color-mix(in srgb, var(--metal-gold) 48%, var(--line-soft));
+  border-radius: 8px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--gold) 14%, var(--panel-raised)), var(--panel-inset));
+  box-shadow: inset 0 1px 0 #ffffff12;
   color: var(--gold-bright);
-  font: 9px var(--mono);
+  font: 10px var(--mono);
+  white-space: nowrap;
 }
 
 .briefPlanChoices {
   min-inline-size: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 9px;
 }
 
 .expandedPlanePlan {
@@ -147,16 +169,16 @@
 .briefPlan {
   position: relative;
   min-inline-size: 0;
-  min-block-size: 88px;
+  min-block-size: 104px;
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-columns: 54px minmax(0, 1fr);
   align-items: center;
-  gap: 9px;
-  padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--metal-silver) 24%, var(--line-soft));
-  border-radius: 8px;
-  background: linear-gradient(150deg, color-mix(in srgb, var(--panel-raised) 90%, var(--metal-silver)), var(--panel-inset) 84%);
-  box-shadow: inset 0 1px 0 #ffffff09;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid color-mix(in srgb, var(--metal-silver) 28%, var(--line-soft));
+  border-radius: 10px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--panel-raised) 84%, var(--metal-silver)), var(--panel-inset) 88%);
+  box-shadow: inset 0 1px 0 #ffffff0c, 0 3px 10px #0002;
   color: var(--ink-soft);
   text-align: start;
   cursor: pointer;
@@ -165,13 +187,14 @@
 
 .briefPlan:hover {
   border-color: color-mix(in srgb, var(--metal-gold) 58%, var(--line-soft));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--surface-hover) 74%, var(--metal-gold)), var(--panel-inset) 88%);
   transform: translateY(-1px);
 }
 
 .briefPlan[aria-pressed='true'] {
   border-color: color-mix(in srgb, var(--metal-gold) 86%, white);
-  background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--metal-gold) 15%, transparent), transparent 68%), linear-gradient(150deg, color-mix(in srgb, var(--panel-raised) 82%, var(--metal-gold)), var(--panel-inset) 86%);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--metal-gold) 23%, transparent), inset 0 -2px color-mix(in srgb, var(--metal-gold) 68%, transparent), 0 5px 15px #0003;
+  background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--metal-gold) 20%, transparent), transparent 68%), linear-gradient(150deg, color-mix(in srgb, var(--panel-raised) 76%, var(--metal-gold)), var(--panel-inset) 86%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--metal-gold) 30%, transparent), inset 0 -2px color-mix(in srgb, var(--metal-gold) 75%, transparent), 0 7px 18px #0004;
 }
 
 .briefPlan[aria-pressed='true']::after { position: absolute; inset: 8px 11px auto auto; width: 5px; height: 9px; border-right: 1.5px solid var(--gold-bright); border-bottom: 1.5px solid var(--gold-bright); content: ''; filter: drop-shadow(0 1px 5px color-mix(in srgb, var(--metal-gold) 65%, transparent)); transform: rotate(42deg); }
@@ -190,8 +213,9 @@
 .briefPlan strong {
   overflow: hidden;
   color: var(--ink);
-  font-size: 11px;
-  line-height: 1.25;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
   text-overflow: ellipsis;
 }
 
@@ -200,7 +224,7 @@
   overflow: hidden;
   color: var(--muted);
   font-size: 10px;
-  line-height: 1.35;
+  line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -209,34 +233,35 @@
 .briefPlanVisual {
   position: relative;
   display: block;
-  inline-size: 44px;
-  block-size: 50px;
+  inline-size: 50px;
+  block-size: 59px;
 }
 
 .briefPlanVisual i {
   position: absolute;
   display: block;
-  inline-size: 31px;
-  block-size: 39px;
-  border: 1px solid #c7d4df70;
-  border-radius: 4px;
-  background: #142536;
-  box-shadow: 0 2px 5px #0007;
+  inline-size: 34px;
+  block-size: 44px;
+  border: 1px solid #c7d4df82;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #ffffff20 0 2px, transparent 2px 28%), linear-gradient(155deg, #142536, #0b1720);
+  box-shadow: 0 3px 8px #0008, inset 0 1px 0 #ffffff2b;
+  transform: rotate(-5deg);
 }
 
-.briefPlanVisual i[data-layer='1'] { inset-block-start: 6px; inset-inline-start: 1px; background: linear-gradient(145deg, #274867, #162433 72%); }
-.briefPlanVisual i[data-layer='2'] { inset-block-start: 2px; inset-inline-start: 5px; background: linear-gradient(145deg, #427461, #203a3b 72%); }
-.briefPlanVisual i[data-layer='3'] { inset-block-start: 6px; inset-inline-start: 9px; background: linear-gradient(145deg, #987244, #4c3434 72%); }
-.briefPlanVisual i[data-layer='4'] { inset-block-start: 2px; inset-inline-start: 13px; background: linear-gradient(145deg, #a786d0, #40314d 72%); }
-.briefPlanVisual i[data-layer='5'] { inset-block-start: 6px; inset-inline-start: 17px; background: linear-gradient(145deg, #56a4ac, #20394b 72%); }
+.briefPlanVisual i[data-layer='1'] { inset-block-start: 9px; inset-inline-start: 1px; background: radial-gradient(ellipse at 42% 64%, #8ec7df88, transparent 34%), linear-gradient(145deg, #274867, #162433 72%); }
+.briefPlanVisual i[data-layer='2'] { inset-block-start: 3px; inset-inline-start: 5px; background: radial-gradient(ellipse at 45% 60%, #b7d19388, transparent 35%), linear-gradient(145deg, #427461, #203a3b 72%); }
+.briefPlanVisual i[data-layer='3'] { inset-block-start: 8px; inset-inline-start: 9px; background: radial-gradient(ellipse at 50% 58%, #f1bf7188, transparent 32%), linear-gradient(145deg, #987244, #4c3434 72%); }
+.briefPlanVisual i[data-layer='4'] { inset-block-start: 2px; inset-inline-start: 13px; background: radial-gradient(ellipse at 44% 58%, #e3c5ff88, transparent 32%), linear-gradient(145deg, #a786d0, #40314d 72%); }
+.briefPlanVisual i[data-layer='5'] { inset-block-start: 7px; inset-inline-start: 17px; background: radial-gradient(ellipse at 50% 60%, #a5f2e188, transparent 34%), linear-gradient(145deg, #56a4ac, #20394b 72%); }
 
 .briefPlanVisual b {
   position: absolute;
   inset-inline-end: -1px;
   inset-block-end: 0;
   display: grid;
-  inline-size: 19px;
-  block-size: 19px;
+  inline-size: 21px;
+  block-size: 21px;
   place-items: center;
   border: 1px solid #ffe1a7;
   border-radius: 50%;
@@ -254,12 +279,17 @@
 }
 
 .briefDirection {
-  padding: 13px 12px 13px 15px;
-  border: 0;
-  border-block-start: 1px solid color-mix(in srgb, var(--metal-gold) 24%, var(--line-soft));
-  border-inline-start: 2px solid color-mix(in srgb, var(--metal-gold) 76%, var(--line-soft));
-  background: linear-gradient(90deg, color-mix(in srgb, var(--metal-gold) 4%, transparent), transparent 58%);
+  position: relative;
+  display: grid;
+  gap: 15px;
+  padding: 17px;
+  border: 1px solid color-mix(in srgb, var(--metal-gold) 32%, var(--line-soft));
+  border-radius: 13px;
+  background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--metal-gold) 8%, transparent), transparent 46%), linear-gradient(150deg, color-mix(in srgb, var(--panel-raised) 92%, var(--metal-gold)), var(--panel-inset) 80%);
+  box-shadow: inset 0 1px 0 #ffffff0c, 0 5px 18px #0002;
 }
+
+.briefDirection::before { position: absolute; inset: 12px auto 12px -1px; inline-size: 2px; border-radius: 2px; background: linear-gradient(180deg, transparent, var(--metal-gold) 22% 78%, transparent); content: ''; }
 
 .briefSectionHeading {
   display: flex;
@@ -277,8 +307,10 @@
 .briefSectionHeading h5 {
   margin: 0;
   color: var(--ink);
-  font-size: 14px;
-  letter-spacing: -.01em;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -.025em;
 }
 
 .briefSectionHeading p {
@@ -301,29 +333,57 @@
   gap: 12px;
 }
 
+.briefDirectionFields { gap: 14px; }
+.briefDirectionFields textarea,
+.briefDirectionFields input,
+.briefTreatmentFields input,
+.extraPlaneBrief input {
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--panel-inset) 86%, #000);
+  font-size: 12px;
+  box-shadow: inset 0 1px 4px #0004, 0 1px 0 #ffffff08;
+}
+.briefDirectionFields textarea { min-block-size: 100px; padding: 12px 13px; line-height: 1.6; resize: vertical; }
+.briefDirectionFields input,
+.briefTreatmentFields input,
+.extraPlaneBrief input { min-block-size: 46px; padding-inline: 12px; }
+.briefDirectionFields textarea:focus-visible,
+.briefDirectionFields input:focus-visible,
+.briefTreatmentFields input:focus-visible,
+.extraPlaneBrief input:focus-visible { border-color: color-mix(in srgb, var(--metal-gold) 65%, var(--line-accent)); outline-color: color-mix(in srgb, var(--metal-gold) 42%, transparent); }
+.briefDirectionFields label > span,
+.briefTreatmentFields label > span,
+.extraPlaneBrief label > span { font-size: 11px; }
+
 .briefFieldWide { grid-column: 1 / -1; }
 
 .briefTreatment {
-  padding: 13px 0 0 15px;
-  border-block-start: 1px solid color-mix(in srgb, var(--metal-silver) 19%, var(--line-soft));
-  border-inline-start: 2px solid color-mix(in srgb, var(--metal-silver) 45%, var(--line-soft));
+  display: grid;
+  gap: 13px;
+  padding: 15px;
+  border: 1px solid color-mix(in srgb, var(--metal-silver) 24%, var(--line-soft));
+  border-radius: 12px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 78%, var(--metal-silver)), var(--panel-inset) 82%);
+  box-shadow: inset 0 1px 0 #ffffff09;
 }
 
 .briefReadiness {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 7px 12px;
-  padding: 12px 2px;
-  border-block: 1px solid color-mix(in srgb, var(--metal-gold) 22%, var(--line-soft));
-  background: linear-gradient(90deg, color-mix(in srgb, var(--metal-gold) 4%, transparent), transparent 72%);
+  gap: 9px 12px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--metal-gold) 27%, var(--line-soft));
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--metal-gold) 10%, transparent), transparent 60%), linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 86%, var(--metal-gold)), var(--panel-inset));
+  box-shadow: inset 0 1px 0 #ffffff0b;
 }
 
 .briefReadiness > div { display: grid; gap: 4px; }
 .briefReadiness > div > span { color: var(--gold-bright); font: 9px var(--mono); letter-spacing: .08em; }
-.briefReadiness strong { color: var(--ink); font-size: 11px; }
-.briefReadiness progress { grid-column: 2; grid-row: 1; inline-size: 76px; block-size: 7px; accent-color: var(--gold); }
-.briefReadiness > small { grid-column: 1 / -1; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.briefReadiness strong { color: var(--ink); font-size: 12px; }
+.briefReadiness progress { grid-column: 2; grid-row: 1; inline-size: 86px; block-size: 8px; accent-color: var(--gold); }
+.briefReadiness > small { grid-column: 1 / -1; color: var(--muted); font-size: 10px; line-height: 1.55; }
 
 .briefChecklist {
   grid-column: 1 / -1;
@@ -337,11 +397,11 @@
 
 .briefChecklist > li {
   min-inline-size: 0;
-  min-block-size: 28px;
+  min-block-size: 30px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 9px;
+  padding: 5px 10px;
   border: 1px solid var(--line-soft);
   border-radius: 999px;
   background: color-mix(in srgb, var(--panel-inset) 84%, transparent);
@@ -372,40 +432,41 @@
 .extraPlaneBrief legend { padding-inline: 5px; color: var(--ink); font-size: 11px; font-weight: 700; }
 .extraPlaneBrief > p { margin: -3px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
 
-.briefActions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.briefActions > button { min-block-size: 42px; padding-inline: 16px; }
+.briefActions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px; border: 1px solid color-mix(in srgb, var(--metal-gold) 34%, var(--line-soft)); border-radius: 12px; background: linear-gradient(120deg, color-mix(in srgb, var(--gold) 10%, var(--panel-raised)), var(--panel-inset)); box-shadow: inset 0 1px 0 #ffffff0b; }
+.briefActions > button { min-block-size: 46px; padding-inline: 19px; box-shadow: 0 5px 16px #0004; }
 .briefActions > small { flex: 1 1 220px; color: var(--muted); font-size: 10px; line-height: 1.45; }
 
 .assetPack {
   min-inline-size: 0;
   display: grid;
-  gap: 9px;
-  padding: 13px 2px 2px;
-  border: 0;
-  border-block-start: 1px solid color-mix(in srgb, var(--metal-silver) 24%, var(--line-soft));
-  background: transparent;
+  gap: 11px;
+  padding: 15px;
+  border: 1px solid color-mix(in srgb, var(--metal-silver) 24%, var(--line-soft));
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--accent) 8%, transparent), transparent 44%), linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 84%, var(--accent)), var(--panel-inset) 78%);
+  box-shadow: inset 0 1px 0 #ffffff09;
 }
 
 .assetPackHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .assetPackHead > div { display: grid; gap: 3px; }
-.assetPackHead strong { color: var(--ink); font-size: 13px; }
-.assetPackHead small { color: var(--muted); font-size: 10px; }
-.assetPackHead > span { flex: 0 0 auto; padding: 5px 8px; border: 1px solid color-mix(in srgb, var(--metal-gold) 36%, var(--line-soft)); border-radius: 999px; color: var(--gold-bright); font: 9px var(--mono); }
+.assetPackHead strong { color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: 16px; font-weight: 600; }
+.assetPackHead small { color: var(--muted); font-size: 10px; line-height: 1.45; }
+.assetPackHead > span { flex: 0 0 auto; padding: 6px 9px; border: 1px solid color-mix(in srgb, var(--metal-gold) 42%, var(--line-soft)); border-radius: 8px; background: color-mix(in srgb, var(--gold) 9%, var(--panel-inset)); color: var(--gold-bright); font: 9px var(--mono); }
 .assetPackList { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.assetPackList > li { min-inline-size: 0; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 3px; border: 0; border-block-end: 1px solid color-mix(in srgb, var(--line-soft) 66%, transparent); background: transparent; }
-.assetOrder { display: grid; inline-size: 22px; block-size: 22px; place-items: center; border: 1px solid color-mix(in srgb, var(--metal-gold) 28%, var(--line-soft)); border-radius: 50%; color: var(--gold-bright); font: 8px var(--mono); }
+.assetPackList > li { min-inline-size: 0; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 9px; border: 1px solid color-mix(in srgb, var(--line-soft) 82%, transparent); border-radius: 9px; background: color-mix(in srgb, var(--panel-inset) 82%, var(--panel-raised)); }
+.assetOrder { display: grid; inline-size: 24px; block-size: 24px; place-items: center; border: 1px solid color-mix(in srgb, var(--metal-gold) 34%, var(--line-soft)); border-radius: 7px; background: color-mix(in srgb, var(--gold) 7%, var(--panel-inset)); color: var(--gold-bright); font: 9px var(--mono); }
 .assetPackList > li > div { min-inline-size: 0; display: grid; gap: 3px; }
-.assetPackList > li > div strong { overflow: hidden; color: var(--ink-soft); font: 10px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
-.assetPackList > li > div small { color: var(--muted); font-size: 9px; line-height: 1.4; }
+.assetPackList > li > div strong { overflow: hidden; color: var(--ink); font: 600 11px var(--sans); text-overflow: ellipsis; white-space: nowrap; }
+.assetPackList > li > div small { color: var(--muted); font-size: 10px; line-height: 1.45; }
 .assetPackList > li.assetOptional { border-style: dashed; opacity: .83; }
-.assetFormat { padding: 4px 6px; border: 1px solid var(--line-soft); border-radius: 999px; color: var(--muted); font: 8px var(--mono); white-space: nowrap; }
-.assetPackSpec { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding-block-start: 8px; border-block-start: 1px solid var(--line-soft); }
-.assetPackSpec strong { margin-inline-end: 3px; color: var(--ink-soft); font-size: 9px; }
-.assetPackSpec span { padding: 5px 7px; border-radius: 6px; background: color-mix(in srgb, var(--panel-raised) 85%, transparent); color: var(--muted); font-size: 9px; }
-.assetPackNotes { display: grid; gap: 5px; margin: 0; padding: 8px 0 0 16px; border-block-start: 1px solid var(--line-soft); color: var(--muted); font-size: 9px; line-height: 1.45; }
+.assetFormat { padding: 5px 7px; border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line-soft)); border-radius: 6px; background: color-mix(in srgb, var(--accent) 5%, var(--panel-inset)); color: var(--ink-soft); font: 8px var(--mono); white-space: nowrap; }
+.assetPackSpec { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding-block-start: 10px; border-block-start: 1px solid var(--line-soft); }
+.assetPackSpec strong { flex-basis: 100%; margin-inline-end: 3px; color: var(--gold-bright); font: 9px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.assetPackSpec span { padding: 6px 8px; border: 1px solid var(--line-soft); border-radius: 6px; background: color-mix(in srgb, var(--panel-raised) 85%, transparent); color: var(--ink-soft); font-size: 9px; }
+.assetPackNotes { display: grid; gap: 6px; margin: 0; padding: 10px 0 0 17px; border-block-start: 1px solid var(--line-soft); color: var(--muted); font-size: 10px; line-height: 1.5; }
 
-.generatedBrief { display: grid; gap: 8px; padding-block-start: 3px; }
-.generatedBrief summary { width: fit-content; min-block-size: 32px; display: flex; align-items: center; color: var(--ink-soft); font-size: 10px; cursor: pointer; }
+.generatedBrief { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--line-soft); border-radius: 10px; background: color-mix(in srgb, var(--panel-inset) 88%, var(--panel-raised)); }
+.generatedBrief summary { width: fit-content; min-block-size: 32px; display: flex; align-items: center; color: var(--ink-soft); font-size: 11px; font-weight: 600; cursor: pointer; }
 .generatedBrief summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .generatedBrief textarea { width: 100%; min-height: 240px; resize: vertical; padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: #11141a; color: var(--ink-soft); font: 10px/1.55 var(--mono); }
 .generatedBrief textarea:focus-visible { border-color: var(--line-accent); outline: 2px solid color-mix(in srgb, var(--focus) 45%, transparent); outline-offset: 1px; }
@@ -419,8 +480,14 @@
 }
 
 @container art-brief (max-width: 560px) {
-  .briefBody { gap: 12px; padding: 11px; }
-  .briefDirection { padding: 11px; }
+  .briefIntro { padding: 19px 16px 16px; }
+  .briefIntro::after { inset-inline-end: -37px; opacity: .48; }
+  .briefBody { gap: 12px; padding: 12px; }
+  .briefPlanPicker,
+  .briefDirection,
+  .briefTreatment,
+  .briefReadiness,
+  .assetPack { padding: 12px; }
   .briefSectionHeading { align-items: flex-start; }
   .briefSectionHeading > small { padding-block-start: 2px; }
   .briefTreatmentFields { grid-template-columns: minmax(0, 1fr); }
@@ -435,6 +502,11 @@
   .briefReadiness { grid-template-columns: minmax(0, 1fr); }
   .briefReadiness progress { grid-column: 1; grid-row: auto; inline-size: 100%; }
   .briefReadiness > small { grid-column: 1; }
+  .briefPlanHeading { align-items: flex-start; }
+  .briefPlanHeading > span { padding: 5px 7px; font-size: 8px; }
+  .briefPlan { min-block-size: 88px; }
+  .briefActions { padding: 11px; }
+  .briefActions > button { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
