@@ -5,7 +5,8 @@ import { classNodeLabel } from '../classes/progression';
 import type { ClassProgression } from '../classes/progression';
 import type { ClassLineageRoot } from '../classes/types';
 import { PARTY_CLASS_LIMIT } from '../../../shared/party-class-limit.js';
-import styles from './cards.module.css';
+import galleryStyles from './cards.module.css';
+import styles from './CollectionClassRail.module.css';
 
 type SelectedPartyClass = {
   id: string;
@@ -52,13 +53,13 @@ export function CollectionClassRail({ roots, catalogLoading, catalogError, activ
     setFamilyPickerOpen(false);
   }
 
-  if (roots.length === 0 && !activeRoot) return <section className={`${styles.collectionClassRail} ${styles.classFamilyState}`} aria-label="Class family filters">
+  if (roots.length === 0 && !activeRoot) return <section className={`${galleryStyles.collectionClassRail} ${styles.classFamilyState}`} aria-label="Class family filters">
     {catalogLoading ? <div className={styles.classFamilyLoading} aria-busy="true" aria-label="Loading class families">{Array.from({ length: 8 }, (_, index) => <i key={index} />)}</div>
       : catalogError ? <div className={styles.classFamilyMessage} role="alert"><span>Class families unavailable</span><button type="button" onClick={onRetryCatalog}>Retry</button></div>
         : <div className={styles.classFamilyMessage}><span>Import a class catalog to browse class families</span></div>}
   </section>;
 
-  return <section className={styles.collectionClassRail} aria-label="Class filters">
+  return <section className={galleryStyles.collectionClassRail} aria-label="Class filters">
     {activeRoot && <>
       <div className={`${styles.classFilterDock} ${isPartyComparison ? styles.classFilterDockParty : ''}`}>
         <button className={styles.classFilterTrigger} type="button" aria-haspopup="dialog"
@@ -121,7 +122,7 @@ export function CollectionClassRail({ roots, catalogLoading, catalogError, activ
             />
           </section>}
           {loading && <ClassScopeSkeleton />}
-          {!!error && <div className={styles.collectionError} role="alert"><p>Class paths could not be loaded. {apiErrorMessage(error)}</p><button className="button button-quiet" type="button" onClick={onRetry}>Retry class paths</button></div>}
+          {!!error && <div className={galleryStyles.collectionError} role="alert"><p>Class paths could not be loaded. {apiErrorMessage(error)}</p><button className="button button-quiet" type="button" onClick={onRetry}>Retry class paths</button></div>}
           {progression && <div className={styles.scopeTree}>
             <div className={styles.scopeRootChoice}>
               <ScopeOption item={progression.root} tierLabel="C1 · BRONZE" current={selectedClassIds.includes(progression.root.id)} selectionLimitReached={partyFull && !selectedFamilySlots.includes(progression.root.slot)} onToggle={toggleClassInPicker} />
