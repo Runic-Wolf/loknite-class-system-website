@@ -65,6 +65,20 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       <p>Set the depth and describe the moment. The prompt and layer checklist follow your choices.</p>
     </header>
     <div className={styles.briefBody} onChange={() => setCopyStatus('')}>
+      <section className={styles.promptDock} aria-label="Image generation prompt">
+        <div className={styles.promptDockCopy}>
+          <div className={styles.promptDockMeta}>
+            <span>AI ART BRIEF</span>
+            <span>{plan.layers} {plan.layers === 1 ? 'plane' : 'planes'} <i aria-hidden="true">·</i> {deliveryFileCount} PNG <i aria-hidden="true">·</i> 1000 × 1400 <i aria-hidden="true">·</i> 5:7</span>
+          </div>
+          <strong>Start with a prompt built for this card</strong>
+          <p>Copy it now or refine the choices below. It updates with your class, composition and finish, and tells the image model what is still missing.</p>
+        </div>
+        <div className={styles.promptDockAction}>
+          <button type="button" className="button button-primary" onClick={() => void copyBrief()}>Copy art prompt</button>
+          <small role="status" aria-live="polite">{copyStatus || `${readyDirectionItems}/${directionChecklist.length} art choices set`}</small>
+        </div>
+      </section>
       <CardClassPicker
         fieldKey="class"
         label="Which class and frame should guide the artwork?"
@@ -227,10 +241,6 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
           </ul>}
         </div>
       </details>
-      <div className={styles.briefActions}>
-        <button type="button" className="button button-primary" onClick={() => void copyBrief()}>Copy art prompt</button>
-        <small role="status">{copyStatus || 'Your scene, foreground mode, depth transforms, class direction and selected finish settings are included.'}</small>
-      </div>
       <details ref={promptDisclosureRef} className={styles.generatedBrief}>
         <summary>Inspect the full prompt and project references</summary>
         <textarea ref={promptFieldRef} aria-label="Full image-generation prompt" readOnly rows={14} value={brief} onFocus={event => event.currentTarget.select()} />
