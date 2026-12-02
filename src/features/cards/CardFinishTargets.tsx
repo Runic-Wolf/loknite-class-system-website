@@ -38,13 +38,13 @@ export function CardFinishTargets({
   ];
   const flairSummary = flairNames.length
     ? `${summarizeNames(flairNames, '')}${activeParticlePlaneCount ? ` · ${activeParticlePlaneCount} plane${activeParticlePlaneCount === 1 ? '' : 's'}` : ''}`
-    : 'No motion yet';
+    : 'No flairs yet';
   const fullFlairSummary = [
     ...(arcaneCirclesActive ? ['Arcane circles'] : []),
     ...activeParticlePlanes.map(({ id }) => {
       return `${particleTextureLabel(settings[id]?.particleTexture)} on ${planes.find(plane => plane.id === id)?.label ?? id}`;
     }),
-  ].join(', ') || 'No motion yet';
+  ].join(', ') || 'No flairs yet';
 
   function finishNamesFor(layer: SceneLayer) {
     const layerSettings = settings[layer];
@@ -54,12 +54,12 @@ export function CardFinishTargets({
 
   function compositionLinkFor(layer: SceneLayer) {
     const layerSettings = settings[layer];
-    if (layer === focusLayerId) return 'Parallax focus · stays still';
+    if (layer === focusLayerId) return 'Motion anchor · stays in place';
     if (!layerSettings?.breakout) return '';
     const relation = layerSettings.followFocusPlane === false
-      ? 'Frame breakout · independent framing'
-      : `Frame breakout · follows ${focusLayerLabel} zoom`;
-    return layerSettings.inheritFocusAura ? `${relation} · aura linked` : relation;
+      ? 'Crosses the frame · moves independently'
+      : `Crosses the frame · follows ${focusLayerLabel} zoom`;
+    return layerSettings.inheritFocusAura ? `${relation} · linked glow` : relation;
   }
 
   return <div className={styles.finishTargets} data-has-flairs={showFlairs} role="group" aria-label="Finish target">
@@ -68,23 +68,22 @@ export function CardFinishTargets({
       aria-label={`Frame, ${frameFinishSummary}`} onClick={onSelectFrame}>
       <TargetGlyph kind="frame" className={styles.targetGlyph} />
       <span className={styles.targetCopy}>
-        <small className={styles.targetEyebrow}>Card shell</small>
         <strong>Frame</strong>
         <small>{frameFinishSummary}</small>
       </span>
       <span className={styles.targetCount} aria-hidden="true">{frameFinishCount}</span>
     </button>
 
-    <section className={`${styles.targetGroup} ${styles.planesGroup}`} role="group" aria-label="Art planes">
+    <section className={`${styles.targetGroup} ${styles.planesGroup}`} role="group" aria-label="Artwork layers">
       <header className={styles.planesHeading}>
         <span className={styles.planesHeadingCopy}>
           <TargetGlyph kind="planes" className={`${styles.targetGlyph} ${styles.groupGlyph}`} />
           <span className={styles.planesHeadingText}>
-            <small className={styles.targetEyebrow}>Art planes</small>
-            <strong>Finish each depth separately</strong>
+            <strong>Artwork layers</strong>
+            <small>Each plane keeps its own finishes</small>
           </span>
         </span>
-        <span className={styles.planeTotal}>{planes.length} {planes.length === 1 ? 'plane' : 'planes'}</span>
+        <span className={styles.planeTotal}>{planes.length} {planes.length === 1 ? 'layer' : 'layers'}</span>
       </header>
       <div className={styles.planeTargets}>
         {planes.map(({ id, label }) => {
@@ -113,7 +112,7 @@ export function CardFinishTargets({
       aria-label={`Living Flairs, ${fullFlairSummary}`} onClick={onSelectFlairs}>
       <TargetGlyph kind="flairs" className={styles.targetGlyph} />
       <span className={styles.targetCopy}>
-        <small className={styles.targetEyebrow}>Motion layer</small>
+        <small className={styles.targetEyebrow}>Particles &amp; magic</small>
         <strong>Living Flairs</strong>
         <small>{flairSummary}</small>
       </span>

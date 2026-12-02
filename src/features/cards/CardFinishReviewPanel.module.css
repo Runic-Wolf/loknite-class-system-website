@@ -1,9 +1,9 @@
 .finishReview { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .finishReview > span { flex: 1; min-width: 10ch; color: var(--muted); font-size: 11px; }
 .finishReview :global(.button) { min-height: 36px; }
-.finishTargetIntro { display: grid; justify-items: start; gap: 4px; padding: 4px 1px 0; }
-.finishTargetIntro > strong { color: var(--ink); font-size: 13px; line-height: 1.25; }
-.finishTargetIntro > small { max-width: 68ch; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.finishTargetIntro { display: grid; justify-items: start; gap: 4px; padding: 10px 1px 1px; border-top: 1px solid color-mix(in srgb, var(--metal-gold) 25%, var(--line-soft)); }
+.finishTargetIntro > strong { color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: 16px; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; }
+.finishTargetIntro > small { max-width: 68ch; color: var(--ink-soft); font-size: 11px; line-height: 1.5; }
 .finishIsolation { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 12px; }
 
 @media (any-pointer: coarse) {

@@ -83,10 +83,9 @@ button.targetGroup:focus-visible,
 
 .targetEyebrow {
   color: color-mix(in srgb, var(--target-accent) 82%, var(--muted));
-  font: 8px var(--mono);
-  letter-spacing: .095em;
-  line-height: 1.3;
-  text-transform: uppercase;
+  font: 600 10px var(--sans);
+  letter-spacing: 0;
+  line-height: 1.35;
 }
 
 .targetCopy strong,
@@ -146,8 +145,9 @@ button.targetGroup:focus-visible,
   min-width: 0;
 }
 
-.planesHeadingText { display: grid; min-width: 0; gap: 2px; }
-.planesHeadingText strong { color: var(--ink); font-size: 11px; line-height: 1.2; }
+.planesHeadingText { display: grid; min-width: 0; gap: 3px; }
+.planesHeadingText strong { color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: 15px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+.planesHeadingText small { color: var(--muted); font-size: 10px; line-height: 1.35; }
 .planeTotal { color: var(--subtle); font: 9px var(--mono); white-space: nowrap; }
 
 .planeTargets {

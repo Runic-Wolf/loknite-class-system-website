@@ -402,7 +402,9 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       requestAnimationFrame(() => nameInput.current?.focus());
     }
   })}>
-    <div className={editorStyles.editorHead}><div><span className="eyebrow">{item ? 'CARD RECORD' : 'NEW CARD'}</span>{!item && !visualOnly ? <h2 id="card-detail-title">{activeStepHeading}</h2> : <h3 id="card-detail-title">{visualOnly ? 'Edit saved appearance' : 'Edit card'}</h3>}</div><span className={editorStyles.draftBadge}>{visualOnly ? 'VISUAL DRAFT' : 'RASCUNHO'}</span></div>
+    <div className={editorStyles.editorHead}><div><span className="eyebrow">{item ? 'Card record' : 'New card'}</span>{!item && !visualOnly ? <h2 id="card-detail-title">{activeStepHeading}</h2> : <h3 id="card-detail-title">{visualOnly ? 'Edit saved appearance' : 'Edit card'}</h3>}</div><span className={editorStyles.draftBadge}>{visualOnly ? 'Visual draft' : 'Draft'}</span></div>
+    <CardEditorStepNavigation steps={steps} activeStep={activeStep} progress={stepProgress} visualOnly={visualOnly}
+      finishTrial={Boolean(finishTrial)} stepNumber={stepIndex + 1} onNavigate={navigateToStep} />
     <div className={editorStyles.editorWorkspace}>
     <CardEditorPreview
       previewRef={previewColumnRef}
@@ -450,8 +452,6 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       }}
     />
     <div className={editorStyles.editorFields} ref={editorFieldsRef} id="card-editor-fields">
-    <CardEditorStepNavigation steps={steps} activeStep={activeStep} progress={stepProgress} visualOnly={visualOnly}
-      finishTrial={Boolean(finishTrial)} stepNumber={stepIndex + 1} onNavigate={navigateToStep} />
     <button type="button" className={editorStyles.mobilePreviewJump} onClick={() => scrollToSection(previewColumnRef.current)}>
       Preview card <span aria-hidden="true">↓</span>
     </button>

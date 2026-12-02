@@ -52,9 +52,8 @@ export function CardFinishReviewPanel({ state, actions }: Props) {
       </>}
     </div>
     {planes.length > 0 && <div className={styles.finishTargetIntro}>
-      <span className="eyebrow">FINISH BY TARGET</span>
-      <strong>Choose what you want to finish</strong>
-      <small>Effects in the library below apply only to the selected target. Whole-card looks are separate.</small>
+      <strong>Choose a card layer</strong>
+      <small>The effect shelf follows your selection. A look can finish several layers at once.</small>
     </div>}
     <CardFinishTargets planes={planes} settings={settings} mageFullArt={mageFullArt}
       scope={scope} selectedLayer={selectedLayer}
