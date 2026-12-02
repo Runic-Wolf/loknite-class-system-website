@@ -1,20 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 61">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 82" fill="none">
   <defs>
-    <linearGradient id="roof" x2="0" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#96748e"/><stop offset=".3" stop-color="#3d2c47"/><stop offset=".68" stop-color="#20192d"/><stop offset="1" stop-color="#100d19"/>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#716078"/><stop offset=".16" stop-color="#33253f"/>
+      <stop offset=".58" stop-color="#1b1628"/><stop offset="1" stop-color="#100d1b"/>
     </linearGradient>
-    <linearGradient id="wood" x2="0" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#b17b8d"/><stop offset=".27" stop-color="#754056"/><stop offset="1" stop-color="#41253c"/>
+    <linearGradient id="lacquer" x1="0" y1="0" x2="0" y2="1" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a16c83"/><stop offset=".13" stop-color="#653c59"/>
+      <stop offset=".48" stop-color="#38233f"/><stop offset=".82" stop-color="#26172f"/><stop offset="1" stop-color="#76516c"/>
     </linearGradient>
-    <linearGradient id="metal">
-      <stop stop-color="#927081"/><stop offset=".48" stop-color="#f6cfaa"/><stop offset=".66" stop-color="#c49186"/><stop offset="1" stop-color="#927081"/>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#87596e"/><stop offset=".22" stop-color="#edc69e"/>
+      <stop offset=".5" stop-color="#fff0cb"/><stop offset=".78" stop-color="#d9a988"/><stop offset="1" stop-color="#805367"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f4d5b2"/><stop offset=".48" stop-color="#b18191"/><stop offset="1" stop-color="#4a2e48"/>
     </linearGradient>
   </defs>
-  <path d="M246 21h8v24h-8z" fill="url(#wood)" stroke="#321e32" stroke-width="2"/>
-  <path d="M24 43h452l-8 8H32z" fill="url(#wood)" stroke="#211424" stroke-width="3"/>
-  <path d="M30 44h440M39 49h422" fill="none" stroke="url(#metal)" stroke-width="1.25"/>
-  <path d="M24 17q50 13 226 13t226-13l-9 14q-44 9-217 9T33 31z" fill="url(#wood)" stroke="#231626" stroke-width="2.5"/>
-  <path d="M8 4q49 20 242 20T492 4l-17 18q-45 11-225 11T25 22Z" fill="url(#roof)" stroke="#160e20" stroke-linejoin="round" stroke-width="3"/>
-  <path d="M14 8q51 18 236 18T486 8M27 21q42 10 223 10t223-10" fill="none" stroke="url(#metal)" stroke-width="1.25"/>
-  <path d="m250 43 6 4-6 4-6-4z" fill="#edbf9c" stroke="#5a374e"/>
+
+  <!-- Broad, gently upturned kasagi: one fixed-width piece, independent of rules height. -->
+  <path d="M8 7Q105 31 250 28Q395 31 492 7L476 31Q390 50 250 48Q110 50 24 31Z"
+    fill="#0c0913" stroke="#0b0811" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M8 5Q105 29 250 26Q395 29 492 5L476 28Q390 47 250 45Q110 47 24 28Z"
+    fill="url(#roof)" stroke="#242034" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M14 9Q110 31 250 28Q390 31 486 9M25 27Q112 46 250 43Q388 46 475 27"
+    stroke="url(#brass)" stroke-width="1.15" stroke-linecap="round"/>
+
+  <!-- Lower lintel and its separate bright edge read as a portal, not a stretched banner. -->
+  <path d="M24 34Q123 47 250 45Q377 47 476 34L461 62Q377 69 250 67Q123 69 39 62Z"
+    fill="url(#lacquer)" stroke="#160f20" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M31 39Q133 51 250 49Q367 51 469 39M43 59Q135 65 250 63Q365 65 457 59"
+    stroke="url(#edge)" stroke-width="1.05" stroke-linecap="round"/>
+
+  <!-- Short brackets land directly above the two modular posts. -->
+  <path d="M38 54H54L61 64H34ZM462 54H446L439 64H466Z" fill="#24182d" stroke="#b28391" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M43 57H52M457 57H448" stroke="#f3d5b3" stroke-width="1.2" stroke-linecap="round"/>
+  <circle cx="65" cy="50" r="2.2" fill="url(#brass)" stroke="#24172a" stroke-width=".8"/>
+  <circle cx="435" cy="50" r="2.2" fill="url(#brass)" stroke="#24172a" stroke-width=".8"/>
+
+  <!-- Center crest is structural hardware; class insignia stays in its own slot. -->
+  <path d="M228 64H272L264 77H236Z" fill="#21182b" stroke="url(#brass)" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="m250 66 6 4-6 4-6-4z" fill="#f1d2ae" stroke="#64465d" stroke-width="1"/>
 </svg>
