@@ -5,6 +5,7 @@ import { foilOptions, foilPresets, sceneMediaUrl, type SceneFoil } from './card-
 import { ArtworkPlanePreview } from './ArtworkPlanePreview';
 import { MediaUploadField } from '../../ui/MediaUploadField';
 import styles from './cards.module.css';
+import catalogStyles from './CardEffectsCatalog.module.css';
 
 type Pass = {
   maskPath: string | null;
@@ -65,6 +66,8 @@ export function CardEffectsStudio({
   const targetEffects = foilOptions.filter(effect => availableIds.has(effect.id) || passes[effect.id]);
   const targetPresets = foilPresets.filter(preset => preset.effects.every(id => availableIds.has(id)));
   const categories = ['All', ...new Set(targetEffects.map(effect => effect.category))];
+  const categoryCounts = new Map<string, number>();
+  for (const effect of targetEffects) categoryCounts.set(effect.category, (categoryCounts.get(effect.category) ?? 0) + 1);
   const visibleEffects = category === 'All' || !categories.includes(category)
     ? targetEffects : targetEffects.filter(effect => effect.category === category);
   const activeEffects = foilOptions.filter(effect => passes[effect.id]);
@@ -107,62 +110,78 @@ export function CardEffectsStudio({
     setFocusedEffect(current => current === effect ? null : current);
   }
 
-  return <div className={styles.effectsStudio}>
-    <header className={styles.studioHeading}>
-      <div><span className="eyebrow">EFFECT LIBRARY</span><h4>{targetLabel} finishes</h4></div>
-      <span>{activeEffects.length} on this plane</span>
+  return <section className={catalogStyles.effectsStudio} aria-labelledby="finish-catalog-title">
+    <header className={catalogStyles.studioHeading}>
+      <div className={catalogStyles.headingCopy}>
+        <span className={catalogStyles.studioEyebrow}>CARD FINISHES</span>
+        <h4 id="finish-catalog-title">{targetLabel} finishes</h4>
+        <p className={catalogStyles.studioIntro}>Start with a coordinated look, or build the finish one layer at a time.</p>
+      </div>
+      <span className={catalogStyles.activeCount} data-active={activeEffects.length > 0}>
+        <strong>{activeEffects.length}</strong><small>{activeEffects.length === 1 ? 'finish applied' : 'finishes applied'}</small>
+      </span>
     </header>
-    <p className={styles.studioIntro}>Every finish previews on this target. Catalog status is visual review; Unity status is game support.</p>
 
-      <div className={styles.studioSectionHead}><strong>Quick looks</strong><small>Preview a recipe · replaces finishes on {targetLabel} only.</small></div>
-    <div className={styles.presetRail} aria-label="Effect combinations">
-      {targetPresets.map(preset => <button key={preset.id} type="button" className={styles.effectPreset}
-        aria-pressed={appliedPreset?.id === preset.id} data-applied={appliedPreset?.id === preset.id}
-        onClick={() => { onApplyPreset(preset.effects as readonly SceneFoil[], preset.tone as Pass['tone']); setFocusedEffect(preset.effects[0] as SceneFoil ?? null); }} disabled={disabled}>
-        <span className={styles.presetGlyph} data-preset={preset.id} aria-hidden="true"><i /><i /><i /></span>
-        <span><strong>{preset.label}</strong><small>{preset.summary}</small><small className={styles.presetState}>{appliedPreset?.id === preset.id
-          ? previewOnly ? 'In proof · not applied' : 'Applied to this plane'
-          : 'Click to preview'}</small></span>
-      </button>)}
-    </div>
+    <section className={catalogStyles.catalogSection} aria-labelledby="quick-look-title">
+      <header className={catalogStyles.sectionHeading}>
+        <div><h5 id="quick-look-title">Quick looks</h5><p>Each look replaces the finish stack on {targetLabel}.</p></div>
+        {targetPresets.length > 0 && <span className={catalogStyles.sectionCount}>{targetPresets.length} recipes</span>}
+      </header>
+      {targetPresets.length > 0 ? <div className={catalogStyles.presetRail} aria-label="Effect combinations">
+        {targetPresets.map(preset => <button key={preset.id} type="button" className={catalogStyles.effectPreset}
+          aria-pressed={appliedPreset?.id === preset.id} data-applied={appliedPreset?.id === preset.id}
+          onClick={() => { onApplyPreset(preset.effects as readonly SceneFoil[], preset.tone as Pass['tone']); setFocusedEffect(preset.effects[0] as SceneFoil ?? null); }} disabled={disabled}>
+          <span className={catalogStyles.presetGlyph} data-preset={preset.id} aria-hidden="true"><i /><i /><i /></span>
+          <span className={catalogStyles.presetCopy}><strong>{preset.label}</strong><small>{preset.summary}</small><small className={catalogStyles.presetState}>{appliedPreset?.id === preset.id
+            ? previewOnly ? 'In proof · not applied' : 'Applied to this plane'
+            : 'Click to preview'}</small></span>
+        </button>)}
+      </div> : <p className={catalogStyles.emptyLooks}>No quick looks include this target yet. Build a finish below.</p>}
+    </section>
 
-    <div className={styles.studioSectionHead}><strong>Individual finishes</strong><small>Target: {targetLabel}.</small></div>
-    <div className={styles.effectMode} role="group" aria-label="How individual finishes behave">
-      <button type="button" aria-pressed={combineEffects} onClick={() => setCombineEffects(true)}>Add a layer</button>
-      <button type="button" aria-pressed={!combineEffects} onClick={() => setCombineEffects(false)}>Replace stack</button>
-      <span>{combineEffects
-        ? 'New finishes keep the other layers on this target.'
-        : 'Choosing a new finish clears every other layer on this target.'}</span>
-    </div>
-    <div className={styles.effectCategories} aria-label="Filter effects">
-      {categories.map(value => <button key={value} type="button" aria-pressed={category === value}
-        className={styles.effectCategory} onClick={() => setCategory(value)}>{value}</button>)}
-    </div>
+    <section className={catalogStyles.catalogSection} aria-labelledby="individual-finishes-title">
+      <header className={catalogStyles.sectionHeading}>
+        <div><h5 id="individual-finishes-title">Individual finishes</h5><p>Choose a material, light or depth pass for {targetLabel}.</p></div>
+        <span className={catalogStyles.sectionCount}>{targetEffects.length} available</span>
+      </header>
+      <div className={styles.effectMode} role="group" aria-label="How individual finishes behave">
+        <button type="button" aria-pressed={combineEffects} onClick={() => setCombineEffects(true)}>Add a layer</button>
+        <button type="button" aria-pressed={!combineEffects} onClick={() => setCombineEffects(false)}>Replace stack</button>
+        <span>{combineEffects
+          ? 'New finishes keep the other layers on this target.'
+          : 'Choosing a new finish clears every other layer on this target.'}</span>
+      </div>
+      <div className={catalogStyles.effectCategories} aria-label="Filter effects">
+        {categories.map(value => <button key={value} type="button" aria-pressed={category === value}
+          className={catalogStyles.effectCategory} aria-label={`${value}: ${value === 'All' ? targetEffects.length : categoryCounts.get(value) ?? 0} finishes`}
+          onClick={() => setCategory(value)}><span>{value}</span><small>{value === 'All' ? targetEffects.length : categoryCounts.get(value) ?? 0}</small></button>)}
+      </div>
 
-    <div className={styles.effectGrid} aria-label="Available card effects">
-      {visibleEffects.map(effect => {
-        const active = Boolean(passes[effect.id]);
-        const focused = selectedId === effect.id;
-        const unitySupport = effect.availability?.unity ?? 'pending';
-        const reviewStatus = effect.status ?? 'experimental';
-        return <div key={effect.id} className={styles.effectTile} data-active={active} data-focused={focused}>
-          <button type="button" className={styles.effectTileSelect} aria-pressed={active}
-            aria-label={`${effect.label}, ${active ? 'active on this plane; select to configure' : 'click to apply and preview'}, catalog visual review: ${catalogReviewLabel(reviewStatus)}, Unity game support: ${unitySupportLabel(unitySupport)}`}
-            onClick={() => selectEffect(effect.id)} disabled={disabled}>
-            <span className={styles.effectSwatch} data-effect-swatch={effect.id} aria-hidden="true"><i /><i /><i /></span>
-            <span className={styles.effectTileCopy}><strong>{effect.label}</strong><small>{effect.category}</small>
-              <span className={styles.effectStatusRow}>
-                <small className={styles.effectReviewStatus} data-review={reviewStatus}>{catalogReviewLabel(reviewStatus)}</small>
-                <small className={styles.effectSupportStatus} data-support={unitySupport}>{unitySupportLabel(unitySupport)}</small>
+      <div className={catalogStyles.effectGrid} aria-label="Available card effects">
+        {visibleEffects.map(effect => {
+          const active = Boolean(passes[effect.id]);
+          const focused = selectedId === effect.id;
+          const unitySupport = effect.availability?.unity ?? 'pending';
+          const reviewStatus = effect.status ?? 'experimental';
+          return <div key={effect.id} className={catalogStyles.effectTile} data-active={active} data-focused={focused}>
+            <button type="button" className={catalogStyles.effectTileSelect} aria-pressed={active}
+              aria-label={`${effect.label}, ${active ? 'active on this plane; select to configure' : 'click to apply and preview'}, catalog visual review: ${catalogReviewLabel(reviewStatus)}, Unity game support: ${unitySupportLabel(unitySupport)}`}
+              onClick={() => selectEffect(effect.id)} disabled={disabled}>
+              <span className={catalogStyles.effectSwatch} data-effect-swatch={effect.id} aria-hidden="true"><i /><i /><i /></span>
+              <span className={catalogStyles.effectTileCopy}><strong>{effect.label}</strong><small>{effect.category}</small>
+                <span className={catalogStyles.effectStatusRow}>
+                  <small className={catalogStyles.effectReviewStatus} data-review={reviewStatus}>{catalogReviewLabel(reviewStatus)}</small>
+                  <small className={catalogStyles.effectSupportStatus} data-support={unitySupport}>{unitySupportLabel(unitySupport)}</small>
+                </span>
               </span>
-            </span>
-            <span className={styles.effectState} aria-hidden="true">{active ? '✓' : '+'}</span>
-          </button>
-          {active && <button type="button" className={styles.effectTileRemove} aria-label={`Remove ${effect.label} from this plane`}
-            onClick={() => removeEffect(effect.id)} disabled={disabled}>×</button>}
-        </div>;
-      })}
-    </div>
+              <span className={catalogStyles.effectState} aria-hidden="true">{active ? '✓' : '+'}</span>
+            </button>
+            {active && <button type="button" className={catalogStyles.effectTileRemove} aria-label={`Remove ${effect.label} from this plane`}
+              onClick={() => removeEffect(effect.id)} disabled={disabled}>×</button>}
+          </div>;
+        })}
+      </div>
+    </section>
 
     {selectedEffect && selectedPass && selectedId && <section className={styles.effectBinding} aria-labelledby="effect-binding-title">
       <div className={styles.effectBindingHead}>
@@ -260,5 +279,5 @@ export function CardEffectsStudio({
         </article>)}
       </div>
     </details>
-  </div>;
+  </section>;
 }

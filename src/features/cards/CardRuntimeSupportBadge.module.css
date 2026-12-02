@@ -1,1 +1,6 @@
-.runtimeBadge { width: fit-content; max-width: 100%; display: inline-flex; padding: 2px 5px; border: 1px solid var(--line-soft); border-radius: 99px; color: var(--ink-soft); font-size: 9px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.runtimeBadge { width: fit-content; max-width: 100%; display: inline-flex; align-items: center; gap: 4px; padding: 2px 5px; border: 1px solid var(--line-soft); border-radius: 99px; color: var(--muted); font-size: 9px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.runtimeBadge::before { width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: var(--subtle); content: ''; }
+.runtimeBadge[data-support='prototype'] { border-color: color-mix(in srgb, var(--gold) 48%, var(--line-soft)); color: var(--gold-bright); }
+.runtimeBadge[data-support='prototype']::before { background: var(--gold); }
+.runtimeBadge[data-support='partial'] { border-color: color-mix(in srgb, var(--accent-bright) 48%, var(--line-soft)); color: var(--accent-bright); }
+.runtimeBadge[data-support='partial']::before { background: var(--accent-bright); }
