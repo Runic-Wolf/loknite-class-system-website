@@ -1,83 +1,217 @@
 .finishTargets {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 10px;
 }
 
-.finishTargets button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+.targetGroup {
+  --target-accent: var(--accent);
+  --target-wash: color-mix(in srgb, var(--target-accent) 7%, var(--panel-raised));
+  display: grid;
+  align-content: start;
   min-width: 0;
-  min-height: 74px;
-  padding: 9px 11px;
+  min-height: 188px;
+  padding: 10px;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
-  background: var(--panel-raised);
+  border-radius: 12px;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--target-accent) 5%, transparent), transparent 58%),
+    var(--panel-raised);
   color: var(--ink-soft);
-  cursor: pointer;
+}
+
+.frameGroup { --target-accent: var(--gold); }
+.planesGroup { --target-accent: var(--accent); grid-column: span 2; gap: 9px; }
+.flairsGroup { --target-accent: #c49aed; }
+
+.finishTargets[data-has-flairs='false'] .planesGroup { grid-column: span 3; }
+
+.targetGroup[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--target-accent) 72%, var(--line-soft));
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--target-accent) 12%, transparent), transparent 64%),
+    var(--target-wash);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--target-accent) 20%, transparent),
+    0 5px 18px color-mix(in srgb, var(--target-accent) 7%, transparent);
+  color: var(--ink);
+}
+
+button.targetGroup {
+  position: relative;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  gap: 10px;
   text-align: start;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
 
-.finishTargets button[aria-pressed='true'] {
-  border-color: var(--gold);
-  color: var(--gold-bright);
-  background: color-mix(in srgb, var(--gold) 12%, var(--panel-raised));
+button.targetGroup:hover {
+  border-color: color-mix(in srgb, var(--target-accent) 55%, var(--line-soft));
+  transform: translateY(-1px);
 }
 
-.finishTargets button:focus-visible {
+button.targetGroup:focus-visible,
+.planeTarget:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
-.finishTargetCopy {
-  display: grid;
-  min-width: 0;
-  gap: 3px;
-}
-
-.finishTargetCopy strong {
-  color: inherit;
-  font-size: 12px;
-  line-height: 1.2;
-}
-
-.finishTargetCopy small {
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.35;
-  overflow-wrap: break-word;
-}
-
-.finishTargetCopy .finishTargetRelationship {
-  color: var(--accent-bright);
-  font-size: 9px;
-  line-height: 1.3;
-}
-
-.finishTargetCount {
+.targetGlyph {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  min-width: 22px;
-  min-height: 22px;
-  padding-inline: 4px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid color-mix(in srgb, var(--target-accent) 28%, var(--line-soft));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--target-accent) 8%, var(--panel-inset));
+  color: var(--target-accent);
+}
+
+.targetGlyph svg { display: block; width: 21px; height: 21px; }
+.groupGlyph { width: 30px; height: 30px; border-radius: 8px; }
+.groupGlyph svg { width: 18px; height: 18px; }
+
+.targetCopy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.targetEyebrow {
+  color: color-mix(in srgb, var(--target-accent) 82%, var(--muted));
+  font: 8px var(--mono);
+  letter-spacing: .095em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.targetCopy strong,
+.planeCopy strong {
+  color: inherit;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.targetCopy small,
+.planeCopy small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.targetCopy .targetRelationship,
+.planeCopy .targetRelationship {
+  color: var(--accent-bright);
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.targetCount {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  min-width: 23px;
+  min-height: 23px;
+  padding-inline: 5px;
   border: 1px solid var(--line-soft);
   border-radius: 999px;
   color: var(--subtle);
   font: 10px var(--mono);
 }
 
-.finishTargets button[data-active='true'] .finishTargetCount {
-  border-color: color-mix(in srgb, var(--gold) 60%, var(--line-soft));
-  color: var(--gold-bright);
+.targetGroup[data-active='true'] .targetCount,
+.planeTarget[data-active='true'] .targetCount {
+  border-color: color-mix(in srgb, var(--target-accent) 55%, var(--line-soft));
+  color: var(--target-accent);
 }
 
-@media (max-width: 1099px) {
+.planesHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 1px;
+}
+
+.planesHeadingCopy {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.planesHeadingText { display: grid; min-width: 0; gap: 2px; }
+.planesHeadingText strong { color: var(--ink); font-size: 11px; line-height: 1.2; }
+.planeTotal { color: var(--subtle); font: 9px var(--mono); white-space: nowrap; }
+
+.planeTargets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.planeTarget {
+  display: grid;
+  grid-template-columns: 29px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 66px;
+  padding: 8px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--panel-inset) 66%, transparent);
+  color: var(--ink-soft);
+  cursor: pointer;
+  text-align: start;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.planeTarget:hover {
+  border-color: color-mix(in srgb, var(--target-accent) 54%, var(--line-soft));
+  background: color-mix(in srgb, var(--target-accent) 5%, var(--panel-inset));
+}
+
+.planeTarget[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--target-accent) 76%, var(--line-soft));
+  background: color-mix(in srgb, var(--target-accent) 11%, var(--panel-inset));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--target-accent) 17%, transparent);
+  color: var(--ink);
+}
+
+.planeGlyph { width: 28px; height: 28px; border-radius: 8px; }
+.planeGlyph svg { width: 17px; height: 17px; }
+.planeCopy { display: grid; min-width: 0; gap: 2px; }
+.planeCopy strong { font-size: 10px; }
+.planeCopy small { font-size: 9px; line-height: 1.3; }
+.planeCopy .targetRelationship { font-size: 9px; }
+.planeTarget .targetCount { min-width: 20px; min-height: 20px; padding-inline: 3px; font-size: 9px; }
+
+@media (max-width: 900px) {
   .finishTargets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .planesGroup,
+  .finishTargets[data-has-flairs='false'] .planesGroup { grid-column: span 2; }
 }
 
-@media (max-width: 420px) {
-  .finishTargets { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 540px) {
+  .finishTargets { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .targetGroup,
+  .planesGroup,
+  .finishTargets[data-has-flairs='false'] .planesGroup { grid-column: 1; min-height: 0; }
+  button.targetGroup { min-height: 104px; }
+  .planesGroup { padding: 9px; }
+  .planeTargets { grid-template-columns: minmax(0, 1fr); }
+  .planeTarget { min-height: 58px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.targetGroup,
+  .planeTarget { transition: none; }
+  button.targetGroup:hover { transform: none; }
 }

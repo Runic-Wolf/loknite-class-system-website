@@ -17,6 +17,7 @@ export function CardFinishTargets({
   onSelectPlane: (id: SceneLayer) => void;
   onSelectFlairs: () => void;
 }) {
+  const showFlairs = planes.length > 1 || mageFullArt;
   const frameFinishCount = Number((settings.back?.frameFoil ?? 0) > 0);
   const frameEffectNames = [
     (settings.back?.frameFoil ?? 0) > 0 ? 'Frame foil' : '',
@@ -61,33 +62,93 @@ export function CardFinishTargets({
     return layerSettings.inheritFocusAura ? `${relation} · aura linked` : relation;
   }
 
-  return <div className={styles.finishTargets} role="group" aria-label="Finish target">
-    <button type="button" aria-pressed={scope === 'frame'} data-active={frameFinishCount > 0}
+  return <div className={styles.finishTargets} data-has-flairs={showFlairs} role="group" aria-label="Finish target">
+    <button className={`${styles.targetGroup} ${styles.frameGroup}`} type="button"
+      aria-pressed={scope === 'frame'} data-active={frameFinishCount > 0}
       aria-label={`Frame, ${frameFinishSummary}`} onClick={onSelectFrame}>
-      <span className={styles.finishTargetCopy}><strong>Frame</strong><small>{frameFinishSummary}</small></span>
-      <span className={styles.finishTargetCount} aria-hidden="true">{frameFinishCount}</span>
+      <TargetGlyph kind="frame" className={styles.targetGlyph} />
+      <span className={styles.targetCopy}>
+        <small className={styles.targetEyebrow}>Card shell</small>
+        <strong>Frame</strong>
+        <small>{frameFinishSummary}</small>
+      </span>
+      <span className={styles.targetCount} aria-hidden="true">{frameFinishCount}</span>
     </button>
-    {planes.map(({ id, label }) => {
-      const names = finishNamesFor(id);
-      const count = names.length;
-      const summary = summarizeNames(names, 'No finishes yet');
-      const compositionLink = compositionLinkFor(id);
-      return <button key={id} type="button" data-active={count > 0}
-        aria-pressed={scope === 'art' && selectedLayer === id}
-        aria-label={`${label}, ${count ? `${count} active finish${count === 1 ? '' : 'es'}: ${names.join(', ')}` : summary}${compositionLink ? `, ${compositionLink}` : ''}`}
-        onClick={() => onSelectPlane(id)}>
-        <span className={styles.finishTargetCopy}><strong>{label}</strong><small>{summary}</small>
-          {compositionLink && <small className={styles.finishTargetRelationship}>{compositionLink}</small>}
+
+    <section className={`${styles.targetGroup} ${styles.planesGroup}`} role="group" aria-label="Art planes">
+      <header className={styles.planesHeading}>
+        <span className={styles.planesHeadingCopy}>
+          <TargetGlyph kind="planes" className={`${styles.targetGlyph} ${styles.groupGlyph}`} />
+          <span className={styles.planesHeadingText}>
+            <small className={styles.targetEyebrow}>Art planes</small>
+            <strong>Finish each depth separately</strong>
+          </span>
         </span>
-        <span className={styles.finishTargetCount} aria-hidden="true">{count}</span>
-      </button>;
-    })}
-    {(planes.length > 1 || mageFullArt) && <button type="button" data-active={activeFlairCount > 0}
-      aria-pressed={scope === 'flairs'} aria-label={`Living Flairs, ${fullFlairSummary}`} onClick={onSelectFlairs}>
-      <span className={styles.finishTargetCopy}><strong>Living Flairs</strong><small>{flairSummary}</small></span>
-      <span className={styles.finishTargetCount} aria-hidden="true">{activeFlairCount}</span>
+        <span className={styles.planeTotal}>{planes.length} {planes.length === 1 ? 'plane' : 'planes'}</span>
+      </header>
+      <div className={styles.planeTargets}>
+        {planes.map(({ id, label }) => {
+          const names = finishNamesFor(id);
+          const count = names.length;
+          const summary = summarizeNames(names, 'No finishes yet');
+          const compositionLink = compositionLinkFor(id);
+          return <button key={id} className={styles.planeTarget} type="button" data-active={count > 0}
+            aria-pressed={scope === 'art' && selectedLayer === id}
+            aria-label={`${label}, ${count ? `${count} active finish${count === 1 ? '' : 'es'}: ${names.join(', ')}` : summary}${compositionLink ? `, ${compositionLink}` : ''}`}
+            onClick={() => onSelectPlane(id)}>
+            <TargetGlyph kind={planeGlyphKind(id)} className={`${styles.targetGlyph} ${styles.planeGlyph}`} />
+            <span className={styles.planeCopy}>
+              <strong>{label}</strong>
+              <small>{summary}</small>
+              {compositionLink && <small className={styles.targetRelationship}>{compositionLink}</small>}
+            </span>
+            <span className={styles.targetCount} aria-hidden="true">{count}</span>
+          </button>;
+        })}
+      </div>
+    </section>
+
+    {showFlairs && <button className={`${styles.targetGroup} ${styles.flairsGroup}`} type="button"
+      data-active={activeFlairCount > 0} aria-pressed={scope === 'flairs'}
+      aria-label={`Living Flairs, ${fullFlairSummary}`} onClick={onSelectFlairs}>
+      <TargetGlyph kind="flairs" className={styles.targetGlyph} />
+      <span className={styles.targetCopy}>
+        <small className={styles.targetEyebrow}>Motion layer</small>
+        <strong>Living Flairs</strong>
+        <small>{flairSummary}</small>
+      </span>
+      <span className={styles.targetCount} aria-hidden="true">{activeFlairCount}</span>
     </button>}
   </div>;
+}
+
+type TargetGlyphKind = 'frame' | 'planes' | 'background' | 'atmosphere' | 'subject' | 'foreground' | 'custom' | 'flairs';
+
+function planeGlyphKind(id: SceneLayer): TargetGlyphKind {
+  if (id === 'back') return 'background';
+  if (id === 'smoke') return 'atmosphere';
+  if (id === 'mid') return 'subject';
+  if (id === 'front') return 'foreground';
+  return 'custom';
+}
+
+function TargetGlyph({ kind, className }: { kind: TargetGlyphKind; className: string | undefined }) {
+  const glyph = {
+    frame: <><rect x="7" y="3.5" width="18" height="25" rx="3" /><path d="M10 7.5h12v17H10z" /><path d="M13 11h6M13 14h6" /></>,
+    planes: <><path d="m16 4 11 5.5-11 5.5L5 9.5 16 4Z" /><path d="m5 15 11 5.5L27 15M5 20.5 16 26l11-5.5" /></>,
+    background: <><path d="M4 24h24" /><path d="m5 22 7-9 5 5 4-7 6 11" /><circle cx="22.5" cy="8" r="2.5" /></>,
+    atmosphere: <><path d="M9 5c-5 4 3 6-1 10s2 6-2 10" /><path d="M17 4c-5 4 3 6-1 10s2 6-2 10" /><path d="M25 6c-5 4 3 6-1 10s2 6-2 10" /></>,
+    subject: <><circle cx="16" cy="10" r="4" /><path d="M7 27c.6-5.2 3.8-8 9-8s8.4 2.8 9 8" /><path d="M11 20.5 16 24l5-3.5" /></>,
+    foreground: <><path d="M5 26V8l5-4h12l5 4v18" /><path d="M9 26V10h14v16" /><path d="M4 26h24" /></>,
+    custom: <><path d="m16 4 9 5-9 5-9-5 9-5Z" /><path d="m7 14 9 5 9-5M7 19l9 5 9-5" /></>,
+    flairs: <><path d="m16 3 2.5 8.5L27 14l-8.5 2.5L16 25l-2.5-8.5L5 14l8.5-2.5L16 3Z" /><path d="m25 22 .9 2.1L28 25l-2.1.9L25 28l-.9-2.1L22 25l2.1-.9L25 22Z" /></>,
+  }[kind];
+
+  return <span className={className} aria-hidden="true">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      {glyph}
+    </svg>
+  </span>;
 }
 
 function summarizeNames(names: string[], emptyLabel: string) {
