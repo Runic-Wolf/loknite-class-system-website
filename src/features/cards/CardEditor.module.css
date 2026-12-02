@@ -11,6 +11,7 @@
 .formStatus { min-height: 20px; flex: 1; color: var(--muted); font-size: 10px; }
 .stepActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 4px; border-top: 1px solid var(--line-soft); }
 .stepActions > span { flex: 1; color: var(--muted); font-size: 9px; }
+.stepActions > span[data-proof-pending='true'] { color: var(--gold-bright); font-size: 10px; }
 .stepActions :global(.button) { min-height: 40px; }
 .studioRule { padding: 9px 10px; border: 1px solid color-mix(in srgb, var(--gold) 28%, var(--line-soft)); border-radius: 8px; background: linear-gradient(105deg, color-mix(in srgb, var(--gold) 8%, var(--panel-inset)), var(--panel-inset)); color: var(--ink-soft) !important; font-size: 10px !important; line-height: 1.55 !important; }
 .atmosphereLibrary { display: grid; gap: 8px; padding: 9px; border: 1px solid var(--line-soft); border-radius: 9px; background: color-mix(in srgb, var(--accent) 4%, var(--panel-inset)); }

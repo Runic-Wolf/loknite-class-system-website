@@ -42,7 +42,9 @@ export function CardFinishReviewPanel({ state, actions }: Props) {
 
   return <>
     <div className={styles.finishReview} role="group" aria-label="Finish draft controls">
-      <span role="status">{proofPending ? 'Proof awaiting your decision' : 'Choose a finish to preview it'}</span>
+      <span role="status">{proofPending
+        ? 'Proof awaiting your decision · Apply to keep these changes, or cancel to restore the draft.'
+        : 'Choose a finish to preview it'}</span>
       {canUndo && <button className="button button-quiet" type="button" onClick={undo}>Undo last apply</button>}
       {proofPending && <>
         <button className="button button-quiet" type="button" disabled={uploading} onClick={cancelProof}>Cancel proof</button>

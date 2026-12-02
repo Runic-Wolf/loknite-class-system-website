@@ -81,6 +81,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     });
   }
   function navigateToStep(nextStep: EditorStep, focusName = false) {
+    if (finishTrial) return;
     setActiveStep(nextStep);
     requestAnimationFrame(() => {
       editorFieldsRef.current?.scrollIntoView({ block: 'start' });
@@ -759,9 +760,11 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       <button className="button button-quiet" type="button" disabled={!previousStep || Boolean(finishTrial)} onClick={() => previousStep && navigateToStep(previousStep.id)}>
         Back{previousStep ? ` to ${previousStep.short}` : ''}
       </button>
-      {activeStep !== 'review' && <span>You can save a draft at any stage.</span>}
-      {nextStep && <button className="button button-primary" type="button" onClick={() => navigateToStep(nextStep.id)}>Continue to {nextStep.short}</button>}
-      {activeStep !== 'review' && !visualOnly && <button className="button button-quiet" type="submit" disabled={saving || uploading}>{saving ? 'Saving…' : 'Save draft'}</button>}
+      {activeStep !== 'review' && <span data-proof-pending={finishTrial ? 'true' : undefined} role={finishTrial ? 'status' : undefined}>
+        {finishTrial ? 'Apply or cancel the proof above before continuing.' : 'You can save a draft at any stage.'}
+      </span>}
+      {nextStep && <button className="button button-primary" type="button" disabled={Boolean(finishTrial)} onClick={() => navigateToStep(nextStep.id)}>Continue to {nextStep.short}</button>}
+      {activeStep !== 'review' && !visualOnly && <button className="button button-quiet" type="submit" disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : 'Save draft'}</button>}
       {activeStep === 'review' && !item && !visualOnly && <button className="button button-quiet" type="submit" onClick={() => { submitNext.current = 'another'; }} disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : 'Create and add another'}</button>}
       {activeStep === 'review' && <button className="button button-primary" type="submit" onClick={() => { submitNext.current = 'close'; }} disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : visualOnly ? 'Save visual draft' : item ? 'Save card' : 'Create card'}</button>}
     </div>
