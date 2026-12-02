@@ -160,11 +160,22 @@
 
 /* Card Gallery stays icon-only at every input mode; Class Matrix keeps the expandable rail. */
 .rail[data-appearance='toolbar-static'] .track { height: 52px; align-items: center; justify-content: safe center; gap: 8px; padding: 1px 3px 3px; }
+.rail[data-appearance='toolbar-static'] .track {
+  height: auto;
+  display: grid;
+  grid-template-columns: repeat(15, minmax(30px, 1fr));
+  justify-content: stretch;
+  gap: clamp(2px, .4vw, 6px);
+  overflow: visible;
+  padding: 3px 2px;
+  scroll-snap-type: none;
+}
 .rail[data-appearance='toolbar-static'] .choice,
 .rail[data-appearance='toolbar-static'] .choice:hover,
 .rail[data-appearance='toolbar-static'] .choice:focus-visible {
-  width: 46px;
-  min-width: 46px;
+  width: min(100%, 52px);
+  min-width: 30px;
+  justify-self: center;
   height: 46px;
   min-height: 46px;
   flex: 0 0 46px;
@@ -199,12 +210,48 @@
   pointer-events: none;
 }
 .rail[data-appearance='toolbar-static'] .icon,
-.rail[data-appearance='toolbar-static'] .icon img { width: 34px; height: 34px; }
+.rail[data-appearance='toolbar-static'] .icon img { width: clamp(26px, 2.4vw, 34px); height: clamp(26px, 2.4vw, 34px); }
 .rail[data-appearance='toolbar-static'] .choice:hover { border-color: color-mix(in srgb, var(--line-accent) 72%, var(--gold)); background: linear-gradient(145deg, var(--surface-hover), var(--panel-raised)); box-shadow: inset 0 1px 0 #ffffff20, 0 5px 12px #0004; }
 .rail[data-appearance='toolbar-static'] .choice[data-active='true'] { border-color: color-mix(in srgb, var(--accent) 72%, var(--gold)); background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--accent-wash) 76%, transparent), transparent 78%), var(--surface-select); box-shadow: inset 0 -2px var(--accent), inset 0 1px 0 #ffffff18, 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); }
-.rail[data-appearance='toolbar-static'] .copy,
 .rail[data-appearance='toolbar-static'] .choice:hover .copy,
-.rail[data-appearance='toolbar-static'] .choice:focus-visible .copy { display: none; }
+.rail[data-appearance='toolbar-static'] .choice:focus-visible .copy {
+  position: absolute;
+  inset: calc(100% + 7px) auto auto 50%;
+  z-index: 30;
+  width: max-content;
+  max-width: min(190px, calc(100vw - 28px));
+  overflow: hidden;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--gold) 64%, var(--line-accent));
+  border-radius: 7px;
+  background: linear-gradient(145deg, var(--panel-raised), var(--panel-inset));
+  box-shadow: 0 8px 20px #0008, inset 0 1px 0 var(--edge-glint);
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%);
+  transition-delay: 0s;
+}
+.rail[data-appearance='toolbar-static'] .copy strong { max-width: min(170px, calc(100vw - 48px)); overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.rail[data-appearance='toolbar-static'] .choice[data-rail-edge='start']:hover .copy,
+.rail[data-appearance='toolbar-static'] .choice[data-rail-edge='start']:focus-visible .copy { inset-inline-start: 0; transform: none; }
+.rail[data-appearance='toolbar-static'] .choice[data-rail-edge='end']:hover .copy,
+.rail[data-appearance='toolbar-static'] .choice[data-rail-edge='end']:focus-visible .copy { inset-inline: auto 0; transform: none; }
+
+@media (max-width: 560px) {
+  .rail[data-appearance='toolbar-static'] .track { grid-template-columns: repeat(8, minmax(30px, 1fr)); gap: 4px; }
+  .rail[data-appearance='toolbar-static'] .choice,
+  .rail[data-appearance='toolbar-static'] .choice:hover,
+  .rail[data-appearance='toolbar-static'] .choice:focus-visible { width: 100%; min-width: 30px; max-width: 46px; }
+}
+
+@media (max-width: 390px) {
+  .rail[data-appearance='toolbar-static'] .track { grid-template-columns: repeat(5, minmax(32px, 1fr)); gap: 4px; }
+}
+
+@media (hover: none) {
+  .rail[data-appearance='toolbar-static'] .choice:hover .copy,
+  .rail[data-appearance='toolbar-static'] .choice:focus-visible .copy { display: none; }
+}
 
 @media (max-width: 680px) {
   .rail[data-appearance='toolbar-static'] .track { justify-content: flex-start; }

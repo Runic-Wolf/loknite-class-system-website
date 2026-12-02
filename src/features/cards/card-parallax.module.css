@@ -56,7 +56,7 @@
 .breakoutAnchor { position: absolute; inset: 0; transform: translate3d(var(--focus-x, 0%), var(--focus-y, 0%), 0) scale(var(--focus-scale, 1)); transform-origin: center; }
 .breakoutPlane .layerContents { transform: translate3d(var(--x, 0%), var(--y, 0%), 0) scale(var(--layer-scale, 1)); transform-origin: center; }
 .breakoutPlane img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.breakoutPlane img { object-fit: cover; z-index: 1; filter: drop-shadow(0 0 2px #f4d59e9c); }
+.breakoutPlane img { object-fit: cover; z-index: 1; }
 .breakoutPlane[data-linked-aura='true'] img:not(.shadowSource) { filter: sepia(.14) saturate(.92) drop-shadow(0 0 1px #fff0c9a6) drop-shadow(0 0 5px #ffc65370); }
 .layer img.shadowSource, .breakoutPlane img.shadowSource { z-index: 0; }
 .layer[data-selected-layer='true'] {

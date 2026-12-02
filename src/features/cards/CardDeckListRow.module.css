@@ -17,9 +17,9 @@
   transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
 }
 
-.row[data-tier='C1'] { --tier-metal: #b77d52; }
-.row[data-tier='C2'] { --tier-metal: #bcc9d3; }
-.row[data-tier='C3'] { --tier-metal: #e0b957; }
+.row[data-tier='C1'] { --tier-metal: var(--metal-bronze); }
+.row[data-tier='C2'] { --tier-metal: var(--metal-silver); }
+.row[data-tier='C3'] { --tier-metal: var(--metal-gold); }
 
 .art {
   position: absolute;

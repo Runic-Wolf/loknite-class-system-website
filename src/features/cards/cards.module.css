@@ -333,8 +333,9 @@
 .filterActions { min-width: max-content; display: flex; align-items: center; justify-content: end; gap: 7px; }
 .filterActions .button { min-height: 43px; }
 .galleryPage { gap: 16px; padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
-.galleryToolbar { position: relative; isolation: isolate; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 11px; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--line) 65%, var(--gold) 35%); border-radius: 15px; background: radial-gradient(ellipse at 12% 0, color-mix(in srgb, var(--accent-wash) 82%, transparent), transparent 46%), radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--accent) 7%, transparent) 1px, transparent 1.6px) 0 0 / 18px 18px, linear-gradient(150deg, color-mix(in srgb, var(--panel-raised) 86%, var(--panel)), var(--panel-inset)); box-shadow: var(--panel-inset-glint), 0 12px 28px #0003; }
+.galleryToolbar { position: relative; isolation: isolate; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 11px; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--line) 65%, var(--gold) 35%); border-radius: 15px; background: radial-gradient(ellipse at 6% 0, color-mix(in srgb, var(--accent-wash) 58%, transparent), transparent 48%), linear-gradient(150deg, color-mix(in srgb, var(--panel-raised) 90%, var(--metal-bronze) 10%), var(--panel-inset) 72%); box-shadow: var(--panel-inset-glint), 0 12px 28px #0003; }
 .galleryToolbar::before { position: absolute; z-index: -1; inset: 0 16px auto; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold-bright) 62%, transparent), color-mix(in srgb, var(--accent) 46%, transparent), transparent); content: ''; pointer-events: none; }
+.galleryToolbar::after { position: absolute; z-index: -1; inset: auto 12px 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--metal-bronze) 28%, transparent), color-mix(in srgb, var(--accent) 24%, transparent), transparent); content: ''; pointer-events: none; }
 .galleryToolbar > .collectionClassRail { grid-column: 1; }
 .galleryActions { min-width: 0; display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: 7px; }
 .galleryToolbar > .galleryActions { grid-column: 2; }
@@ -375,9 +376,9 @@
 }
 .inspectorColumn { position: relative; min-width: 0; scroll-margin-block-start: 16px; }
 .createPage { width: min(100%, 1480px); margin-inline: auto; }
-.createPageHeading { position: relative; display: grid; justify-items: start; gap: 9px; margin: 4px 0 18px; padding: 20px 22px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--line) 72%, var(--gold) 28%); border-radius: 16px; background: radial-gradient(ellipse at 88% 8%, color-mix(in srgb, var(--accent-wash) 82%, transparent), transparent 43%), linear-gradient(145deg, var(--panel-raised), var(--panel-inset)); box-shadow: var(--panel-inset-glint), 0 12px 30px #0003; }
+.createPageHeading { position: relative; display: grid; justify-items: start; gap: 6px; margin: 4px 0 14px; padding: 15px 20px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--line) 68%, var(--metal-gold) 32%); border-radius: 16px; background: radial-gradient(ellipse at 88% 8%, color-mix(in srgb, var(--accent-wash) 72%, transparent), transparent 43%), linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 92%, var(--metal-bronze) 8%), var(--panel-inset)); box-shadow: var(--panel-inset-glint), 0 12px 30px #0003; }
 .createPageHeading::after { position: absolute; inset: auto 22px 0; height: 1px; background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--accent) 60%, transparent), transparent 75%); content: ''; opacity: .6; }
-.createPageHeading h1 { margin: 0; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(28px, 3.2vw, 40px); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; }
+.createPageHeading h1 { margin: 0; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(28px, 3vw, 36px); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; }
 .createPageHeading h1:focus-visible { outline: none; }
 .createPageHeading p { max-width: 54ch; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .createBack { min-height: 36px; display: inline-flex; align-items: center; gap: 7px; margin-bottom: 3px; color: var(--muted); font-size: 11px; font-weight: 650; }
