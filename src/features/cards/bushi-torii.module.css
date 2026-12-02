@@ -1,31 +1,205 @@
-.torii { position: absolute; z-index: -1; inset: -8cqi -6.3% -3.5cqi; pointer-events: none; }
+.torii {
+  position: absolute;
+  z-index: -1;
+  inset: -8cqi -6.3% -3.5cqi;
+  pointer-events: none;
+}
+
+/* The rules remain readable, but the illustration still comes through the paper. */
 .panel {
   position: absolute;
+  z-index: 0;
   inset: 9cqi 7% 1.8cqi;
-  border: .3cqi solid #927587;
-  border-radius: .7cqi;
-  background: linear-gradient(140deg, #402947b8, #140d20e6 72%);
-  box-shadow: inset 0 0 0 .5cqi #181020, 0 .65cqi 2cqi #1009179e;
+  overflow: hidden;
+  border: .34cqi solid #c19d7780;
+  border-radius: .55cqi;
+  background: linear-gradient(148deg, #37263f83 0%, #1a1422a8 72%, #17111fa3 100%);
+  box-shadow: inset 0 0 0 .55cqi #17111d73, inset 0 1cqi 1.7cqi #d2b8e514, 0 .65cqi 2cqi #1009179e;
 }
-.lintel { position: absolute; inset: 0 0 auto; display: block; width: 100%; }
+
+.panel::before {
+  position: absolute;
+  inset: .85cqi;
+  border: .2cqi solid #d7b98b54;
+  border-radius: .3cqi;
+  background: linear-gradient(180deg, #dfc1dc0b, transparent 16% 82%, #d5b5a60a);
+  box-shadow: inset 0 0 1.2cqi #0d091548;
+  content: '';
+}
+
+.panel::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #f0d7b20a, transparent 19% 81%, #f0d7b208);
+  content: '';
+}
+
 .post {
   position: absolute;
+  z-index: 1;
   inset: 6.8cqi auto 1.7cqi 7.15%;
-  width: 5.3%;
-  border: .34cqi solid #1e101f;
-  border-radius: .7cqi;
-  background: linear-gradient(90deg, #25132b, #74405b 22%, #a06173 34%, #6a354e 48%, #432239 78%, #261528);
-  box-shadow: inset .2cqi 0 #d7939340, 0 .6cqi 1.15cqi #11091399;
+  display: grid;
+  width: 5.7%;
+  grid-template-rows: 5.2cqi minmax(0, 1fr) 7cqi;
+  filter: drop-shadow(0 .55cqi .85cqi #100b17bf);
 }
-.post + .post { left: auto; right: 7.15%; transform: scaleX(-1); }
-.post::before, .post::after {
-  content: '';
+
+.post[data-side='right'] {
+  inset-inline: auto 7.15%;
+  transform: scaleX(-1);
+}
+
+.postCap,
+.postShaft,
+.postFoot { position: relative; display: block; min-width: 0; }
+
+.postCap {
+  z-index: 1;
+  margin-inline: -18%;
+  clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #eed2ad 0%, #9c788b 13%, #51324f 27%, #291b33 77%, #c18f92 91%, #5a3654 100%);
+}
+
+.postCap::before {
   position: absolute;
-  inset-inline: -.75cqi;
-  height: 2.35cqi;
-  border: .28cqi solid #30212d;
-  border-radius: .42cqi;
-  background: linear-gradient(#f2c7a0 2%, #957080 15%, #573c5a 56%, #292036 75%, #a67c83 93%);
+  inset: .55cqi .45cqi .65cqi;
+  clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #412945, #281b32 65%, #69435f);
+  content: '';
 }
-.post::before { top: 2cqi; }
-.post::after { bottom: -.65cqi; height: 3.1cqi; }
+
+.postCap::after {
+  position: absolute;
+  inset: auto 18% .85cqi;
+  height: .42cqi;
+  background: linear-gradient(90deg, transparent, #efd3a9 18% 82%, transparent);
+  box-shadow: 0 .55cqi 0 -.1cqi #9b6d85;
+  content: '';
+}
+
+.postShaft {
+  z-index: 0;
+  margin-inline: 7%;
+  border-inline: .32cqi solid #201625;
+  background:
+    radial-gradient(circle at 50% 8%, #e8c79d 0 .42cqi, #714d66 .52cqi, transparent .72cqi),
+    radial-gradient(circle at 50% 92%, #e8c79d 0 .42cqi, #714d66 .52cqi, transparent .72cqi),
+    repeating-linear-gradient(89deg, transparent 0 1.7cqi, #f6d5b21a 1.82cqi 2.02cqi, transparent 2.14cqi 3.9cqi),
+    linear-gradient(90deg, #291b32 0%, #53334f 16%, #795168 29%, #57384f 47%, #312039 76%, #24172d 100%),
+    linear-gradient(90deg, #f0d7b713, transparent 18% 82%, #f0d7b713);
+  box-shadow: inset .42cqi 0 #dcb4a21d, inset -.42cqi 0 #08070c4d;
+}
+
+.postShaft::before {
+  position: absolute;
+  inset: 0 auto 0 22%;
+  width: .38cqi;
+  background: linear-gradient(180deg, #f0d6b36b, #c9a1a258 22%, #e7caa332 72%, #f0d6b35a);
+  box-shadow: .75cqi 0 .65cqi #dcb4a212;
+  content: '';
+}
+
+.postShaft::after {
+  position: absolute;
+  inset: 16% -12% 16%;
+  border-block: .32cqi solid #211728;
+  background: linear-gradient(180deg, #d6b09178 0 .38cqi, #78576d 0 1.05cqi, #2b1b34 1.05cqi 1.45cqi, transparent 1.45cqi calc(100% - 1.45cqi), #2b1b34 calc(100% - 1.45cqi) calc(100% - 1.05cqi), #78576d calc(100% - 1.05cqi) calc(100% - .38cqi), #d6b09178 calc(100% - .38cqi));
+}
+
+.postFoot {
+  z-index: 1;
+  margin-inline: -11%;
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #e0bf9d 0 .55cqi, #816078 .55cqi 1.05cqi, #36233d 1.05cqi 100%);
+}
+
+.postFoot::before {
+  position: absolute;
+  inset: .7cqi .6cqi .75cqi;
+  clip-path: polygon(9% 0, 91% 0, 100% 100%, 0 100%);
+  background: linear-gradient(90deg, #39233f, #6e4963 20%, #51344e 74%, #2c1c36);
+  content: '';
+}
+
+.postEngraving {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 132%;
+  aspect-ratio: 1 / 1.72;
+  background: url('./bushi-torii-post-engraving.svg') center / contain no-repeat;
+  opacity: .58;
+  filter: drop-shadow(0 0 .45cqi #d7b9953d);
+  transform: translate(-50%, -50%);
+}
+
+.postFoot::after {
+  position: absolute;
+  inset: auto 24% 1.4cqi;
+  height: .48cqi;
+  border-radius: 99px;
+  background: #d5b390;
+  box-shadow: 0 .65cqi 0 -.1cqi #261a30;
+  content: '';
+}
+
+.threshold {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 7.3%;
+  bottom: 1.2cqi;
+  height: 3cqi;
+}
+
+.threshold > span {
+  position: absolute;
+  top: 50%;
+  width: calc(50% - 9.6cqi);
+  height: 1.1cqi;
+  border: .24cqi solid #241a2b;
+  background: linear-gradient(180deg, #e2c49d, #85667a 30%, #302039 70%, #d9b790);
+  box-shadow: inset 0 .2cqi #ffe0af63, 0 .35cqi .55cqi #0c0810a3;
+  transform: translateY(-50%);
+}
+
+.threshold > span[data-side='left'] {
+  left: 0;
+  border-radius: 0 0 0 .55cqi;
+}
+
+.threshold > span[data-side='right'] {
+  right: 0;
+  border-radius: 0 0 .55cqi 0;
+}
+
+.threshold > b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18cqi;
+  height: 3.1cqi;
+  border: .28cqi solid #2b2031;
+  background: linear-gradient(180deg, #e3c8a8, #9c7c8b 24%, #392740 45% 78%, #b5878a 92%, #51324e);
+  clip-path: polygon(8% 0, 92% 0, 100% 72%, 86% 100%, 14% 100%, 0 72%);
+  filter: drop-shadow(0 .45cqi .55cqi #0c0810a3);
+  transform: translate(-50%, -50%);
+}
+
+.threshold > b::after {
+  position: absolute;
+  inset: .45cqi .7cqi .55cqi;
+  border: .18cqi solid #e2c49d80;
+  clip-path: polygon(8% 0, 92% 0, 100% 72%, 86% 100%, 14% 100%, 0 72%);
+  content: '';
+}
+
+.lintel {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 .35cqi .4cqi #100a17c9);
+}
