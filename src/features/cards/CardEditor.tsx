@@ -15,7 +15,6 @@ import { artBriefLimits, emptyArtBrief } from '../../../shared/card-art-brief.js
 import { type FinishTargetScope } from './CardFinishTargets';
 import { cardParticlePresets } from '../../../shared/card-particles.js';
 import { CardParticlePresetPicker } from './CardParticlePresetPicker';
-import { CardRuntimeSupportBadge } from './CardRuntimeSupportBadge';
 import { type CardLivingPreset } from './card-living-presets';
 import { CardFinishReviewPanel } from './CardFinishReviewPanel';
 import { CardFrameFinishControl } from './CardFrameFinishControl';
@@ -624,7 +623,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
                 aria-pressed={allParticlePlanesActive} onClick={toggleParticleFlight}>
                 <span className={editorStyles.particleFlightGlyph} aria-hidden="true">✦</span>
                 <span><strong>Flight across loaded planes</strong><small>Toggle the stream on each available art plane.</small>
-                  <CardRuntimeSupportBadge support={cardMotionEffect.availability?.unity} /></span>
+                </span>
                 <i aria-hidden="true">{allParticlePlanesActive ? 'ON' : 'ADD'}</i>
               </button>
               </>}

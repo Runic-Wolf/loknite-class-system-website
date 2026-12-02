@@ -161,17 +161,15 @@ export function CardEffectsStudio({
         {visibleEffects.map(effect => {
           const active = Boolean(passes[effect.id]);
           const focused = selectedId === effect.id;
-          const unitySupport = effect.availability?.unity ?? 'pending';
           const reviewStatus = effect.status ?? 'experimental';
           return <div key={effect.id} className={catalogStyles.effectTile} data-active={active} data-focused={focused}>
             <button type="button" className={catalogStyles.effectTileSelect} aria-pressed={active}
-              aria-label={`${effect.label}, ${effect.category}; visual review: ${catalogReviewLabel(reviewStatus)}; Unity support: ${unitySupportLabel(unitySupport)}`}
+              aria-label={`${effect.label}, ${effect.category}`}
               onClick={() => selectEffect(effect.id)} disabled={disabled}>
               <span className={catalogStyles.effectSwatch} data-effect-swatch={effect.id} aria-hidden="true"><i /><i /><i /></span>
               <span className={catalogStyles.effectTileCopy}><strong>{effect.label}</strong><small>{effect.category}</small>
-                {(reviewStatus !== 'experimental' || unitySupport !== 'pending') && <span className={catalogStyles.effectStatusRow}>
+                {reviewStatus !== 'experimental' && <span className={catalogStyles.effectStatusRow}>
                   {reviewStatus !== 'experimental' && <small className={catalogStyles.effectReviewStatus} data-review={reviewStatus}>{catalogReviewLabel(reviewStatus)}</small>}
-                  {unitySupport !== 'pending' && <small className={catalogStyles.effectSupportStatus} data-support={unitySupport}>{unitySupportLabel(unitySupport)}</small>}
                 </span>}
               </span>
               <span className={catalogStyles.effectState} aria-hidden="true">{active ? '✓' : '+'}</span>
