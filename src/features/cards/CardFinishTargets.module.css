@@ -1,6 +1,6 @@
 .finishTargets {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
   gap: 12px;
 }
@@ -21,11 +21,11 @@
   color: var(--ink-soft);
 }
 
-.frameGroup { --target-accent: var(--gold); }
-.planesGroup { --target-accent: var(--accent); grid-column: span 2; gap: 9px; }
-.flairsGroup { --target-accent: #c49aed; }
+.frameGroup { --target-accent: var(--gold); grid-column: 1; grid-row: 1; }
+.planesGroup { --target-accent: var(--accent); grid-column: 1 / -1; grid-row: 2; gap: 9px; }
+.flairsGroup { --target-accent: #c49aed; grid-column: 2; grid-row: 1; }
 
-.finishTargets[data-has-flairs='false'] .planesGroup { grid-column: span 3; }
+.finishTargets[data-has-flairs='false'] .frameGroup { grid-column: 1 / -1; }
 
 .targetGroup[aria-pressed='true'] {
   border-color: color-mix(in srgb, var(--target-accent) 72%, var(--line-soft));
@@ -194,11 +194,11 @@ button.targetGroup:focus-visible,
 .planeTarget .targetCount { min-width: 20px; min-height: 20px; padding-inline: 3px; font-size: 9px; }
 
 @media (max-width: 900px) {
-  .finishTargets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .finishTargets { grid-template-columns: minmax(0, 1fr); }
   .frameGroup,
   .planesGroup,
   .flairsGroup,
-  .finishTargets[data-has-flairs='false'] .planesGroup { grid-column: 1 / -1; }
+  .finishTargets[data-has-flairs='false'] .frameGroup { grid-column: 1; grid-row: auto; }
   button.targetGroup { min-height: 104px; }
 }
 
@@ -206,7 +206,7 @@ button.targetGroup:focus-visible,
   .finishTargets { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .targetGroup,
   .planesGroup,
-  .finishTargets[data-has-flairs='false'] .planesGroup { grid-column: 1; min-height: 0; }
+  .finishTargets[data-has-flairs='false'] .frameGroup { grid-column: 1; grid-row: auto; min-height: 0; }
   button.targetGroup { min-height: 92px; }
   .planesGroup { padding: 9px; }
   .planeTargets { grid-template-columns: minmax(0, 1fr); }
