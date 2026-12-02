@@ -23,7 +23,15 @@ import { CardMageArcaneFlairControl } from './CardMageArcaneFlairControl';
 import { CardEditorPreview } from './CardEditorPreview';
 import { CardEditorReviewStep } from './CardEditorReviewStep';
 import { CardEditorDetailsStep } from './CardEditorDetailsStep';
-import { CardEditorArtworkChecklist, CardEditorStepNavigation, cardEditorSteps, type ArtworkChecklistEntry, type CardEditorStepId } from './CardEditorStepProgress';
+import { CardEditorArtworkChecklist, CardEditorStepNavigation } from './CardEditorStepProgress';
+import {
+  buildCardEditorStepProgress,
+  buildReviewArtworkChecklist,
+  cardEditorSteps,
+  resolveCardIntentSummary,
+  type ArtworkChecklistEntry,
+  type CardEditorStepId,
+} from './card-editor-workflow-model';
 import { cardEditorSchema, type FormValues } from './card-editor-form';
 import { CardEditorPlaneLibrary, type PlaneImageCheck } from './CardEditorPlaneLibrary';
 import { CardEditorScenePlaneSettings } from './CardEditorScenePlaneSettings';
@@ -319,39 +327,23 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   const explicitClassIntent = Boolean(briefClassChoice);
   const hasCardTitle = Boolean(values.name?.trim());
   const hasBriefNotes = Boolean(artBrief.scene.trim() || artBrief.subject.trim());
-  const reviewArtworkChecklist = values.visualProfile === 'full-art-v1' && values.type !== 'Class Mechanic'
-    ? artworkChecklist
-    : [{ layer: null, label: 'Illustration', id: 'card-artwork-path', linked: Boolean(values.artPath?.trim()) }];
-  const reviewLinkedArtworkCount = reviewArtworkChecklist.filter(entry => entry.linked).length;
-  const allArtworkPathsLinked = reviewArtworkChecklist.length > 0 && reviewLinkedArtworkCount === reviewArtworkChecklist.length;
+  const reviewArtworkChecklist = buildReviewArtworkChecklist({
+    visualProfile: values.visualProfile, type: values.type, artworkChecklist, artPath: values.artPath,
+  });
   const reviewSceneSettings = demoPreview ? sceneSettingsToSave : sceneSettings;
   const activeFinishCount = finishPlanes.reduce((count, layer) =>
     count + Object.keys(layerFoilPasses(reviewSceneSettings[layer.id] ?? defaultSceneLayer(layer.id))).length, 0)
     + Number((reviewSceneSettings.back?.frameFoil ?? 0) > 0);
   const activeFlairPlaneCount = finishPlanes.filter(({ id }) => reviewSceneSettings[id]?.particles).length;
-  const briefHasDirection = Boolean(artBrief.scene.trim() && artBrief.subject.trim() && explicitClassIntent);
-  const stepProgress = {
-    brief: {
-      state: briefHasDirection ? 'ready' : hasBriefNotes || explicitClassIntent ? 'in-progress' : 'pending',
-      label: briefHasDirection ? 'Direction set' : hasBriefNotes || explicitClassIntent ? 'In progress' : 'Not started',
-    },
-    card: { state: hasCardTitle ? 'ready' : 'required', label: hasCardTitle ? 'Name set' : 'Name needed' },
-    artwork: {
-      state: allArtworkPathsLinked ? 'ready' : reviewLinkedArtworkCount ? 'in-progress' : 'pending',
-      label: allArtworkPathsLinked ? 'Paths linked' : reviewLinkedArtworkCount ? `${reviewLinkedArtworkCount}/${reviewArtworkChecklist.length} linked` : 'Not started',
-    },
-    finish: { state: activeFinishCount || activeFlairPlaneCount ? 'ready' : 'optional', label: activeFinishCount || activeFlairPlaneCount ? 'Finish applied' : 'Optional' },
-    review: {
-      state: activeStep === 'review' ? 'current' : hasCardTitle ? 'ready' : 'required',
-      label: activeStep === 'review' ? 'Current step' : hasCardTitle ? 'Ready to save' : 'Name needed',
-    },
-  } as const;
-  const classIntentSummary = artClassChoice === 'independent'
-    ? 'Independent card · no class frame'
-    : ownerOptions.find(option => option.id === artClassChoice)?.name
-      ?? (item
-        ? item.ownerId || item.layoutClassId ? 'Linked class unavailable in this Vault' : 'Independent card · no class frame'
-        : 'Choose a class or mark this card independent');
+  const reviewProgress = buildCardEditorStepProgress({
+    activeStep, hasCardTitle, hasBriefNotes, hasClassIntent: explicitClassIntent,
+    artworkChecklist: reviewArtworkChecklist, activeFinishCount, activeFlairPlaneCount,
+  });
+  const reviewLinkedArtworkCount = reviewProgress.linkedArtworkCount;
+  const allArtworkPathsLinked = reviewProgress.allArtworkPathsLinked;
+  const briefHasDirection = reviewProgress.briefHasDirection;
+  const stepProgress = reviewProgress.stepProgress;
+  const classIntentSummary = resolveCardIntentSummary({ choice: artClassChoice, ownerOptions, item });
   const { previewRow, livePreviewRow, mageFullArt, previewFrameId } = buildCardEditorPreview({
     item, values, ownerOptions, lineages, initialSlot, demoPreview, previewSettings, isolating,
   });

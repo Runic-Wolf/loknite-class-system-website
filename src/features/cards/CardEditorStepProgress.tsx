@@ -1,31 +1,15 @@
 import styles from './CardEditorStepProgress.module.css';
-import type { SceneLayer } from './card-scene';
-
-export const cardEditorSteps = [
-  { id: 'brief', label: 'Art direction', short: 'Brief' },
-  { id: 'card', label: 'Card details', short: 'Card' },
-  { id: 'artwork', label: 'Artwork planes', short: 'Artwork' },
-  { id: 'finish', label: 'Materials and motion', short: 'Finish' },
-  { id: 'review', label: 'Final review', short: 'Review' },
-] as const;
-
-export type CardEditorStepId = typeof cardEditorSteps[number]['id'];
-export type ArtworkChecklistEntry = {
-  layer: SceneLayer | null;
-  label: string;
-  id: string;
-  linked: boolean;
-};
-
-type StepProgress = Record<CardEditorStepId, {
-  state: 'ready' | 'in-progress' | 'pending' | 'required' | 'optional' | 'current';
-  label: string;
-}>;
+import {
+  cardEditorSteps,
+  type ArtworkChecklistEntry,
+  type CardEditorStepId,
+  type CardEditorStepProgress,
+} from './card-editor-workflow-model';
 
 type CardEditorStepNavigationProps = {
   steps: readonly (typeof cardEditorSteps[number])[];
   activeStep: CardEditorStepId;
-  progress: StepProgress;
+  progress: CardEditorStepProgress;
   visualOnly: boolean;
   finishTrial: boolean;
   stepNumber: number;

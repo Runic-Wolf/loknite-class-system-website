@@ -1,0 +1,103 @@
+import type { ClassLineageRoot, ClassRow } from '../classes/types';
+import type { CardItem } from './types';
+import type { SceneLayer } from './card-scene';
+
+export const cardEditorSteps = [
+  { id: 'brief', label: 'Art direction', short: 'Brief' },
+  { id: 'card', label: 'Card details', short: 'Card' },
+  { id: 'artwork', label: 'Artwork planes', short: 'Artwork' },
+  { id: 'finish', label: 'Materials and motion', short: 'Finish' },
+  { id: 'review', label: 'Final review', short: 'Review' },
+] as const;
+
+export type CardEditorStepId = typeof cardEditorSteps[number]['id'];
+
+export type ArtworkChecklistEntry = {
+  layer: SceneLayer | null;
+  label: string;
+  id: string;
+  linked: boolean;
+};
+
+export type CardEditorStepProgress = Record<CardEditorStepId, {
+  state: 'ready' | 'in-progress' | 'pending' | 'required' | 'optional' | 'current';
+  label: string;
+}>;
+
+export function buildReviewArtworkChecklist({
+  visualProfile,
+  type,
+  artworkChecklist,
+  artPath,
+}: {
+  visualProfile?: string | undefined;
+  type?: string | undefined;
+  artworkChecklist: ArtworkChecklistEntry[];
+  artPath?: string | undefined;
+}): ArtworkChecklistEntry[] {
+  return visualProfile === 'full-art-v1' && type !== 'Class Mechanic'
+    ? artworkChecklist
+    : [{ layer: null, label: 'Illustration', id: 'card-artwork-path', linked: Boolean(artPath?.trim()) }];
+}
+
+export function resolveCardIntentSummary({
+  choice,
+  ownerOptions,
+  item,
+}: {
+  choice: string;
+  ownerOptions: Array<ClassRow | ClassLineageRoot>;
+  item?: Pick<CardItem, 'ownerId' | 'layoutClassId'> | undefined;
+}): string {
+  if (choice === 'independent') return 'Independent card · no class frame';
+  const selectedClass = ownerOptions.find(option => option.id === choice);
+  if (selectedClass) return selectedClass.name;
+  if (item) {
+    return item.ownerId || item.layoutClassId
+      ? 'Linked class unavailable in this Vault'
+      : 'Independent card · no class frame';
+  }
+  return 'Choose a class or mark this card independent';
+}
+
+export function buildCardEditorStepProgress({
+  activeStep,
+  hasCardTitle,
+  hasBriefNotes,
+  hasClassIntent,
+  artworkChecklist,
+  activeFinishCount,
+  activeFlairPlaneCount,
+}: {
+  activeStep: CardEditorStepId;
+  hasCardTitle: boolean;
+  hasBriefNotes: boolean;
+  hasClassIntent: boolean;
+  artworkChecklist: ArtworkChecklistEntry[];
+  activeFinishCount: number;
+  activeFlairPlaneCount: number;
+}) {
+  const linkedArtworkCount = artworkChecklist.filter(entry => entry.linked).length;
+  const allArtworkPathsLinked = artworkChecklist.length > 0 && linkedArtworkCount === artworkChecklist.length;
+  const briefHasDirection = hasBriefNotes && hasClassIntent;
+  const hasFinish = activeFinishCount > 0 || activeFlairPlaneCount > 0;
+
+  const stepProgress: CardEditorStepProgress = {
+    brief: {
+      state: briefHasDirection ? 'ready' : hasBriefNotes || hasClassIntent ? 'in-progress' : 'pending',
+      label: briefHasDirection ? 'Direction set' : hasBriefNotes || hasClassIntent ? 'In progress' : 'Not started',
+    },
+    card: { state: hasCardTitle ? 'ready' : 'required', label: hasCardTitle ? 'Name set' : 'Name needed' },
+    artwork: {
+      state: allArtworkPathsLinked ? 'ready' : linkedArtworkCount ? 'in-progress' : 'pending',
+      label: allArtworkPathsLinked ? 'Paths linked' : linkedArtworkCount ? `${linkedArtworkCount}/${artworkChecklist.length} linked` : 'Not started',
+    },
+    finish: { state: hasFinish ? 'ready' : 'optional', label: hasFinish ? 'Finish applied' : 'Optional' },
+    review: {
+      state: activeStep === 'review' ? 'current' : hasCardTitle ? 'ready' : 'required',
+      label: activeStep === 'review' ? 'Current step' : hasCardTitle ? 'Ready to save' : 'Name needed',
+    },
+  };
+
+  return { linkedArtworkCount, allArtworkPathsLinked, briefHasDirection, stepProgress };
+}
