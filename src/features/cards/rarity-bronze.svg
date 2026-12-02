@@ -1,15 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 48">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 48" fill="none">
   <defs>
-    <linearGradient id="wings" x2=".45" y2="1"><stop offset="0" stop-color="#f7d5ad"/><stop offset="0.32" stop-color="#9b664b"/><stop offset="0.49" stop-color="#553326"/><stop offset="0.59" stop-color="#dba074"/><stop offset="1" stop-color="#402625"/></linearGradient>
-    <linearGradient id="point" x2=".22" y2="1"><stop offset="0" stop-color="#f4c49a"/><stop offset="0.32" stop-color="#a45e40"/><stop offset="0.49" stop-color="#68382e"/><stop offset="0.59" stop-color="#bd805c"/><stop offset="1" stop-color="#492426"/></linearGradient>
+    <linearGradient id="bronze-metal" x1="20" y1="8" x2="52" y2="42" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffe1b4"/><stop offset=".24" stop-color="#ae704d"/>
+      <stop offset=".48" stop-color="#4f3029"/><stop offset=".68" stop-color="#e2a16b"/><stop offset="1" stop-color="#4c2826"/>
+    </linearGradient>
+    <linearGradient id="bronze-gem" x1="28" y1="9" x2="44" y2="38" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffd8a0"/><stop offset=".3" stop-color="#c27a50"/>
+      <stop offset=".62" stop-color="#753e35"/><stop offset="1" stop-color="#e5a36d"/>
+    </linearGradient>
   </defs>
-  <path d="M9 6 17 12 28 18 36 11 44 18 55 12 63 6 59 21 55 28 46 33 36 41 26 33 17 28 13 21Z"
-    fill="url(#wings)" stroke="#724334" stroke-width="1.1" stroke-linejoin="round"/>
-  <path d="m10 8 8 6 12 7-1 5-13-8Zm52 0-8 6-12 7 1 5 13-8Z" fill="#fce0c0" opacity=".83"/>
-  <path d="m16 20 13 7 7 12-12-7-5-5Zm40 0-13 7-7 12 12-7 5-5Z" fill="#724334"/>
-  <path d="m36 11 9 10-3 11-6 8-6-8-3-11Z" fill="url(#point)" stroke="#d39368" stroke-width="1" stroke-linejoin="round"/>
-  <path d="M36 15 31 25 36 34 41 25Z" fill="#fce0c0" opacity=".47"/>
-  <path d="m36 13-8 8 2 8m6-16 8 8M36 28v10" fill="none" stroke="#fce0c0" stroke-width=".9" stroke-linecap="round"/>
-  <path d="m36 28 6 3-6 7Z" fill="#724334" opacity=".68"/>
-<path d="m24 20 9 4 1 4-8-3zm24 0-9 4-1 4 8-3z" fill="#140f14" opacity=".9"/>
+  <path d="m36 4 18 11-4 14-14 15-14-15-4-14Z" fill="#21151a"/>
+  <path d="m36 5.8 15.2 9.5-3.4 13L36 41.2 24.2 28.3l-3.4-13Z" fill="url(#bronze-metal)" stroke="#f0c18d" stroke-width=".9" stroke-linejoin="round"/>
+  <path d="m36 8.2 11 7.2-3.4 11.8L36 38 28.4 27.2 25 15.4Z" fill="#2a191a" stroke="#65402f" stroke-width=".8" stroke-linejoin="round"/>
+  <path d="m36 9.7 9.1 6-9.1 4.6-9.1-4.6Z" fill="url(#bronze-gem)"/>
+  <path d="m26.9 15.7 9.1 4.6-1.3 8.2-5.8-1.6Z" fill="#98523a"/>
+  <path d="m45.1 15.7-9.1 4.6 1.3 8.2 5.8-1.6Z" fill="#f2c58d"/>
+  <path d="m28.9 26.9 5.8 1.6 1.3 8.3-7.1-9.6Z" fill="#b66c48"/>
+  <path d="m43.1 26.9-5.8 1.6-1.3 8.3 7.1-9.6Z" fill="#d68c58"/>
+  <path d="m29.2 14.8 5.4-3.6m10.2 3.6 1.2 3.2m-18.5 1.2 1.1 4" stroke="#fff0d7" stroke-width=".9" stroke-linecap="round" opacity=".82"/>
+  <path d="m36 11.2-9.1 4.5m9.1 4.6-1.3 8.2m1.3-8.2 1.3 8.2m-2.6 0L36 36.8m1.3-8.3L36 36.8" stroke="#ffe4bd" stroke-width=".7" stroke-linejoin="round" opacity=".72"/>
 </svg>
