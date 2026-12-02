@@ -28,11 +28,11 @@
 
 .option strong {
   color: var(--ink);
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .option small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 9px;
   line-height: 1.35;
 }

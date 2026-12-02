@@ -1,4 +1,4 @@
-.editor { position: relative; display: grid; gap: 14px; padding: 0; container-type: inline-size; }
+.editor { --editor-label-size: 12px; --editor-copy-size: 12px; --editor-meta-size: 11px; position: relative; display: grid; gap: 14px; padding: 0; container-type: inline-size; }
 .editorWorkspace { min-width: 0; display: grid; gap: 18px; }
 .editorFields { min-width: 0; display: grid; align-content: start; gap: 18px; }
 .stepContent { min-width: 0; display: grid; align-content: start; gap: 19px; scroll-margin-block-start: 12px; }

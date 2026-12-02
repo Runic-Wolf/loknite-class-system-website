@@ -1,5 +1,5 @@
 .fieldset { min-width: 0; display: grid; gap: 7px; margin: 0; padding: 0; border: 0; }
-.fieldset legend { margin-bottom: 2px; padding: 0; color: var(--ink-soft); font-size: 11px; font-weight: 720; }
+.fieldset legend { margin-bottom: 2px; padding: 0; color: var(--ink-soft); font-size: var(--editor-label-size, 12px); font-weight: 720; }
 .options { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .option { position: relative; width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 50%; cursor: pointer; }
 .option input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
@@ -8,7 +8,7 @@
 .option:hover .orb { transform: translateY(-1px); filter: brightness(1.12); }
 .option[data-selected='true'] .orb { border-color: #d5f7ff; box-shadow: 0 0 0 2px #65caff88, 0 0 13px #2498ff99, inset 0 1px 3px #fff; }
 .option:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
-.fieldFoot { min-height: 14px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 10px; color: var(--muted); font-size: 9px; }
+.fieldFoot { min-height: 16px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 10px; color: var(--muted); font-size: var(--editor-meta-size, 11px); }
 .fieldFoot small { color: var(--red); }
 
 @media (prefers-reduced-motion: reduce) { .orb { transition: none; } }

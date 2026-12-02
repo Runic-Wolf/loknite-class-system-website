@@ -62,7 +62,7 @@
 
 .reviewHeadingCopy { min-width: 0; }
 .reviewHeadingCopy h4 { margin: 5px 0 4px; color: var(--ink); font-size: clamp(17px, 2.4cqi, 21px); font-weight: 760; letter-spacing: -.035em; line-height: 1.15; }
-.reviewHeadingCopy p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.reviewHeadingCopy p { margin: 0; color: var(--muted); font-size: var(--editor-meta-size, 11px); line-height: 1.55; }
 
 .reviewSaveState {
   display: inline-flex;
@@ -107,9 +107,9 @@
 }
 
 .reviewNotice strong { color: var(--ink); font-size: 11px; }
-.reviewNotice p { margin: 3px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.reviewNotice p { margin: 3px 0 0; color: var(--muted); font-size: var(--editor-meta-size, 11px); line-height: 1.5; }
 .reviewNotice button, .reviewTileHead button {
-  min-height: 34px;
+  min-height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -118,7 +118,7 @@
   border-radius: 7px;
   background: linear-gradient(180deg, var(--edge-glint), transparent), var(--panel-raised);
   color: var(--ink-soft);
-  font-size: 10px;
+  font-size: var(--editor-meta-size, 11px);
   font-weight: 700;
   cursor: pointer;
   transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, transform 140ms ease;
@@ -149,16 +149,16 @@
 }
 
 .reviewIdentity { border-color: color-mix(in srgb, var(--gold) 24%, var(--line-soft)); }
-.reviewTileHead { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font: 9px var(--mono); letter-spacing: .055em; }
+.reviewTileHead { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font: 10px var(--mono); letter-spacing: .055em; }
 .reviewTileHead > span { min-width: 0; display: inline-flex; align-items: center; gap: 7px; }
-.reviewTileHead > span i { color: var(--gold); font: 9px var(--mono); font-style: normal; }
-.reviewTileHead button { min-height: 29px; padding: 0 9px; font-size: 9px; }
+.reviewTileHead > span i { color: var(--gold); font: 10px var(--mono); font-style: normal; }
+.reviewTileHead button { min-height: 36px; padding: 0 10px; font-size: 10px; }
 .reviewTile > strong { min-width: 0; overflow-wrap: anywhere; color: var(--ink); font-size: 13px; line-height: 1.35; }
 .reviewTile > .reviewCardName { font-size: 18px; letter-spacing: -.025em; }
 .reviewTile > strong small { color: var(--muted); font-size: 10px; font-weight: 500; }
-.reviewMeta { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.reviewMeta { margin: 0; color: var(--muted); font-size: var(--editor-meta-size, 11px); line-height: 1.55; }
 
-.reviewTextState { display: inline-flex; align-items: center; gap: 7px; margin-top: auto; color: var(--muted); font-size: 9px; }
+.reviewTextState { display: inline-flex; align-items: center; gap: 7px; margin-top: auto; color: var(--muted); font-size: 10px; }
 .reviewTextState i { width: 6px; aspect-ratio: 1; border-radius: 50%; background: var(--line-muted); }
 .reviewTextState[data-added='true'] { color: var(--green); }
 .reviewTextState[data-added='true'] i { background: var(--green); box-shadow: 0 0 9px color-mix(in srgb, var(--green) 55%, transparent); }
@@ -166,18 +166,18 @@
 .artworkProgress { height: 5px; overflow: hidden; border-radius: 99px; background: var(--panel-inset); box-shadow: inset 0 0 0 1px var(--line-soft); }
 .artworkProgress span { height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg, var(--gold), var(--accent)); transition: width 180ms ease-out; }
 .reviewArtworkList { display: grid; gap: 5px; margin: 1px 0 0; padding: 0; list-style: none; }
-.reviewArtworkList li { min-width: 0; min-height: 27px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 7px; border: 1px solid var(--line-soft); border-radius: 6px; background: color-mix(in srgb, var(--panel-inset) 82%, transparent); color: var(--ink-soft); font-size: 9px; }
+.reviewArtworkList li { min-width: 0; min-height: 32px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border: 1px solid var(--line-soft); border-radius: 6px; background: color-mix(in srgb, var(--panel-inset) 82%, transparent); color: var(--ink-soft); font-size: 10px; }
 .reviewArtworkList li > span { min-width: 0; display: inline-flex; align-items: center; gap: 7px; overflow-wrap: anywhere; }
 .reviewArtworkList li > span i { width: 15px; flex: 0 0 auto; color: var(--muted); font: 12px var(--sans); font-style: normal; text-align: center; }
 .reviewArtworkList li[data-linked='true'] { border-color: color-mix(in srgb, var(--green) 23%, var(--line-soft)); }
 .reviewArtworkList li[data-linked='true'] > span i, .reviewArtworkList li[data-linked='true'] > small { color: var(--green); }
-.reviewArtworkList li > small { color: var(--muted); font-size: 8px; white-space: nowrap; }
+.reviewArtworkList li > small { color: var(--muted); font-size: 9px; white-space: nowrap; }
 
 .reviewFinishFooter { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: auto; }
-.optionalTag, .arcaneTag { min-height: 22px; display: inline-flex; align-items: center; gap: 6px; padding: 0 7px; border: 1px solid var(--line-soft); border-radius: 99px; color: var(--muted); font: 8px var(--mono); letter-spacing: .035em; }
+.optionalTag, .arcaneTag { min-height: 24px; display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; border: 1px solid var(--line-soft); border-radius: 99px; color: var(--muted); font: 9px var(--mono); letter-spacing: .035em; }
 .arcaneTag { border-color: color-mix(in srgb, #bb8bff 36%, var(--line-soft)); color: #d0b2ff; font-family: var(--sans); font-size: 9px; letter-spacing: 0; }
 .arcaneTag i { width: 6px; aspect-ratio: 1; border-radius: 50%; background: #bb8bff; box-shadow: 0 0 8px #bb8bff88; }
-.reviewFootnote { margin: -3px 0 0; padding-top: 9px; border-top: 1px solid var(--line-soft); color: var(--muted); font-size: 9px; line-height: 1.45; }
+.reviewFootnote { margin: -3px 0 0; padding-top: 9px; border-top: 1px solid var(--line-soft); color: var(--muted); font-size: var(--editor-meta-size, 11px); line-height: 1.5; }
 
 @container (max-width: 640px) {
   .reviewGrid { grid-template-columns: minmax(0, 1fr); }
