@@ -23,7 +23,7 @@ export function CardDeckListRow({ row, selected }: { row: CardRow; selected: boo
         {row.ownerName && <><i aria-hidden="true" /> <span className={styles.owner}>{row.ownerName}</span></>}
       </span>
     </div>
-    <div className={styles.element}>
+    <div className={styles.element} data-empty={element ? undefined : 'true'}>
       {element && <img src={`/media/media_vault/official/final/element/${elementAssetNames[element]}/transparent.png`} alt={row.element} title={row.element} loading="lazy" />}
     </div>
   </article>;
