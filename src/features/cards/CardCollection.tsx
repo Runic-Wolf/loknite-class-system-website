@@ -5,7 +5,7 @@ import type { CardItem, CardRecord, CardRow } from './types';
 import type { ClassLineageRoot, ClassRow } from '../classes/types';
 import sharedStyles from './cards.module.css';
 import collectionStyles from './CardCollection.module.css';
-import { CardSnapshot } from './CardSnapshot';
+import { CardGalleryTile } from './CardGalleryTile';
 import { CardDeckListRow } from './CardDeckListRow';
 import { CardFocusDialog } from './CardFocusDialog';
 import { ComparedClassList } from './ComparedClassList';
@@ -90,7 +90,6 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
     const chosen = selected === row.id;
     return <Link
       className={collectionStyles.gameCardLink}
-      data-tier={row.ownerTier === 'SPEC' ? 'C3' : row.ownerTier ?? 'none'}
       data-selected={chosen ? 'true' : undefined}
       aria-current={chosen ? 'true' : undefined}
       aria-describedby={tooltip?.row.id === row.id ? CARD_GALLERY_TOOLTIP_ID : undefined}
@@ -103,11 +102,7 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
       onBlur={hideTooltip}
       key={row.id}
     >
-      {cardLayout === 'list' ? <CardDeckListRow row={row} selected={chosen} /> : <article className={collectionStyles.gameCard}>
-        <CardSnapshot row={row} />
-        <header className={collectionStyles.gameCardHeading}><h3>{row.name || '?'}</h3><span className={row.status === 'CONFIRMADO' ? collectionStyles.confirmedStatus : undefined}>{row.status === 'CONFIRMADO' ? 'Confirmed' : 'Draft'}</span></header>
-        <p className={collectionStyles.gameCardMeta}>{row.category} · {row.type || 'Free Note'}{row.ownerName ? ' · ' + row.ownerName : ''}</p>
-      </article>}
+      {cardLayout === 'list' ? <CardDeckListRow row={row} selected={chosen} /> : <CardGalleryTile row={row} selected={chosen} />}
     </Link>;
   }
 

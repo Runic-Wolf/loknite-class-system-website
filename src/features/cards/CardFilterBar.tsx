@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { CardFilters } from './filters';
 import { categoryOptions, costOptions, elementOptions, galleryTypeOptions } from './filters';
 import styles from './CardFilterBar.module.css';
@@ -12,7 +13,10 @@ type CardFilterBarProps = {
 };
 
 export function CardFilterBar({ values, hasActiveFilters, busy, onChange, onClear }: CardFilterBarProps) {
-  return <section className={styles.floatingFilterDock} role="search" aria-label="Filter card collection">
+  const [mobileAdvancedOpen, setMobileAdvancedOpen] = useState(false);
+  const activeUtilityCount = Number(Boolean(values.category)) + values.types.length;
+
+  return <section className={styles.floatingFilterDock} data-mobile-expanded={mobileAdvancedOpen ? 'true' : undefined} role="search" aria-label="Filter card collection">
     <div className={styles.hudPrimaryFilters}>
       <div className={styles.hudFilterGroup} role="group" aria-label="Filter by mana cost">
         <div className={styles.hudCostChoices}>{costOptions.map(cost => <button
@@ -35,7 +39,7 @@ export function CardFilterBar({ values, hasActiveFilters, busy, onChange, onClea
       />
     </div>
 
-    <div className={styles.hudUtilityFilters}>
+    <div className={styles.hudUtilityFilters} id="card-gallery-utility-filters">
       <SingleFilter label="Category" value={values.category} options={categoryOptions} onChange={category => onChange({ ...values, category })} />
       <MultiFilter label="Type" values={values.types} options={galleryTypeOptions} onChange={types => onChange({ ...values, types })} />
     </div>
@@ -48,6 +52,16 @@ export function CardFilterBar({ values, hasActiveFilters, busy, onChange, onClea
       <div className={styles.hudFilterActions}>
         {busy && <span className={styles.filterStatus} role="status">Updating…</span>}
         {hasActiveFilters && <button className={styles.hudClearButton} type="button" onClick={onClear}>Clear</button>}
+        <button
+          className={styles.mobileFilterToggle}
+          type="button"
+          aria-expanded={mobileAdvancedOpen}
+          aria-controls="card-gallery-utility-filters"
+          aria-label={mobileAdvancedOpen ? 'Hide category and type filters' : 'Show category and type filters'}
+          onClick={() => setMobileAdvancedOpen(open => !open)}
+        >
+          More{activeUtilityCount ? <span aria-hidden="true">{activeUtilityCount}</span> : null}
+        </button>
       </div>
     </div>
   </section>;
