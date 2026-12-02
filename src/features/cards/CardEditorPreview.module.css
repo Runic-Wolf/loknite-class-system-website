@@ -1,5 +1,5 @@
 .mobileEditorJump { display: none; }
-.previewColumn { min-width: 0; display: grid; align-content: start; gap: 11px; padding: 13px; border: 1px solid color-mix(in srgb, var(--metal-gold) 34%, var(--line-soft)); border-radius: 13px; background: linear-gradient(155deg, color-mix(in srgb, var(--accent-wash) 36%, var(--panel-raised)), var(--panel-inset) 58%); box-shadow: inset 0 1px 0 var(--edge-glint), 0 12px 28px #0003; }
+.previewColumn { min-width: 0; display: grid; align-content: start; gap: 12px; padding: 15px; border: 1px solid color-mix(in srgb, var(--metal-gold) 48%, var(--line-soft)); border-radius: 12px; background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--metal-gold) 9%, transparent), transparent 47%), linear-gradient(155deg, color-mix(in srgb, var(--accent-wash) 33%, var(--panel-raised)), var(--panel-inset) 62%); box-shadow: inset 0 1px 0 var(--edge-glint), 0 16px 34px #0004; }
 .previewHeading { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
 .previewHeading strong { color: var(--ink); font-size: 13px; font-weight: 750; letter-spacing: -.01em; }
 .previewHeading > span { color: var(--muted); font-size: 9px; text-align: end; }

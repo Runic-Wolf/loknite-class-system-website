@@ -20,6 +20,7 @@ import { CollectionClassRail } from './CollectionClassRail';
 import { CollectionGroupRail } from './CollectionGroupRail';
 import { CardMoveControl } from './CardMoveControl';
 import { VisualPublicationHistory } from './VisualPublicationHistory';
+import { CardStudioHeader } from './CardStudioHeader';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
 import { PARTY_CLASS_LIMIT } from '../../../shared/party-class-limit.js';
 import type { CardCategory } from './types';
@@ -444,12 +445,7 @@ export function CardsPage() {
   </aside>;
 
   if (creating) return <section className={`${styles.page} ${styles.createPage}`}>
-    <header className={styles.createPageHeading}>
-      <Link className={styles.createBack} to={hrefWithParams(withoutRecordParams(params), { view: 'cards' })}><span aria-hidden="true">←</span> All cards</Link>
-      <span className="eyebrow">LOK’NITE · CARD STUDIO</span>
-      <h1 id="card-create-title" tabIndex={-1}>Create a card</h1>
-      <p>Set its rules, build the art planes, then give it a finish.</p>
-    </header>
+    <CardStudioHeader backHref={hrefWithParams(withoutRecordParams(params), { view: 'cards' })} />
     {inspectorPanel}
   </section>;
 
