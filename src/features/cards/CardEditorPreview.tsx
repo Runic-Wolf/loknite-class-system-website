@@ -50,7 +50,7 @@ export function CardEditorPreview({ previewRef, row, onBackToEditing, fullRule,
   const showScenePreview = showScene && (sceneExists || Boolean(row.sceneBackPath) || demoPreview || (singleArtwork && canPreviewFinish));
 
   return <section ref={previewRef} id="card-preview" className={styles.previewColumn} aria-label="Live card preview" tabIndex={-1}>
-    <div className={styles.previewHeading}><strong>Card preview</strong>
+    <div className={styles.previewHeading}><strong><span aria-hidden="true">◈</span> Card preview</strong>
       <div className={styles.previewSizes} role="group" aria-label="Card preview size">
         {([160, 220, 320] as const).map(width => <button key={width} type="button" aria-pressed={previewWidth === width}
           onClick={() => setPreviewWidth(width)} aria-label={width === 320 ? 'Detail view' : `${width} pixel card`}>{width === 320 ? 'Detail' : width}</button>)}
@@ -60,6 +60,7 @@ export function CardEditorPreview({ previewRef, row, onBackToEditing, fullRule,
       Back to editing <span aria-hidden="true">↑</span>
     </button>
     <div className={styles.previewMat} data-view-width={previewWidth}>
+      <span className={styles.previewOrbit} aria-hidden="true" />
       <div className={styles.livePreview}>
         <CardFace row={row} fullRule={fullRule} fullFlavour={fullFlavour} artPreview={artPreview}
           editable={!saving && !canPreviewFinish} fitText previewScene={showScenePreview}

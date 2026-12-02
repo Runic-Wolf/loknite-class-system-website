@@ -40,6 +40,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
   const { plan, directionChecklist, activeExtraPlanes, hasForegroundPlane, foregroundBreakoutIntent, selectedEffects, particlePlanes, frameFoil, brief } = buildCardArtBriefModel({
     card, rules, flavour, sceneSettings, planeCount, direction, classOptions, classChoice,
   });
+  const deliveryFileCount = plan.files.length + (plan.layers > 1 ? 1 : 0);
   const readyDirectionItems = directionChecklist.filter(item => item.ready).length;
   const directionIsReady = readyDirectionItems === directionChecklist.length;
 
@@ -59,7 +60,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
 
   return <section className={styles.creationBrief} aria-labelledby="art-brief-title">
     <header className={styles.briefIntro}>
-      <span className="eyebrow">STEP 01 · ART DIRECTION</span>
+      <span className="eyebrow">ART DIRECTION</span>
       <h4 id="art-brief-title">Build the artwork</h4>
       <p>Set the depth and describe the moment. The prompt and layer checklist follow your choices.</p>
     </header>
@@ -83,7 +84,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       />
       <section className={styles.briefPlanPicker} aria-labelledby="plane-plan-heading">
         <header className={styles.briefPlanHeading}>
-          <div><span>STEP 02 · LAYER PLAN</span><strong id="plane-plan-heading">Choose the artwork depth</strong><small>More layers create richer parallax. You can tune each layer later.</small></div>
+          <div><span>DEPTH &amp; COMPOSITION</span><strong id="plane-plan-heading">Choose the artwork depth</strong><small>More layers create richer parallax. You can tune each layer later.</small></div>
           <span>{planeCount} {planeCount === 1 ? 'layer' : 'layers'}</span>
         </header>
         <div className={styles.briefPlanChoices} role="group" aria-label="Artwork depth plan">
@@ -116,7 +117,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       </section>
       <section className={styles.briefDirection} aria-labelledby="brief-direction-title">
         <header className={styles.briefSectionHeading}>
-          <div><span>STEP 03 · REQUIRED</span><h5 id="brief-direction-title">Describe the moment</h5><p>Give the image model enough direction to stage the card art.</p></div>
+          <div><span>SCENE DIRECTION</span><h5 id="brief-direction-title">Describe the moment</h5><p>Give the image model enough direction to stage the card art.</p></div>
           <small>Scene · foreground · subject</small>
         </header>
         <div className={styles.briefDirectionFields}>
@@ -156,7 +157,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       </section>
       <section className={styles.briefTreatment} aria-labelledby="brief-treatment-title">
         <header className={styles.briefSectionHeading}>
-          <div><span>STEP 04 · OPTIONAL</span><h5 id="brief-treatment-title">Set the finish</h5><p>Use these to steer the mood or reserve a foil highlight.</p></div>
+          <div><span>ART TREATMENT</span><h5 id="brief-treatment-title">Set the finish</h5><p>Use these to steer the mood or reserve a foil highlight.</p></div>
           <small>Optional</small>
         </header>
         <div className={styles.briefTreatmentFields}>
@@ -184,35 +185,48 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
           ? 'The art direction is complete. Any missing card details will still be called out in the prompt.'
           : 'You can keep going with open art direction. The copied prompt will list what the image generator still needs to ask.'}</small>
       </section>
-      <section className={styles.assetPack} aria-label="Art asset delivery kit">
-        <header className={styles.assetPackHead}>
-          <div><strong>Art asset kit</strong><small>Keep every layer aligned to the same canvas.</small></div>
-          <span>{plan.files.length + (plan.layers > 1 ? 1 : 0)} {plan.layers === 1 ? 'file' : 'files'}</span>
-        </header>
-        <ol className={styles.assetPackList} aria-label="Files to request from the image generator">
-          {plan.files.map((file, index) => <li key={file.plane}>
-            <span className={styles.assetOrder}>{String(index + 1).padStart(2, '0')}</span>
-            <div><strong>{file.filename}</strong><small>{file.content}</small></div>
-            <span className={styles.assetFormat}>{file.expectedAlpha === 'opaque' ? 'PNG · opaque' : 'PNG · alpha'}</span>
-          </li>)}
-          {plan.layers > 1 && <li>
-            <span className={styles.assetOrder}>{String(plan.files.length + 1).padStart(2, '0')}</span>
-            <div><strong>composition-proof.png</strong><small>Flattened proof to check the alignment before upload.</small></div>
-            <span className={styles.assetFormat}>PNG · review</span>
-          </li>}
-          {finishFocus.trim() && <li className={styles.assetOptional}>
-            <span className={styles.assetOrder}>+</span>
-            <div><strong>Localized coverage mask</strong><small>Only needed when the finish covers a smaller area than its source plane.</small></div>
-            <span className={styles.assetFormat}>PNG · mask</span>
-          </li>}
-        </ol>
-        <p className={styles.assetPackSpec}><strong>Canvas spec</strong><span>1000 × 1400 px</span><span>5:7 portrait</span><span>Same crop &amp; scale</span><span>PNG with real alpha on cutouts</span></p>
-        {(selectedEffects.length > 0 || frameFoil || particlePlanes.length > 0) && <ul className={styles.assetPackNotes}>
-          {selectedEffects.flatMap(effect => effect.authorInputs.map((input, index) => <li key={`${effect.id}-${index}`}>{effect.label}: {input}</li>))}
-          {frameFoil && <li>The game frame supplies its own foil mask; do not export another one.</li>}
-          {particlePlanes.length > 0 && <li>Living Flair is generated by the game. Spirit motes are the only active particle shape; other particle styles are on standby for redesign.</li>}
-        </ul>}
-      </section>
+      <details className={styles.assetPack} aria-label="Art asset delivery kit">
+        <summary className={styles.assetPackHead}>
+          <span className={styles.assetPackGlyph} aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M5 9.5 16 4l11 5.5-11 5.7L5 9.5Z" />
+              <path d="m5 15.5 11 5.7 11-5.7M5 21.5l11 5.7 11-5.7" />
+              <path d="M16 9v16" />
+            </svg>
+          </span>
+          <span className={styles.assetPackCopy}>
+            <span>IMAGE GENERATION KIT · {plan.layers} {plan.layers === 1 ? 'PLANE' : 'PLANES'}</span>
+            <strong>Files for your image model</strong>
+            <small>{deliveryFileCount} {deliveryFileCount === 1 ? 'file' : 'files'}{finishFocus.trim() ? ' + optional mask' : ''} · 1000 × 1400 px · 5:7 portrait</small>
+          </span>
+          <span className={styles.assetPackChevron} aria-hidden="true" />
+        </summary>
+        <div className={styles.assetPackContent}>
+          <ol className={styles.assetPackList} aria-label="Files to request from the image generator">
+            {plan.files.map((file, index) => <li key={file.plane}>
+              <span className={styles.assetOrder}>{String(index + 1).padStart(2, '0')}</span>
+              <div><strong>{file.filename}</strong><small>{file.content}</small></div>
+              <span className={styles.assetFormat}>{file.expectedAlpha === 'opaque' ? 'PNG · opaque' : 'PNG · alpha'}</span>
+            </li>)}
+            {plan.layers > 1 && <li>
+              <span className={styles.assetOrder}>{String(plan.files.length + 1).padStart(2, '0')}</span>
+              <div><strong>composition-proof.png</strong><small>Flattened proof to check the alignment before upload.</small></div>
+              <span className={styles.assetFormat}>PNG · review</span>
+            </li>}
+            {finishFocus.trim() && <li className={styles.assetOptional}>
+              <span className={styles.assetOrder}>+</span>
+              <div><strong>Localized coverage mask</strong><small>Only needed when the finish covers a smaller area than its source plane.</small></div>
+              <span className={styles.assetFormat}>PNG · mask</span>
+            </li>}
+          </ol>
+          <p className={styles.assetPackSpec}><strong>Every plane</strong><span>Same crop &amp; scale</span><span>Transparent PNG cutouts</span></p>
+          {(selectedEffects.length > 0 || frameFoil || particlePlanes.length > 0) && <ul className={styles.assetPackNotes}>
+            {selectedEffects.flatMap(effect => effect.authorInputs.map((input, index) => <li key={`${effect.id}-${index}`}>{effect.label}: {input}</li>))}
+            {frameFoil && <li>The game frame supplies its own foil mask; do not export another one.</li>}
+            {particlePlanes.length > 0 && <li>Living Flair is generated by the game. Spirit motes are the only active particle shape; other particle styles are on standby for redesign.</li>}
+          </ul>}
+        </div>
+      </details>
       <div className={styles.briefActions}>
         <button type="button" className="button button-primary" onClick={() => void copyBrief()}>Copy art prompt</button>
         <small role="status">{copyStatus || 'Your scene, foreground mode, depth transforms, class direction and selected finish settings are included.'}</small>
