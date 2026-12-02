@@ -7,7 +7,8 @@ import { buildCardArtBriefModel, scenePlans, type ArtBrief, type ClassChoiceOpti
 import { CardClassPicker } from './class-picker/CardClassPicker';
 import type { CardClassChoice } from './class-picker/CardClassPicker';
 import { ForegroundDirectionField } from './ForegroundDirectionField';
-import styles from './cards.module.css';
+import sharedStyles from './cards.module.css';
+import styles from './CardCreationBrief.module.css';
 
 export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCount, onPlaneCountChange, direction, onDirectionChange,
   classOptions, classChoice, classChoiceLocked = false, onClassChoiceChange, onForegroundBreakoutChange, classRoots = [], selectedClass, classCatalogState, onRetryClassCatalog, onClassSelected, suggestedRootSlot }: {
@@ -59,8 +60,8 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
   return <section className={styles.creationBrief} aria-labelledby="art-brief-title">
     <header className={styles.briefIntro}>
       <span className="eyebrow">STEP 01 · ART DIRECTION</span>
-      <h4 id="art-brief-title">Shape the artwork</h4>
-      <p>Choose the depth, describe the scene, then copy a brief that carries your choices into the image prompt and file checklist.</p>
+      <h4 id="art-brief-title">Build the artwork</h4>
+      <p>Set the depth and describe the moment. The prompt and layer checklist follow your choices.</p>
     </header>
     <div className={styles.briefBody} onChange={() => setCopyStatus('')}>
       <CardClassPicker
@@ -80,7 +81,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       />
       <section className={styles.briefPlanPicker} aria-labelledby="plane-plan-heading">
         <header className={styles.briefPlanHeading}>
-          <div><strong id="plane-plan-heading">Choose the artwork depth</strong><small>More layers create richer parallax. You can tune each layer later.</small></div>
+          <div><span>STEP 02 · LAYER PLAN</span><strong id="plane-plan-heading">Choose the artwork depth</strong><small>More layers create richer parallax. You can tune each layer later.</small></div>
           <span>{planeCount} {planeCount === 1 ? 'layer' : 'layers'}</span>
         </header>
         <div className={styles.briefPlanChoices} role="group" aria-label="Artwork depth plan">
@@ -111,6 +112,60 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
         </div>
       </div>
       </section>
+      <section className={styles.briefDirection} aria-labelledby="brief-direction-title">
+        <header className={styles.briefSectionHeading}>
+          <div><span>STEP 03 · REQUIRED</span><h5 id="brief-direction-title">Describe the moment</h5><p>Give the image model enough direction to stage the card art.</p></div>
+          <small>Scene · foreground · subject</small>
+        </header>
+        <div className={styles.briefDirectionFields}>
+          <label className={`${sharedStyles.field} ${styles.briefFieldWide}`}><span id={sceneLabelId}>What is happening in the scene?</span>
+            <textarea aria-labelledby={sceneLabelId} rows={3} maxLength={artBriefLimits.scene} value={scene} onChange={event => onDirectionChange({ scene: event.target.value })} placeholder="Ex.: A scout raises a lantern as fog opens across the ravine…" />
+          </label>
+          <div className={styles.briefFieldWide}>
+            <ForegroundDirectionField value={gesture} hasForegroundPlane={hasForegroundPlane}
+              breakoutEnabled={sceneSettings.front?.breakout ?? false}
+              breakoutIntent={foregroundBreakoutIntent}
+              onAddForegroundPlane={() => onPlaneCountChange(Math.max(3, planeCount))}
+              onDescriptionChange={value => onDirectionChange({ gesture: value })}
+              onBreakoutChange={onForegroundBreakoutChange} />
+          </div>
+          <label className={sharedStyles.field}><span>What is the focal subject and where should it sit?</span>
+            <input maxLength={artBriefLimits.subject} value={subject} onChange={event => onDirectionChange({ subject: event.target.value })} placeholder="Ex.: face and sword hand, in the upper center" />
+          </label>
+          {activeExtraPlanes.length > 0 && <fieldset className={`${styles.extraPlaneBrief} ${styles.briefFieldWide}`}>
+            <legend>Name each extra depth layer</legend>
+            <p>Describe one subject per layer so the image model keeps the cutouts separate and in the right depth order.</p>
+            {activeExtraPlanes.map(({ id }) => {
+              const planeIndex = Number(id.slice(-2)) - 5;
+              const planeNumber = planeIndex + 5;
+              return <label className={sharedStyles.field} key={id}>
+                <span>Layer {String(planeNumber).padStart(2, '0')}</span>
+                <input maxLength={extraPlaneNameLimit} value={extraPlaneNames[planeIndex] ?? ''}
+                  onChange={event => {
+                    const names = Array.from({ length: Math.max(extraPlaneNames.length, planeIndex + 1) }, (_, index) => extraPlaneNames[index] ?? '');
+                    names[planeIndex] = event.target.value;
+                    onDirectionChange({ extraPlaneNames: names });
+                  }}
+                  placeholder={planeNumber === 5 ? 'Ex.: a cape fragment close to the camera' : 'Ex.: the trailing sash between subject and background'} />
+              </label>;
+            })}
+          </fieldset>}
+        </div>
+      </section>
+      <section className={styles.briefTreatment} aria-labelledby="brief-treatment-title">
+        <header className={styles.briefSectionHeading}>
+          <div><span>STEP 04 · OPTIONAL</span><h5 id="brief-treatment-title">Set the finish</h5><p>Use these to steer the mood or reserve a foil highlight.</p></div>
+          <small>Optional</small>
+        </header>
+        <div className={styles.briefTreatmentFields}>
+          <label className={sharedStyles.field}><span>Palette and art style</span>
+            <input maxLength={artBriefLimits.palette} value={palette} onChange={event => onDirectionChange({ palette: event.target.value })} placeholder="Ex.: violet lacquer, warm lantern light and cool blue rain" />
+          </label>
+          <label className={sharedStyles.field}><span>Which detail should catch the finish?</span>
+            <input maxLength={artBriefLimits.finishFocus} value={finishFocus} onChange={event => onDirectionChange({ finishFocus: event.target.value })} placeholder="Ex.: bronze reflections on the blade and guard only" />
+          </label>
+        </div>
+      </section>
       <section className={styles.briefReadiness} aria-label="Art direction readiness">
         <div><span>{directionIsReady ? 'ART DIRECTION READY' : 'ART DIRECTION IN PROGRESS'}</span><strong>{readyDirectionItems}/{directionChecklist.length} essentials</strong></div>
         <progress value={readyDirectionItems} max={directionChecklist.length} aria-label="Art direction essentials complete" />
@@ -124,42 +179,6 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
           ? 'The art direction is complete. Any missing card details will still be called out in the prompt.'
           : 'You can keep going with open art direction. The copied prompt will list what the image generator still needs to ask.'}</small>
       </section>
-      <label className={styles.field}><span id={sceneLabelId}>What is happening in the scene?</span>
-        <textarea aria-labelledby={sceneLabelId} rows={3} maxLength={artBriefLimits.scene} value={scene} onChange={event => onDirectionChange({ scene: event.target.value })} placeholder="Ex.: Veyr raises his blade as mist parts between the trees…" />
-      </label>
-      <ForegroundDirectionField value={gesture} hasForegroundPlane={hasForegroundPlane}
-        breakoutEnabled={sceneSettings.front?.breakout ?? false}
-        breakoutIntent={foregroundBreakoutIntent}
-        onAddForegroundPlane={() => onPlaneCountChange(Math.max(3, planeCount))}
-        onDescriptionChange={value => onDirectionChange({ gesture: value })}
-        onBreakoutChange={onForegroundBreakoutChange} />
-      <label className={styles.field}><span>What is the focal subject and where should it sit?</span>
-        <input maxLength={artBriefLimits.subject} value={subject} onChange={event => onDirectionChange({ subject: event.target.value })} placeholder="Ex.: face and sword hand, in the upper center" />
-      </label>
-      <label className={styles.field}><span>Palette and art style <em>Optional</em></span>
-        <input maxLength={artBriefLimits.palette} value={palette} onChange={event => onDirectionChange({ palette: event.target.value })} placeholder="Ex.: violet lacquer, warm lantern light and cool blue rain" />
-      </label>
-      <label className={styles.field}><span>Which detail should catch the finish? <em>Optional</em></span>
-        <input maxLength={artBriefLimits.finishFocus} value={finishFocus} onChange={event => onDirectionChange({ finishFocus: event.target.value })} placeholder="Ex.: bronze reflections on the blade and guard only" />
-      </label>
-      {activeExtraPlanes.length > 0 && <fieldset className={styles.extraPlaneBrief}>
-        <legend>Name each extra depth layer</legend>
-        <p>Describe one subject per layer so the image model keeps the cutouts separate and in the right depth order.</p>
-        {activeExtraPlanes.map(({ id }) => {
-          const planeIndex = Number(id.slice(-2)) - 5;
-          const planeNumber = planeIndex + 5;
-          return <label className={styles.field} key={id}>
-            <span>Layer {String(planeNumber).padStart(2, '0')}</span>
-            <input maxLength={extraPlaneNameLimit} value={extraPlaneNames[planeIndex] ?? ''}
-              onChange={event => {
-                const names = Array.from({ length: Math.max(extraPlaneNames.length, planeIndex + 1) }, (_, index) => extraPlaneNames[index] ?? '');
-                names[planeIndex] = event.target.value;
-                onDirectionChange({ extraPlaneNames: names });
-              }}
-              placeholder={planeNumber === 5 ? 'Ex.: a cape fragment close to the camera' : 'Ex.: the trailing sash between subject and background'} />
-          </label>;
-        })}
-      </fieldset>}
       <section className={styles.assetPack} aria-label="Art asset delivery kit">
         <header className={styles.assetPackHead}>
           <div><strong>Art asset kit</strong><small>Keep every layer aligned to the same canvas.</small></div>
