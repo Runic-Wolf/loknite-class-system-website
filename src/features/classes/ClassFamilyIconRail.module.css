@@ -249,6 +249,7 @@
 }
 
 @media (hover: none) {
+  .rail[data-appearance='toolbar-static'] .copy,
   .rail[data-appearance='toolbar-static'] .choice:hover .copy,
   .rail[data-appearance='toolbar-static'] .choice:focus-visible .copy { display: none; }
 }

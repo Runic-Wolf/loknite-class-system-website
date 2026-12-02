@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { hrefWithParams, withoutRecordParams } from '../../app/urls';
 import { isEmptyVaultError } from '../../app/api';
@@ -7,7 +7,7 @@ import { apiErrorMessage } from '../../ui/feedback';
 import { getClassLineage, getClassOptions, getOverview } from '../classes/api';
 import { buildClassProgression, classNodeLabel } from '../classes/progression';
 import type { ClassLineageRoot, ClassRow } from '../classes/types';
-import { CardEditor } from './CardEditor';
+import { CardEditorLoadingState } from './CardEditorLoadingState';
 import { createCard, deleteCard, getCard, getCardList, moveCard as moveCardApi, setCardConfirmation, updateCard } from './api';
 import type { CardRecord, CardWrite } from './types';
 import styles from './cards.module.css';
@@ -23,6 +23,8 @@ import { VisualPublicationHistory } from './VisualPublicationHistory';
 import { cardFrameId } from '../../../shared/card-frame-id.js';
 import { PARTY_CLASS_LIMIT } from '../../../shared/party-class-limit.js';
 import type { CardCategory } from './types';
+
+const CardEditor = lazy(() => import('./CardEditor').then(module => ({ default: module.CardEditor })));
 
 function useWideInspector() {
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1720px)').matches);
@@ -601,10 +603,12 @@ function CardDetail({ id, creating, record, pending, error, onRetry, lineages, c
       {saveError && <p className={styles.formError} role="alert">{saveError}</p>}
       {creating && saved && <p className={styles.successNotice} role="status">Draft created. Your category and collection slot are ready for the next card.</p>}
       {editing && (visualEditing ? !canEditVisual : !editable) ? <div className={styles.collectionError} role="alert"><p>{visualEditing ? 'Visual editing requires a confirmed Full Art card.' : 'Reopen this confirmed card before editing gameplay fields.'}</p><button className="button button-quiet" type="button" onClick={() => setParams(current => { const next = new URLSearchParams(current); next.delete('edit'); return next; })}>Return to card details</button></div>
-        : <CardEditor key={`${item?.id ?? 'new'}:${visualEditing ? 'visual' : 'card'}`} visualOnly={visualEditing} recordVersion={record?.version}
-          item={editing ? item : undefined} lineages={lineages} classOptions={classOptions} classCatalogState={classCatalogState} onRetryClassCatalog={onRetryClassCatalog} initialCategory={initialCategory || 'class'} initialOwnerId={initialOwnerId}
-          initialSlot={initialSlot} saving={saving} onSave={(input, next, version) => save(input, next === 'another', version)}
-          onCancel={() => { if (creating) createAttempt.clear(); onCancel(); }} />}
+        : <Suspense fallback={<CardEditorLoadingState visualOnly={visualEditing} />}>
+          <CardEditor key={`${item?.id ?? 'new'}:${visualEditing ? 'visual' : 'card'}`} visualOnly={visualEditing} recordVersion={record?.version}
+            item={editing ? item : undefined} lineages={lineages} classOptions={classOptions} classCatalogState={classCatalogState} onRetryClassCatalog={onRetryClassCatalog} initialCategory={initialCategory || 'class'} initialOwnerId={initialOwnerId}
+            initialSlot={initialSlot} saving={saving} onSave={(input, next, version) => save(input, next === 'another', version)}
+            onCancel={() => { if (creating) createAttempt.clear(); onCancel(); }} />
+        </Suspense>}
     </> : item && record ? <>
       <div className={styles.cardHero}>
         <div className={styles.cardArtwork} data-art-mirrored={item.artFlipX || undefined}>
