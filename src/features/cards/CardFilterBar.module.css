@@ -163,10 +163,25 @@
 }
 
 @media (max-width: 480px) and (any-pointer: coarse) {
-  .floatingFilterDock { grid-template-columns: minmax(0, 1fr); }
-  .hudPrimaryFilters { grid-column: 1; grid-template-columns: minmax(0, 1fr); gap: 7px; }
-  .hudPrimaryFilters > .hudFilterGroup:last-child { justify-content: start; }
-  .hudDivider { width: 100%; height: 1px; flex-basis: 100%; color: transparent; background: var(--line-muted); }
-  .hudElementChoices { grid-template-columns: repeat(5, 44px); gap: 4px; }
+  .floatingFilterDock { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px; }
+  .hudPrimaryFilters { width: 100%; grid-column: 1; display: flex; flex-wrap: nowrap; gap: 7px; }
+  .hudPrimaryFilters > .hudFilterGroup:first-child { flex: 0 0 auto; }
+  .hudPrimaryFilters > .hudFilterGroup:last-child { min-width: 0; flex: 1 1 0; overflow: hidden; justify-content: flex-start; }
+  .hudCostChoices { gap: 3px; }
+  .hudDivider { width: 1px; height: 30px; flex: 0 0 1px; color: transparent; background: var(--line-muted); }
+  .hudElementChoices { width: 100%; min-width: 0; display: flex; gap: 4px; overflow-x: auto; overflow-y: hidden; padding-inline-end: 12px; overscroll-behavior-inline: contain; scrollbar-width: none; scroll-padding-inline: 4px; scroll-snap-type: inline proximity; touch-action: pan-x; }
+  .hudElementChoices::-webkit-scrollbar { display: none; }
+  .hudElementChoice { flex: 0 0 44px; scroll-snap-align: start; }
+  .hudFilterGroup[data-scroll-end='true'] .hudElementChoices { mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 13px), transparent 100%); -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 13px), transparent 100%); }
+  .hudFilterGroup[data-scroll-start='true'] .hudElementChoices { mask-image: linear-gradient(to right, transparent 0%, #000 13px, #000 100%); -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 13px, #000 100%); }
+  .hudFilterGroup[data-scroll-start='true'][data-scroll-end='true'] .hudElementChoices { mask-image: linear-gradient(to right, transparent 0%, #000 13px, #000 calc(100% - 13px), transparent 100%); -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 13px, #000 calc(100% - 13px), transparent 100%); }
   .hudSearchRow { grid-column: 1; }
+}
+
+@media (max-width: 340px) and (any-pointer: coarse) {
+  .hudPrimaryFilters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .hudPrimaryFilters > .hudFilterGroup:first-child { justify-content: center; }
+  .hudPrimaryFilters > .hudFilterGroup:last-child { width: 100%; flex: 0 0 100%; overflow: visible; justify-content: center; }
+  .hudDivider { width: 100%; height: 1px; flex: 0 0 100%; background: var(--line-muted); }
+  .hudElementChoices { width: 100%; display: grid; grid-template-columns: repeat(5, 44px); justify-content: center; gap: 4px; overflow: visible; padding: 0; scroll-snap-type: none; touch-action: auto; mask-image: none; -webkit-mask-image: none; }
 }

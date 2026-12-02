@@ -1,7 +1,7 @@
 import type { CardFilters } from './filters';
 import { categoryOptions, costOptions, elementOptions, galleryTypeOptions } from './filters';
-import type { CardElement } from './types';
 import styles from './CardFilterBar.module.css';
+import { CardElementFilterRail } from './CardElementFilterRail';
 
 type CardFilterBarProps = {
   values: CardFilters;
@@ -10,16 +10,6 @@ type CardFilterBarProps = {
   onChange: (values: CardFilters, immediate?: boolean) => void;
   onClear: () => void;
 };
-
-const elementAssetNames: Record<CardElement, string> = {
-  '': 'neutral',
-  Neutral: 'neutral', Fire: 'fire', Earth: 'earth', Water: 'water', Wind: 'wind',
-  Nature: 'nature', Spiritual: 'spiritual', Arcane: 'arcane', Profane: 'profane', Holy: 'holy',
-};
-
-function elementAsset(element: CardElement) {
-  return `/media/media_vault/official/final/element/${elementAssetNames[element]}/transparent.png`;
-}
 
 export function CardFilterBar({ values, hasActiveFilters, busy, onChange, onClear }: CardFilterBarProps) {
   return <section className={styles.floatingFilterDock} role="search" aria-label="Filter card collection">
@@ -38,18 +28,11 @@ export function CardFilterBar({ values, hasActiveFilters, busy, onChange, onClea
 
       <span className={styles.hudDivider} aria-hidden="true">|</span>
 
-      <div className={styles.hudFilterGroup} role="group" aria-label="Filter by element">
-        <div className={styles.hudElementChoices}>{elementOptions.map(element => <button
-        className={styles.hudElementChoice}
-        data-selected={String(values.elements.includes(element))}
-        type="button"
-        key={element}
-        aria-label={element}
-        aria-pressed={values.elements.includes(element)}
-        title={element}
-        onClick={() => onChange({ ...values, elements: values.elements.includes(element) ? values.elements.filter(item => item !== element) : [...values.elements, element] })}
-        ><img src={elementAsset(element)} alt="" width="26" height="26" loading="lazy" /></button>)}</div>
-      </div>
+      <CardElementFilterRail
+        options={elementOptions}
+        selected={values.elements}
+        onChange={elements => onChange({ ...values, elements })}
+      />
     </div>
 
     <div className={styles.hudUtilityFilters}>

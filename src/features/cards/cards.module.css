@@ -372,6 +372,9 @@
   .galleryPage { padding-bottom: calc(232px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 480px) and (any-pointer: coarse) {
+  .galleryPage { padding-bottom: calc(184px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 340px) and (any-pointer: coarse) {
   .galleryPage { padding-bottom: calc(272px + env(safe-area-inset-bottom, 0px)); }
 }
 .inspectorColumn { position: relative; min-width: 0; scroll-margin-block-start: 16px; }
