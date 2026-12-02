@@ -90,7 +90,7 @@ export function ClassFamilyIconRail({ items, activeSlot, selectedSlots, sectionL
           data-rail-edge={railEdge}
           aria-pressed={selected}
           aria-label={linkLabel(root)}
-          title={name}
+          title={appearance === 'gallery-static' ? undefined : name}
           type="button"
           onClick={() => onSelectRoot(root)}
           key={root.id}
@@ -100,7 +100,7 @@ export function ClassFamilyIconRail({ items, activeSlot, selectedSlots, sectionL
           data-rail-edge={railEdge}
           aria-current={active ? 'page' : undefined}
           aria-label={linkLabel(root)}
-          title={name}
+          title={appearance === 'gallery-static' ? undefined : name}
           to={hrefForRoot?.(root) ?? '#'}
           key={root.id}
         >{content}</Link>;
