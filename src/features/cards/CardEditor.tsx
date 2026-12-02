@@ -725,25 +725,27 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     {activeStep === 'finish' && <CardEditorTypographyControls values={values} disabled={saving}
       onChange={(field, value) => form.setValue(field, value, { shouldDirty: true })} />}
     </div>
-    <div className={editorStyles.stepActions}>
-      <button className="button button-quiet" type="button" disabled={!previousStep || Boolean(finishTrial)} onClick={() => previousStep && navigateToStep(previousStep.id)}>
-        Back{previousStep ? ` to ${previousStep.short}` : ''}
-      </button>
-      {activeStep !== 'review' && <span data-proof-pending={finishTrial ? 'true' : undefined} role={finishTrial ? 'status' : undefined}>
-        {finishTrial ? 'Apply or cancel the proof above before continuing.' : 'You can save a draft at any stage.'}
-      </span>}
-      {nextStep && <button className="button button-primary" type="button" disabled={Boolean(finishTrial)} onClick={() => navigateToStep(nextStep.id)}>Continue to {nextStep.short}</button>}
-      {activeStep !== 'review' && !visualOnly && <button className="button button-quiet" type="submit" disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : 'Save draft'}</button>}
-      {activeStep === 'review' && !item && !visualOnly && <button className="button button-quiet" type="submit" onClick={() => { submitNext.current = 'another'; }} disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : 'Create and add another'}</button>}
-      {activeStep === 'review' && <button className="button button-primary" type="submit" onClick={() => { submitNext.current = 'close'; }} disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : visualOnly ? 'Save visual draft' : item ? 'Save card' : 'Create card'}</button>}
+    <div className={editorStyles.editorActionArea}>
+      <div className={editorStyles.stepActions}>
+        <button className="button button-quiet" type="button" disabled={!previousStep || Boolean(finishTrial)} onClick={() => previousStep && navigateToStep(previousStep.id)}>
+          Back{previousStep ? ` to ${previousStep.short}` : ''}
+        </button>
+        {activeStep !== 'review' && <span data-proof-pending={finishTrial ? 'true' : undefined} role={finishTrial ? 'status' : undefined}>
+          {finishTrial ? 'Apply or cancel the proof above before continuing.' : 'You can save a draft at any stage.'}
+        </span>}
+        {nextStep && <button className="button button-primary" type="button" disabled={Boolean(finishTrial)} onClick={() => navigateToStep(nextStep.id)}>Continue to {nextStep.short}</button>}
+        {activeStep !== 'review' && !visualOnly && <button className="button button-quiet" type="submit" disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : 'Save draft'}</button>}
+        {activeStep === 'review' && !item && !visualOnly && <button className="button button-quiet" type="submit" onClick={() => { submitNext.current = 'another'; }} disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : 'Create and add another'}</button>}
+        {activeStep === 'review' && <button className="button button-primary" type="submit" onClick={() => { submitNext.current = 'close'; }} disabled={saving || uploading || Boolean(finishTrial)}>{saving ? 'Saving…' : visualOnly ? 'Save visual draft' : item ? 'Save card' : 'Create card'}</button>}
+      </div>
+      <div className={editorStyles.formActions}>
+        <span className={editorStyles.formStatus}>{bakingPoster ? 'Building scene poster…' : uploading ? 'Uploading artwork…' : hasUnsavedChanges ? 'Unsaved changes' : 'All changes saved'}</span>
+        <button className="button button-quiet" type="button" onClick={cancel} disabled={uploading || saving}>Cancel</button>
+      </div>
     </div>
     </div>
     </div>
     {discardPrompt && <div className={styles.discardNotice} role="alert"><p>Discard the changes in this draft?</p><button className="button button-quiet" type="button" onClick={() => setDiscardPrompt(false)}>Continue editing</button><button className="button button-danger" type="button" onClick={onCancel}>Discard</button></div>}
     {posterError && <p className={styles.fieldError} role="alert">{posterError}</p>}
-    <div className={editorStyles.formActions}>
-      <span className={editorStyles.formStatus}>{bakingPoster ? 'Building scene poster…' : uploading ? 'Uploading artwork…' : hasUnsavedChanges ? 'Unsaved changes' : 'All changes saved'}</span>
-      <button className="button button-quiet" type="button" onClick={cancel} disabled={uploading || saving}>Cancel</button>
-    </div>
   </form>;
 }

@@ -8,9 +8,10 @@
 .editorHead :global(.eyebrow) { color: var(--gold-bright); font-size: 10px; letter-spacing: .07em; text-transform: none; }
 .draftBadge { padding: 6px 10px; border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line-soft)); border-radius: 8px; background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 11%, var(--panel-raised)), var(--panel-inset)); box-shadow: inset 0 1px 0 var(--edge-glint); color: var(--gold-bright); font: 600 11px var(--sans); letter-spacing: .01em; }
 .formGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
-.formActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.editorActionArea { min-width: 0; display: grid; gap: 8px; padding: 10px 11px 8px; border: 1px solid var(--line-soft); border-radius: 10px; background: linear-gradient(135deg, color-mix(in srgb, var(--panel-raised) 72%, transparent), var(--panel-inset)); }
+.formActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 7px; border-top: 1px solid var(--line-soft); }
 .formStatus { min-height: 22px; flex: 1; color: var(--muted); font-size: 11px; }
-.stepActions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+.stepActions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .stepActions > span { flex: 1; color: var(--muted); font-size: 10px; line-height: 1.45; }
 .stepActions > span[data-proof-pending='true'] { color: var(--gold-bright); font-size: 10px; }
 .stepActions :global(.button) { min-height: 40px; }
@@ -58,13 +59,13 @@
   .stepActions { align-items: stretch; }
   .stepActions > span { flex-basis: 100%; }
   .stepActions :global(.button) { flex: 1 1 110px; }
+  .formActions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .formActions :global(.button) { min-height: 44px; }
+  .formStatus { min-height: 0; }
 }
 @media (max-width: 560px) {
   .editor { gap: 14px; }
   .formGrid { grid-template-columns: minmax(0, 1fr); }
-  .formActions { display: grid; grid-template-columns: 1fr 1fr; }
-  .formActions :global(.button) { min-height: 44px; }
-  .formStatus { grid-column: 1 / -1; min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .allParticlePlanes { transition: none; }
