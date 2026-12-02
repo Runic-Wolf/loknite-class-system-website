@@ -27,7 +27,8 @@
 .particleFlightGlyph { display: grid; width: 27px; height: 27px; place-items: center; border: 1px solid #bd91e666; border-radius: 8px; background: linear-gradient(145deg, #bb8be829, #372747); color: #e1c1ff; font-size: 16px; text-shadow: 0 0 9px #c795ff; }
 
 @container (min-width: 760px) {
-  .editorWorkspace { grid-template-columns: minmax(205px, .72fr) minmax(0, 1.28fr); align-items: start; }
+  .editorWorkspace { grid-template-columns: minmax(250px, .82fr) minmax(0, 1.18fr); align-items: start; }
+  .editorWorkspace > :global(section[aria-label='Live card preview']) { position: sticky; top: 16px; align-self: start; }
 }
 @container (max-width: 759px) {
   .editorFields { order: 1; scroll-margin-top: 72px; }

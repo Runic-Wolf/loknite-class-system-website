@@ -3,8 +3,8 @@
   isolation: isolate;
   min-width: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  align-items: center;
   gap: 10px 20px;
   margin: 0 0 5px;
   padding: 14px clamp(14px, 2vw, 22px) 18px;
@@ -52,6 +52,31 @@
 .backLink > span { color: var(--metal-gold); font-size: 17px; line-height: 1; }
 .backLink:hover { color: var(--ink); }
 
+.forgeMark {
+  grid-column: 1;
+  grid-row: 2;
+  width: 72px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--metal-gold) 58%, var(--line-soft));
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--gold) 15%, transparent), transparent 62%),
+    linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 84%, var(--metal-bronze)), var(--panel-inset));
+  box-shadow: inset 0 1px 0 #fff2, inset 0 0 24px #d2a95312, 0 9px 22px #0004;
+}
+
+.forgeMark svg { width: 64px; height: 64px; overflow: visible; filter: drop-shadow(0 2px 6px #0008); }
+.sealOuter { stroke: color-mix(in srgb, var(--metal-gold) 82%, white); stroke-width: 1.2; }
+.sealInner { stroke: color-mix(in srgb, var(--metal-gold) 48%, transparent); stroke-width: .7; stroke-dasharray: 1 3; }
+.sealOrbit { stroke: color-mix(in srgb, var(--accent) 64%, var(--metal-silver)); stroke-width: 1; opacity: .75; }
+.sealCard { fill: color-mix(in srgb, var(--panel-raised) 78%, var(--metal-bronze)); stroke: var(--metal-gold); stroke-width: 1.5; }
+.sealFold { stroke: color-mix(in srgb, var(--metal-gold) 72%, white); stroke-width: 1.2; }
+.sealGem { fill: color-mix(in srgb, var(--accent) 66%, #6752b3); stroke: #d7c4fa; stroke-width: 1.2; }
+.sealEtch { stroke: color-mix(in srgb, var(--metal-gold) 70%, white); stroke-width: 1; stroke-linecap: round; }
+.sealPin { fill: var(--metal-gold); stroke: #fff0bd; stroke-width: .5; }
+
 .titleBlock { position: relative; min-width: 0; display: grid; gap: 7px; }
 .kicker { display: flex; align-items: center; gap: 8px; color: var(--gold-bright); font: 10px var(--mono); letter-spacing: .13em; text-transform: uppercase; }
 .kicker > i { width: 6px; height: 6px; border: 1px solid var(--metal-gold); border-radius: 2px; background: color-mix(in srgb, var(--metal-gold) 42%, transparent); box-shadow: 0 0 9px color-mix(in srgb, var(--metal-gold) 40%, transparent); transform: rotate(45deg); }
@@ -68,9 +93,12 @@
 .livePreview small { max-width: 24ch; color: var(--muted); font-size: 10px; line-height: 1.4; }
 
 @media (max-width: 560px) {
-  .header { grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 12px 13px 14px; border-radius: 13px; }
+  .header { grid-template-columns: 54px minmax(0, 1fr); gap: 8px 12px; padding: 12px 13px 14px; border-radius: 13px; }
   .backLink { min-height: 28px; }
-  .livePreview { min-height: 0; margin: 3px 0 0; padding: 0; border: 0; }
+  .forgeMark { grid-column: 1; grid-row: 2; width: 50px; border-radius: 16px; }
+  .forgeMark svg { width: 46px; height: 46px; }
+  .titleBlock { grid-column: 2; grid-row: 2; }
+  .livePreview { grid-column: 2; grid-row: 3; min-height: 0; margin: 3px 0 0; padding: 0; border: 0; }
   .livePreview > span:last-child { display: flex; gap: 5px; align-items: baseline; }
   .livePreview small::before { content: '· '; }
 }
