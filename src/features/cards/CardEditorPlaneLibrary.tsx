@@ -75,8 +75,14 @@ export function CardEditorPlaneLibrary({
                         : demoPreview && !isCustomSceneLayer(id) ? 'Veyr demo image ready' : 'Image ready'
             : 'Checking image…'
           : required ? 'Image missing · required' : 'Optional · no image';
+        const depthLabel = id === 'back' ? 'FAR'
+          : id === 'smoke' ? 'ATMOSPHERE'
+            : id === 'mid' ? 'MIDGROUND'
+              : id === 'front' ? 'NEAR'
+                : 'CUSTOM';
 
         return <button key={id} type="button" className={styles.layerTile}
+          data-plane={id}
           data-selected={selectedLayer === id} data-planned={required} data-linked={Boolean(source)}
           data-state={imageState}
           data-unavailable={Boolean(imageCheck && !imageCheck.available) || undefined}
@@ -94,6 +100,7 @@ export function CardEditorPlaneLibrary({
           </span>
           <span className={styles.layerTileCopy}>
             <strong>{label}{id === focusLayerId && <em>FOCUS</em>}</strong>
+            <span className={styles.layerTileDepth} data-plane={id}>{depthLabel}</span>
             <small>{sourceStatus}</small>
           </span>
           <span className={styles.layerTileMark} data-state={imageState} aria-hidden="true">
