@@ -153,7 +153,7 @@ export function CollectionClassRail({ roots, catalogLoading, catalogError, activ
       heading={`${roots.length} families`}
       instruction="Choose a family to filter cards"
       linkLabel={root => `Show ${root.name || 'unnamed class'} cards`}
-      appearance="gallery-menu"
+      appearance="gallery-static"
       onSelectRoot={root => {
         setPendingOpenSlot(root.slot);
         onSelectFamily(root);
