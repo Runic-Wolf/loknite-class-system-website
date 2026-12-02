@@ -1,0 +1,17 @@
+.fieldset { min-width: 0; display: grid; gap: 7px; margin: 0; padding: 0; border: 0; }
+.fieldset legend { margin-bottom: 2px; padding: 0; color: var(--ink-soft); font-size: 11px; font-weight: 720; }
+.options { min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 7px; }
+.option { position: relative; min-width: 0; min-height: 62px; display: grid; align-content: center; justify-items: center; gap: 4px; padding: 5px 4px; border: 1px solid var(--line-soft); border-radius: 9px; background: linear-gradient(145deg, var(--panel-raised), var(--panel-inset)); color: var(--muted); cursor: pointer; transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease, transform 120ms ease, box-shadow 120ms ease; }
+.option input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.elementIcon { width: 27px; height: 27px; display: block; object-fit: contain; }
+.unassignedIcon { width: 27px; height: 27px; display: grid; place-items: center; border: 1px dashed var(--line-muted); border-radius: 50%; color: var(--muted); font-size: 14px; }
+.elementName { max-width: 100%; overflow: hidden; font-size: 9px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.option:hover { transform: translateY(-1px); border-color: var(--line-accent); background-color: var(--surface-hover); color: var(--ink); }
+.option[data-selected='true'] { border-color: color-mix(in srgb, var(--gold-bright) 75%, var(--line)); background: linear-gradient(145deg, color-mix(in srgb, var(--gold) 11%, var(--panel-raised)), var(--panel-inset)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 20%, transparent), 0 0 12px color-mix(in srgb, var(--gold) 10%, transparent); color: var(--gold-bright); }
+.option:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fieldFoot { min-height: 14px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 10px; color: var(--muted); font-size: 9px; }
+.fieldFoot strong { color: var(--ink-soft); font-weight: 650; }
+.fieldFoot small { color: var(--red); }
+
+@media (prefers-reduced-motion: reduce) { .option { transition: none; } }
+@media (any-pointer: coarse) { .option { min-height: 62px; } }

@@ -1,0 +1,34 @@
+.groupFields {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px 12px;
+}
+
+.fullWidth { min-width: 0; grid-column: 1 / -1; }
+
+.gameplayFields { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); }
+
+.nameField input {
+  min-height: 48px;
+  border-color: color-mix(in srgb, var(--gold) 42%, var(--line));
+  background: linear-gradient(115deg, color-mix(in srgb, var(--gold) 7%, var(--panel-inset)), var(--panel-inset) 56%);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.nameField input:focus {
+  border-color: var(--gold-bright);
+  outline-color: color-mix(in srgb, var(--gold-bright) 50%, transparent);
+}
+
+@container (max-width: 560px) {
+  .groupFields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .fullWidth { grid-column: auto; }
+}
+
+@media (max-width: 560px) {
+  .groupFields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .fullWidth { grid-column: auto; }
+}

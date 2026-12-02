@@ -1,16 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { CardElement } from './types';
+import { cardElementAsset } from './card-element-assets';
 import styles from './CardFilterBar.module.css';
-
-const elementAssetNames: Record<CardElement, string> = {
-  '': 'neutral',
-  Neutral: 'neutral', Fire: 'fire', Earth: 'earth', Water: 'water', Wind: 'wind',
-  Nature: 'nature', Spiritual: 'spiritual', Arcane: 'arcane', Profane: 'profane', Holy: 'holy',
-};
-
-function elementAsset(element: CardElement) {
-  return `/media/media_vault/official/final/element/${elementAssetNames[element]}/transparent.png`;
-}
 
 export function CardElementFilterRail({ options, selected, onChange }: {
   options: readonly CardElement[];
@@ -59,7 +50,7 @@ export function CardElementFilterRail({ options, selected, onChange }: {
         aria-pressed={selected.includes(element)}
         title={element || 'Any element'}
         onClick={() => toggle(element)}
-      ><img src={elementAsset(element)} alt="" width="26" height="26" loading="lazy" /></button>)}
+      ><img src={cardElementAsset(element)} alt="" width="26" height="26" loading="lazy" /></button>)}
     </div>
     {hasMoreElements && <span className="sr-only" id={hintId}>Swipe or scroll horizontally to browse all elements.</span>}
   </div>;
