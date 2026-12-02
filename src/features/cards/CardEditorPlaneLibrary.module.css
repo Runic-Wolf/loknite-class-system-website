@@ -2,10 +2,10 @@
   container: plane-library / inline-size;
   min-inline-size: 0;
   display: grid;
-  gap: 11px;
-  padding: 12px;
+  gap: 13px;
+  padding: 15px;
   border: 1px solid color-mix(in srgb, var(--line-accent) 48%, var(--line-soft));
-  border-radius: 12px;
+  border-radius: 15px;
   background:
     radial-gradient(ellipse at 4% 0, color-mix(in srgb, var(--accent-wash) 28%, transparent), transparent 42%),
     linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 84%, #16202a), var(--panel-inset));
@@ -22,9 +22,9 @@
 }
 
 .libraryTitle { min-inline-size: 0; display: grid; gap: 3px; }
-.libraryTitle h3 { margin: 0; color: var(--ink); font-size: 13px; line-height: 1.2; }
-.libraryTitle small { color: var(--muted); font-size: 10px; line-height: 1.4; }
-.kicker { color: var(--gold-bright); font: 9px var(--mono); letter-spacing: .12em; }
+.libraryTitle h3 { margin: 0; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: 16px; line-height: 1.2; }
+.libraryTitle small { color: var(--muted); font-size: 11px; line-height: 1.45; }
+.kicker { color: var(--gold-bright); font: 10px var(--mono); letter-spacing: .12em; }
 
 .stackCount {
   flex: 0 0 auto;
@@ -32,8 +32,8 @@
   grid-template-columns: auto auto auto;
   align-items: center;
   column-gap: 4px;
-  min-inline-size: 62px;
-  padding: 6px 8px;
+  min-inline-size: 72px;
+  padding: 7px 9px;
   border: 1px solid var(--line-soft);
   border-radius: 8px;
   background: color-mix(in srgb, var(--panel-inset) 88%, #0b1118);
@@ -55,14 +55,14 @@
 
 .layerTile {
   min-inline-size: 0;
-  min-block-size: 76px;
+  min-block-size: 84px;
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) 18px;
+  grid-template-columns: 48px minmax(0, 1fr) 20px;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: 12px;
+  padding: 9px 11px;
   border: 1px solid var(--line-soft);
-  border-radius: 9px;
+  border-radius: 11px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--panel-raised) 90%, #1a2530), var(--panel-inset) 78%);
   color: var(--ink-soft);
   text-align: start;
@@ -83,7 +83,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  inline-size: 42px;
+  inline-size: 48px;
   aspect-ratio: 5 / 7;
   overflow: clip;
   border: 1px solid color-mix(in srgb, var(--line) 85%, var(--gold) 15%);
@@ -113,15 +113,15 @@
 }
 
 .layerTileCopy { min-inline-size: 0; display: grid; gap: 4px; }
-.layerTileCopy strong { min-inline-size: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--ink); font-size: 11px; line-height: 1.25; }
-.layerTileCopy small { color: var(--muted); font-size: 9px; line-height: 1.4; overflow-wrap: anywhere; }
+.layerTileCopy strong { min-inline-size: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--ink); font-size: 12px; line-height: 1.3; }
+.layerTileCopy small { color: var(--muted); font-size: 10px; line-height: 1.45; overflow-wrap: anywhere; }
 .layerTileCopy em { padding: 2px 4px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line-soft)); border-radius: 3px; color: var(--accent-bright); font: 7px var(--mono); font-style: normal; letter-spacing: .08em; }
 
 .layerTileMark {
   display: grid;
   place-items: center;
-  inline-size: 18px;
-  block-size: 18px;
+  inline-size: 20px;
+  block-size: 20px;
   border: 1px solid var(--line-soft);
   border-radius: 50%;
   color: var(--muted);

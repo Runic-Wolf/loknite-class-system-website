@@ -7,13 +7,13 @@ export function CardStudioHeader({ backHref }: { backHref: string }) {
       <span aria-hidden="true">←</span> Card gallery
     </Link>
     <div className={styles.titleBlock}>
-      <span className={styles.kicker}><i aria-hidden="true" /> Card studio <span>/</span> New draft</span>
-      <h1 id="card-create-title" tabIndex={-1}>Create a card</h1>
-      <p>Start with the art direction, then shape the card around it.</p>
+      <span className={styles.kicker}><i aria-hidden="true" /> Card forge <span>/</span> New design</span>
+      <h1 id="card-create-title" tabIndex={-1}>Forge a card</h1>
+      <p>Shape its art, rules and finish beside a live card preview.</p>
     </div>
     <div className={styles.livePreview} aria-label="Live preview updates as you build">
       <span className={styles.liveDot} aria-hidden="true" />
-      <span><strong>Live preview</strong><small>Updates as you build</small></span>
+      <span><strong>Live preview</strong><small>Every choice appears on the card</small></span>
     </div>
   </header>;
 }
