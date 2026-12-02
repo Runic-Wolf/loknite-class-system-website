@@ -13,6 +13,7 @@ import type { CardRecord, CardWrite } from './types';
 import styles from './cards.module.css';
 import { useIdempotencyKey } from '../../ui/useIdempotencyKey';
 import { CardCollection } from './CardCollection';
+import { PartyCapacity } from './PartyCapacity';
 import { CardFilterBar } from './CardFilterBar';
 import { cardListParams, categoryOptions, filtersFromParams, galleryTypeOptions } from './filters';
 import type { CardFilters } from './filters';
@@ -471,7 +472,9 @@ export function CardsPage() {
         onClearClassScope={clearClassScope}
       />
       <div className={styles.galleryActions}>
-        <span className={styles.resultsCount} role="status">{classListMode ? `${selectedClassIds.length || 1}/${PARTY_CLASS_LIMIT} party slots` : `${list.data?.items.length ?? '—'} cards`}</span>
+        {classListMode
+          ? <PartyCapacity members={selectedParty} />
+          : <span className={styles.resultsCount} role="status">{list.data?.items.length ?? '—'} cards</span>}
         {!wideInspector && id && <button ref={inspectorToggleRef} className="button button-quiet" type="button" aria-expanded={showInspector} aria-controls="card-inspector" onClick={() => showInspector ? setInspectorOpen(false) : revealInspector()}>{showInspector ? 'Hide Inspector' : 'Inspect card'}</button>}
         <button className="button button-primary" type="button" onClick={openNewCard}>New card</button>
         <ViewMenu density={density} layout={layout} onDensityChange={setDensity} onLayoutChange={setLayout} />
