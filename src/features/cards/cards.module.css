@@ -125,26 +125,6 @@
 }
 .maskSwatch img { width: 100%; height: 100%; object-fit: contain; }
 .maskSlot summary { color: var(--muted); font-size: .78rem; }
-.cardReview { min-width: 0; grid-column: 1 / -1; display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line-soft); border-radius: 10px; background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 7%, var(--panel-raised)), var(--panel-inset) 58%); }
-.cardReviewHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.cardReviewHead h4 { margin: 5px 0 4px; color: var(--ink); font-size: 16px; letter-spacing: -.02em; }
-.cardReviewHead p { max-width: 54ch; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
-.reviewSaveState { flex: 0 0 auto; padding: 6px 9px; border: 1px solid var(--line-soft); border-radius: 99px; color: var(--muted); font-size: 9px; white-space: nowrap; }
-.reviewSaveState[data-state='ready'] { border-color: color-mix(in srgb, var(--green) 45%, var(--line-soft)); color: var(--green); }
-.reviewSaveState[data-state='required'] { border-color: color-mix(in srgb, var(--gold) 48%, var(--line-soft)); color: var(--gold-bright); }
-.reviewNotice { margin: 0; padding: 9px 10px; border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line-soft)); border-radius: 7px; background: color-mix(in srgb, var(--gold) 6%, transparent); color: var(--ink-soft); font-size: 10px; line-height: 1.45; }
-.reviewGrid { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.reviewTile { min-width: 0; display: grid; align-content: start; gap: 6px; padding: 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: color-mix(in srgb, var(--panel-raised) 78%, transparent); }
-.reviewTileHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font: 8px var(--mono); letter-spacing: .04em; }
-.reviewTileHead button { min-height: 30px; padding: 4px 8px; border: 1px solid var(--line-soft); border-radius: 6px; background: var(--panel-inset); color: var(--ink-soft); font-size: 9px; cursor: pointer; }
-.reviewTileHead button:hover { border-color: var(--line-accent); color: var(--ink); }
-.reviewTileHead button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.reviewTile > strong { overflow-wrap: anywhere; color: var(--ink); font-size: 12px; line-height: 1.35; }
-.reviewTile > p, .reviewTile > small { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.45; }
-.reviewArtworkList { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.reviewArtworkList li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px; border-radius: 5px; background: var(--panel-inset); color: var(--ink-soft); font-size: 9px; }
-.reviewArtworkList li[data-linked='true'] { color: var(--green); }
-.reviewArtworkList small { color: var(--muted); font-size: 8px; white-space: nowrap; }
 .visualGrid { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 13px; }
 .visualControl { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 8px; color: var(--ink-soft); font-size: 9px; }
 .visualControl output { color: var(--gold-bright); font: 9px var(--mono); }
@@ -192,11 +172,6 @@
   .visualGrid { grid-template-columns: minmax(0, 1fr); }
 }
 @container (max-width: 760px) {
-}
-@container (max-width: 430px) {
-  .reviewGrid { grid-template-columns: minmax(0, 1fr); }
-  .cardReviewHead { display: grid; }
-  .reviewSaveState { justify-self: start; }
 }
 @media (max-width: 560px) {
   .page { gap: 11px; }
