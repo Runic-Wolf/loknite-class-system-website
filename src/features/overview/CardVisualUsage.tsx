@@ -108,6 +108,29 @@ export function CardVisualUsage() {
       || Number(left.availability === 'standby') - Number(right.availability === 'standby')
       || left.label.localeCompare(right.label));
 
+  const effectRows = (catalogMode: boolean) => (showAll ? effects ?? [] : effects?.slice(0, 8) ?? []).map(effect => {
+    const share = data?.total ? effect.count / data.total * 100 : 0;
+    return <details key={effect.id}>
+      <summary>
+        <span><strong>{effect.label}</strong><small>{effect.group}<span className={styles.visualUsageStatus} data-status={effect.availability}>{effect.availability === 'standby' ? 'Standby · redesign' : 'Available'}</span></small></span>
+        {catalogMode
+          ? <span className={styles.visualUsageCatalogStatus} data-status={effect.availability}>{effect.availability === 'standby' ? 'Standby' : 'Ready'}</span>
+          : <><meter min={0} max={100} value={share} aria-label={effect.label + ' share'} /><span className={styles.visualUsageCount}>{effect.count} · {share.toFixed(share > 0 && share < 1 ? 1 : 0)}%</span></>}
+      </summary>
+      {catalogMode
+        ? <p>{effect.availability === 'standby' ? 'On standby for visual redesign; unavailable for new cards.' : 'Available to add to a new Full Art card.'}</p>
+        : effect.availability === 'standby' ? <p>On standby for visual redesign; unavailable for new cards.</p>
+          : effect.count === 0 ? <p>No cards use this effect.</p> : <div className={styles.visualUsageDetail}>
+            <p>{Object.entries(effect.targets).map(([target, count]) => `${targetLabels[target] ?? target} ${count}`).join(' · ')}</p>
+            <CardLinks ids={effect.cardIds} cards={data!.cards} />
+          </div>}
+    </details>;
+  });
+
+  const effectFilters = <div className={styles.visualUsageFilters} role="group" aria-label="Effect category">
+    {(['All', 'Material', 'Frame', 'Flair'] as const).map(value => <button key={value} type="button" aria-pressed={group === value} onClick={() => setGroup(value)}>{value}</button>)}
+  </div>;
+
   return <section className={styles.visualUsage} aria-labelledby="visual-usage-title">
     <header>
       <div><h2 id="visual-usage-title">Full Art Studio</h2><p>Effect usage across {scope === 'saved' ? 'saved Full Art cards' : 'active visual publications'}.</p></div>
@@ -131,27 +154,32 @@ export function CardVisualUsage() {
       {creatorData ? <CreatorMilestones data={creatorData} /> : creatorQuery.isError
         ? <div role="alert"><p>{apiErrorMessage(creatorQuery.error)}</p><button className="button button-quiet" type="button" onClick={() => void creatorQuery.refetch()}>Retry studio goals</button></div>
         : <p role="status">Loading your saved-card goals…</p>}
-      <div className={styles.visualUsageBar}>
-        <div className={styles.visualUsageFilters} role="group" aria-label="Effect category">
-          {(['All', 'Material', 'Frame', 'Flair'] as const).map(value => <button key={value} type="button" aria-pressed={group === value} onClick={() => setGroup(value)}>{value}</button>)}
+      {data.total === 0 ? <>
+        <section className={styles.visualUsageEmpty} aria-labelledby="visual-usage-empty-title">
+          <span className={styles.visualUsageEmptyMark} aria-hidden="true"><svg viewBox="0 0 72 72" fill="none"><path d="M36 5 58 17v25L36 67 14 42V17L36 5Z" /><path d="M36 5v62M14 17h44M14 42h44M14 17l22 25 22-25M14 42l22-25 22 25" /></svg></span>
+          <div className={styles.visualUsageEmptyCopy}>
+            <span className="eyebrow">NO USAGE DATA YET</span>
+            <h3 id="visual-usage-empty-title">{scope === 'saved' ? 'Start the board with your first Full Art' : 'Publish a Full Art to start the board'}</h3>
+            <p>{scope === 'saved'
+              ? 'The Veyr preview is a teaching sample, not a saved card. Save a Full Art design and this board will show which finishes you use most.'
+              : 'This view counts Full Art cards with an active visual publication. Saved drafts remain available in your collection.'}</p>
+          </div>
+          <Link className="button button-primary" to={scope === 'saved' ? '/?view=cards&create=1' : '/?view=cards'}>{scope === 'saved' ? 'Forge your first card' : 'Browse saved cards'} <span aria-hidden="true">→</span></Link>
+        </section>
+        <details className={styles.visualUsageCatalog}>
+          <summary><span>Explore the finish catalog</span><small>{data.effects.length} finish options</small></summary>
+          {effectFilters}
+          <div className={styles.visualUsageRows} data-catalog="true">{effectRows(true)}</div>
+          {effects.length > 8 && <button className="button button-quiet" type="button" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>{showAll ? 'Show first 8 effects' : `Show all ${effects.length} effects`}</button>}
+        </details>
+      </> : <>
+        <div className={styles.visualUsageBar}>
+          {effectFilters}
+          <button className="button button-quiet" type="button" onClick={() => setLeastFirst(!leastFirst)}>{leastFirst ? 'Least used first ↑' : 'Most used first ↓'}</button>
         </div>
-        <button className="button button-quiet" type="button" onClick={() => setLeastFirst(!leastFirst)}>{leastFirst ? 'Least used first ↑' : 'Most used first ↓'}</button>
-      </div>
-      {data.total === 0 && <p>No Full Art cards in this view yet.</p>}
-      <div className={styles.visualUsageRows}>
-        {(showAll ? effects : effects.slice(0, 8)).map(effect => {
-          const share = data.total ? effect.count / data.total * 100 : 0;
-          return <details key={effect.id}>
-            <summary><span><strong>{effect.label}</strong><small>{effect.group}<span className={styles.visualUsageStatus} data-status={effect.availability}>{effect.availability === 'standby' ? 'Standby · redesign' : 'Available'}</span></small></span><meter min={0} max={100} value={share} aria-label={effect.label + ' share'} /><span className={styles.visualUsageCount}>{effect.count} · {share.toFixed(share > 0 && share < 1 ? 1 : 0)}%</span></summary>
-            {effect.availability === 'standby' ? <p>On standby for visual redesign; unavailable for new cards.</p>
-              : effect.count === 0 ? <p>No cards use this effect.</p> : <div className={styles.visualUsageDetail}>
-              <p>{Object.entries(effect.targets).map(([target, count]) => `${targetLabels[target] ?? target} ${count}`).join(' · ')}</p>
-              <CardLinks ids={effect.cardIds} cards={data.cards} />
-            </div>}
-          </details>;
-        })}
-      </div>
-      {effects.length > 8 && <button className="button button-quiet" type="button" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>{showAll ? 'Show first 8 effects' : `Show all ${effects.length} effects`}</button>}
+        <div className={styles.visualUsageRows}>{effectRows(false)}</div>
+        {effects.length > 8 && <button className="button button-quiet" type="button" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>{showAll ? 'Show first 8 effects' : `Show all ${effects.length} effects`}</button>}
+      </>}
       {data.total > 0 && <details className={styles.visualUsageDetail}>
         <summary>Browse Full Art cards by layout</summary>
         {data.layouts.filter(layout => layout.cardIds.length).map(layout => <div key={layout.id}>

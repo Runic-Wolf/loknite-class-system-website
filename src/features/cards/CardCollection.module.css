@@ -49,7 +49,7 @@
 
 .cardGrid[data-layout='list'] {
   grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
+  gap: 4px;
   padding: 10px 12px;
 }
 
