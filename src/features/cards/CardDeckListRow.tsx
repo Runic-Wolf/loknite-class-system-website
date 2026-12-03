@@ -28,7 +28,7 @@ export function CardDeckListRow({ row, selected, repeatedArtworkPaths }: { row: 
         {row.ownerName && <><i aria-hidden="true" /> <span className={styles.owner}>{row.ownerName}</span></>}
       </span>
     </div>
-    <p className={styles.rulesPreview}>{row.ruleTextPreview || 'Rules text has not been written yet.'}</p>
+    <p className={styles.rulesPreview} data-card-rules-preview>{row.ruleTextPreview || 'Rules text has not been written yet.'}</p>
     <span className={styles.familyCrest} data-empty={familyCrest ? undefined : 'true'} aria-hidden="true">
       {familyCrest && <img src={familyCrest} alt="" loading="lazy" />}
     </span>

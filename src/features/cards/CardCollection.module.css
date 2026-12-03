@@ -46,6 +46,7 @@
 }
 
 .gameCardLink:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.gameCardLink:focus-visible [data-card-rules-preview] { opacity: 1; transform: translate(0, -50%); }
 
 .cardGrid[data-layout='list'] {
   grid-template-columns: minmax(0, 1fr);
