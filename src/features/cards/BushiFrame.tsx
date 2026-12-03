@@ -7,7 +7,7 @@ const plaque = 'M62 34H455Q467 35 479 53Q474 69 458 80H325Q316 80 307 91H193Q184
 const nameplate = 'M80 39H452Q464 40 473 54Q468 66 455 74H80Z';
 const stamp = 'M-4 -34C-10 -39 -8 -44 -2 -48L0 -45L2 -48C8 -44 10 -39 4 -34Q0 -32 -4 -34Z';
 
-export function BushiFrame({ animateFlair, foilIntensity = 0, reactive = true }: { animateFlair: boolean; foilIntensity?: number; reactive?: boolean }) {
+export function BushiFrame({ foilIntensity = 0, reactive = true }: { foilIntensity?: number; reactive?: boolean }) {
   const id = useId();
   const foil = useFrameFoil(reactive && foilIntensity > 0);
   const paint = (name: string) => `url(#${id}-${name})`;
@@ -48,7 +48,7 @@ export function BushiFrame({ animateFlair, foilIntensity = 0, reactive = true }:
         <g fill="none" stroke="#f1cfaa" strokeWidth=".7"><path d="M0 0l-2-3m2 3l3-2M0 0l.2 3.4M0 0l-3 1"/></g>
         <circle r="1.25" fill="#f2d9ad" stroke="none"/>
       </g>
-      <path id={id + '-drifting-petal'} d="M-7 4C-7-2-2-6 6-8L5-4L8-5Q6 4-7 4Z" fill={paint('flower')} stroke="#eed0db" strokeWidth=".55"/>
+      <path id={id + '-accent-petal'} d="M-7 4C-7-2-2-6 6-8L5-4L8-5Q6 4-7 4Z" fill={paint('flower')} stroke="#eed0db" strokeWidth=".55"/>
       <radialGradient ref={foil.gradient} id={id + '-foil'} gradientUnits="userSpaceOnUse" cx="250" cy="300" r="300">
         <stop stopColor="#fffbea"/><stop offset=".22" stopColor="#f1bffa" stopOpacity=".76"/><stop offset=".53" stopColor="#9fd9e0" stopOpacity=".42"/><stop offset="1" stopColor="#fff" stopOpacity="0"/>
       </radialGradient>
@@ -95,13 +95,8 @@ export function BushiFrame({ animateFlair, foilIntensity = 0, reactive = true }:
       <path d="M488 26Q478 33 471 46Q461 64 447 71M478 34Q466 38 458 33M467 53Q479 54 484 47" fill="none" stroke={paint('brass')} strokeWidth="1.6"/>
       <use href={ref('blossom')} transform="translate(473 45) rotate(22) scale(.91)"/>
       <use href={ref('blossom')} transform="translate(457 63) rotate(-21) scale(.65)"/>
-      <use href={ref('drifting-petal')} transform="translate(460 34) rotate(47) scale(.52)"/>
+      <use href={ref('accent-petal')} transform="translate(460 34) rotate(47) scale(.52)"/>
     </g>
-    {animateFlair && <g data-bushi-flair="true">
-      <g transform="translate(443 78) rotate(8) scale(.72)"><g className={styles.bushiPetal}><use href={ref('drifting-petal')}/></g></g>
-      <g transform="translate(467 96) rotate(45) scale(.6)"><g className={styles.bushiPetal}><use href={ref('drifting-petal')}/></g></g>
-      <g transform="translate(432 89) rotate(-20) scale(.42)"><g className={styles.bushiPetal}><use href={ref('drifting-petal')}/></g></g>
-    </g>}
     <g fill="none" stroke={paint('foil')} strokeWidth="3" opacity={foilIntensity / 100}>
       <path d={plaque}/><path d={roof}/><circle cx="52.5" cy="52.5" r="41.8"/>
     </g>

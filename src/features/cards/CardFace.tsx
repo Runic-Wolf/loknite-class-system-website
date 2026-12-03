@@ -303,7 +303,7 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
       </div>
       {!compositedScene && <>{orbit('rear')}{orbit('front')}</>}
       {fullArt && (arcanist ? <ArcanistFrame reactive={motionActive} flairSpeed={arcaneFlairSpeed} foilIntensity={frameFoilIntensity} /> : bushi
-        ? <BushiFrame reactive={motionActive} animateFlair={false} foilIntensity={frameFoilIntensity} />
+        ? <BushiFrame reactive={motionActive} foilIntensity={frameFoilIntensity} />
         : <FullArtFrame fighter={fighter} reactive={motionActive} bronze={tier === 'C1'} foilIntensity={frameFoilIntensity} />)}
       {frame && <img className={styles.cardFrame} src={frame} alt="" loading="lazy" decoding="async" />}
       {!mechanic && <ManaSlot cost={row.cost || '0'} animated={animatedMana && motionActive} editable={editable && Boolean(onSelectField)} frameSrc={frame} backgroundSrc={fullArt ? null : background} aboveArt={fullArt} onSelectCost={() => onSelectField?.('cost')} />}

@@ -422,17 +422,6 @@
 .cardFace[data-frame='bushi'] .fullArtMeta { border-bottom-color: #a78b9a; }
 .cardFace[data-frame='bushi'] :is(.printType, .printElement) { color: #e9cdef; }
 .cardFace[data-frame='bushi'] .printRules { color: #fff3ff; }
-.bushiPetal { filter: drop-shadow(0 1px 3px #c49ef5b0); }
-@media (prefers-reduced-motion: no-preference) {
-  [data-bushi-flair='true'] > g:nth-child(1) .bushiPetal { animation: bushi-petal 4.4s ease-in-out infinite; }
-  [data-bushi-flair='true'] > g:nth-child(2) .bushiPetal { animation: bushi-petal 6.1s -2s ease-in-out infinite reverse; }
-  [data-bushi-flair='true'] > g:nth-child(3) .bushiPetal { animation: bushi-petal 5.5s -1.4s ease-in-out infinite; }
-}
-@keyframes bushi-petal {
-  0%, 100% { transform: translate(0, 0) rotate(0); }
-  42% { transform: translate(-17px, 20px) rotate(36deg); }
-  73% { transform: translate(7px, 30px) rotate(-15deg); }
-}
 .cardFace[data-frame='fighter'] .printTitle { color: #fff4dc; }
 .cardFace[data-frame='fighter'] .fullArtCopy {
   isolation: isolate;
