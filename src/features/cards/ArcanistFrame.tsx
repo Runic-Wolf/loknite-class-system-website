@@ -1,5 +1,6 @@
 import { useId, type CSSProperties } from 'react';
 import { useFrameFoil } from './useFrameFoil';
+import { cardFrameMetalStops, cardFrameMetals, type CardFrameMetalTier } from './card-rarity-metal';
 import styles from './cards.module.css';
 import mage from './arcanist-frame.module.css';
 
@@ -32,16 +33,15 @@ function RuneRing({ flairSpeed, animate }: { flairSpeed: number; animate: boolea
   </g>;
 }
 
-export function ArcanistFrame({ foilIntensity = 0, reactive = true, flairSpeed = 0 }: { foilIntensity?: number; reactive?: boolean; flairSpeed?: number }) {
+export function ArcanistFrame({ foilIntensity = 0, reactive = true, flairSpeed = 0, tier }: { foilIntensity?: number; reactive?: boolean; flairSpeed?: number; tier: CardFrameMetalTier }) {
   const id = useId();
   const foil = useFrameFoil(reactive && foilIntensity > 0);
+  const metal = cardFrameMetals[tier];
   const paint = (name: string) => `url(#${id}-${name})`;
   return <svg ref={foil.svg} className={styles.fullArtFrame} viewBox="0 0 500 700" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id={id + '-brass'} x1="0" y1="0" x2=".92" y2=".78">
-        <stop stopColor="#72503e" /><stop offset=".12" stopColor="#f4da9c" />
-        <stop offset=".27" stopColor="#a68559" /><stop offset=".48" stopColor="#e8ca91" />
-        <stop offset=".63" stopColor="#7f5a42" /><stop offset=".85" stopColor="#e5bf85" /><stop offset="1" stopColor="#63473f" />
+        {cardFrameMetalStops(metal).map(stop => <stop key={stop.offset} offset={stop.offset} stopColor={stop.color} />)}
       </linearGradient>
       <linearGradient id={id + '-enamel'} x1="0" y1="0" x2=".14" y2="1">
         <stop stopColor="#39334d" /><stop offset=".36" stopColor="#252136" /><stop offset="1" stopColor="#111323" />
@@ -55,7 +55,7 @@ export function ArcanistFrame({ foilIntensity = 0, reactive = true, flairSpeed =
       </radialGradient>
       <g id={id + '-corner'} fill="none">
         <path d="M5 58V22Q5 17 10 12L17 6Q19 5 24 5H58L44 8H24L10 23V44Z" fill={paint('brass')} stroke="#1c1521" strokeWidth="1.2"/>
-        <path d="M13 39V24L24 13H39M15 30Q28 27 29 15" stroke="#c4a383" strokeWidth="1.3"/>
+        <path d="M13 39V24L24 13H39M15 30Q28 27 29 15" stroke={metal.light} strokeWidth="1.3"/>
         <path d="M18 26L21 20L26 18L23 23Z" fill="#e1c1b0"/>
       </g>
       <g id={id + '-bookHalf'}>
@@ -67,7 +67,7 @@ export function ArcanistFrame({ foilIntensity = 0, reactive = true, flairSpeed =
     <g fill="none">
       <path d={rim} stroke="#171222" strokeWidth="7" opacity=".8"/>
       <path d={rim} stroke={paint('brass')} strokeWidth="1.5"/>
-      <path d="M11 118V562M489 118V562" stroke="#ebd4a7" strokeWidth=".6" opacity=".48"/>
+      <path d="M11 118V562M489 118V562" stroke={metal.glint} strokeWidth=".6" opacity=".48"/>
     </g>
     <use href={'#' + id + '-corner'} />
     <use href={'#' + id + '-corner'} transform="translate(500) scale(-1 1)" />
@@ -78,13 +78,13 @@ export function ArcanistFrame({ foilIntensity = 0, reactive = true, flairSpeed =
     <path d="M188 84H228L239 81H261L272 84H312" fill="none" stroke="#ac88ae" strokeWidth="1"/>
     <path d={plaque} fill={paint('brass')} stroke="#1c1420" strokeWidth="4"/>
     <path d="M74 35H459L472.5 53L459 71H74Z" fill={paint('enamel')} stroke="#463646" strokeWidth="1.7"/>
-    <path d="M95 38H456L467 53L456 68H95" fill="none" stroke="#b2a2bb" strokeWidth=".85" opacity=".85"/>
-    <path d="M448 53L456 45L463 53L456 61Z" fill="#292133" stroke="#b09473" strokeWidth="1.2"/>
+    <path d="M95 38H456L467 53L456 68H95" fill="none" stroke={metal.light} strokeWidth=".85" opacity=".85"/>
+    <path d="M448 53L456 45L463 53L456 61Z" fill="#292133" stroke={metal.light} strokeWidth="1.2"/>
     <path d="M453 53L456 48L459 53L456 58Z" fill="#ceaaca"/>
     <path d="M165 29Q195 34 216 30Q237 27 250 35Q263 27 284 30Q305 34 335 29L330 33Q308 38 281 33Q264 31 250 38Q236 31 219 33Q192 38 170 33Z" fill={paint('brass')} stroke="#382632" strokeWidth="1.4"/>
     <use href={'#' + id + '-bookHalf'} />
     <use href={'#' + id + '-bookHalf'} transform="translate(500) scale(-1 1)" />
-    <path d="M246 32Q250 38 254 32" fill="none" stroke="#f3d8a1" strokeWidth="1.4"/>
+    <path d="M246 32Q250 38 254 32" fill="none" stroke={metal.glint} strokeWidth="1.4"/>
     <g transform="translate(52.5 52.5)">
       <circle r="44.3" fill={paint('brass')} stroke="#241d2c" strokeWidth="2.3"/>
       <circle r="41.3" fill={paint('enamel')} />

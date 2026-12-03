@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { useFrameFoil } from './useFrameFoil';
+import { cardFrameFadeStops, cardFrameMetalStops, cardFrameMetals, cardFrameTrimStops, type CardFrameMetalTier } from './card-rarity-metal';
 import styles from './cards.module.css';
 
 const roof = 'M115 9Q172 24 251 23Q327 24 391 9L384 22Q336 38 252 36Q169 38 122 22Z';
@@ -7,21 +8,20 @@ const plaque = 'M62 34H455Q467 35 479 53Q474 69 458 80H325Q316 80 307 91H193Q184
 const nameplate = 'M80 39H452Q464 40 473 54Q468 66 455 74H80Z';
 const stamp = 'M-4 -34C-10 -39 -8 -44 -2 -48L0 -45L2 -48C8 -44 10 -39 4 -34Q0 -32 -4 -34Z';
 
-export function BushiFrame({ foilIntensity = 0, reactive = true }: { foilIntensity?: number; reactive?: boolean }) {
+export function BushiFrame({ foilIntensity = 0, reactive = true, tier }: { foilIntensity?: number; reactive?: boolean; tier: CardFrameMetalTier }) {
   const id = useId();
   const foil = useFrameFoil(reactive && foilIntensity > 0);
+  const metal = cardFrameMetals[tier];
   const paint = (name: string) => `url(#${id}-${name})`;
   const ref = (name: string) => `#${id}-${name}`;
 
   return <svg ref={foil.svg} className={styles.fullArtFrame} viewBox="0 0 500 700" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id={id + '-brass'} x1="0%" y1="0%" x2="95%" y2="32%">
-        <stop stopColor="#77513b"/><stop offset=".11" stopColor="#f9dfab"/><stop offset=".25" stopColor="#ad8464"/>
-        <stop offset=".44" stopColor="#ffe8b3"/><stop offset=".6" stopColor="#ae8467"/>
-        <stop offset=".78" stopColor="#79605d"/><stop offset=".91" stopColor="#e7cc99"/><stop offset="1" stopColor="#8c6754"/>
+        {cardFrameMetalStops(metal).map(stop => <stop key={stop.offset} offset={stop.offset} stopColor={stop.color} />)}
       </linearGradient>
       <linearGradient id={id + '-rail'} x2="0" y2="1">
-        <stop stopColor="#d0ae88"/><stop offset=".36" stopColor="#aa8b7a" stopOpacity=".69"/><stop offset="1" stopColor="#887182" stopOpacity="0"/>
+        {cardFrameFadeStops(metal).map(stop => <stop key={stop.offset} offset={stop.offset} stopColor={stop.color} stopOpacity={stop.opacity} />)}
       </linearGradient>
       <linearGradient id={id + '-lacquer'} x2=".12" y2="1">
         <stop stopColor="#64485d"/><stop offset=".19" stopColor="#382338"/><stop offset=".46" stopColor="#302133"/>

@@ -70,6 +70,7 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
   const arcanist = row.ownerSlot ? row.ownerSlot.split('/')[0] === 'C1_4' : row.category === 'class' && row.slot === 4;
   const fullArtFrame = arcanist ? 'arcanist' : bushi ? 'bushi' : fighter ? 'fighter' : undefined;
   const tier = row.ownerTier ?? (row.category === 'class' ? 'C1' : null);
+  const frameTier = tier === 'SPEC' ? 'C3' : tier ?? 'neutral';
   const faceRef = useRef<HTMLDivElement>(null);
   const motionActive = useCardMotion(faceRef, !freezeMotion && (animatedMana || previewSceneMotion));
   const artDragRef = useRef<{ pointerId: number; startX: number; startY: number; startOffsetX: number; startOffsetY: number; offsetX: number; offsetY: number; moved: boolean; layer: SceneLayer | null; root: HTMLElement } | null>(null);
@@ -303,9 +304,9 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
         {editable && onChooseArtwork && <button className={styles.artPickerButton} type="button" onClick={onChooseArtwork} aria-label={hasArtwork ? 'Replace card artwork' : 'Add card artwork'}><span>{hasArtwork ? 'Replace artwork' : 'Add artwork'}</span></button>}
       </div>
       {!compositedScene && <>{orbit('rear')}{orbit('front')}</>}
-      {fullArt && (arcanist ? <ArcanistFrame reactive={motionActive} flairSpeed={arcaneFlairSpeed} foilIntensity={frameFoilIntensity} /> : bushi
-        ? <BushiFrame reactive={motionActive} foilIntensity={frameFoilIntensity} />
-        : <FullArtFrame fighter={fighter} reactive={motionActive} bronze={tier === 'C1'} foilIntensity={frameFoilIntensity} />)}
+      {fullArt && (arcanist ? <ArcanistFrame reactive={motionActive} flairSpeed={arcaneFlairSpeed} tier={frameTier} foilIntensity={frameFoilIntensity} /> : bushi
+        ? <BushiFrame reactive={motionActive} tier={frameTier} foilIntensity={frameFoilIntensity} />
+        : <FullArtFrame fighter={fighter} reactive={motionActive} tier={frameTier} foilIntensity={frameFoilIntensity} />)}
       {frame && <img className={styles.cardFrame} src={frame} alt="" loading="lazy" decoding="async" />}
       {!mechanic && <ManaSlot cost={row.cost || '0'} animated={animatedMana && motionActive} editable={editable && Boolean(onSelectField)} frameSrc={frame} backgroundSrc={fullArt ? null : background} aboveArt={fullArt} onSelectCost={() => onSelectField?.('cost')} />}
       {fullArt ? <FullArtPlate frame={fullArtFrame} title={title} compact={compactRules} rarity={tier === 'SPEC' ? null : tier}

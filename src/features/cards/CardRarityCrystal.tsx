@@ -1,30 +1,27 @@
 import { useId } from 'react';
 import styles from './card-rarity-crystal.module.css';
+import { cardRarityMetals, type CardRarityTier } from './card-rarity-metal';
 
-export type CardRarityTier = 'C1' | 'C2' | 'C3';
-
-const tierDetails: Record<CardRarityTier, { metal: string; light: string; mid: string; deep: string; shadow: string; glint: string }> = {
-  C1: { metal: 'Bronze', light: '#f5cf98', mid: '#bd7951', deep: '#764331', shadow: '#3e2725', glint: '#fff0d5' },
-  C2: { metal: 'Silver', light: '#f6f8fb', mid: '#a9bdcb', deep: '#657f91', shadow: '#344654', glint: '#ffffff' },
-  C3: { metal: 'Gold', light: '#fff1b4', mid: '#d3a24c', deep: '#88602a', shadow: '#4b351b', glint: '#fff9df' },
-};
+export type { CardRarityTier } from './card-rarity-metal';
 
 /** Shared rarity mount. Tier changes the metal finish, never the crystal's footprint or socket. */
 export function CardRarityCrystal({ tier }: { tier: CardRarityTier }) {
   const id = useId().replaceAll(':', '');
-  const detail = tierDetails[tier];
+  const detail = cardRarityMetals[tier];
   const mountGradient = `rarity-mount-${id}`;
   const gemGradient = `rarity-gem-${id}`;
 
-  return <span className={styles.crystal} data-rarity-crystal data-tier={tier} role="img" aria-label={`${tier} ${detail.metal}`}>
+  return <span className={styles.crystal} data-rarity-crystal data-tier={tier} role="img" aria-label={`${tier} ${detail.label}`}>
     <svg viewBox="0 0 72 48" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id={mountGradient} x1=".2" y1=".05" x2=".78" y2="1">
-          <stop stopColor="#f1dfc5" />
-          <stop offset=".2" stopColor="#9e8777" />
-          <stop offset=".48" stopColor="#30252a" />
-          <stop offset=".68" stopColor="#756055" />
-          <stop offset="1" stopColor="#d0b394" />
+          <stop stopColor={detail.glint} />
+          <stop offset=".16" stopColor={detail.mid} />
+          <stop offset=".32" stopColor={detail.light} />
+          <stop offset=".5" stopColor={detail.shadow} />
+          <stop offset=".68" stopColor={detail.deep} />
+          <stop offset=".84" stopColor={detail.light} />
+          <stop offset="1" stopColor={detail.mid} />
         </linearGradient>
         <linearGradient id={gemGradient} x1=".22" y1=".06" x2=".8" y2=".96">
           <stop stopColor={detail.light} />
@@ -36,9 +33,9 @@ export function CardRarityCrystal({ tier }: { tier: CardRarityTier }) {
 
       {/* Shared angular mount is a fixed socket; only the tier metal changes. */}
       <path d="M3 17h16l8-7 9-2 9 2 8 7h16l-5 11H55l-7 9-12 7-12-7-7-9H8Z" fill="#171218" stroke="#09070c" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M3 17h16l8-7 9-2 9 2 8 7h16l-5 11H55l-7 9-12 7-12-7-7-9H8Z" fill={`url(#${mountGradient})`} stroke="#c8ad91" strokeWidth=".9" strokeLinejoin="round" />
+      <path d="M3 17h16l8-7 9-2 9 2 8 7h16l-5 11H55l-7 9-12 7-12-7-7-9H8Z" fill={`url(#${mountGradient})`} stroke={detail.glint} strokeOpacity=".82" strokeWidth=".9" strokeLinejoin="round" />
       <path d="M8 20h10l9-8 8-2 8 2 9 8h10l-2 5h-8l-8 11-9 5-9-5-8-11h-8Z" fill="#17131b" stroke="#493c3d" strokeWidth="1.15" strokeLinejoin="round" />
-      <path d="M8 20h8m40 0h8M27 36l9 5 9-5" fill="none" stroke="#e7d2b8" strokeOpacity=".82" strokeWidth=".8" />
+      <path d="M8 20h8m40 0h8M27 36l9 5 9-5" fill="none" stroke={detail.glint} strokeOpacity=".82" strokeWidth=".8" />
 
       {/* The same shield-cut gem receives bronze, silver or gold metal facets. */}
       <path d="m36 4 18 11-4 14-14 15-14-15-4-14Z" fill={detail.shadow} />
