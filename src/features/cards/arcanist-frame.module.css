@@ -49,7 +49,7 @@
   text-shadow: 0 0 .17em #fff1c6;
 }
 
-[data-frame='arcanist'] .book[data-compact-rules] > div:first-of-type :is(span, button) {
+[data-frame='arcanist'] .book[data-compact-rules] [data-full-art-meta] :is(span, button) {
   color: #5c3b3b;
   font-variant: small-caps;
   letter-spacing: .045em;

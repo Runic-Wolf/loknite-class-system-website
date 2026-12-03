@@ -1,4 +1,5 @@
 import styles from './CardEditorStepProgress.module.css';
+import type { CSSProperties } from 'react';
 import {
   cardEditorSteps,
   type ArtworkChecklistEntry,
@@ -17,7 +18,10 @@ type CardEditorStepNavigationProps = {
 };
 
 export function CardEditorStepNavigation({ steps, activeStep, progress, visualOnly, finishTrial, stepNumber, onNavigate }: CardEditorStepNavigationProps) {
+  const trackProgress = steps.length > 1 ? ((stepNumber - 1) / (steps.length - 1)) * 80 : 0;
+
   return <nav className={styles.editorSteps} data-visual-only={visualOnly || undefined}
+    style={{ '--step-progress-width': `${trackProgress}%` } as CSSProperties}
     aria-label={`${visualOnly ? 'Visual editing steps' : 'Card creation steps'}, step ${stepNumber} of ${steps.length}`}>
     {steps.map((step, index) => <button key={step.id} type="button" className={styles.editorStep} data-active={activeStep === step.id}
       data-state={progress[step.id].state}
