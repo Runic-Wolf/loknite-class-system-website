@@ -10,17 +10,17 @@
   display: grid;
   gap: 5px;
   margin: 0;
-  padding: 10px 11px;
+  padding: 11px 12px;
   border: 1px solid color-mix(in srgb, var(--gold) 42%, var(--line-soft));
-  border-radius: 8px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--gold) 8%, var(--panel-raised));
   color: var(--ink-soft);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.45;
 }
 
 .breakoutNotice strong { color: var(--gold-bright); }
-.breakoutNotice small { color: var(--muted); font-size: 9px; }
+.breakoutNotice small { color: var(--muted); font-size: var(--author-field-helper, 10px); }
 .breakoutConflict { display: block; }
 
 .breakoutNotice button {
@@ -43,23 +43,23 @@
   min-width: 0;
   display: grid;
   align-content: start;
-  gap: 6px;
+  gap: 7px;
   color: var(--ink-soft);
-  font-size: 10px;
+  font-size: var(--author-field-label, 12px);
   font-weight: 700;
 }
 
 .field input {
   width: 100%;
   min-width: 0;
-  min-height: 42px;
-  padding: 9px 10px;
+  min-height: var(--author-field-height, 46px);
+  padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--panel-inset);
+  border-radius: var(--author-field-radius, 10px);
+  background: linear-gradient(150deg, #ffffff05, transparent 42%), var(--panel-inset);
   color: var(--ink);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--author-field-control, 13px);
   line-height: 1.5;
 }
 
@@ -72,7 +72,7 @@
 .field small,
 .breakoutCopy small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--author-field-helper, 10px);
   font-weight: 400;
   line-height: 1.45;
 }
@@ -81,12 +81,12 @@
   min-width: 0;
   min-block-size: 48px;
   display: grid;
-  grid-template-columns: 19px minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr);
   align-items: start;
   gap: 10px;
-  padding: 9px 11px;
+  padding: 10px 12px;
   border: 1px solid var(--line-soft);
-  border-radius: 9px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--panel-raised) 68%, transparent);
   color: var(--ink-soft);
   cursor: pointer;
@@ -104,11 +104,13 @@
 
 .breakoutInput {
   appearance: none;
-  inline-size: 19px;
-  block-size: 19px;
+  inline-size: 20px;
+  block-size: 20px;
+  min-block-size: 20px;
   display: grid;
   place-content: center;
   margin: 1px 0 0;
+  padding: 0;
   border: 1px solid var(--line-muted);
   border-radius: 5px;
   background: var(--panel-inset);
@@ -139,7 +141,7 @@
   gap: 3px;
 }
 
-.breakoutCopy strong { color: var(--ink); font-size: 10px; line-height: 1.35; }
+.breakoutCopy strong { color: var(--ink); font-size: 11px; line-height: 1.4; }
 
 @media (prefers-reduced-motion: no-preference) {
   .breakoutInput::before { transition: scale 120ms ease; }
