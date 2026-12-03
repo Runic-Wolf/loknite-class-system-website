@@ -408,7 +408,6 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     <CardEditorPreview
       previewRef={previewColumnRef}
       row={livePreviewRow}
-      onBackToEditing={() => scrollToSection(editorFieldsRef.current)}
       fullRule={values.ruleText || (demoPreview ? veyrLivingFullArt.ruleText : '')}
       fullFlavour={values.flavourText || (demoPreview ? veyrLivingFullArt.flavourText : '')}
       artPreview={artPreview}
@@ -451,9 +450,6 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       }}
     />
     <div className={editorStyles.editorFields} ref={editorFieldsRef} id="card-editor-fields">
-    <button type="button" className={editorStyles.mobilePreviewJump} onClick={() => scrollToSection(previewColumnRef.current)}>
-      Preview card <span aria-hidden="true">↓</span>
-    </button>
     <div className={editorStyles.stepContent} ref={stepContentRef} role="region" aria-label={`${steps[stepIndex]?.short ?? 'Card'} step`} tabIndex={-1}>
     {activeStep === 'brief' && <CardCreationBrief key={item?.id ?? 'new'} card={previewRow} rules={values.ruleText ?? ''} flavour={values.flavourText ?? ''}
       sceneSettings={sceneSettingsToSave} planeCount={plannedPlaneCount} onPlaneCountChange={setPlannedPlaneCount}

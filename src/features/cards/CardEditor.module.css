@@ -2,7 +2,6 @@
 .editorWorkspace { min-width: 0; display: grid; gap: 18px; }
 .editorFields { min-width: 0; display: grid; align-content: start; gap: 18px; }
 .stepContent { min-width: 0; display: grid; align-content: start; gap: 19px; scroll-margin-block-start: 12px; }
-.mobilePreviewJump { display: none; }
 .editorHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 2px 11px; border-bottom: 1px solid color-mix(in srgb, var(--metal-gold) 34%, var(--line-soft)); }
 .editorHead h2, .editorHead h3 { margin: 4px 0 0; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(23px, 2vw, 27px); font-weight: 600; letter-spacing: -.03em; }
 .editorHead :global(.eyebrow) { color: var(--gold-bright); font-size: 10px; letter-spacing: .07em; text-transform: none; }
@@ -33,24 +32,7 @@
   .editorWorkspace > :global(section[aria-label='Live card preview']) { position: sticky; top: 16px; align-self: start; }
 }
 @container (max-width: 759px) {
-  .editorFields { order: 1; scroll-margin-top: 72px; }
-  .mobilePreviewJump {
-    min-height: 44px;
-    justify-self: end;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 0 12px;
-    border: 1px solid var(--line-accent);
-    border-radius: 7px;
-    background: var(--surface-select);
-    color: var(--ink);
-    font: 10px var(--mono);
-    cursor: pointer;
-  }
-  .mobilePreviewJump:hover { background: var(--surface-hover); }
-  .mobilePreviewJump:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .editorFields { scroll-margin-top: 92px; }
 }
 @container (max-width: 560px) {
   .formGrid { grid-template-columns: minmax(0, 1fr); }
