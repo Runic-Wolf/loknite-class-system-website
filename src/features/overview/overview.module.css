@@ -1,8 +1,4 @@
-.overview { min-width: 0; display: grid; gap: 14px; }
-.pageHeading { min-width: 0; display: flex; align-items: end; justify-content: space-between; gap: 20px; }
-.pageHeading h1 { margin: 8px 0 6px; font-size: clamp(28px, 2.5vw, 36px); font-weight: 700; letter-spacing: -.045em; line-height: 1.12; }
-.pageHeading p { max-width: 62ch; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.pageHeading > a { flex: 0 0 auto; }
+.overview { min-width: 0; display: grid; gap: 16px; }
 .queryPanel, .tagPanel, .tierPanel, .classResults, .lineagePanel { min-width: 0; overflow: clip; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
 .queryPanel { display: grid; gap: 10px; padding: 13px; overflow: visible; background: radial-gradient(ellipse at 100% 0%, var(--accent-wash), transparent 40%), var(--panel); }
 .queryPanel:has(.queryField > details[open]) { position: relative; z-index: 1; }
@@ -45,25 +41,30 @@ label.queryField::after { grid-area: 2 / 1; place-self: center end; margin-inlin
 .searchForm input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 11px; }
 .searchForm input::placeholder { color: var(--subtle); }
 .searchForm > .button { min-height: 44px; }
-.stats { min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
-.statCard { position: relative; min-width: 0; min-height: 112px; display: grid; align-content: start; gap: 6px; padding: 13px 15px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(140deg, var(--panel-raised), var(--panel)); }
-.statCard > span { color: var(--ink-soft); font-size: 11px; font-weight: 700; }
-.statCard strong { color: var(--gold-bright); font: 25px var(--mono); letter-spacing: -.045em; }
-.statCard small { max-width: 32ch; color: var(--muted); font-size: 9px; line-height: 1.45; }
-.statCard > i { position: absolute; top: 10px; right: 12px; color: var(--subtle); font-size: 13px; font-style: normal; }
+.stats { min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.statCard { --stat-accent: var(--gold-bright); position: relative; min-width: 0; min-height: 120px; display: grid; align-content: start; gap: 7px; overflow: hidden; padding: 15px 16px; border: 1px solid color-mix(in srgb, var(--stat-accent) 19%, var(--line)); border-radius: var(--radius); background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--stat-accent) 9%, transparent), transparent 48%), linear-gradient(140deg, var(--panel-raised), var(--panel)); box-shadow: inset 0 1px 0 #ffffff0a; }
+.statCard::before { position: absolute; top: 0; left: 14px; width: calc(100% - 28px); height: 2px; background: linear-gradient(90deg, transparent, var(--stat-accent), transparent); opacity: .7; content: ''; }
+.statCard[data-stat='0'] { --stat-accent: #78b8d0; }
+.statCard[data-stat='1'] { --stat-accent: var(--metal-gold); }
+.statCard[data-stat='2'] { --stat-accent: var(--green); }
+.statCard[data-stat='3'] { --stat-accent: #b69adb; }
+.statCard > span { color: var(--ink-soft); font-size: 12px; font-weight: 700; }
+.statCard strong { color: var(--stat-accent); font: 25px var(--mono); letter-spacing: -.045em; text-shadow: 0 2px 14px color-mix(in srgb, var(--stat-accent) 18%, transparent); }
+.statCard small { max-width: 32ch; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.statCard > i { position: absolute; top: 10px; right: 12px; color: color-mix(in srgb, var(--stat-accent) 62%, transparent); font-size: 14px; font-style: normal; }
 .analyticsGrid { min-width: 0; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(320px, .8fr); align-items: start; gap: 10px; }
-.tagPanel, .tierPanel, .classResults { padding: 13px; }
+.tagPanel, .tierPanel, .classResults { padding: 15px; }
 .tagPanel > header, .tierPanel > header, .classResults > header { min-width: 0; display: flex; align-items: end; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.tagPanel h2, .tierPanel h2, .classResults h2 { margin: 4px 0 0; font-size: 14px; letter-spacing: -.02em; }
-.tagPanel header p { margin: 4px 0 0; color: var(--muted); font-size: 9px; line-height: 1.45; }
+.tagPanel h2, .tierPanel h2, .classResults h2 { margin: 4px 0 0; font-size: 15px; letter-spacing: -.02em; }
+.tagPanel header p { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
 .tagPanel > header > span, .tierPanel > header > span { flex: 0 0 auto; color: var(--muted); font-size: 9px; }
-.tagRows { display: grid; gap: 2px; }
-.tagRow { min-width: 0; min-height: 31px; display: grid; grid-template-columns: minmax(80px, 120px) minmax(0, 1fr) 30px 12px; align-items: center; gap: 8px; padding: 2px 5px; border-radius: 5px; color: var(--ink-soft); }
+.tagRows { display: grid; gap: 3px; }
+.tagRow { min-width: 0; min-height: 34px; display: grid; grid-template-columns: minmax(80px, 120px) minmax(0, 1fr) 30px 12px; align-items: center; gap: 9px; padding: 2px 5px; border-radius: 5px; color: var(--ink-soft); }
 .tagRow:hover { background: var(--surface-hover); color: var(--ink); }
-.tagName { overflow: hidden; font-size: 10px; font-weight: 680; text-overflow: ellipsis; white-space: nowrap; }
-.barTrack { height: 10px; overflow: hidden; border-radius: 99px; background: var(--panel-inset); }
-.barTrack i { min-width: 2px; height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg, var(--accent-strong), var(--accent-bright)); }
-.tagRow > strong { color: var(--ink); font: 10px var(--mono); text-align: right; }
+.tagName { overflow: hidden; font-size: 11px; font-weight: 680; text-overflow: ellipsis; white-space: nowrap; }
+.barTrack { height: 9px; overflow: hidden; border: 1px solid var(--line-soft); border-radius: 99px; background: var(--panel-inset); box-shadow: inset 0 1px 2px #0006; }
+.barTrack i { min-width: 3px; height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 73%, #704b28), var(--gold-bright)); box-shadow: 0 0 8px color-mix(in srgb, var(--gold) 54%, transparent); }
+.tagRow > strong { color: var(--ink); font: 11px var(--mono); text-align: right; }
 .tagRow > b { color: var(--subtle); font-size: 10px; font-weight: 500; }
 .chartEmpty, .emptyResults p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
 .tierContent { min-height: 180px; display: grid; grid-template-columns: minmax(130px, .9fr) minmax(0, 1fr); align-items: center; gap: 18px; }
@@ -71,23 +72,23 @@ label.queryField::after { grid-area: 2 / 1; place-self: center end; margin-inlin
 .donut::before { width: 65%; aspect-ratio: 1; grid-area: 1 / 1; border: 1px solid var(--line-soft); border-radius: 50%; background: var(--panel); content: ''; }
 .donut > strong { grid-area: 1 / 1; z-index: 1; color: var(--ink); font: 23px var(--mono); }
 .tierLegend { min-width: 0; display: grid; gap: 5px; }
-.tierLegend > a { min-width: 0; min-height: 34px; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto 12px; align-items: center; gap: 8px; padding: 0 7px; border: 1px solid var(--line-soft); border-radius: 6px; background: var(--panel-raised); color: var(--ink-soft); font-size: 10px; }
+.tierLegend > a { min-width: 0; min-height: 36px; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto 12px; align-items: center; gap: 8px; padding: 0 8px; border: 1px solid var(--line-soft); border-radius: 6px; background: linear-gradient(100deg, color-mix(in srgb, var(--line-accent) 8%, var(--panel-raised)), var(--panel-raised)); color: var(--ink-soft); font-size: 11px; }
 .tierLegend > a:hover { border-color: var(--line-accent); color: var(--ink); }
 .tierLegend > a > i { width: 8px; height: 8px; border-radius: 50%; }
-.tierLegend > a > strong { color: var(--ink); font: 10px var(--mono); }
+.tierLegend > a > strong { color: var(--ink); font: 11px var(--mono); }
 .tierLegend > a > b { color: var(--subtle); font-weight: 500; }
 .classResults > header { align-items: center; }
 .classResults > header .button { min-height: 35px; flex: 0 0 auto; }
 .classResults h2 > span { display: inline-grid; min-width: 27px; min-height: 20px; place-items: center; margin-left: 4px; padding: 0 5px; border: 1px solid var(--line-muted); border-radius: 99px; color: var(--muted); font: 9px var(--mono); vertical-align: 1px; }
 .classGrid { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.classResult { min-width: 0; min-height: 53px; display: flex; align-items: center; gap: 9px; padding: 7px 9px; border: 1px solid var(--line-soft); border-radius: 7px; background: var(--panel-raised); color: var(--ink); }
+.classResult { min-width: 0; min-height: 56px; display: flex; align-items: center; gap: 9px; padding: 7px 9px; border: 1px solid var(--line-soft); border-radius: 7px; background: linear-gradient(110deg, color-mix(in srgb, var(--panel-raised) 90%, var(--accent-wash)), var(--panel-raised)); color: var(--ink); }
 .classResult:hover { border-color: var(--line-accent); background: var(--surface-hover); }
 .tierMark { width: 34px; height: 31px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid var(--line-accent); border-radius: 6px; background: var(--accent-wash); color: var(--accent-bright); font: 9px var(--mono); }
 .classCopy { min-width: 0; flex: 1; display: grid; gap: 4px; }
 .classCopy strong, .classCopy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.classCopy strong { font-size: 10px; }
-.classCopy small { color: var(--muted); font: 8px var(--mono); }
-.classTags { flex: 0 0 auto; color: var(--muted); font-size: 8px; }
+.classCopy strong { font-size: 11px; }
+.classCopy small { color: var(--muted); font: 9px var(--mono); }
+.classTags { flex: 0 0 auto; color: var(--muted); font-size: 9px; }
 .classResult > b { color: var(--subtle); font-size: 10px; font-weight: 500; }
 .emptyResults { min-height: 110px; display: grid; align-content: center; justify-items: center; gap: 6px; text-align: center; }
 .emptyResults strong { color: var(--ink); font-size: 12px; }
@@ -149,10 +150,6 @@ label.queryField::after { grid-area: 2 / 1; place-self: center end; margin-inlin
 }
 @media (max-width: 560px) {
   .overview { gap: 11px; }
-  .pageHeading { align-items: start; }
-  .pageHeading h1 { font-size: 27px; }
-  .pageHeading p { max-width: 38ch; font-size: 11px; }
-  .pageHeading > a { display: none; }
   .overviewSetup { min-height: 60dvh; padding: 20px; }
   .setupActions { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); }
   .setupActions > :is(a, button) { width: 100%; }

@@ -10,6 +10,7 @@ import { TagFilter } from '../tags/TagFilter';
 import { ClassQueryBuilder } from '../database/ClassQueryBuilder';
 import { SavedQueries } from '../database/SavedQueries';
 import { CardVisualUsage } from './CardVisualUsage';
+import { StudioMasthead } from './StudioMasthead';
 import styles from './overview.module.css';
 
 const tierOrder = ['C1', 'C2', 'C3', 'SPEC'] as const;
@@ -60,8 +61,8 @@ function QueryControls({
   const [presetsOpen, setPresetsOpen] = useState(false);
   const selectedTags = query.rules.filter(rule => rule.field === 'tag').map(rule => rule.value);
   const activeRuleCount = query.rules.filter(rule => rule.enabled).length;
-  return <section className={styles.queryPanel} aria-label="Dashboard query controls">
-    <header><div><span className="eyebrow">DESIGN QUERY</span><h2>Choose which classes to measure</h2><p>Metrics, tier totals, and tag coverage all use this same set of class IDs.</p></div>
+  return <section className={styles.queryPanel} aria-label="Class filters">
+    <header><div><span className="eyebrow">CLASS FOCUS</span><h2>Choose the class group to explore</h2><p>These filters update the counts, tier map, and class paths below.</p></div>
       {query.rules.length > 0 && <button className="button button-quiet" type="button" onClick={() => onQueryChange(current => ({ ...current, rules: [] }))}>Clear rules</button>}
     </header>
     <div className={styles.queryControls}>
@@ -99,7 +100,7 @@ function TierDistribution({ data }: { data: CatalogOverview['dashboard'] }) {
   const gradient = data.total ? `conic-gradient(${stops.join(', ')})` : 'conic-gradient(var(--line) 0 100%)';
   const label = tierOrder.map(tier => `${tier}: ${data.tierCounts[tier]}`).join(', ');
   return <section className={styles.tierPanel} aria-labelledby="tier-title">
-    <header><div><span className="eyebrow">PROGRESSION</span><h2 id="tier-title">Classes by tier</h2></div><span>{data.total.toLocaleString()} {data.total === 1 ? 'class' : 'classes'}</span></header>
+    <header><div><span className="eyebrow">CLASS PROGRESSION</span><h2 id="tier-title">Paths by tier</h2></div><span>{data.total.toLocaleString()} {data.total === 1 ? 'class' : 'classes'}</span></header>
     <div className={styles.tierContent}>
       <div className={styles.donut} style={{ background: gradient }} role="img" aria-label={`Distribution of ${data.total} classes. ${label}`}><strong>{data.total.toLocaleString()}</strong></div>
       <nav className={styles.tierLegend} aria-label="Filter classes by tier">
@@ -112,19 +113,20 @@ function TierDistribution({ data }: { data: CatalogOverview['dashboard'] }) {
 }
 
 function TagCoverage({ data }: { data: CatalogOverview['dashboard'] }) {
+  const maxCoverage = Math.max(1, ...data.tagCoverage.map(tag => tag.classes));
   return <section className={styles.tagPanel} aria-labelledby="coverage-title">
-    <header><div><span className="eyebrow">EFFECTIVE TAGS</span><h2 id="coverage-title">Tag coverage</h2><p>Number of classes with access to each tag, including available skills.</p></div><span>Top {data.tagCoverage.length}</span></header>
+    <header><div><span className="eyebrow">ROLE TAGS</span><h2 id="coverage-title">Tags across the class tree</h2><p>Compare the most common tags in this view.</p></div><span>Top {data.tagCoverage.length}</span></header>
     {data.tagCoverage.length === 0
       ? <p className={styles.chartEmpty}>No tags appear in this class set.</p>
       : <div className={styles.tagRows}>{data.tagCoverage.map(tag => <Link key={tag.tag} className={styles.tagRow} to={databaseFilterUrl('tag', tag.tag, data.query, 'effective', data.search)} aria-label={`Filter classes with effective tag ${tag.tag} (${tag.classes})`}>
-        <span className={styles.tagName}>{tag.tag}</span><span className={styles.barTrack}><i style={{ width: `${data.total ? Math.max(2, tag.classes / data.total * 100) : 0}%` }} /></span><strong>{tag.classes.toLocaleString()}</strong><b aria-hidden="true">↗</b>
+        <span className={styles.tagName}>{tag.tag}</span><span className={styles.barTrack} aria-hidden="true"><i style={{ width: `${tag.classes / maxCoverage * 100}%` }} /></span><strong>{tag.classes.toLocaleString()}</strong><b aria-hidden="true">↗</b>
       </Link>)}</div>}
   </section>;
 }
 
 function ClassResults({ data }: { data: CatalogOverview['dashboard'] }) {
   return <section className={styles.classResults} aria-labelledby="results-title">
-    <header><div><span className="eyebrow">CLASSES IN QUERY</span><h2 id="results-title">Matching classes <span>{data.total.toLocaleString()}</span></h2></div><Link className="button button-quiet" to={databaseQueryUrl(data.query, data.search)}>Open Database <span aria-hidden="true">↗</span></Link></header>
+    <header><div><span className="eyebrow">CLASS EXPLORER</span><h2 id="results-title">Matching class paths <span>{data.total.toLocaleString()}</span></h2></div><Link className="button button-quiet" to={databaseQueryUrl(data.query, data.search)}>Open class catalog <span aria-hidden="true">↗</span></Link></header>
     {data.classes.length === 0
       ? <div className={styles.emptyResults}><strong>No classes match this query.</strong><p>Clear a rule or adjust the search to see the class set again.</p></div>
       : <div className={styles.classGrid}>{data.classes.map(item => <Link key={item.id} className={styles.classResult} to={`/?view=classes&id=${encodeURIComponent(item.id)}`}>
@@ -144,24 +146,21 @@ function OverviewContent({ data, query, onQueryChange, search, onSearchDraftChan
 }) {
   const dashboard = data.dashboard;
   const totals = [
-    { label: 'Classes', value: dashboard.counts.classes, note: 'distinct class records' },
-    { label: 'C3', value: dashboard.counts.c3, note: 'classes in this result' },
-    { label: 'Skills available', value: dashboard.counts.skills, note: 'distinct skill IDs, including inherited' },
-    { label: 'Specializations', value: dashboard.counts.specializations, note: 'SPEC classes in this result' },
+    { label: 'Classes', value: dashboard.counts.classes, note: 'class paths in this view' },
+    { label: 'C3 paths', value: dashboard.counts.c3, note: 'advanced class paths' },
+    { label: 'Skills available', value: dashboard.counts.skills, note: 'across the selected classes' },
+    { label: 'Specializations', value: dashboard.counts.specializations, note: 'specialized class paths' },
   ];
 
   return <section className={styles.overview}>
-    <header className={styles.pageHeading}>
-      <div><span className="eyebrow">PRIVATE DESIGN WORKSPACE <span aria-hidden="true">/</span> REVISION {data.head.revision}</span><h1>Lok’nite at a glance</h1><p>Measure the class set, find gaps, and open the exact records behind each number.</p></div>
-      <a className="button button-quiet" href="/classic/">Current workspace <span aria-hidden="true">↗</span></a>
-    </header>
+    <StudioMasthead />
     <CardVisualUsage />
     <QueryControls query={query} onQueryChange={onQueryChange} />
     <form className={styles.searchForm} role="search" aria-label="Search classes and tags" onSubmit={onSearch}>
       <label><span aria-hidden="true">⌕</span><span className="sr-only">Search classes, concepts, notes, and effective tags</span><input value={search} onChange={event => onSearchDraftChange(event.currentTarget.value)} placeholder="Search classes, concepts, notes, and effective tags" maxLength={120} /></label>
       <button className="button button-primary" type="submit">Search</button>
     </form>
-    <div className={styles.stats} aria-label="Filtered class metrics">{totals.map((total, index) => <article className={styles.statCard} key={total.label}>
+    <div className={styles.stats} aria-label="Class collection summary">{totals.map((total, index) => <article className={styles.statCard} data-stat={index} key={total.label}>
       <span>{total.label}</span><strong>{total.value.toLocaleString()}</strong><small>{total.note}</small><i aria-hidden="true">{['◇', '⌂', '✦', '↗'][index]}</i>
     </article>)}</div>
     <div className={styles.analyticsGrid}><TagCoverage data={dashboard} /><TierDistribution data={dashboard} /></div>

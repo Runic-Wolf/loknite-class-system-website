@@ -1,0 +1,80 @@
+.masthead {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  min-height: 154px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  overflow: hidden;
+  padding: 24px clamp(22px, 3.1vw, 42px);
+  border: 1px solid color-mix(in srgb, var(--gold) 34%, var(--line));
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse at 87% 48%, color-mix(in srgb, #43839a 20%, transparent), transparent 34%),
+    radial-gradient(ellipse at 4% 0%, color-mix(in srgb, var(--gold) 13%, transparent), transparent 48%),
+    linear-gradient(112deg, color-mix(in srgb, var(--panel-raised) 88%, #193341) 0%, var(--panel) 54%, color-mix(in srgb, var(--panel) 85%, #173342) 100%);
+  box-shadow: inset 0 1px 0 #ffffff12, 0 12px 30px #0002;
+}
+
+.masthead::before,
+.masthead::after {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  content: '';
+}
+
+.masthead::before {
+  inset: 8px;
+  border: 1px solid color-mix(in srgb, var(--gold) 16%, transparent);
+  border-radius: calc(var(--radius-lg) - 5px);
+  clip-path: polygon(0 0, 31% 0, 31% 1px, 69% 1px, 69% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.masthead::after {
+  top: -110px;
+  right: 76px;
+  width: 310px;
+  aspect-ratio: 1;
+  border: 1px solid #d8c0781a;
+  border-radius: 50%;
+  box-shadow: 0 0 0 19px #d8c07809, 0 0 0 50px #d8c07807;
+}
+
+.copy { position: relative; z-index: 1; min-width: 0; }
+.kicker { display: flex; align-items: center; gap: 9px; margin: 0 0 8px; color: var(--gold-bright); font: 9px var(--mono); font-weight: 700; letter-spacing: .14em; }
+.kicker > span { color: #f2d895; font-size: 12px; text-shadow: 0 0 12px #e3c27080; }
+.kicker i { color: color-mix(in srgb, var(--gold) 55%, transparent); font-style: normal; }
+.copy h1 { margin: 0; color: var(--ink); font: 500 clamp(27px, 3vw, 38px)/1.08 Georgia, 'Times New Roman', serif; letter-spacing: -.045em; text-wrap: balance; }
+.copy h1 em { color: var(--gold-bright); font-style: italic; text-shadow: 0 5px 25px #e1ac4b24; }
+.description { max-width: 55ch; margin: 8px 0 0; color: var(--ink-soft); font-size: 12px; line-height: 1.55; }
+.mapLink { display: inline-flex; align-items: center; gap: 7px; margin-top: 11px; color: var(--gold-bright); font-size: 10px; font-weight: 750; }
+.mapLink span { font-size: 13px; transition: transform 140ms ease; }
+.mapLink:hover span { transform: translate(2px, -2px); }
+.mapLink:focus-visible { border-radius: 2px; outline: 2px solid var(--focus); outline-offset: 4px; }
+
+.mark { position: relative; width: 118px; height: 118px; flex: 0 0 118px; display: grid; place-items: center; margin-right: 9px; border: 1px solid #e3cb8a75; border-radius: 50%; background: radial-gradient(circle, #20333d 0 39%, #101d26 40% 66%, #0d1920 67%); box-shadow: 0 0 0 5px #d6bd7410, inset 0 1px 8px #fff1, 0 0 27px #c6a85e13; }
+.mark img { position: relative; z-index: 2; width: 52px; height: 52px; object-fit: contain; opacity: .9; filter: drop-shadow(0 2px 5px #0008); }
+.orbit, .orbitInner { position: absolute; border: 1px solid #dec77a48; border-radius: 50%; pointer-events: none; }
+.orbit { inset: -8px; transform: rotate(-31deg) scaleY(.68); }
+.orbitInner { inset: 9px; border-color: #8bb9c147; transform: rotate(36deg) scaleY(.73); }
+.star { position: absolute; z-index: 3; top: 4px; right: 14px; color: #f0d486; font-size: 11px; text-shadow: 0 0 10px #f5d881; }
+.markLabel { position: absolute; bottom: -19px; color: #c8b579; font: 7px var(--mono); letter-spacing: .15em; white-space: nowrap; }
+
+@media (max-width: 560px) {
+  .masthead { min-height: 0; padding: 23px 18px 22px; }
+  .copy { padding-right: 14px; }
+  .copy h1 { max-width: 13ch; font-size: clamp(27px, 8vw, 34px); }
+  .description { max-width: 35ch; font-size: 11px; }
+  .mark { position: absolute; top: 19px; right: 21px; width: 56px; height: 56px; margin: 0; opacity: .38; }
+  .mark img { width: 28px; height: 28px; }
+  .orbit { inset: -4px; }
+  .orbitInner { inset: 5px; }
+  .markLabel, .star { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapLink span { transition: none; }
+}
