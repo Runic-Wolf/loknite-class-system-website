@@ -139,8 +139,7 @@
 .previewSizes button:focus-visible,
 .previewComparison button:focus-visible,
 .previewDockButton:focus-visible,
-.previewDialogClose:focus-visible,
-.sceneStackButton:focus-visible {
+.previewDialogClose:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
@@ -177,8 +176,6 @@
   cursor: pointer;
 }
 
-.compositionGuideToggle { color: var(--muted); font-size: .8rem; }
-
 .compositionGuides {
   position: absolute;
   z-index: 10;
@@ -204,41 +201,6 @@
   aspect-ratio: 1 / .224;
   content: '';
 }
-
-.scenePreviewControls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin-top: 8px;
-  font-size: .85rem;
-}
-
-.sceneStackButton {
-  display: inline-flex;
-  min-height: 30px;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 10px;
-  border: 1px solid rgba(205, 181, 126, .36);
-  border-radius: 999px;
-  background: rgba(17, 22, 31, .86);
-  color: #e9debd;
-  font: inherit;
-  font-size: 11px;
-  font-weight: 650;
-  cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
-}
-
-.sceneStackButton:hover:not(:disabled),
-.sceneStackButton[aria-pressed='true'] {
-  border-color: rgba(234, 204, 137, .78);
-  background: rgba(91, 68, 37, .45);
-  color: #fff1c7;
-}
-
-.sceneStackButton:disabled { opacity: .48; cursor: not-allowed; }
 
 .previewDialog {
   width: min(840px, calc(100vw - 28px));
@@ -398,13 +360,4 @@
 @media (any-pointer: coarse) {
   .previewSizes button,
   .previewComparison button { min-width: 44px; min-height: 44px; }
-
-  .sceneStackButton { min-height: 44px; }
-
-  .scenePreviewControls > label,
-  .compositionGuideToggle { min-height: 44px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sceneStackButton { transition: none; }
 }

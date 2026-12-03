@@ -3,6 +3,7 @@ import type { CardRow } from './types';
 import { sceneMediaUrl, type SceneLayer } from './card-scene';
 import { CardFace } from './CardFace';
 import { CardArtMapShelf } from './CardArtMapShelf';
+import { CardPreviewTools } from './CardPreviewTools';
 import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 import styles from './CardEditorPreview.module.css';
 
@@ -99,19 +100,12 @@ export function CardEditorPreview({ previewRef, row, fullRule,
       <button type="button" className="button button-quiet" disabled={demoActionDisabled} onClick={onUseDemoArtwork}>Use Veyr artwork in this draft</button>
       <details className={styles.referenceMaps}><summary>See the example’s auxiliary maps</summary><CardArtMapShelf /></details>
     </>}
-    {showSceneControls && row.visualProfile === 'full-art-v1' && <div className={styles.scenePreviewControls}>
-      {hasVisibleLayers && <label><input type="checkbox" checked={showScene} onChange={event => {
-        const visible = event.currentTarget.checked;
+    <CardPreviewTools showLayers={showScene} showMotion={showSceneMotion} showGuides={showGuides} inspectStack={fanLayers}
+      showSceneTools={showSceneControls && row.visualProfile === 'full-art-v1'} hasLayers={hasVisibleLayers} onLayersChange={visible => {
         if (!visible) setFanLayers(false);
         onSceneVisibilityChange(visible);
-      }} /> Show scene layers</label>}
-      <label><input type="checkbox" checked={showSceneMotion} disabled={!showScene} onChange={event => onSceneMotionChange(event.currentTarget.checked)} /> Interactive light, depth and particles</label>
-      {hasVisibleLayers && <button type="button" className={styles.sceneStackButton} aria-pressed={fanLayers} disabled={!showScene}
-        onClick={() => setFanLayers(value => !value)}>
-        <span aria-hidden="true">◫</span>{fanLayers ? 'Collapse depth stack' : 'Inspect depth stack'}
-      </button>}
-    </div>}
-    <label className={styles.compositionGuideToggle}><input type="checkbox" checked={showGuides} onChange={event => setShowGuides(event.currentTarget.checked)} /> Composition guides</label>
+      }} onMotionChange={onSceneMotionChange} onGuidesChange={setShowGuides}
+      onStackChange={setFanLayers} />
     <p className={styles.previewHint}>{fanLayers
       ? 'The depth planes separate for inspection; the foreground stays pinned to its source art.'
       : showScene && selectedLayer && hasVisibleLayers

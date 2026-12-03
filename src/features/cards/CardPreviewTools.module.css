@@ -1,0 +1,96 @@
+.previewTools {
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-block: 10px;
+  border-block: 1px solid color-mix(in srgb, var(--line-soft) 88%, var(--metal-gold));
+}
+
+.previewToolsLabel {
+  flex: 0 0 auto;
+  color: var(--gold-bright);
+  font: 650 9px/1 var(--mono);
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+.previewToolGroup {
+  min-inline-size: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.previewTool {
+  min-inline-size: 0;
+  min-block-size: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--panel-raised) 88%, var(--accent-wash)), var(--panel-inset));
+  box-shadow: inset 0 1px 0 #ffffff0a;
+  color: var(--ink-soft);
+  font: 650 10px/1 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.toolGlyph {
+  flex: 0 0 auto;
+  inline-size: 16px;
+  block-size: 16px;
+  color: var(--muted);
+}
+
+.previewTool:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--metal-gold) 55%, var(--line-soft));
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.previewTool:active:not(:disabled) { transform: translateY(0); }
+
+.previewTool[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--metal-gold) 80%, white);
+  background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--gold) 18%, transparent), transparent 78%), linear-gradient(160deg, color-mix(in srgb, var(--panel-raised) 88%, var(--gold)), var(--panel-inset));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--metal-gold) 24%, transparent), 0 0 12px color-mix(in srgb, var(--gold) 8%, transparent);
+  color: #ffe6aa;
+}
+
+.previewTool[aria-pressed='true'] .toolGlyph { color: var(--gold-bright); }
+
+.previewTool:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.previewTool:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.toolDivider {
+  inline-size: 1px;
+  block-size: 22px;
+  margin-inline: 2px;
+  background: color-mix(in srgb, var(--line-soft) 84%, var(--metal-gold));
+}
+
+@media (any-pointer: coarse) {
+  .previewTool { min-block-size: 44px; padding-inline: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .previewTool { transition: none; }
+  .previewTool:hover:not(:disabled) { transform: none; }
+}
