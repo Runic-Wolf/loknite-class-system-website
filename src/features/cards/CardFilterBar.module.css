@@ -58,47 +58,46 @@
   inset-inline-end: clamp(18px, 2.4vw, 48px);
   inset-block-end: max(12px, env(safe-area-inset-bottom, 0px));
   min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
   align-items: center;
-  justify-content: flex-start;
-  gap: 7px 10px;
-  padding: 8px 11px;
+  gap: 7px 12px;
+  padding: 7px 10px;
   box-sizing: border-box;
   border: 1px solid color-mix(in srgb, var(--line-accent) 72%, var(--gold) 28%);
-  border-radius: 13px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--panel-raised) 94%, var(--accent-wash) 6%), color-mix(in srgb, var(--panel) 98%, transparent));
-  box-shadow: 0 14px 34px #0008, inset 0 1px 0 #ffffff13, inset 0 -1px 0 #0006;
+  border-radius: 11px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel-raised) 96%, var(--accent-wash) 4%), color-mix(in srgb, var(--panel) 98%, transparent));
+  box-shadow: 0 12px 28px #0007, inset 0 1px 0 #ffffff12, inset 0 -1px 0 #0006;
   backdrop-filter: blur(12px);
 }
 .floatingFilterDock::before { position: absolute; inset: 0 18px auto; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold-bright) 62%, transparent), color-mix(in srgb, var(--accent) 50%, transparent), transparent); content: ''; pointer-events: none; }
 
-.hudSearchRow { min-width: 0; max-width: 520px; flex: 1 1 320px; margin-inline-start: auto; display: flex; align-items: center; gap: 6px; }
-.hudSearch { width: 100%; min-width: 0; max-width: none; min-height: 42px; flex: 1 1 auto; margin: 0; display: flex; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid var(--line-soft); border-radius: 10px; background: linear-gradient(155deg, var(--edge-glint), transparent 55%), var(--panel-inset); color: var(--muted); }
+.hudSearchRow { min-width: 0; max-width: none; display: flex; align-items: center; justify-self: stretch; gap: 6px; }
+.hudSearch { width: 100%; min-width: 0; max-width: none; min-height: 40px; flex: 1 1 auto; margin: 0; display: flex; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid var(--line-soft); border-radius: 9px; background: linear-gradient(155deg, var(--edge-glint), transparent 55%), var(--panel-inset); color: var(--muted); }
 .hudSearch > span:first-child { font-size: 17px; line-height: 1; }
-.hudSearch input { width: 100%; min-width: 0; min-height: 40px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 11px; }
+.hudSearch input { width: 100%; min-width: 0; min-height: 38px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 11px; }
 .hudSearch:focus-within { border-color: var(--line-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 28%, transparent); }
 .hudSearch input::placeholder { color: var(--muted); }
 
-.hudPrimaryFilters { min-width: 0; display: flex; flex: 0 0 auto; align-items: center; gap: 9px; }
+.hudPrimaryFilters { min-width: 0; display: flex; align-items: center; gap: 6px; }
 .hudFilterGroup { min-width: 0; display: flex; align-items: center; }
-.hudDivider { width: 8px; height: 28px; flex: 0 0 8px; display: grid; place-items: center; color: var(--line-muted); font: 700 13px/1 var(--mono); }
-.hudCostChoices, .hudElementChoices { display: flex; align-items: center; gap: 4px; }
-.hudCostChoice { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; padding: 0; border: 1px solid #8bd9ff; border-radius: 50%; background: radial-gradient(circle at 31% 23%, #f0fdff 0%, #78d6ff 20%, #2788e5 43%, #0753ad 68%, #062d70 84%, #031832 100%); box-shadow: inset 0 1px 3px #fff9, inset 0 -3px 5px #03162e, 0 2px 6px #0009; color: #fff; cursor: pointer; font: 800 11px var(--mono); text-shadow: 0 1px 3px #001d46; transition: transform 120ms ease, filter 120ms ease, box-shadow 120ms ease; }
+.hudDivider { width: 10px; height: 27px; flex: 0 0 10px; display: grid; place-items: center; color: var(--line-muted); font: 700 13px/1 var(--mono); }
+.hudCostChoices, .hudElementChoices { display: flex; align-items: center; gap: 3px; }
+.hudCostChoice { width: 28px; height: 28px; flex: 0 0 28px; display: grid; place-items: center; padding: 0; border: 1px solid #8bd9ff; border-radius: 50%; background: radial-gradient(circle at 31% 23%, #f0fdff 0%, #78d6ff 20%, #2788e5 43%, #0753ad 68%, #062d70 84%, #031832 100%); box-shadow: inset 0 1px 3px #fff9, inset 0 -3px 5px #03162e, 0 2px 6px #0009; color: #fff; cursor: pointer; font: 800 10px var(--mono); text-shadow: 0 1px 3px #001d46; transition: transform 120ms ease, filter 120ms ease, box-shadow 120ms ease; }
 .hudCostChoice:hover { transform: translateY(-1px); filter: brightness(1.12); }
 .hudCostChoice:active { transform: translateY(0) scale(.96); }
 .hudCostChoice[data-selected='true'] { border-color: #d5f7ff; box-shadow: 0 0 0 2px #65caff88, 0 0 13px #2498ff99, inset 0 1px 3px #fff; }
 .hudCostChoice:focus-visible, .hudElementChoice:focus-visible, .hudClearButton:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.hudElementChoices { gap: 3px; }
-.hudElementChoice { position: relative; width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; padding: 2px; border: 1px solid var(--line-soft); border-radius: 50%; background: var(--panel-inset); color: var(--ink-soft); cursor: pointer; transition: transform 120ms ease, border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease; }
-.hudElementChoice img { display: block; width: 25px; height: 25px; object-fit: contain; }
+.hudElementChoices { gap: 2px; }
+.hudElementChoice { position: relative; width: 29px; height: 29px; flex: 0 0 29px; display: grid; place-items: center; padding: 2px; border: 1px solid var(--line-soft); border-radius: 50%; background: var(--panel-inset); color: var(--ink-soft); cursor: pointer; transition: transform 120ms ease, border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease; }
+.hudElementChoice img { display: block; width: 23px; height: 23px; object-fit: contain; }
 .hudElementChoice:hover { z-index: 2; transform: translateY(-2px); border-color: var(--line-accent); background: var(--surface-hover); }
 .hudElementChoice:active { transform: translateY(0) scale(.96); }
 .hudElementChoice[data-selected='true'] { border-color: var(--gold-bright); background: color-mix(in srgb, var(--gold) 16%, var(--panel-inset)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 48%, transparent), 0 0 12px color-mix(in srgb, var(--gold) 28%, transparent); }
 
-.hudUtilityFilters { min-width: 0; flex: 0 1 auto; display: flex; align-items: center; gap: 5px; }
-.hudUtilityFilters > .multiFilter { width: 132px; flex: 0 1 150px; }
-.hudUtilityFilters > :global(details) { min-width: 145px; flex: 0 1 160px; }
+.hudUtilityFilters { min-width: 0; display: flex; align-items: center; gap: 5px; }
+.hudUtilityFilters > .multiFilter { width: 116px; flex: 0 0 116px; }
+.hudUtilityFilters > :global(details) { width: 128px; min-width: 0; flex: 0 0 128px; }
 .hudUtilityFilters :global(details > summary) { min-height: 38px; padding-inline: 9px; border-radius: 9px; background: linear-gradient(155deg, var(--edge-glint), transparent 60%), var(--panel-raised); font-size: 10px; }
 .hudUtilityFilters :global(details[open] > summary) { border-radius: 8px; }
 .floatingFilterDock .filterChipPanel { inset-block: auto calc(100% + 7px); border-radius: 9px; }
@@ -114,9 +113,10 @@
 }
 
 @media (max-width: 1200px) {
-  .floatingFilterDock { gap: 6px 8px; padding: 8px; }
-  .hudPrimaryFilters { gap: 8px; }
-  .hudSearch { max-width: none; flex-basis: 260px; }
+  .floatingFilterDock { grid-template-columns: max-content minmax(0, 1fr); gap: 7px 10px; padding: 8px; }
+  .hudPrimaryFilters { grid-column: 1; }
+  .hudUtilityFilters { grid-column: 2; justify-self: end; }
+  .hudSearchRow { grid-column: 1 / -1; width: min(100%, 520px); justify-self: end; }
 }
 
 @media (max-width: 1120px) {
@@ -133,6 +133,7 @@
   .filterChipPanel { inset-inline: 50% auto; transform: translateX(-50%); width: min(340px, calc(100vw - 24px)); }
   .multiFilter:nth-last-child(2) .filterChipPanel { inset-inline: 50% auto; }
   .hudPrimaryFilters { width: 100%; grid-column: 1; flex-wrap: nowrap; justify-content: stretch; gap: 7px; }
+  .hudUtilityFilters { grid-column: 1; }
   .hudPrimaryFilters > .hudFilterGroup:first-child { flex: 0 0 auto; }
   .hudPrimaryFilters > .hudFilterGroup:last-child { min-width: 0; flex: 1 1 0; overflow: hidden; justify-content: flex-start; }
   .hudUtilityFilters { display: none; width: 100%; grid-column: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
