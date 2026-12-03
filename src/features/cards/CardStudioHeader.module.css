@@ -78,7 +78,7 @@
 .sealPin { fill: var(--metal-gold); stroke: #fff0bd; stroke-width: .5; }
 
 .titleBlock { position: relative; min-width: 0; display: grid; gap: 7px; }
-.kicker { display: flex; align-items: center; gap: 8px; color: var(--gold-bright); font: 10px var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+.kicker { display: flex; align-items: center; gap: 8px; color: var(--gold-bright); font: 650 11px/1.35 var(--sans); letter-spacing: .045em; }
 .kicker > i { width: 6px; height: 6px; border: 1px solid var(--metal-gold); border-radius: 2px; background: color-mix(in srgb, var(--metal-gold) 42%, transparent); box-shadow: 0 0 9px color-mix(in srgb, var(--metal-gold) 40%, transparent); transform: rotate(45deg); }
 .kicker > span { color: var(--subtle); }
 

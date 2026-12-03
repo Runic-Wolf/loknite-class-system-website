@@ -19,7 +19,7 @@ export function CardStudioHeader({ backHref }: { backHref: string }) {
       </svg>
     </div>
     <div className={styles.titleBlock}>
-      <span className={styles.kicker}><i aria-hidden="true" /> Card forge <span>/</span> New design</span>
+      <span className={styles.kicker}><i aria-hidden="true" /> Card Forge <span>/</span> New card</span>
       <h1 id="card-create-title" tabIndex={-1}>Forge a card</h1>
       <p>Shape its art, rules and finish beside a live card preview.</p>
     </div>

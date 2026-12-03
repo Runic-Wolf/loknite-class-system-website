@@ -92,7 +92,7 @@ export function CardEditorPreview({ previewRef, row, fullRule,
       <button type="button" aria-pressed={!showOriginal} onClick={() => onOriginalChange(false)}>Proof</button>
     </div>}
     {demoPreview && <>
-      <p className={styles.demoPreviewBadge}>VEYR · FOUR PLANES · PREVIEW ONLY</p>
+      <p className={styles.demoPreviewBadge}>Veyr sample · 4 artwork planes</p>
       <button type="button" className="button button-quiet" disabled={demoActionDisabled} onClick={onUseDemoArtwork}>Use Veyr artwork in this draft</button>
       <details className={styles.referenceMaps}><summary>See the example’s auxiliary maps</summary><CardArtMapShelf /></details>
     </>}
@@ -125,7 +125,7 @@ export function CardEditorPreview({ previewRef, row, fullRule,
           <b>{row.cost || '0'}</b>
         </div>
         <div className={styles.previewDockCopy}>
-          <strong>LIVE CARD</strong>
+          <strong>Card preview</strong>
           <span>{row.name || 'Untitled card'}</span>
           <small>{row.type || 'Card draft'}</small>
         </div>
@@ -140,7 +140,7 @@ export function CardEditorPreview({ previewRef, row, fullRule,
         }}>
         <div className={styles.previewDialogHeading}>
           <div className={styles.previewHeadingCopy}>
-            <strong><span aria-hidden="true">◈</span> LIVE PREVIEW</strong>
+            <strong><span aria-hidden="true">◈</span> Live preview</strong>
             <span className={styles.previewCardName}>{row.name || 'Untitled card'}</span>
           </div>
           <button type="button" className={styles.previewDialogClose} onClick={() => mobilePreviewDialog.current?.close()}>
@@ -159,7 +159,7 @@ export function CardEditorPreview({ previewRef, row, fullRule,
     </> : <>
       <div className={styles.previewHeading}>
         <div className={styles.previewHeadingCopy}>
-          <strong><span aria-hidden="true">◈</span> LIVE CARD</strong>
+          <strong><span aria-hidden="true">◈</span> Live card</strong>
           <span className={styles.previewCardName}>{row.name || 'Untitled card'}</span>
         </div>
         <div className={styles.previewSizes} role="group" aria-label="Card preview size">

@@ -60,7 +60,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
 
   return <section className={styles.creationBrief} aria-labelledby="art-brief-title">
     <header className={styles.briefIntro}>
-      <span className="eyebrow">ART DIRECTION</span>
+      <span className="eyebrow">Art direction</span>
       <h4 id="art-brief-title">Build the artwork</h4>
       <p>Set the depth and describe the moment. The prompt and layer checklist follow your choices.</p>
     </header>
@@ -68,7 +68,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       <section className={styles.promptDock} aria-label="Image generation prompt">
         <div className={styles.promptDockCopy}>
           <div className={styles.promptDockMeta}>
-            <span>AI ART BRIEF</span>
+            <span>AI art brief</span>
             <span>{plan.layers} {plan.layers === 1 ? 'plane' : 'planes'} <i aria-hidden="true">·</i> {deliveryFileCount} {deliveryFileCount === 1 ? 'file' : 'files'} <i aria-hidden="true">·</i> 1000 × 1400 px <i aria-hidden="true">·</i> 5:7</span>
           </div>
           <strong>Start with a prompt built for this card</strong>
@@ -98,7 +98,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       />
       <section className={styles.briefPlanPicker} aria-labelledby="plane-plan-heading">
         <header className={styles.briefPlanHeading}>
-          <div><span>DEPTH &amp; COMPOSITION</span><strong id="plane-plan-heading">Choose the artwork depth</strong><small>More layers create richer parallax. You can tune each layer later.</small></div>
+          <div><span>Depth &amp; composition</span><strong id="plane-plan-heading">Choose the artwork depth</strong><small>More layers create richer parallax. You can tune each layer later.</small></div>
           <span>{planeCount} {planeCount === 1 ? 'layer' : 'layers'}</span>
         </header>
         <div className={styles.briefPlanChoices} role="group" aria-label="Artwork depth plan">
@@ -131,7 +131,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       </section>
       <section className={styles.briefDirection} aria-labelledby="brief-direction-title">
         <header className={styles.briefSectionHeading}>
-          <div><span>SCENE DIRECTION</span><h5 id="brief-direction-title">Describe the moment</h5><p>Give the image model enough direction to stage the card art.</p></div>
+          <div><span>Scene direction</span><h5 id="brief-direction-title">Describe the moment</h5><p>Give the image model enough direction to stage the card art.</p></div>
           <small>Scene · foreground · subject</small>
         </header>
         <div className={styles.briefDirectionFields}>
@@ -171,7 +171,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       </section>
       <section className={styles.briefTreatment} aria-labelledby="brief-treatment-title">
         <header className={styles.briefSectionHeading}>
-          <div><span>ART TREATMENT</span><h5 id="brief-treatment-title">Set the finish</h5><p>Use these to steer the mood or reserve a foil highlight.</p></div>
+          <div><span>Art treatment</span><h5 id="brief-treatment-title">Set the finish</h5><p>Use these to steer the mood or reserve a foil highlight.</p></div>
           <small>Optional</small>
         </header>
         <div className={styles.briefTreatmentFields}>
@@ -184,7 +184,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
         </div>
       </section>
       <section className={styles.briefReadiness} aria-label="Art direction readiness">
-        <div><span>{directionIsReady ? 'ART DIRECTION READY' : 'ART DIRECTION IN PROGRESS'}</span><strong>{readyDirectionItems}/{directionChecklist.length} essentials</strong></div>
+        <div><span>{directionIsReady ? 'Art direction ready' : 'Art direction in progress'}</span><strong>{readyDirectionItems}/{directionChecklist.length} essentials</strong></div>
         <progress value={readyDirectionItems} max={directionChecklist.length} aria-label="Art direction essentials complete" />
         <ul className={styles.briefChecklist} aria-label="Art direction essentials">
           {directionChecklist.map(item => <li key={item.id} data-ready={item.ready}>
@@ -209,7 +209,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
             </svg>
           </span>
           <span className={styles.assetPackCopy}>
-            <span>IMAGE GENERATION KIT · {plan.layers} {plan.layers === 1 ? 'PLANE' : 'PLANES'}</span>
+            <span>Image kit · {plan.layers} {plan.layers === 1 ? 'plane' : 'planes'}</span>
             <strong>Files for your image model</strong>
             <small>{deliveryFileCount} {deliveryFileCount === 1 ? 'file' : 'files'}{finishFocus.trim() ? ' + optional mask' : ''} · 1000 × 1400 px · 5:7 portrait</small>
           </span>
