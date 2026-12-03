@@ -3,7 +3,6 @@ import { MediaUploadField } from '../../ui/MediaUploadField';
 import { CardEditorDisclosure } from './CardEditorDisclosure';
 import { type FormValues } from './card-editor-form';
 import styles from './cards.module.css';
-import editorStyles from './CardEditor.module.css';
 
 const materialMasks = [
   { field: 'goldMaskPath', label: 'Gold outline mask', hint: 'Export the outline as a thin, opaque band on a transparent canvas.' },
@@ -26,11 +25,10 @@ type Props = {
 export function CardEditorArtworkSource({ form, values, visualOnly, plannedPlaneCount, artPreview, saving,
   uploadStates, markUpload, updateArtPreview, registerFilePicker }: Props) {
   return <>
-    {visualOnly ? <p className={styles.inlineHint}>The confirmed artwork source is locked. You can adjust framing and upload scene planes.</p>
-      : values.visualProfile === 'full-art-v1' && plannedPlaneCount > 1 && !values.artPath?.trim()
-        ? <p className={editorStyles.studioRule}><strong>Layered scene selected.</strong> Upload each aligned piece in Full art studio below; this scene does not need a single-image artwork file.</p>
-        : <MediaUploadField
+    {visualOnly && <p className={styles.inlineHint}>The confirmed artwork source is locked. You can adjust framing and upload scene planes.</p>}
+    {!visualOnly && !(values.visualProfile === 'full-art-v1' && plannedPlaneCount > 1 && !values.artPath?.trim()) && <MediaUploadField
           id="card-artwork"
+          presentation="studio"
           label={values.visualProfile === 'full-art-v1' && plannedPlaneCount === 1 ? 'Full illustration' : values.visualProfile === 'full-art-v1' && plannedPlaneCount > 1 ? 'Fallback artwork (optional)' : 'Artwork path'}
           hint={values.visualProfile === 'full-art-v1' && plannedPlaneCount === 1
             ? 'One finished 1000 × 1400 illustration. Choose 2+ planes here or add aligned planes below for parallax.'
@@ -56,6 +54,7 @@ export function CardEditorArtworkSource({ form, values, visualOnly, plannedPlane
         {materialMasks.map(({ field, label, hint }) => (
           <MediaUploadField key={field}
             id={`card-${field}`}
+            presentation="studio"
             label={label}
             hint={hint}
             artworkRole="mask"

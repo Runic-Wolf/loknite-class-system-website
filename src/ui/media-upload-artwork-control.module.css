@@ -1,0 +1,65 @@
+.control { min-width: 0; display: grid; gap: 8px; }
+.fileInput { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+
+.dropTarget {
+  min-width: 0;
+  min-height: 92px;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 15px;
+  border: 1px dashed color-mix(in srgb, var(--metal-gold) 48%, var(--line-accent));
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 0 50%, color-mix(in srgb, var(--gold) 11%, transparent), transparent 46%),
+    linear-gradient(115deg, color-mix(in srgb, var(--panel-raised) 96%, var(--gold)), var(--panel-inset) 75%);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+.dropTarget:hover, .dropTarget[data-dragging='true'] {
+  border-color: var(--gold-bright);
+  background:
+    radial-gradient(ellipse at 0 50%, color-mix(in srgb, var(--gold) 19%, transparent), transparent 52%),
+    linear-gradient(115deg, color-mix(in srgb, var(--panel-raised) 92%, var(--gold)), var(--panel-inset) 75%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 20%, transparent), 0 5px 15px #0002;
+}
+.fileInput:focus-visible + .dropTarget { outline: 2px solid var(--focus); outline-offset: 3px; }
+.fileInput:disabled + .dropTarget { opacity: .58; cursor: not-allowed; }
+
+.uploadGlyph {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--metal-gold) 42%, var(--line-soft));
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--gold) 10%, var(--panel-inset));
+  color: var(--gold-bright);
+  font-size: 22px;
+  line-height: 1;
+}
+.selectedPreview { width: 42px; height: 58px; display: block; border: 1px solid var(--line); border-radius: 5px; background: var(--panel-inset); object-fit: contain; }
+.dropCopy { min-width: 0; display: grid; gap: 4px; }
+.dropCopy strong { overflow: hidden; color: var(--ink); font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.dropCopy small { color: var(--muted); font-size: 10px; line-height: 1.35; }
+.browseAction { min-height: 34px; display: inline-flex; align-items: center; padding-inline: 11px; border: 1px solid color-mix(in srgb, var(--metal-gold) 42%, var(--line)); border-radius: 8px; background: color-mix(in srgb, var(--gold) 9%, var(--panel)); color: var(--gold-bright); font-size: 10px; font-weight: 700; white-space: nowrap; }
+
+.uploadFooter { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fileSpecs { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--muted); }
+.fileSpecs > span { padding: 3px 6px; border: 1px solid var(--line-soft); border-radius: 5px; background: var(--panel-inset); color: var(--ink-soft); font: 9px var(--mono); }
+.fileSpecs small { flex-basis: 100%; color: var(--muted); font-size: 9px; line-height: 1.35; }
+.actions { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.actions :global(.button) { min-height: 38px; font-size: 10px; }
+
+@media (max-width: 560px) {
+  .dropTarget { grid-template-columns: 38px minmax(0, 1fr); gap: 10px; padding: 11px; }
+  .uploadGlyph { width: 36px; height: 36px; }
+  .browseAction { grid-column: 2; justify-self: start; min-height: 32px; }
+  .uploadFooter { align-items: stretch; flex-direction: column; }
+  .actions { justify-content: stretch; }
+  .actions :global(.button) { flex: 1 1 auto; min-height: 44px; }
+}
+@media (any-pointer: coarse) { .browseAction { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .dropTarget { transition: none; } }

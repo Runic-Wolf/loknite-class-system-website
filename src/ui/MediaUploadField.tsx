@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, uploadMedia } from '../app/api';
 import { checkArtwork, convertGrayscaleMask, loadSelectedArtwork, type ArtworkFileRole } from './artwork-files';
+import { MediaUploadArtworkControl } from './MediaUploadArtworkControl';
 import styles from './media-upload.module.css';
 
 const maxFileSize = 12 * 1024 * 1024;
@@ -15,6 +16,7 @@ type Props = {
   label: string;
   value: string;
   hint: string;
+  presentation?: 'standard' | 'studio' | undefined;
   artworkRole?: ArtworkFileRole | undefined;
   accept?: string | undefined;
   maxLength?: number | undefined;
@@ -48,7 +50,7 @@ function uploadError(error: unknown, formats: string): string {
   return 'The image could not be uploaded. Try again.';
 }
 
-export function MediaUploadField({ id, label, value, hint, artworkRole, accept = 'image/png,image/jpeg,image/webp', maxLength = 1024, error, disabled = false, onChange, onUploadingChange, onPreviewChange, onOpenFilePickerChange }: Props) {
+export function MediaUploadField({ id, label, value, hint, presentation = 'standard', artworkRole, accept = 'image/png,image/jpeg,image/webp', maxLength = 1024, error, disabled = false, onChange, onUploadingChange, onPreviewChange, onOpenFilePickerChange }: Props) {
   const formats = acceptedFormatLabel(accept);
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -150,24 +152,50 @@ export function MediaUploadField({ id, label, value, hint, artworkRole, accept =
     onPreviewChange?.(previewUrl.current);
   }
 
-  return <div className={styles.field}>
-    <label htmlFor={`${id}-path`}>{label}</label>
-    <input
-      id={`${id}-path`}
-      value={value}
-      onChange={event => { selectFile(undefined); onChange(event.target.value); }}
-      autoComplete="off"
-      maxLength={maxLength}
-      disabled={disabled || uploading}
-      aria-invalid={Boolean(error)}
-      aria-describedby={error ? `${id}-error` : `${id}-hint`}
-    />
+  const pathInput = <input
+    id={`${id}-path`}
+    value={value}
+    onChange={event => { selectFile(undefined); onChange(event.target.value); }}
+    autoComplete="off"
+    maxLength={maxLength}
+    disabled={disabled || uploading}
+    aria-invalid={Boolean(error)}
+    aria-describedby={error ? `${id}-error` : `${id}-hint`}
+  />;
+
+  return <div className={`${styles.field} ${presentation === 'studio' ? styles.artworkField : ''}`}>
+    {presentation === 'studio' ? <>
+      <p className={styles.fieldLabel}>{label}</p>
+      <MediaUploadArtworkControl
+        id={id}
+        label={label}
+        accept={accept}
+        formats={formats}
+        file={file}
+        previewUrl={previewUrl.current}
+        inputRef={input}
+        disabled={disabled}
+        uploading={uploading}
+        canConvertMask={canConvertMask}
+        uploadError={Boolean(uploadFailure)}
+        onFileSelected={selectFile}
+        onUpload={() => void upload()}
+        onConvertMask={() => void convertMask()}
+      />
+      <details className={styles.vaultPath}>
+        <summary>Link an existing vault path</summary>
+        <div><label htmlFor={`${id}-path`}>{label} path</label>{pathInput}</div>
+      </details>
+    </> : <>
+      <label htmlFor={`${id}-path`}>{label}</label>
+      {pathInput}
+    </>}
     {value && <div className={styles.preview}>
       <img src={mediaUrl(value)} alt="" loading="lazy" />
       <code title={value}>{value}</code>
       <button className="button button-quiet" type="button" onClick={() => { selectFile(undefined); onChange(''); }} disabled={disabled || uploading}>Clear path</button>
     </div>}
-    <div className={styles.uploadRow}>
+    {presentation === 'standard' && <div className={styles.uploadRow}>
       <input
         ref={input}
         className={styles.fileInput}
@@ -188,9 +216,9 @@ export function MediaUploadField({ id, label, value, hint, artworkRole, accept =
       </button>
       {canConvertMask && <button className="button button-quiet" type="button" onClick={() => void convertMask()} disabled={disabled || uploading}>Convert to alpha mask</button>}
       {file && <span className={styles.fileName} title={file.name}>{file.name}</span>}
-    </div>
+    </div>}
     {hint && <small id={`${id}-hint`}>{hint}</small>}
-    <small id={`${id}-upload-hint`}>{file ? 'File selected. Upload it to add it to the vault.' : `Choose an image first to enable upload. Accepted: ${formats} · up to 12 MiB. Uploads are stored immediately in the vault and remain there if this form is canceled.`}</small>
+    {presentation === 'standard' && <small id={`${id}-upload-hint`}>{file ? 'File selected. Upload it to add it to the vault.' : `Choose an image first to enable upload. Accepted: ${formats} · up to 12 MiB. Uploads are stored immediately in the vault and remain there if this form is canceled.`}</small>}
     {error && <small id={`${id}-error`} className={styles.error} role="alert">{error}</small>}
     {status && <small className={styles.status} role="status" aria-live="polite">{status}</small>}
     {uploadFailure && <small id={`${id}-upload-error`} className={styles.error} role="alert">{uploadFailure}</small>}

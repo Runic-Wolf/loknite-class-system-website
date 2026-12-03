@@ -111,7 +111,7 @@ export function CardEffectTuningPanel({
     {effect.id === 'phase' && <div className={catalogStyles.phaseTextureInput}>
       <div><strong>Holo phase texture</strong><small>A tileable material map. It controls the foil pattern, not where the foil appears.</small></div>
       {pass.phasePath && <img src={sceneMediaUrl(pass.phasePath) ?? undefined} alt="Current holo phase texture" loading="lazy" />}
-      <MediaUploadField id="card-effect-phase-texture" label="Import phase texture" hint="Upload a small tileable texture; grayscale works best for interference." accept="image/png,image/webp"
+      <MediaUploadField id="card-effect-phase-texture" presentation="studio" label="Import phase texture" hint="Upload a small tileable texture; grayscale works best for interference." accept="image/png,image/webp"
         value={pass.phasePath ?? ''} onChange={path => onChoosePhaseTexture(effect.id, path)}
         onUploadingChange={active => onUploadingChange(effect.id + '-phase', active)} disabled={disabled || locked} />
     </div>}
@@ -147,7 +147,7 @@ export function CardEffectTuningPanel({
           <span><strong>Whole plane</strong><small>Use its PNG transparency</small></span>
         </button>
       </div>
-      <MediaUploadField key={effect.id} id={`card-effect-${effect.id}-mask`} label="Import your mask" hint={effect.hint} artworkRole="mask"
+      <MediaUploadField key={effect.id} id={`card-effect-${effect.id}-mask`} presentation="studio" label="Import your mask" hint={effect.hint} artworkRole="mask"
         accept="image/png,image/webp" value={pass.maskPath ?? ''} onChange={path => onUploadMask(effect.id, path)}
         onUploadingChange={active => onUploadingChange(effect.id, active)} disabled={disabled || locked} />
       {pass.maskPath && !cardMasks.some(({ path }) => path === pass.maskPath) &&

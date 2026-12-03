@@ -39,6 +39,7 @@ export function CardEditorScenePlaneSettings({
     <MediaUploadField
       key={layer.id}
       id={uploadId}
+      presentation="studio"
       label={`${layer.label} image`}
       hint={layer.hint + ' Use a transparent PNG for cutout planes; keep the full 1000 × 1400 canvas.'}
       artworkRole={layer.id === 'back' ? 'background' : 'cutout'}
