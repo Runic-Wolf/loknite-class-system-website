@@ -119,13 +119,14 @@ export function CardEffectsStudio({
             const reviewStatus = effect.status ?? 'experimental';
             return <div key={effect.id} className={catalogStyles.effectTile} data-active={active} data-focused={focused}>
               <button type="button" className={catalogStyles.effectTileSelect} aria-pressed={active}
-                aria-label={`${effect.label}, ${effect.category}, ${active ? 'applied' : 'add finish'}`}
+                aria-label={`${effect.label}, ${effect.category}, ${catalogReviewLabel(reviewStatus)}, ${active ? 'applied' : 'add finish'}`}
                 onClick={() => selectEffect(effect.id)} disabled={disabled}>
                 <CardEffectSwatch effect={effect.id} />
-                <span className={catalogStyles.effectTileCopy}><strong>{effect.label}</strong><small>{effect.category}</small>
-                  {reviewStatus !== 'experimental' && <span className={catalogStyles.effectStatusRow}>
+                <span className={catalogStyles.effectTileCopy}><strong>{effect.label}</strong>
+                  <span className={catalogStyles.effectStatusRow}>
+                    <small>{effect.category}</small>
                     <small className={catalogStyles.effectReviewStatus} data-review={reviewStatus}>{catalogReviewLabel(reviewStatus)}</small>
-                  </span>}
+                  </span>
                 </span>
                 <span className={catalogStyles.effectState} aria-hidden="true">{active ? '✓' : '+'}</span>
               </button>

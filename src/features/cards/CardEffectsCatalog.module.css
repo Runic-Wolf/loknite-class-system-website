@@ -234,10 +234,11 @@
 .effectTileRemove { width: 34px; height: 38px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; }
 .effectTileRemove:hover { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
 .effectTileCopy { min-width: 0; display: grid; justify-items: start; gap: 5px; }
-.effectTileCopy > strong { overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 740; letter-spacing: -.01em; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
-.effectTileCopy > small:not(.effectReviewStatus) { padding: 0; border: 0; border-radius: 0; color: var(--muted); font-size: 10px; font-weight: 620; letter-spacing: .04em; line-height: 1.25; text-transform: none; }
+.effectTileCopy > strong { color: var(--ink); font-size: 13px; font-weight: 740; letter-spacing: -.01em; line-height: 1.25; text-wrap: balance; }
 .effectStatusRow { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.effectReviewStatus { width: fit-content; display: inline-flex; align-items: center; padding: 4px 8px; border: 1px solid var(--line-soft); border-radius: 999px; color: var(--ink-soft); font-size: 10px; font-weight: 720; line-height: 1.3; white-space: nowrap; }
+.effectStatusRow > small:not(.effectReviewStatus) { padding: 0; border: 0; border-radius: 0; color: var(--muted); font-size: 9px; font-weight: 720; letter-spacing: .08em; line-height: 1.3; text-transform: uppercase; }
+.effectReviewStatus { width: fit-content; display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border: 1px solid var(--line-soft); border-radius: 999px; color: var(--ink-soft); font-size: 9px; font-weight: 720; line-height: 1.3; white-space: nowrap; }
+.effectReviewStatus::before { width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: currentColor; content: ''; }
 .effectReviewStatus[data-review='experimental'] { border-color: color-mix(in srgb, var(--gold) 48%, var(--line-soft)); color: var(--gold-bright); }
 .effectReviewStatus[data-review='approved'] { border-color: color-mix(in srgb, var(--green) 48%, var(--line-soft)); color: var(--green); }
 .effectReviewStatus[data-review='unavailable'] { border-color: color-mix(in srgb, var(--red) 42%, var(--line-soft)); color: var(--red); }
