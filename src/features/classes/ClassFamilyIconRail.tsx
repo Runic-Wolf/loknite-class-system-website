@@ -77,7 +77,7 @@ export function ClassFamilyIconRail({ items, activeSlot, selectedSlots, sectionL
         const active = root.slot === activeSlot;
         const selected = selectedSlots?.includes(root.slot) ?? active;
         const name = root.name || 'Name in progress';
-        const railEdge = index === 0 ? 'start' : index === roots.length - 1 ? 'end' : undefined;
+        const railEdge = index === 0 ? 'start' : index >= roots.length - 2 ? 'end' : undefined;
         const content = <span className={styles.choiceContent} aria-hidden="true">
           <span className={styles.icon}>{root.icon ? <img src={root.icon} alt="" width="38" height="38" loading={appearance === 'toolbar-static' || appearance === 'gallery-static' ? 'eager' : 'lazy'} /> : <span>◇</span>}</span>
           <span className={styles.copy}><strong>{name}</strong></span>
