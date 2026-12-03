@@ -1,31 +1,16 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
 import { apiRequest } from '../../app/api';
 import { apiErrorMessage } from '../../ui/feedback';
 import { StudioLaunchHero } from './StudioLaunchHero';
+import { StudioEffectLedger } from './StudioEffectLedger';
+import type { StudioUsage } from './studio-usage-types';
 import styles from './overview.module.css';
 
-type EffectUsage = {
-  id: string;
-  label: string;
-  group: 'Material' | 'Frame' | 'Flair';
-  availability: 'active' | 'standby';
-  count: number;
-  targets: Record<string, number>;
-  cardIds: string[];
-};
-type Usage = {
-  total: number;
-  decorated: number;
-  cards: Record<string, { name: string; category: string }>;
-  layouts: { id: string; label: string; cardIds: string[] }[];
-  effects: EffectUsage[];
-};
-const targetLabels: Record<string, string> = { back: 'Background', smoke: 'Atmosphere', mid: 'Subject', front: 'Foreground', frame: 'Frame' };
-const effectFamilyOrder: EffectUsage['group'][] = ['Material', 'Frame', 'Flair'];
+const effectFamilyOrder: StudioUsage['effects'][number]['group'][] = ['Material', 'Frame', 'Flair'];
 
-function CreatorMilestones({ data }: { data: Usage }) {
+function CreatorMilestones({ data }: { data: StudioUsage }) {
   const availableFamilies = effectFamilyOrder.filter(family =>
     data.effects.some(effect => effect.group === family && effect.availability === 'active'));
   const usedFamilies = availableFamilies.filter(family =>
@@ -86,104 +71,38 @@ function CreatorMilestones({ data }: { data: Usage }) {
   </section>;
 }
 
-function CardLinks({ ids, cards }: { ids: string[]; cards: Usage['cards'] }) {
-  return <ul>{ids.map(id => {
-    const card = cards[id]!;
-    return <li key={id}><Link to={`/?${new URLSearchParams({ view: 'cards', category: card.category, q: card.name, id, focus: '1' })}`}>{card.name} <span aria-hidden="true">↗</span></Link></li>;
-  })}</ul>;
-}
-
 export function CardVisualUsage() {
   const [scope, setScope] = useState<'saved' | 'published'>('saved');
-  const [leastFirst, setLeastFirst] = useState(false);
-  const [showAll, setShowAll] = useState(false);
-  const [group, setGroup] = useState<'All' | EffectUsage['group']>('All');
   const { data, isPending, error, refetch } = useQuery({
     queryKey: ['catalog', 'visual-usage', scope],
-    queryFn: ({ signal }) => apiRequest<Usage>(`/catalog/visual-usage?scope=${scope}`, { signal }),
+    queryFn: ({ signal }) => apiRequest<StudioUsage>(`/catalog/visual-usage?scope=${scope}`, { signal }),
     staleTime: 0,
   });
   const creatorQuery = useQuery({
     queryKey: ['catalog', 'visual-usage', 'saved'],
-    queryFn: ({ signal }) => apiRequest<Usage>('/catalog/visual-usage?scope=saved', { signal }),
+    queryFn: ({ signal }) => apiRequest<StudioUsage>('/catalog/visual-usage?scope=saved', { signal }),
     staleTime: 0,
     enabled: scope === 'published',
   });
   const creatorData = scope === 'saved' ? data : creatorQuery.data;
-  const effects = data?.effects.filter(effect => group === 'All' || group === effect.group)
-    .sort((left, right) => (leastFirst ? left.count - right.count : right.count - left.count)
-      || Number(left.availability === 'standby') - Number(right.availability === 'standby')
-      || left.label.localeCompare(right.label));
 
-  const effectRows = (catalogMode: boolean) => (showAll ? effects ?? [] : effects?.slice(0, 8) ?? []).map(effect => {
-    const share = data?.total ? effect.count / data.total * 100 : 0;
-    return <details key={effect.id} data-group={effect.group.toLowerCase()}>
-      <summary>
-        <span><strong>{effect.label}</strong><small><span className={styles.visualUsageGroup}>{effect.group}</span><span className={styles.visualUsageStatus} data-status={effect.availability}>{effect.availability === 'standby' ? 'Standby · redesign' : 'Available'}</span></small></span>
-        {catalogMode
-          ? <span className={styles.visualUsageCatalogStatus} data-status={effect.availability}>{effect.availability === 'standby' ? 'Standby' : 'Ready'}</span>
-          : <><meter min={0} max={100} value={share} aria-label={effect.label + ' share'} /><span className={styles.visualUsageCount}>{effect.count} · {share.toFixed(share > 0 && share < 1 ? 1 : 0)}%</span></>}
-      </summary>
-      {catalogMode
-        ? <p>{effect.availability === 'standby' ? 'On standby for visual redesign; unavailable for new cards.' : 'Available to add to a new Full Art card.'}</p>
-        : effect.availability === 'standby' ? <p>On standby for visual redesign; unavailable for new cards.</p>
-          : effect.count === 0 ? <p>No cards use this effect.</p> : <div className={styles.visualUsageDetail}>
-            <p>{Object.entries(effect.targets).map(([target, count]) => `${targetLabels[target] ?? target} ${count}`).join(' · ')}</p>
-            <CardLinks ids={effect.cardIds} cards={data!.cards} />
-          </div>}
-    </details>;
-  });
-
-  const effectFilters = <div className={styles.visualUsageFilters} role="group" aria-label="Effect category">
-    {(['All', 'Material', 'Frame', 'Flair'] as const).map(value => <button key={value} type="button" aria-pressed={group === value} onClick={() => setGroup(value)}>{value}</button>)}
-  </div>;
-
-  return <section className={styles.visualUsage} aria-labelledby="visual-usage-title">
-    <header>
-      <div><h2 id="visual-usage-title">Full Art Studio</h2><p>Effect usage across {scope === 'saved' ? 'saved Full Art cards' : 'active visual publications'}.</p></div>
-      <div className={styles.visualUsageActions}>
-        <div className={styles.visualUsageFilters} role="group" aria-label="Card population">
-          <button type="button" aria-pressed={scope === 'saved'} onClick={() => setScope('saved')}>Saved cards</button>
-          <button type="button" aria-pressed={scope === 'published'} onClick={() => setScope('published')}>Published</button>
-        </div>
-        {data?.total !== 0 && <Link className="button button-quiet" to="/?view=cards&create=1">Create a Full Art card</Link>}
-      </div>
-    </header>
-    {isPending && <p role="status">Loading Full Art usage…</p>}
-    {error && <div role="alert"><p>{apiErrorMessage(error)}</p><button className="button button-quiet" type="button" onClick={() => void refetch()}>Retry usage</button></div>}
-    {data && effects && <>
-      {data.total === 0 && <StudioLaunchHero scope={scope} />}
-      <div className={styles.visualUsageTotals}>
-        <span><strong>{data.total}</strong> Full Art cards</span>
-        <span><strong>{data.decorated}</strong> with effects</span>
-        <span><strong>{data.effects.filter(effect => effect.availability === 'active' && effect.count === 0).length}</strong> available · unused</span>
-        <span><strong>{data.effects.filter(effect => effect.availability === 'standby').length}</strong> standby · redesign</span>
-      </div>
+  return <section className={styles.visualUsage} aria-label="Living Full Art workshop">
+    {isPending && <p role="status">Loading Full Art workspace…</p>}
+    {error && <div role="alert"><p>{apiErrorMessage(error)}</p><button className="button button-quiet" type="button" onClick={() => void refetch()}>Retry workspace</button></div>}
+    {data && <>
+      {data.total === 0
+        ? <StudioLaunchHero scope={scope} />
+        : <header className={styles.fullArtCollectionWelcome} aria-labelledby="studio-collection-title">
+          <div><span className="eyebrow">{scope === 'saved' ? 'YOUR COLLECTION' : 'VISUAL PUBLICATIONS'}</span>
+            <h2 id="studio-collection-title">{scope === 'saved' ? 'Your Full Art collection' : 'Published Full Art cards'}</h2>
+            <p>{data.total} living card{data.total === 1 ? '' : 's'} {scope === 'saved' ? 'ready to keep evolving.' : 'shared from the studio.'}</p>
+          </div>
+          <Link className="button button-primary" to="/?view=cards&create=1">Create another card <span aria-hidden="true">→</span></Link>
+        </header>}
       {creatorData ? <CreatorMilestones data={creatorData} /> : creatorQuery.isError
         ? <div role="alert"><p>{apiErrorMessage(creatorQuery.error)}</p><button className="button button-quiet" type="button" onClick={() => void creatorQuery.refetch()}>Retry studio goals</button></div>
-        : <p role="status">Loading your saved-card goals…</p>}
-      {data.total === 0 ? <>
-        <details id="full-art-finish-catalog" className={styles.visualUsageCatalog}>
-          <summary><span>Explore the finish catalog</span><small>{data.effects.length} finish options</small></summary>
-          {effectFilters}
-          <div className={styles.visualUsageRows} data-catalog="true">{effectRows(true)}</div>
-          {effects.length > 8 && <button className="button button-quiet" type="button" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>{showAll ? 'Show first 8 effects' : `Show all ${effects.length} effects`}</button>}
-        </details>
-      </> : <>
-        <div className={styles.visualUsageBar}>
-          {effectFilters}
-          <button className="button button-quiet" type="button" onClick={() => setLeastFirst(!leastFirst)}>{leastFirst ? 'Least used first ↑' : 'Most used first ↓'}</button>
-        </div>
-        <div className={styles.visualUsageRows}>{effectRows(false)}</div>
-        {effects.length > 8 && <button className="button button-quiet" type="button" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>{showAll ? 'Show first 8 effects' : `Show all ${effects.length} effects`}</button>}
-      </>}
-      {data.total > 0 && <details className={styles.visualUsageDetail}>
-        <summary>Browse Full Art cards by layout</summary>
-        {data.layouts.filter(layout => layout.cardIds.length).map(layout => <div key={layout.id}>
-          <p><strong>{layout.label}</strong> · {layout.cardIds.length}</p>
-          <CardLinks ids={layout.cardIds} cards={data.cards} />
-        </div>)}
-      </details>}
+        : scope === 'published' && <p role="status">Loading saved-card goals…</p>}
+      <StudioEffectLedger data={data} scope={scope} onScopeChange={setScope} />
     </>}
   </section>;
 }
