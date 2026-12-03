@@ -35,6 +35,7 @@ export function CardEditorStepNavigation({ steps, activeStep, progress, visualOn
 type CardEditorArtworkChecklistProps = {
   visible: boolean;
   visualOnly: boolean;
+  samplePreview: boolean;
   linkedCount: number;
   checklist: ArtworkChecklistEntry[];
   nextArtwork: ArtworkChecklistEntry | undefined;
@@ -42,15 +43,18 @@ type CardEditorArtworkChecklistProps = {
   onOpenSlot: (entry: ArtworkChecklistEntry) => void;
 };
 
-export function CardEditorArtworkChecklist({ visible, visualOnly, linkedCount, checklist, nextArtwork, disabled, onOpenSlot }: CardEditorArtworkChecklistProps) {
+export function CardEditorArtworkChecklist({ visible, visualOnly, samplePreview, linkedCount, checklist, nextArtwork, disabled, onOpenSlot }: CardEditorArtworkChecklistProps) {
   if (!visible) return null;
 
-  return <section className={styles.artworkProgress} aria-label="Artwork checklist">
-    <div>
-      <strong>Artwork checklist</strong>
-      <span role="status">{linkedCount} of {checklist.length} paths assigned</span>
+  return <section className={styles.artworkProgress} aria-label="Artwork in this draft" data-sample-preview={samplePreview || undefined}>
+    <div className={styles.artworkProgressHeading}>
+      <div><span className={styles.artworkProgressEyebrow}>IN THIS DRAFT</span><strong>Artwork planes</strong></div>
+      <span className={styles.artworkProgressCount} role="status"><b>{linkedCount}</b><i>/</i>{checklist.length}<small>linked</small></span>
     </div>
-    <progress value={linkedCount} max={checklist.length} aria-label="Planned artwork paths assigned" />
+    {samplePreview && <p className={styles.artworkSampleNote}>
+      <span aria-hidden="true">✦</span><span><strong>Veyr is a live example.</strong> Its four layers appear in the preview but are not part of this draft.</span>
+    </p>}
+    <progress value={linkedCount} max={checklist.length} aria-label="Artwork planes linked to this draft" />
     {nextArtwork && (!visualOnly || nextArtwork.layer) && <button className="button button-quiet" type="button"
       onClick={() => onOpenSlot(nextArtwork)} disabled={disabled}>Add {nextArtwork.label.toLowerCase()}</button>}
   </section>;

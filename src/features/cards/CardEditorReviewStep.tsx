@@ -68,8 +68,8 @@ export function CardEditorReviewStep({ card, hasCardTitle, visualOnly, classSumm
       </article>
       <article className={`${styles.reviewTile} ${styles.reviewArtwork}`}>
         <div className={styles.reviewTileHead}><span><i>03</i> ARTWORK PLANES</span><button type="button" aria-label="Edit artwork planes" onClick={() => onEditStep('artwork')}>Edit</button></div>
-        <strong>{linkedArtworkCount} <small>of {artworkPathTotal} paths assigned</small></strong>
-        <div className={styles.artworkProgress} role="progressbar" aria-label="Artwork paths assigned" aria-valuemin={0} aria-valuemax={artworkProgressMax} aria-valuenow={artworkProgress}>
+        <strong>{linkedArtworkCount} <small>of {artworkPathTotal} artwork layers linked</small></strong>
+        <div className={styles.artworkProgress} role="progressbar" aria-label="Artwork layers linked" aria-valuemin={0} aria-valuemax={artworkProgressMax} aria-valuenow={artworkProgress}>
           <span style={{ width: `${(artworkProgress / artworkProgressMax) * 100}%` }} />
         </div>
         <ul className={styles.reviewArtworkList}>{artworkChecklist.map(entry => <li key={entry.id} data-linked={entry.linked}>
@@ -86,6 +86,6 @@ export function CardEditorReviewStep({ card, hasCardTitle, visualOnly, classSumm
         </div>
       </article>
     </div>
-    <p className={styles.reviewFootnote}>Artwork paths show assignments only. Source-file checks stay in the Artwork step.</p>
+    <p className={styles.reviewFootnote}>Artwork counts show linked layers. Source-file checks stay in the Artwork step.</p>
   </section>;
 }

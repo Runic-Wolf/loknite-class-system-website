@@ -146,10 +146,16 @@
 }
 
 .demoPreviewBadge {
-  margin: 8px 0 0;
+  width: fit-content;
+  max-width: 100%;
+  margin: 10px auto 0;
+  padding: 5px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line-soft));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel-inset));
   color: #c3e3d4;
-  font: 650 11px/1.35 var(--sans);
-  letter-spacing: .04em;
+  font: 650 10px/1.2 var(--sans);
+  letter-spacing: .055em;
   text-align: center;
 }
 

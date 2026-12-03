@@ -19,15 +19,29 @@
 .editorStep[data-active='true'] small { color: var(--gold-bright); }
 .editorStep:hover:not([data-active='true']) { background: color-mix(in srgb, var(--accent) 5%, transparent); color: var(--ink); transform: translateY(-1px); }
 .editorStep:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.artworkProgress { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--metal-gold) 38%, var(--line-soft)); border-radius: 12px; background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--gold) 9%, transparent), transparent 42%), linear-gradient(125deg, color-mix(in srgb, var(--panel-raised) 92%, var(--metal-bronze)), var(--panel-inset)); box-shadow: inset 0 1px 0 #ffffff0d, 0 6px 16px #0002; }
-.artworkProgress > div { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; }
-.artworkProgress strong { color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: 15px; font-weight: 600; }
-.artworkProgress span { color: var(--ink-soft); font: 12px var(--sans); font-variant-numeric: tabular-nums; }
+.artworkProgress { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px 16px; padding: 13px 15px; border: 1px solid color-mix(in srgb, var(--metal-gold) 38%, var(--line-soft)); border-radius: 12px; background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--gold) 9%, transparent), transparent 42%), linear-gradient(125deg, color-mix(in srgb, var(--panel-raised) 92%, var(--metal-bronze)), var(--panel-inset)); box-shadow: inset 0 1px 0 #ffffff0d, 0 6px 16px #0002; }
+.artworkProgressHeading { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.artworkProgressHeading > div { display: grid; gap: 2px; }
+.artworkProgressEyebrow { color: var(--gold-bright); font: 600 9px/1.2 var(--mono); letter-spacing: .1em; }
+.artworkProgressHeading strong { color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: 15px; font-weight: 600; }
+.artworkProgressCount { display: inline-flex; align-items: baseline; gap: 5px; padding: 5px 9px; border: 1px solid var(--line-soft); border-radius: 999px; background: color-mix(in srgb, var(--panel-inset) 82%, transparent); color: var(--ink-soft); font: 12px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.artworkProgressCount b { color: var(--ink); font-size: 13px; }
+.artworkProgressCount i { color: var(--muted); font-style: normal; }
+.artworkProgressCount small { margin-inline-start: 2px; color: var(--muted); font: 10px var(--sans); }
+.artworkSampleNote { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 9px; margin: 0; padding: 9px 11px; border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line-soft)); border-radius: 9px; background: color-mix(in srgb, var(--accent) 6%, var(--panel-inset)); color: var(--ink-soft); font: 12px/1.4 var(--sans); }
+.artworkSampleNote > span:first-child { flex: 0 0 auto; color: var(--gold-bright); }
+.artworkSampleNote strong { color: var(--ink); font-weight: 650; }
 .artworkProgress progress { grid-column: 1; width: 100%; height: 9px; overflow: hidden; appearance: none; border: 1px solid color-mix(in srgb, var(--metal-gold) 32%, var(--line-soft)); border-radius: 99px; background: var(--panel-inset); }
 .artworkProgress progress::-webkit-progress-bar { border-radius: inherit; background: linear-gradient(180deg, #02090e, #0b1922); }
 .artworkProgress progress::-webkit-progress-value { border-radius: inherit; background: linear-gradient(90deg, #95703a, #d8b45e 62%, #f0d187); box-shadow: 0 0 10px #d8b45e54; }
 .artworkProgress progress::-moz-progress-bar { border-radius: inherit; background: linear-gradient(90deg, #95703a, #d8b45e 62%, #f0d187); box-shadow: 0 0 10px #d8b45e54; }
-.artworkProgress button { grid-column: 2; grid-row: 1 / span 2; min-height: 40px; text-align: start; white-space: normal; }
+.artworkProgress button { grid-column: 2; min-height: 40px; text-align: start; white-space: normal; }
+
+@container (max-width: 430px) {
+  .artworkProgress { grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 12px; }
+  .artworkProgressHeading, .artworkSampleNote, .artworkProgress progress, .artworkProgress button { grid-column: 1; }
+  .artworkProgress button { justify-self: stretch; text-align: center; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .editorSteps::after, .editorStep { transition: none; }

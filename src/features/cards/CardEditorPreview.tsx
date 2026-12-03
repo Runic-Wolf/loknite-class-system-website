@@ -92,7 +92,7 @@ export function CardEditorPreview({ previewRef, row, fullRule,
       <button type="button" aria-pressed={!showOriginal} onClick={() => onOriginalChange(false)}>Proof</button>
     </div>}
     {demoPreview && <>
-      <p className={styles.demoPreviewBadge}>Veyr sample · 4 artwork planes</p>
+      <p className={styles.demoPreviewBadge}>Veyr example · preview only</p>
       <button type="button" className="button button-quiet" disabled={demoActionDisabled} onClick={onUseDemoArtwork}>Use Veyr artwork in this draft</button>
       <details className={styles.referenceMaps}><summary>See the example’s auxiliary maps</summary><CardArtMapShelf /></details>
     </>}

@@ -473,7 +473,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       }} />}
     <CardEditorArtworkChecklist
       visible={(activeStep === 'artwork' || activeStep === 'finish') && values.visualProfile === 'full-art-v1' && values.type !== 'Class Mechanic'}
-      visualOnly={visualOnly} linkedCount={linkedArtworkCount} checklist={artworkChecklist} nextArtwork={nextArtwork}
+      visualOnly={visualOnly} samplePreview={demoPreview} linkedCount={linkedArtworkCount} checklist={artworkChecklist} nextArtwork={nextArtwork}
       disabled={saving || uploading || Boolean(finishTrial)} onOpenSlot={openArtworkSlot}
     />
     <div className={editorStyles.formGrid}>
