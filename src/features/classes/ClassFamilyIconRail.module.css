@@ -407,3 +407,76 @@
 @media (any-pointer: coarse) {
   .rail[data-appearance='gallery-static'] .choice { min-width: 44px; min-height: 48px; flex-basis: 44px; }
 }
+
+/* Touch screens cannot reveal the desktop nameplate with hover. Keep the roster static,
+   but show every family name directly so the custom crests remain discoverable. */
+@media (pointer: coarse) {
+  .rail[data-appearance='gallery-static'] {
+    align-content: start;
+  }
+
+  .rail[data-appearance='gallery-static'] .track {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+    align-items: stretch;
+    align-content: start;
+    justify-content: stretch;
+    grid-auto-rows: 62px;
+    gap: 5px;
+  }
+
+  .rail[data-appearance='gallery-static'] .choice,
+  .rail[data-appearance='gallery-static'] .choice:hover,
+  .rail[data-appearance='gallery-static'] .choice:focus-visible {
+    width: 100%;
+    min-width: 44px;
+    max-width: 84px;
+    height: 62px;
+    min-height: 62px;
+    flex: initial;
+    justify-self: center;
+    align-content: center;
+    padding: 4px 2px 3px;
+    border-radius: 10px;
+  }
+
+  .rail[data-appearance='gallery-static'] .choiceContent,
+  .rail[data-appearance='gallery-static'] .choice:hover .choiceContent,
+  .rail[data-appearance='gallery-static'] .choice:focus-visible .choiceContent {
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+  }
+
+  .rail[data-appearance='gallery-static'] .icon,
+  .rail[data-appearance='gallery-static'] .icon img { width: 32px; height: 32px; }
+
+  .rail[data-appearance='gallery-static'] .copy,
+  .rail[data-appearance='gallery-static'] .choice:hover .copy,
+  .rail[data-appearance='gallery-static'] .choice:focus-visible .copy {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    display: block;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+
+  .rail[data-appearance='gallery-static'] .copy strong {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 8px;
+    line-height: 1.1;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

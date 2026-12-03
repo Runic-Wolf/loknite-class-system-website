@@ -10,6 +10,7 @@ import { TagFilter } from '../tags/TagFilter';
 import { ClassQueryBuilder } from '../database/ClassQueryBuilder';
 import { SavedQueries } from '../database/SavedQueries';
 import { CardVisualUsage } from './CardVisualUsage';
+import { ClassTierScope } from './ClassTierScope';
 import { StudioMasthead } from './StudioMasthead';
 import styles from './overview.module.css';
 
@@ -53,18 +54,27 @@ function OverviewSkeleton() {
 }
 
 function QueryControls({
-  query, onQueryChange,
+  query, onQueryChange, counts, search, onSearchDraftChange, onSearch,
 }: {
   query: ClassQuery;
   onQueryChange: (update: ClassQuery | ((current: ClassQuery) => ClassQuery)) => void;
+  counts: CatalogOverview['dashboard']['tierCounts'];
+  search: string;
+  onSearchDraftChange: (value: string) => void;
+  onSearch: (event: FormEvent<HTMLFormElement>) => void;
 }) {
   const [presetsOpen, setPresetsOpen] = useState(false);
   const selectedTags = query.rules.filter(rule => rule.field === 'tag').map(rule => rule.value);
   const activeRuleCount = query.rules.filter(rule => rule.enabled).length;
-  return <section className={styles.queryPanel} aria-label="Class filters">
-    <header><div><span className="eyebrow">CLASS FOCUS</span><h2>Choose the class group to explore</h2><p>These filters update the counts, tier map, and class paths below.</p></div>
-      {query.rules.length > 0 && <button className="button button-quiet" type="button" onClick={() => onQueryChange(current => ({ ...current, rules: [] }))}>Clear rules</button>}
+  return <section className={styles.queryPanel} aria-label="Class index">
+    <header><div><span className="eyebrow">CLASS CODEX / INDEX</span><h2>Find a class path</h2><p>Search the tree, then narrow by tier or role.</p></div>
+      {query.rules.length > 0 && <button className="button button-quiet" type="button" onClick={() => onQueryChange(current => ({ ...current, rules: [] }))}>Clear filters</button>}
     </header>
+    <form className={styles.querySearch} role="search" aria-label="Search classes and tags" onSubmit={onSearch}>
+      <label><span aria-hidden="true">⌕</span><span className="sr-only">Search classes, concepts, notes, and effective tags</span><input value={search} onChange={event => onSearchDraftChange(event.currentTarget.value)} placeholder="Search classes, skills, roles or tags" maxLength={120} /></label>
+      <button className="button button-primary" type="submit">Search <span aria-hidden="true">↗</span></button>
+    </form>
+    <ClassTierScope query={query} counts={counts} onChange={onQueryChange} />
     <div className={styles.queryControls}>
       <div className={styles.queryField}>
         <span>Class tags</span>
@@ -75,8 +85,8 @@ function QueryControls({
           return { ...current, rules: [...otherRules, ...tagRules] };
         })} />
       </div>
-      <label className={styles.queryField}><span>Class tag source</span><select aria-label="Dashboard class tag source" value={query.source} onChange={event => onQueryChange(current => ({ ...current, source: event.currentTarget.value as ClassQuery['source'] }))}>
-        <option value="effective">Effective · class and available skills</option><option value="direct">Direct · tags on this class</option>
+      <label className={styles.queryField}><span>Tag scope</span><select aria-label="Dashboard class tag source" value={query.source} onChange={event => onQueryChange(current => ({ ...current, source: event.currentTarget.value as ClassQuery['source'] }))}>
+        <option value="effective">Class + available skills</option><option value="direct">Only this class</option>
       </select></label>
       <details className={styles.ruleDisclosure}>
         <summary><span><strong>Advanced rules</strong><small>{activeRuleCount ? `${activeRuleCount} active · match ${query.logic === 'AND' ? 'all' : 'any'}` : query.scope ? 'Scoped to a previous query' : 'Optional'}</small></span><b aria-hidden="true">⌄</b></summary>
@@ -155,11 +165,7 @@ function OverviewContent({ data, query, onQueryChange, search, onSearchDraftChan
   return <section className={styles.overview}>
     <StudioMasthead />
     <CardVisualUsage />
-    <QueryControls query={query} onQueryChange={onQueryChange} />
-    <form className={styles.searchForm} role="search" aria-label="Search classes and tags" onSubmit={onSearch}>
-      <label><span aria-hidden="true">⌕</span><span className="sr-only">Search classes, concepts, notes, and effective tags</span><input value={search} onChange={event => onSearchDraftChange(event.currentTarget.value)} placeholder="Search classes, concepts, notes, and effective tags" maxLength={120} /></label>
-      <button className="button button-primary" type="submit">Search</button>
-    </form>
+    <QueryControls query={query} onQueryChange={onQueryChange} counts={dashboard.tierCounts} search={search} onSearchDraftChange={onSearchDraftChange} onSearch={onSearch} />
     <div className={styles.stats} aria-label="Class collection summary">{totals.map((total, index) => <article className={styles.statCard} data-stat={index} key={total.label}>
       <span>{total.label}</span><strong>{total.value.toLocaleString()}</strong><small>{total.note}</small><i aria-hidden="true">{['◇', '⌂', '✦', '↗'][index]}</i>
     </article>)}</div>

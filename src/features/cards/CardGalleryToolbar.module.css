@@ -208,10 +208,10 @@
 @media (max-width: 480px) { .galleryPage { padding-bottom: calc(232px + env(safe-area-inset-bottom, 0px)); } }
 
 @media (max-width: 480px) {
-  .galleryToolbar { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+  .galleryToolbar { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .galleryActions { justify-content: space-between; }
-  .collectionClassRail { align-items: stretch; flex-direction: column; }
-  .collectionClassRail > section { min-width: 0; flex: 1 1 auto; }
+  .collectionClassRail { align-items: stretch; align-self: start; flex-direction: column; }
+  .collectionClassRail > section { min-width: 0; flex: 0 0 auto; }
 }
 
 @media (max-width: 480px) and (any-pointer: coarse) { .galleryPage { padding-bottom: calc(184px + env(safe-area-inset-bottom, 0px)); } }

@@ -1,13 +1,22 @@
 .overview { min-width: 0; display: grid; gap: 16px; }
 .queryPanel, .tagPanel, .tierPanel, .classResults, .lineagePanel { min-width: 0; overflow: clip; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
-.queryPanel { display: grid; gap: 10px; padding: 13px; overflow: visible; background: radial-gradient(ellipse at 100% 0%, var(--accent-wash), transparent 40%), var(--panel); }
+.queryPanel { position: relative; isolation: isolate; display: grid; gap: 11px; padding: clamp(12px, 1.5vw, 18px); overflow: visible; border-color: color-mix(in srgb, var(--metal-gold) 24%, var(--line)); background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent-wash) 84%, transparent), transparent 38%), linear-gradient(135deg, color-mix(in srgb, var(--panel-raised) 52%, var(--panel)), var(--panel) 62%, var(--panel-inset)); box-shadow: inset 0 1px 0 #ffffff0b, 0 10px 25px #0002; }
+.queryPanel::before { position: absolute; z-index: -1; inset: 0 16px auto; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--metal-gold) 68%, transparent), color-mix(in srgb, var(--accent) 45%, transparent), transparent); content: ''; pointer-events: none; }
 .queryPanel:has(.queryField > details[open]) { position: relative; z-index: 1; }
 .queryPanel > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.queryPanel h2 { margin: 4px 0 3px; font-size: 16px; letter-spacing: -.02em; }
+.queryPanel h2 { margin: 4px 0 3px; font: 700 clamp(18px, 1.6vw, 21px)/1.15 Georgia, 'Times New Roman', serif; letter-spacing: -.025em; }
 .queryPanel header p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .queryPanel header .button { min-height: 36px; flex: 0 0 auto; }
+.querySearch { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; padding: 6px; border: 1px solid color-mix(in srgb, var(--metal-gold) 21%, var(--line-soft)); border-radius: 11px; background: linear-gradient(115deg, color-mix(in srgb, var(--panel-inset) 82%, var(--accent) 5%), var(--panel-inset)); box-shadow: inset 0 1px 0 #ffffff08; }
+.querySearch label { min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 11px; border: 1px solid var(--line-soft); border-radius: 8px; background: color-mix(in srgb, var(--panel) 84%, transparent); color: var(--gold-bright); }
+.querySearch label > span:first-child { font: 26px/1 var(--sans); }
+.querySearch input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 12px; }
+.querySearch input::placeholder { color: var(--muted); }
+.querySearch > .button { min-width: 94px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.querySearch > .button span { font-size: 14px; transition: transform 140ms ease; }
+.querySearch > .button:hover span { transform: translate(2px, -2px); }
 .queryControls { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.queryField { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: min-content minmax(44px, auto); align-content: start; row-gap: 6px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.queryField { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: min-content minmax(44px, auto); align-content: start; row-gap: 6px; color: var(--muted); font: 9px/1.35 var(--mono); letter-spacing: .045em; text-transform: uppercase; }
 .queryField > :is(details, select) { min-width: 0; grid-column: 1; grid-row: 2; }
 .queryField > select, .queryField > details > summary { inline-size: 100%; min-block-size: 44px; padding-inline: 12px; font-size: 12px; }
 .queryField > select { appearance: none; padding-inline-end: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-raised); color: var(--ink-soft); }
@@ -16,7 +25,7 @@
 label.queryField::after, .queryField > details > summary::after { content: ''; inline-size: 6px; block-size: 6px; flex: 0 0 auto; border: solid currentColor; border-width: 0 1px 1px 0; color: var(--muted); transform: translateY(-2px) rotate(45deg); }
 label.queryField::after { grid-area: 2 / 1; place-self: center end; margin-inline-end: 12px; pointer-events: none; }
 .queryField > details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
-.queryBuilder, .savedQueries, .presetDisclosure, .ruleDisclosure { min-width: 0; grid-column: 1 / -1; }
+.queryBuilder, .savedQueries { min-width: 0; grid-column: 1 / -1; }
 .ruleDisclosure { overflow: clip; border: 1px solid var(--line-soft); border-radius: 8px; background: color-mix(in srgb, var(--panel) 80%, transparent); }
 .ruleDisclosure > summary { min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; cursor: pointer; list-style: none; }
 .ruleDisclosure > summary::-webkit-details-marker { display: none; }
@@ -35,12 +44,6 @@ label.queryField::after { grid-area: 2 / 1; place-self: center end; margin-inlin
 .presetDisclosure > summary > b { color: var(--muted); font-size: 14px; font-weight: 500; transition: transform 140ms ease; }
 .presetDisclosure[open] > summary > b { transform: rotate(180deg); }
 .presetDisclosure[open] > :not(summary) { margin: 0 8px 8px; }
-.searchForm { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
-.searchForm label { min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel-inset); color: var(--muted); }
-.searchForm label > span:first-child { font-size: 19px; }
-.searchForm input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 12px; }
-.searchForm input::placeholder { color: var(--subtle); }
-.searchForm > .button { min-height: 44px; }
 .stats { min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .statCard { --stat-accent: var(--gold-bright); position: relative; min-width: 0; min-height: 120px; display: grid; align-content: start; gap: 7px; overflow: hidden; padding: 15px 16px; border: 1px solid color-mix(in srgb, var(--stat-accent) 19%, var(--line)); border-radius: var(--radius); background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--stat-accent) 9%, transparent), transparent 48%), linear-gradient(140deg, var(--panel-raised), var(--panel)); box-shadow: inset 0 1px 0 #ffffff0a; }
 .statCard::before { position: absolute; top: 0; left: 14px; width: calc(100% - 28px); height: 2px; background: linear-gradient(90deg, transparent, var(--stat-accent), transparent); opacity: .7; content: ''; }
@@ -158,9 +161,9 @@ label.queryField::after { grid-area: 2 / 1; place-self: center end; margin-inlin
   .queryPanel header p { max-width: 39ch; }
   .queryPanel header .button { min-height: 34px; padding-inline: 8px; font-size: 10px; }
   .presetDisclosure > summary { min-height: 39px; }
-  .searchForm { grid-template-columns: minmax(0, 1fr); padding: 7px; }
-  .searchForm label { min-height: 43px; }
-  .searchForm > .button { width: 100%; }
+  .querySearch { gap: 5px; padding: 5px; }
+  .querySearch label { min-height: 42px; padding-inline: 9px; }
+  .querySearch > .button { min-width: 78px; min-height: 42px; padding-inline: 8px; }
   .stats { gap: 7px; }
   .statCard { min-height: 95px; padding: 10px; gap: 4px; }
   .statCard > span { font-size: 10px; }
@@ -187,6 +190,10 @@ label.queryField::after { grid-area: 2 / 1; place-self: center end; margin-inlin
   .lineagePanel > header > a { font-size: 10px; }
   .dashboardFoot { flex-wrap: wrap; font-size: 9px; }
   .revisionTime { width: 100%; margin-left: 14px; }
+}
+@media (max-width: 360px) {
+  .querySearch { grid-template-columns: minmax(0, 1fr); }
+  .querySearch > .button { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .querySkeleton > i, .querySkeleton > b, .querySkeleton > div > i, .statSkeleton i, .statSkeleton b, .analyticsSkeleton > div, .resultSkeleton i { animation: none; } }
 
