@@ -1,7 +1,7 @@
 .editor { --editor-label-size: 13px; --editor-copy-size: 14px; --editor-meta-size: 12px; position: relative; display: grid; gap: 16px; padding: 0; container-type: inline-size; }
 .editorWorkspace { min-width: 0; display: grid; gap: 18px; }
-.editorFields { min-width: 0; display: grid; align-content: start; gap: 18px; }
-.stepContent { min-width: 0; display: grid; align-content: start; gap: 19px; scroll-margin-block-start: 12px; }
+.editorFields { min-width: 0; display: grid; align-content: start; gap: 18px; scroll-margin-block-start: 84px; }
+.stepContent { min-width: 0; display: grid; align-content: start; gap: 19px; scroll-margin-block-start: 84px; }
 .editorHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 2px 11px; border-bottom: 1px solid color-mix(in srgb, var(--metal-gold) 34%, var(--line-soft)); }
 .editorHead h2, .editorHead h3 { margin: 4px 0 0; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(23px, 2vw, 27px); font-weight: 600; letter-spacing: -.03em; }
 .editorHead :global(.eyebrow) { color: var(--gold-bright); font-size: 10px; letter-spacing: .07em; text-transform: none; }
@@ -29,7 +29,7 @@
 
 @container (min-width: 760px) {
   .editorWorkspace { grid-template-columns: minmax(290px, .9fr) minmax(0, 1.1fr); align-items: start; }
-  .editorWorkspace > :global(section[aria-label='Live card preview']) { position: sticky; top: 16px; align-self: start; }
+  .editorWorkspace > :global(section[aria-label='Live card preview']) { position: sticky; top: 82px; align-self: start; }
 }
 @container (max-width: 759px) {
   .editorFields { scroll-margin-top: 92px; }
@@ -54,6 +54,7 @@
   .editorHead { padding-bottom: 7px; }
   .editorHead h2, .editorHead h3 { font-size: clamp(21px, 1.8vw, 24px); }
   .editorWorkspace { gap: 14px; }
+  .editorWorkspace > :global(section[aria-label='Live card preview']) { top: 70px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .allParticlePlanes { transition: none; }
