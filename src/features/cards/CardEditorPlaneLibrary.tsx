@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { checkArtwork } from '../../ui/artwork-files';
+import { ArtworkPlaneSpecimen } from './ArtworkPlaneSpecimen';
 import styles from './CardEditorPlaneLibrary.module.css';
 import { isCustomSceneLayer } from '../../../shared/card-scene.js';
 import { sceneMediaUrl, type SceneLayer } from './card-scene';
@@ -95,7 +96,9 @@ export function CardEditorPlaneLibrary({
               ? <img src={sceneMediaUrl(source) ?? undefined} alt="" decoding="async"
                 onLoad={event => onImageLoaded(id, source, checkArtwork(event.currentTarget, id === 'back' ? 'background' : 'cutout'))}
                 onError={() => onImageError(id, source)} />
-              : <span className={styles.mediaPlaceholder} aria-hidden="true">{source ? '!' : '＋'}</span>}
+              : source
+                ? <span className={styles.mediaPlaceholder} aria-hidden="true">!</span>
+                : <ArtworkPlaneSpecimen layer={id} />}
             <span className={styles.layerTileIndex} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
           </span>
           <span className={styles.layerTileCopy}>

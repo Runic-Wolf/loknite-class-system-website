@@ -105,6 +105,10 @@
 
 .layerTileMedia img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; transition: transform 220ms ease, filter 220ms ease; }
 .layerTile:hover .layerTileMedia img { transform: scale(1.04); }
+.layerTile:hover [data-plane-specimen] svg,
+.layerTile:focus-visible [data-plane-specimen] svg { filter: saturate(1.02) brightness(1.04); transform: scale(1.045); }
+.layerTile:hover [data-plane-add-mark],
+.layerTile:focus-visible [data-plane-add-mark] { transform: scale(1.1); background: #263744f2; }
 .mediaPlaceholder { display: grid; place-items: center; inline-size: 100%; block-size: 100%; color: var(--muted); font: 15px var(--mono); }
 .layerTileMedia[data-empty='true'] { border-style: dashed; background: color-mix(in srgb, var(--panel-inset) 90%, var(--accent) 10%); }
 
@@ -160,4 +164,8 @@
   .layerTile, .layerTileMedia img { transition: none; }
   .layerTile:hover { transform: none; }
   .layerTile:hover .layerTileMedia img { transform: none; }
+  .layerTile:hover [data-plane-specimen] svg,
+  .layerTile:focus-visible [data-plane-specimen] svg,
+  .layerTile:hover [data-plane-add-mark],
+  .layerTile:focus-visible [data-plane-add-mark] { transform: none; }
 }
