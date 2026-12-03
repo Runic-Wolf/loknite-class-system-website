@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { hrefWithParams } from '../../app/urls';
 import type { CardItem, CardRecord, CardRow } from './types';
@@ -59,6 +59,14 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
   const links = useRef(new Map<string, HTMLAnchorElement>());
   const hadFocus = useRef(false);
   const { tooltip, showTooltip, hideTooltip } = useCardGalleryTooltip();
+  const repeatedArtworkPaths = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const row of rows ?? []) {
+      const path = row.scenePosterPath || row.artPath;
+      if (path) counts.set(path, (counts.get(path) ?? 0) + 1);
+    }
+    return new Set([...counts].filter(([, count]) => count > 1).map(([path]) => path));
+  }, [rows]);
 
   useEffect(() => {
     if (hadFocus.current && !focusedId && selected) {
@@ -88,6 +96,8 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
   function renderCardLink(row: CardRow, cardLayout: 'grid' | 'list') {
     const href = hrefWithParams(params, { view: 'cards', id: row.id, focus: '1', create: null, edit: null, saved: null, error: null });
     const chosen = selected === row.id;
+    const artworkPath = row.scenePosterPath || row.artPath;
+    const repeatedArtwork = Boolean(artworkPath && repeatedArtworkPaths.has(artworkPath));
     return <Link
       className={collectionStyles.gameCardLink}
       data-selected={chosen ? 'true' : undefined}
@@ -102,7 +112,7 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
       onBlur={hideTooltip}
       key={row.id}
     >
-      {cardLayout === 'list' ? <CardDeckListRow row={row} selected={chosen} /> : <CardGalleryTile row={row} selected={chosen} />}
+      {cardLayout === 'list' ? <CardDeckListRow row={row} selected={chosen} hideRepeatedArtwork={repeatedArtwork} /> : <CardGalleryTile row={row} selected={chosen} />}
     </Link>;
   }
 

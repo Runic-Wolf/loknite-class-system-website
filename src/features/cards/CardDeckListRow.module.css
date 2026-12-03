@@ -7,7 +7,7 @@
   overflow: hidden;
   isolation: isolate;
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) 36px;
+  grid-template-columns: 38px minmax(0, 1fr) 31px 36px;
   align-items: center;
   gap: 10px;
   padding: 6px 11px 6px 9px;
@@ -23,6 +23,9 @@
 .row[data-tier='C1'] { --tier-metal: var(--metal-bronze); }
 .row[data-tier='C2'] { --tier-metal: var(--metal-silver); }
 .row[data-tier='C3'] { --tier-metal: var(--metal-gold); }
+.row[data-artwork='false'] {
+  background: linear-gradient(118deg, color-mix(in srgb, var(--panel-raised) 96%, var(--tier-metal) 4%), var(--panel-inset));
+}
 
 .row::before {
   position: absolute;
@@ -54,7 +57,7 @@
   height: 100%;
   object-fit: cover;
   object-position: center 36%;
-  opacity: .72;
+  opacity: .48;
   filter: saturate(.96) contrast(1.04);
   transform: scale(1.001);
   -webkit-mask-image: linear-gradient(270deg, #000 0%, #000 46%, transparent 100%);
@@ -63,15 +66,8 @@
   pointer-events: none;
 }
 
-.art[data-art-kind='crest'] {
-  width: 118px;
-  object-fit: contain;
-  object-position: right center;
-  opacity: .28;
-  filter: saturate(.9) drop-shadow(0 0 12px color-mix(in srgb, var(--tier-metal) 30%, transparent));
-  -webkit-mask-image: linear-gradient(270deg, #000 0%, #000 68%, transparent 100%);
-  mask-image: linear-gradient(270deg, #000 0%, #000 68%, transparent 100%);
-}
+.art[data-art-kind='scene'] { width: min(44%, 420px); opacity: .72; }
+.art[data-art-kind='card'] { width: min(34%, 320px); opacity: .5; }
 
 .cost {
   position: relative;
@@ -98,6 +94,22 @@
 .meta i { width: 3px; height: 3px; flex: 0 0 3px; border-radius: 50%; background: color-mix(in srgb, var(--tier-metal) 78%, var(--line-accent)); box-shadow: 0 0 5px color-mix(in srgb, var(--tier-metal) 35%, transparent); }
 .owner { min-width: 0; overflow: hidden; color: var(--ink-soft); font-size: 11px; letter-spacing: .01em; text-overflow: ellipsis; }
 
+.familyCrest {
+  position: relative;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--tier-metal) 58%, var(--line-soft));
+  border-radius: 9px;
+  background: radial-gradient(circle at 50% 25%, color-mix(in srgb, var(--tier-metal) 18%, var(--panel-raised)), var(--panel-inset) 78%);
+  box-shadow: inset 0 1px 0 #ffffff1c, 0 2px 5px #0005;
+}
+.familyCrest[data-empty='true'] { visibility: hidden; }
+.familyCrest img { display: block; width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 1px 3px #000b); }
+
 .element {
   position: relative;
   z-index: 2;
@@ -120,7 +132,7 @@
   transform: translateY(-1px) scale(1.002);
 }
 .row:hover .art { opacity: .88; filter: saturate(1.08) contrast(1.06); transform: scale(1.035); }
-.row:hover .art[data-art-kind='crest'] { opacity: .4; }
+.row:hover .familyCrest { border-color: color-mix(in srgb, var(--tier-metal) 72%, var(--accent)); }
 .row[data-selected='true'] {
   border-color: color-mix(in srgb, var(--tier-metal) 68%, var(--accent-bright));
   box-shadow: inset 3px 0 var(--tier-metal), inset 0 1px 0 #ffffff16, 0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent), 0 4px 14px #0004;
@@ -133,13 +145,17 @@
 }
 
 @media (max-width: 420px) {
-  .row { min-height: 58px; gap: 8px; grid-template-columns: 34px minmax(0, 1fr) 32px; padding-inline: 7px; }
+  .row { min-height: 58px; gap: 6px; grid-template-columns: 34px minmax(0, 1fr) 26px 32px; padding-inline: 7px; }
   .row::before { background: linear-gradient(90deg, var(--panel-raised) 0%, color-mix(in srgb, var(--panel-raised) 92%, transparent) 43%, color-mix(in srgb, var(--panel-raised) 54%, transparent) 100%); }
-  .art { width: 54%; opacity: .66; }
+  .art { width: 50%; opacity: .42; }
+  .art[data-art-kind='scene'] { width: 48%; opacity: .62; }
+  .art[data-art-kind='card'] { width: 40%; opacity: .4; }
   .cost { width: 34px; height: 34px; }
   .identity h3 { font-size: 13px; }
   .type { font-size: 8px; }
   .owner { font-size: 9px; }
+  .familyCrest { width: 25px; height: 25px; border-radius: 8px; }
+  .familyCrest img { width: 21px; height: 21px; }
   .element { width: 32px; height: 32px; }
   .element img { width: 24px; height: 24px; }
 }
@@ -147,7 +163,7 @@
 @media (hover: none) {
   .row:hover { transform: none; }
   .row:hover .art { opacity: .66; filter: saturate(.96) contrast(1.04); transform: none; }
-  .row:hover .art[data-art-kind='crest'] { opacity: .34; }
+  .row:hover .familyCrest { border-color: color-mix(in srgb, var(--tier-metal) 58%, var(--line-soft)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
