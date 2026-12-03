@@ -16,8 +16,9 @@ export function CardDeckListRow({ row, selected, repeatedArtworkPaths }: { row: 
   const element = row.element && row.element in elementAssetNames ? row.element as keyof typeof elementAssetNames : null;
   const tier = row.ownerTier === 'SPEC' ? 'C3' : row.ownerTier;
   const artKind = scenePath ? 'scene' : cardArtPath ? 'card' : familyArtPath ? 'family' : 'empty';
+  const artworkVariant = [...row.id].reduce((sum, character) => sum + character.charCodeAt(0), 0) % 5;
 
-  return <article className={styles.row} data-tier={tier ?? 'none'} data-artwork={image ? 'true' : 'false'} data-selected={selected ? 'true' : undefined}>
+  return <article className={styles.row} data-tier={tier ?? 'none'} data-artwork={image ? 'true' : 'false'} data-art-variant={artworkVariant} data-selected={selected ? 'true' : undefined}>
     {image && <img className={styles.art} data-art-kind={artKind} src={image} alt="" loading="lazy" aria-hidden="true" />}
     <span className={styles.cost} aria-label={`Cost ${row.cost || '0'}`}>{row.cost || '0'}</span>
     <div className={styles.identity}>

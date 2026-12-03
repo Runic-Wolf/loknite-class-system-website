@@ -62,7 +62,7 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
   const repeatedArtworkPaths = useMemo(() => {
     const counts = new Map<string, number>();
     for (const row of rows ?? []) {
-      const paths = new Set([row.scenePosterPath, row.artPath].filter((path): path is string => Boolean(path)));
+      const paths = new Set([row.scenePosterPath, row.artPath, row.ownerArtwork].filter((path): path is string => Boolean(path)));
       for (const path of paths) counts.set(path, (counts.get(path) ?? 0) + 1);
     }
     return new Set([...counts].filter(([, count]) => count > 1).map(([path]) => path));
