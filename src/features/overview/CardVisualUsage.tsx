@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { apiRequest } from '../../app/api';
 import { apiErrorMessage } from '../../ui/feedback';
+import { StudioLaunchHero } from './StudioLaunchHero';
 import styles from './overview.module.css';
 
 type EffectUsage = {
@@ -139,12 +140,13 @@ export function CardVisualUsage() {
           <button type="button" aria-pressed={scope === 'saved'} onClick={() => setScope('saved')}>Saved cards</button>
           <button type="button" aria-pressed={scope === 'published'} onClick={() => setScope('published')}>Published</button>
         </div>
-        <Link className="button button-quiet" to="/?view=cards&create=1">Create a Full Art card</Link>
+        {data?.total !== 0 && <Link className="button button-quiet" to="/?view=cards&create=1">Create a Full Art card</Link>}
       </div>
     </header>
     {isPending && <p role="status">Loading Full Art usage…</p>}
     {error && <div role="alert"><p>{apiErrorMessage(error)}</p><button className="button button-quiet" type="button" onClick={() => void refetch()}>Retry usage</button></div>}
     {data && effects && <>
+      {data.total === 0 && <StudioLaunchHero scope={scope} />}
       <div className={styles.visualUsageTotals}>
         <span><strong>{data.total}</strong> Full Art cards</span>
         <span><strong>{data.decorated}</strong> with effects</span>
@@ -155,18 +157,7 @@ export function CardVisualUsage() {
         ? <div role="alert"><p>{apiErrorMessage(creatorQuery.error)}</p><button className="button button-quiet" type="button" onClick={() => void creatorQuery.refetch()}>Retry studio goals</button></div>
         : <p role="status">Loading your saved-card goals…</p>}
       {data.total === 0 ? <>
-        <section className={styles.visualUsageEmpty} aria-labelledby="visual-usage-empty-title">
-          <span className={styles.visualUsageEmptyMark} aria-hidden="true"><svg viewBox="0 0 72 72" fill="none"><path d="M36 5 58 17v25L36 67 14 42V17L36 5Z" /><path d="M36 5v62M14 17h44M14 42h44M14 17l22 25 22-25M14 42l22-25 22 25" /></svg></span>
-          <div className={styles.visualUsageEmptyCopy}>
-            <span className="eyebrow">NO USAGE DATA YET</span>
-            <h3 id="visual-usage-empty-title">{scope === 'saved' ? 'Start the board with your first Full Art' : 'Publish a Full Art to start the board'}</h3>
-            <p>{scope === 'saved'
-              ? 'The Veyr preview is a teaching sample, not a saved card. Save a Full Art design and this board will show which finishes you use most.'
-              : 'This view counts Full Art cards with an active visual publication. Saved drafts remain available in your collection.'}</p>
-          </div>
-          <Link className="button button-primary" to={scope === 'saved' ? '/?view=cards&create=1' : '/?view=cards'}>{scope === 'saved' ? 'Forge your first card' : 'Browse saved cards'} <span aria-hidden="true">→</span></Link>
-        </section>
-        <details className={styles.visualUsageCatalog}>
+        <details id="full-art-finish-catalog" className={styles.visualUsageCatalog}>
           <summary><span>Explore the finish catalog</span><small>{data.effects.length} finish options</small></summary>
           {effectFilters}
           <div className={styles.visualUsageRows} data-catalog="true">{effectRows(true)}</div>

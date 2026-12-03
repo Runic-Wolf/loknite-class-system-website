@@ -245,14 +245,6 @@ label.queryField::after { grid-area: 2 / 1; place-self: center end; margin-inlin
 .visualUsageRows details[data-group='flair'] { --usage-accent: var(--accent-bright); }
 .visualUsageGroup { display: inline-flex; align-items: center; gap: 5px; padding: 2px 6px; border: 1px solid color-mix(in srgb, var(--usage-accent, var(--gold)) 30%, transparent); border-radius: 999px; color: color-mix(in srgb, var(--usage-accent, var(--gold-bright)) 88%, white); font-size: 9px; font-weight: 700; line-height: 1.25; }
 .visualUsageGroup::before { width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: var(--usage-accent, var(--gold)); box-shadow: 0 0 6px color-mix(in srgb, var(--usage-accent, var(--gold)) 42%, transparent); content: ''; }
-.visualUsageEmpty { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 15px; padding: 17px; border: 1px solid color-mix(in srgb, var(--gold) 26%, var(--line-soft)); border-radius: 10px; background: radial-gradient(ellipse at 0 50%, color-mix(in srgb, var(--gold) 11%, transparent), transparent 43%), linear-gradient(120deg, var(--panel-raised), var(--panel)); box-shadow: inset 0 1px 0 var(--edge-glint); }
-.visualUsageEmptyMark { width: 54px; height: 54px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--gold) 48%, var(--line-soft)); border-radius: 14px; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--gold) 19%, transparent), transparent 72%), var(--panel-inset); color: var(--gold-bright); box-shadow: inset 0 1px 0 #ffffff16, 0 5px 14px #0003; }
-.visualUsageEmptyMark svg { width: 42px; height: 42px; overflow: visible; }
-.visualUsageEmptyMark path { stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
-.visualUsageEmptyCopy { min-width: 0; }
-.visualUsageEmptyCopy h3 { margin: 4px 0; color: var(--ink); font-size: 15px; line-height: 1.3; }
-.visualUsageEmptyCopy p { max-width: 72ch; margin: 0; font-size: 12px; line-height: 1.55; }
-.visualUsageEmpty > .button { justify-self: end; white-space: nowrap; }
 .visualUsageCatalog { padding: 0 12px; border: 1px solid var(--line-soft); border-radius: 9px; background: color-mix(in srgb, var(--panel-raised) 58%, var(--panel)); }
 .visualUsageCatalog > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 2px; color: var(--ink-soft); cursor: pointer; font-size: 12px; font-weight: 700; }
 .visualUsageCatalog > summary::marker { color: var(--gold); }
@@ -280,10 +272,6 @@ label.queryField::after { grid-area: 2 / 1; place-self: center end; margin-inlin
 @media (max-width: 560px) {
   .visualUsageRows summary { grid-template-columns: minmax(0, 1.75fr) minmax(36px, 1fr) minmax(56px, auto); }
   .visualUsageFilters button { min-height: 44px; }
-  .visualUsageEmpty { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 13px; }
-  .visualUsageEmptyMark { width: 42px; height: 42px; border-radius: 11px; }
-  .visualUsageEmptyMark svg { width: 34px; height: 34px; }
-  .visualUsageEmpty > .button { grid-column: 2; justify-self: start; white-space: normal; }
   .visualUsageCatalog { padding-inline: 9px; }
   .visualUsageCatalog > summary { align-items: start; }
   .creatorMilestones { padding: 11px; }
