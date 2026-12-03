@@ -80,19 +80,24 @@ export function buildCardEditorStepProgress({
   const linkedArtworkCount = artworkChecklist.filter(entry => entry.linked).length;
   const allArtworkPathsLinked = artworkChecklist.length > 0 && linkedArtworkCount === artworkChecklist.length;
   const briefHasDirection = hasBriefNotes && hasClassIntent;
+  const briefHasStarted = hasBriefNotes || hasClassIntent || activeStep === 'brief';
+  const artworkHasStarted = linkedArtworkCount > 0 || activeStep === 'artwork';
   const hasFinish = activeFinishCount > 0 || activeFlairPlaneCount > 0;
 
   const stepProgress: CardEditorStepProgress = {
     brief: {
-      state: briefHasDirection ? 'ready' : hasBriefNotes || hasClassIntent ? 'in-progress' : 'pending',
-      label: briefHasDirection ? 'Direction set' : hasBriefNotes || hasClassIntent ? 'In progress' : 'Not started',
+      state: briefHasDirection ? 'ready' : briefHasStarted ? 'in-progress' : 'pending',
+      label: briefHasDirection ? 'Direction set' : briefHasStarted ? 'In progress' : 'Not started',
     },
     card: { state: hasCardTitle ? 'ready' : 'required', label: hasCardTitle ? 'Name set' : 'Name needed' },
     artwork: {
-      state: allArtworkPathsLinked ? 'ready' : linkedArtworkCount ? 'in-progress' : 'pending',
-      label: allArtworkPathsLinked ? 'Paths linked' : linkedArtworkCount ? `${linkedArtworkCount}/${artworkChecklist.length} linked` : 'Not started',
+      state: allArtworkPathsLinked ? 'ready' : artworkHasStarted ? 'in-progress' : 'pending',
+      label: allArtworkPathsLinked ? 'Paths linked' : linkedArtworkCount ? `${linkedArtworkCount}/${artworkChecklist.length} linked` : activeStep === 'artwork' ? 'Add artwork' : 'Not started',
     },
-    finish: { state: hasFinish ? 'ready' : 'optional', label: hasFinish ? 'Finish applied' : 'Optional' },
+    finish: {
+      state: hasFinish ? 'ready' : activeStep === 'finish' ? 'current' : 'optional',
+      label: hasFinish ? 'Finish applied' : activeStep === 'finish' ? 'Explore effects' : 'Optional',
+    },
     review: {
       state: activeStep === 'review' ? 'current' : hasCardTitle ? 'ready' : 'required',
       label: activeStep === 'review' ? 'Current step' : hasCardTitle ? 'Ready to save' : 'Name needed',
