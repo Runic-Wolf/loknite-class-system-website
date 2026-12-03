@@ -3,20 +3,20 @@
   --tier-metal-soft: color-mix(in srgb, var(--tier-metal) 28%, transparent);
   position: relative;
   min-width: 0;
-  min-height: 62px;
+  min-height: 66px;
   overflow: hidden;
   isolation: isolate;
   display: grid;
-  grid-template-columns: 38px minmax(150px, .92fr) minmax(0, 1.08fr) 31px 36px;
+  grid-template-columns: 40px minmax(160px, .9fr) minmax(0, 1.1fr) 32px 36px;
   align-items: center;
-  gap: 11px;
-  padding: 5px 12px 5px 10px;
-  border: 1px solid color-mix(in srgb, var(--tier-metal) 48%, var(--line-soft));
-  border-radius: 9px;
+  gap: 12px;
+  padding: 6px 14px 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--tier-metal) 62%, var(--line-soft));
+  border-radius: 10px;
   background:
-    radial-gradient(ellipse at 96% 50%, color-mix(in srgb, var(--tier-metal) 15%, transparent), transparent 31%),
-    linear-gradient(112deg, color-mix(in srgb, var(--panel-raised) 96%, var(--tier-metal) 4%), var(--panel-inset));
-  box-shadow: inset 2px 0 color-mix(in srgb, var(--tier-metal) 82%, transparent), inset 0 1px 0 #ffffff0d, 0 2px 5px #0003;
+    radial-gradient(ellipse at 96% 50%, color-mix(in srgb, var(--tier-metal) 18%, transparent), transparent 34%),
+    linear-gradient(112deg, color-mix(in srgb, var(--panel-raised) 93%, var(--tier-metal) 7%), color-mix(in srgb, var(--panel) 82%, var(--tier-metal) 18%) 66%, var(--panel-inset));
+  box-shadow: inset 3px 0 color-mix(in srgb, var(--tier-metal) 88%, transparent), inset 0 1px 0 #ffffff14, 0 3px 8px #0004;
   transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease, transform 160ms ease;
 }
 
@@ -34,7 +34,7 @@
   z-index: 1;
   inset: 0;
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--panel-inset) 98%, transparent) 0%, color-mix(in srgb, var(--panel-inset) 96%, transparent) 31%, color-mix(in srgb, var(--panel-inset) 91%, transparent) 47%, color-mix(in srgb, var(--panel-inset) 70%, transparent) 63%, color-mix(in srgb, var(--panel-inset) 25%, transparent) 83%, transparent 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--panel-inset) 98%, transparent) 0%, color-mix(in srgb, var(--panel-inset) 95%, transparent) 29%, color-mix(in srgb, var(--panel-inset) 87%, transparent) 44%, color-mix(in srgb, var(--panel-inset) 65%, transparent) 58%, color-mix(in srgb, var(--panel-inset) 24%, transparent) 78%, transparent 100%),
     linear-gradient(180deg, #07131d12 0%, transparent 42%, #07131d58 100%);
   content: '';
   pointer-events: none;
@@ -68,9 +68,9 @@
   pointer-events: none;
 }
 
-.art[data-art-kind='scene'] { width: min(50%, 520px); opacity: .86; }
-.art[data-art-kind='card'] { width: min(40%, 410px); opacity: .76; }
-.art[data-art-kind='family'] { right: 78px; width: min(48%, 360px); opacity: .48; filter: saturate(.9) contrast(1.04); }
+.art[data-art-kind='scene'] { width: min(52%, 560px); opacity: .9; }
+.art[data-art-kind='card'] { width: min(42%, 440px); opacity: .82; }
+.art[data-art-kind='family'] { right: 78px; width: min(44%, 360px); opacity: .3; filter: saturate(.86) contrast(1.02); }
 .row[data-art-variant='0'] .art[data-art-kind='family'] { object-position: center 12%; }
 .row[data-art-variant='1'] .art[data-art-kind='family'] { object-position: center 31%; }
 .row[data-art-variant='2'] .art[data-art-kind='family'] { object-position: center 50%; }
@@ -96,28 +96,28 @@
 }
 
 .identity { position: relative; z-index: 2; min-width: 0; display: grid; gap: 4px; }
-.identity h3 { overflow: hidden; margin: 0; color: #f4ead7; font-family: Georgia, 'Times New Roman', serif; font-size: 15px; font-weight: 600; letter-spacing: -.012em; line-height: 1.18; text-shadow: 0 1px 5px #00111f; text-overflow: ellipsis; white-space: nowrap; }
+.identity h3 { overflow: hidden; margin: 0; color: #f5eddc; font-family: Georgia, 'Times New Roman', serif; font-size: 16px; font-weight: 600; letter-spacing: -.012em; line-height: 1.18; text-shadow: 0 1px 5px #00111f; text-overflow: ellipsis; white-space: nowrap; }
 .meta { min-width: 0; display: flex; align-items: center; gap: 7px; overflow: hidden; white-space: nowrap; }
 .type { flex: 0 1 auto; overflow: hidden; color: color-mix(in srgb, var(--gold-bright) 86%, white); font: 10px/1.2 var(--mono); letter-spacing: .055em; text-overflow: ellipsis; text-transform: uppercase; }
 .meta i { width: 3px; height: 3px; flex: 0 0 3px; border-radius: 50%; background: color-mix(in srgb, var(--tier-metal) 78%, var(--line-accent)); box-shadow: 0 0 5px color-mix(in srgb, var(--tier-metal) 35%, transparent); }
 .owner { min-width: 0; overflow: hidden; color: var(--ink-soft); font-size: 11px; letter-spacing: .01em; text-overflow: ellipsis; }
-.rulesPreview { position: relative; z-index: 2; min-width: 0; overflow: hidden; margin: 0; padding-inline-start: 12px; border-inline-start: 1px solid color-mix(in srgb, var(--tier-metal) 38%, var(--line-soft)); color: color-mix(in srgb, var(--ink-soft) 92%, var(--tier-metal)); font: 12px/1.4 var(--sans); letter-spacing: .004em; text-overflow: ellipsis; white-space: nowrap; mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%); }
+.rulesPreview { position: relative; z-index: 2; min-width: 0; overflow: hidden; margin: 0; padding-inline-start: 13px; border-inline-start: 1px solid color-mix(in srgb, var(--tier-metal) 48%, var(--line-soft)); color: color-mix(in srgb, var(--ink-soft) 97%, white); font: 12px/1.45 var(--sans); letter-spacing: .004em; text-overflow: ellipsis; white-space: nowrap; mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%); }
 
 .familyCrest {
   position: relative;
   z-index: 2;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--tier-metal) 58%, var(--line-soft));
-  border-radius: 9px;
-  background: radial-gradient(circle at 50% 25%, color-mix(in srgb, var(--tier-metal) 18%, var(--panel-raised)), var(--panel-inset) 78%);
-  box-shadow: inset 0 1px 0 #ffffff1c, 0 2px 5px #0005;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--tier-metal) 24%, var(--panel-raised)), var(--panel-inset) 76%);
+  box-shadow: inset 0 1px 0 #ffffff24, 0 2px 6px #0006;
 }
 .familyCrest[data-empty='true'] { visibility: hidden; }
-.familyCrest img { display: block; width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 1px 3px #000b); }
+.familyCrest img { display: block; width: 26px; height: 26px; object-fit: contain; filter: drop-shadow(0 1px 3px #000b); }
 
 .element {
   position: relative;
@@ -141,7 +141,7 @@
   transform: translateY(-1px);
 }
 .row:hover .art { opacity: .88; filter: saturate(1.08) contrast(1.06); transform: scale(1.035); }
-.row:hover .art[data-art-kind='family'] { opacity: .4; filter: saturate(.92) contrast(1.05); }
+.row:hover .art[data-art-kind='family'] { opacity: .38; filter: saturate(.96) contrast(1.04); }
 .row:hover .familyCrest { border-color: color-mix(in srgb, var(--tier-metal) 72%, var(--accent)); }
 .row[data-selected='true'] {
   border-color: color-mix(in srgb, var(--tier-metal) 68%, var(--accent-bright));
@@ -161,14 +161,14 @@
   .art { width: 50%; opacity: .5; }
   .art[data-art-kind='scene'] { width: 48%; opacity: .7; }
   .art[data-art-kind='card'] { width: 40%; opacity: .54; }
-  .art[data-art-kind='family'] { right: 66px; width: 42%; opacity: .32; }
+  .art[data-art-kind='family'] { right: 66px; width: 42%; opacity: .24; }
   .cost { width: 34px; height: 34px; }
   .identity h3 { font-size: 13px; }
   .rulesPreview { font-size: 10px; }
   .rulesPreview { padding-inline-start: 7px; }
   .type { font-size: 8px; }
   .owner { font-size: 9px; }
-  .familyCrest { width: 25px; height: 25px; border-radius: 8px; }
+  .familyCrest { width: 25px; height: 25px; }
   .familyCrest img { width: 21px; height: 21px; }
   .element { width: 32px; height: 32px; }
   .element img { width: 24px; height: 24px; }
@@ -182,7 +182,7 @@
 @media (hover: none) {
   .row:hover { transform: none; }
   .row:hover .art { opacity: .66; filter: saturate(.96) contrast(1.04); transform: none; }
-  .row:hover .art[data-art-kind='family'] { opacity: .28; filter: saturate(.86) contrast(1.03); }
+  .row:hover .art[data-art-kind='family'] { opacity: .24; filter: saturate(.86) contrast(1.03); }
   .row:hover .familyCrest { border-color: color-mix(in srgb, var(--tier-metal) 58%, var(--line-soft)); }
 }
 

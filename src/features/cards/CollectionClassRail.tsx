@@ -5,7 +5,8 @@ import { classNodeLabel } from '../classes/progression';
 import type { ClassProgression } from '../classes/progression';
 import type { ClassLineageRoot } from '../classes/types';
 import { PARTY_CLASS_LIMIT } from '../../../shared/party-class-limit.js';
-import galleryStyles from './cards.module.css';
+import cardStyles from './cards.module.css';
+import galleryStyles from './CardGalleryToolbar.module.css';
 import styles from './CollectionClassRail.module.css';
 
 type SelectedPartyClass = {
@@ -122,7 +123,7 @@ export function CollectionClassRail({ roots, catalogLoading, catalogError, activ
             />
           </section>}
           {loading && <ClassScopeSkeleton />}
-          {!!error && <div className={galleryStyles.collectionError} role="alert"><p>Class paths could not be loaded. {apiErrorMessage(error)}</p><button className="button button-quiet" type="button" onClick={onRetry}>Retry class paths</button></div>}
+          {!!error && <div className={cardStyles.collectionError} role="alert"><p>Class paths could not be loaded. {apiErrorMessage(error)}</p><button className="button button-quiet" type="button" onClick={onRetry}>Retry class paths</button></div>}
           {progression && <div className={styles.scopeTree}>
             <div className={styles.scopeRootChoice}>
               <ScopeOption item={progression.root} tierLabel="C1 · BRONZE" current={selectedClassIds.includes(progression.root.id)} selectionLimitReached={partyFull && !selectedFamilySlots.includes(progression.root.slot)} onToggle={toggleClassInPicker} />

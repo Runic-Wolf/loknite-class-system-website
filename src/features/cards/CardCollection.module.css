@@ -49,8 +49,8 @@
 
 .cardGrid[data-layout='list'] {
   grid-template-columns: minmax(0, 1fr);
-  gap: 4px;
-  padding: 10px 12px;
+  gap: 6px;
+  padding: 12px 14px;
 }
 
 .cardGrid[data-layout='list'] .gameCardLink { width: 100%; }

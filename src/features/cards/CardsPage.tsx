@@ -11,6 +11,7 @@ import { CardEditorLoadingState } from './CardEditorLoadingState';
 import { createCard, deleteCard, getCard, getCardList, moveCard as moveCardApi, setCardConfirmation, updateCard } from './api';
 import type { CardRecord, CardWrite } from './types';
 import styles from './cards.module.css';
+import galleryStyles from './CardGalleryToolbar.module.css';
 import { useIdempotencyKey } from '../../ui/useIdempotencyKey';
 import { CardCollection } from './CardCollection';
 import { PartyCapacity } from './PartyCapacity';
@@ -51,25 +52,25 @@ function ViewMenu({ density, layout, onDensityChange, onLayoutChange }: { densit
   const triggerRef = useRef<HTMLElement>(null);
   const options = [['compact', 'Compact'], ['normal', 'Normal'], ['large', 'Large']] as const;
 
-  return <details className={styles.viewMenu} ref={menuRef} onKeyDown={event => {
+  return <details className={galleryStyles.viewMenu} ref={menuRef} onKeyDown={event => {
     if (event.key === 'Escape') {
       menuRef.current?.removeAttribute('open');
       triggerRef.current?.focus();
     }
   }}>
     <summary ref={triggerRef} title={`View options · ${layout === 'list' ? 'List' : density}`} aria-label={`View options, current view ${layout === 'list' ? 'List' : density + ' grid'}`}><ViewGlyph layout={layout} density={density} /></summary>
-    <div className={styles.viewMenuPanel} role="group" aria-label="Card view">
-      <button className={styles.viewMenuChoice} data-selected={String(layout === 'list')} type="button" aria-pressed={layout === 'list'}
+    <div className={galleryStyles.viewMenuPanel} role="group" aria-label="Card view">
+      <button className={galleryStyles.viewMenuChoice} data-selected={String(layout === 'list')} type="button" aria-pressed={layout === 'list'}
         onClick={() => { onLayoutChange('list'); menuRef.current?.removeAttribute('open'); }}><ViewGlyph layout="list" density={density} />List</button>
-      <span className={styles.viewMenuDivider} aria-hidden="true" />
-      {options.map(([value, label]) => <button className={styles.viewMenuChoice} data-selected={String(layout === 'grid' && density === value)} type="button" key={value} aria-pressed={layout === 'grid' && density === value}
+      <span className={galleryStyles.viewMenuDivider} aria-hidden="true" />
+      {options.map(([value, label]) => <button className={galleryStyles.viewMenuChoice} data-selected={String(layout === 'grid' && density === value)} type="button" key={value} aria-pressed={layout === 'grid' && density === value}
         onClick={() => { onDensityChange(value); onLayoutChange('grid'); menuRef.current?.removeAttribute('open'); }}><ViewGlyph layout="grid" density={value} />{label} grid</button>)}
     </div>
   </details>;
 }
 
 function ViewGlyph({ layout, density }: { layout: 'grid' | 'list'; density: 'compact' | 'normal' | 'large' }) {
-  if (layout === 'list') return <svg className={styles.viewGlyph} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  if (layout === 'list') return <svg className={galleryStyles.viewGlyph} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <rect x="2.5" y="3" width="5" height="5" rx="1" /><path d="M10 4h11M10 7h8" />
     <rect x="2.5" y="10" width="5" height="5" rx="1" /><path d="M10 11h11M10 14h8" />
     <rect x="2.5" y="17" width="5" height="5" rx="1" /><path d="M10 18h11M10 21h8" />
@@ -79,7 +80,7 @@ function ViewGlyph({ layout, density }: { layout: 'grid' | 'list'; density: 'com
     : density === 'normal'
       ? [[2, 2, 6, 9], [10, 2, 6, 9], [18, 2, 4, 9], [2, 13, 6, 9], [10, 13, 6, 9], [18, 13, 4, 9]]
       : [[2, 2, 9, 9], [13, 2, 9, 9], [2, 13, 9, 9], [13, 13, 9, 9]];
-  return <svg className={styles.viewGlyph} viewBox="0 0 24 24" aria-hidden="true" focusable="false">{cells.map(([x, y, width, height], index) => <rect key={index} x={x} y={y} width={width} height={height} rx="1.2" />)}</svg>;
+  return <svg className={galleryStyles.viewGlyph} viewBox="0 0 24 24" aria-hidden="true" focusable="false">{cells.map(([x, y, width, height], index) => <rect key={index} x={x} y={y} width={width} height={height} rx="1.2" />)}</svg>;
 }
 
 export function CardsPage() {
@@ -450,9 +451,9 @@ export function CardsPage() {
     {inspectorPanel}
   </section>;
 
-  return <section className={`${styles.page} ${styles.galleryPage}`}>
+  return <section className={`${styles.page} ${galleryStyles.galleryPage}`}>
     <CardFilterBar values={filters} hasActiveFilters={hasActiveFilters} busy={list.isFetching} onChange={applyFilters} onClear={clearFilters} />
-    <div className={styles.galleryToolbar} data-party-list={classListMode ? 'true' : undefined}>
+    <div className={galleryStyles.galleryToolbar} data-party-list={classListMode ? 'true' : undefined}>
       <CollectionClassRail
         roots={lineages}
         catalogLoading={overview.isPending}
@@ -471,10 +472,10 @@ export function CardsPage() {
         onSelectFamily={selectGalleryFamily}
         onClearClassScope={clearClassScope}
       />
-      <div className={styles.galleryActions}>
+      <div className={galleryStyles.galleryActions}>
         {classListMode
           ? <PartyCapacity members={selectedParty} />
-          : <span className={styles.resultsCount} role="status">{list.data?.items.length ?? '—'} cards</span>}
+          : <span className={galleryStyles.resultsCount} role="status">{list.data?.items.length ?? '—'} cards</span>}
         {!wideInspector && id && <button ref={inspectorToggleRef} className="button button-quiet" type="button" aria-expanded={showInspector} aria-controls="card-inspector" onClick={() => showInspector ? setInspectorOpen(false) : revealInspector()}>{showInspector ? 'Hide Inspector' : 'Inspect card'}</button>}
         <button className="button button-primary" type="button" onClick={openNewCard}>New card</button>
         <ViewMenu density={density} layout={layout} onDensityChange={setDensity} onLayoutChange={setLayout} />
