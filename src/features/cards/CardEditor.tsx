@@ -7,18 +7,12 @@ import styles from './cards.module.css';
 import editorStyles from './CardEditor.module.css';
 import { MediaUploadField } from '../../ui/MediaUploadField';
 import { defaultSceneLayer, hasLayeredScene, hasSceneSources, isCustomSceneLayer, maxScenePlanes, normalizeLegacySceneFlair } from '../../../shared/card-scene.js';
-import { cardMasks } from '../../../shared/card-masks.js';
-import { cardMotionEffect } from '../../../shared/card-effects.js';
 import { isolateSceneFinish, layerFoilPasses, sceneLayerId, sceneLayers, sceneLayersFor, sceneMediaUrl, scenePlanLayerIds, uploadScenePoster, type SceneFoil, type SceneFoilPass, type SceneLayer, type SceneLayerDescriptor, type SceneLayerSettings, type SceneSettings } from './card-scene';
 import { CardCreationBrief } from './CardCreationBrief';
 import { artBriefLimits, emptyArtBrief } from '../../../shared/card-art-brief.js';
 import { type FinishTargetScope } from './CardFinishTargets';
 import { cardParticlePresets } from '../../../shared/card-particles.js';
-import { CardParticlePresetPicker } from './CardParticlePresetPicker';
 import { type CardLivingPreset } from './card-living-presets';
-import { CardFinishReviewPanel } from './CardFinishReviewPanel';
-import { CardFrameFinishControl } from './CardFrameFinishControl';
-import { CardMageArcaneFlairControl } from './CardMageArcaneFlairControl';
 import { CardEditorPreview } from './CardEditorPreview';
 import { CardEditorReviewStep } from './CardEditorReviewStep';
 import { CardEditorDetailsStep } from './CardEditorDetailsStep';
@@ -32,13 +26,11 @@ import {
   type CardEditorStepId,
 } from './card-editor-workflow-model';
 import { cardEditorSchema, type FormValues } from './card-editor-form';
-import { CardEditorPlaneLibrary, type PlaneImageCheck } from './CardEditorPlaneLibrary';
-import { CardEditorScenePlaneSettings } from './CardEditorScenePlaneSettings';
+import { type PlaneImageCheck } from './CardEditorPlaneLibrary';
 import { CardArtworkFramingControl } from './CardArtworkFramingControl';
-import { CardEditorDisclosure } from './CardEditorDisclosure';
 import { CardEditorTypographyControls } from './CardEditorTypographyControls';
-import { CardEditorFinishLayerEffects } from './CardEditorFinishLayerEffects';
 import { CardEditorArtworkSource } from './CardEditorArtworkSource';
+import { CardEditorFullArtStudio } from './CardEditorFullArtStudio';
 import { veyrLivingFullArt } from '../../../shared/card-demo.js';
 import { defaultSceneSettingsFor, mergeSceneSettings, patchSceneLayerSettings, removeCustomSceneLayer, resetSceneSettingsFor, reusableDemoSceneSettings } from './card-editor-scene-model';
 import { applySceneFoilPreset, applySceneParticlePreset, changeSceneFoilPass, toggleSceneFoilPass, toggleSceneParticleFlight } from './card-editor-scene-effects-model';
@@ -521,187 +513,83 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
         uploadStates={uploadStates} markUpload={markUpload} updateArtPreview={updateArtPreview}
         registerFilePicker={registerFilePicker} />
       </>}
-      {(activeStep === 'artwork' || activeStep === 'finish') && values.type !== 'Class Mechanic' && (values.visualProfile === 'full-art-v1' || sceneLayers.some(({ field }) => values[field])) && (
-        <CardEditorDisclosure title="Full art studio" wide disabled={saving} detailsRef={sceneControls} initiallyOpen>
-            {activeStep === 'artwork' && <p className={editorStyles.studioRule}>Build from aligned 1000 × 1400 planes. Select one plane to upload it and adjust its crop; optional effects stay separate from the source art.</p>}
-            {hasPartialScene && <p className={editorStyles.studioRule} role="status">
-              {values.sceneBackPath ? 'Add another plane to preview the full scene.' : 'Add the background to preview the full scene.'}
-              {!visualOnly && ' You can save this draft and finish the uploads later.'}
-            </p>}
-            {activeStep === 'finish' && <>
-              <CardFinishReviewPanel
-                state={{
-                  planes: finishPlanes,
-                  settings: activeSceneSettings,
-                  mageFullArt,
-                  scope: finishScope,
-                  selectedLayer,
-                  proofPending: Boolean(finishTrial),
-                  canUndo: canUndoFinish,
-                  uploading,
-                  frameId: previewFrameId,
-                  showWholeCardLooks: finishPlanes.length > 1 && previewRow.visualProfile === 'full-art-v1',
-                  isolateFinish,
-                }}
-                actions={{
-                  undo: undoFinish,
-                  cancelProof: () => closeFinishTrial(false),
-                  applyProof: () => closeFinishTrial(true),
-                  selectFrame: () => setFinishScope('frame'),
-                  selectPlane: id => { setFinishScope('art'); setSelectedLayer(id); setShowScene(true); },
-                  selectFlairs: () => { setFinishScope('flairs'); setSelectedLayer(current => current ?? 'back'); setShowScene(true); },
-                  applyLivingPreset: preset => applyParticlePreset(preset.id, preset),
-                  toggleIsolation: isolate => {
-                    setIsolateFinish(isolate);
-                    if (isolate) setShowScene(true);
-                  },
-                }}
-              />
-            </>}
-            {activeStep === 'finish' && finishScope === 'frame' && <CardFrameFinishControl
-              value={activeSceneSettings.back?.frameFoil ?? 0}
-              onChange={value => changeLayer('back', { frameFoil: value })}
-            />}
-            {activeStep === 'finish' && finishScope === 'frame' && (previewRow.ownerSlot
-              ? /^C1_10(?:\/|$)/.test(previewRow.ownerSlot) : previewRow.category === 'class' && previewRow.slot === 10) &&
-              <p className={styles.particleStandbyNote} role="note">Bushi frame petals are on standby for a visual remake. Fixed blossoms remain part of the frame.</p>}
-            {activeStep === 'finish' && finishScope === 'flairs' && mageFullArt && <CardMageArcaneFlairControl
-              enabled={(activeSceneSettings.back?.arcaneFlairSpeed ?? 0) > 0}
-              speed={activeSceneSettings.back?.arcaneFlairSpeed ?? 45}
-              onToggle={enabled => {
-                if (enabled) setShowSceneMotion(true);
-                changeLayer('back', { arcaneFlairSpeed: enabled ? 45 : 0 });
-              }}
-              onSpeedChange={value => changeLayer('back', { arcaneFlairSpeed: value })}
-            />}
-            {activeStep === 'finish' && finishScope === 'flairs' &&
-              <details className={styles.engineNotes}><summary>Availability in game</summary>
-                <p>{cardMotionEffect.runtime.collection}</p><p>{cardMotionEffect.runtime.unity}</p>
-              </details>}
-            {(activeStep === 'artwork' || (finishScope === 'flairs' && finishPlanes.length > 1)) && <CardEditorPlaneLibrary
-              mode={activeStep === 'artwork' ? 'artwork' : 'finish'}
-              layers={(activeStep === 'artwork' ? editableSceneLayers : finishPlanes).map(({ id, label }) => ({
-                id, label, source: planePath(id, activeStep !== 'artwork'), required: plannedLayerIds.includes(id),
-              }))}
-              imageChecks={planeImageChecks}
-              selectedLayer={selectedLayer}
-              focusLayerId={focusLayerId}
-              demoPreview={demoPreview}
-              plannedPlaneCount={plannedPlaneCount}
-              maxPlaneCount={maxScenePlanes}
-              saving={saving}
-              onSelectLayer={id => {
-                setSelectedLayer(activeStep === 'finish' ? id : selectedLayer === id ? null : id);
-                setShowScene(true);
-                if (!demoPreview) setShowSceneMotion(false);
-              }}
-              onImageLoaded={(id, path, issue) => setPlaneImageChecks(current => {
-                if (current[id]?.path === path && current[id]?.available) return current;
-                return { ...current, [id]: { path, available: true, issue } };
-              })}
-              onImageError={(id, path) => setPlaneImageChecks(current => current[id]?.path === path && !current[id]?.available
-                ? current : { ...current, [id]: { path, available: false, issue: null } })}
-              onAddLayer={() => {
-                const nextCount = Math.min(maxScenePlanes, Math.max(2, plannedPlaneCount + 1));
-                const previous = new Set(scenePlanLayerIds(plannedPlaneCount));
-                const nextLayer = scenePlanLayerIds(nextCount).find(id => !previous.has(id)) ?? sceneLayerId(nextCount);
-                setPlannedPlaneCount(nextCount);
-                setSelectedLayer(nextLayer);
-                setShowScene(true);
-                if (isCustomSceneLayer(nextLayer)) updateActiveSceneSettings(current => ({
-                  ...current, [nextLayer]: defaultSceneSettingsFor(nextLayer, current[nextLayer]),
-                }));
-              }}
-            >
-              {activeStep === 'finish' && <>
-              <CardParticlePresetPicker value={activeParticlePreset} targets={finishPlanes} disabled={saving} onSelect={applyParticlePreset} />
-              <button type="button" className={editorStyles.allParticlePlanes} data-active={allParticlePlanesActive}
-                aria-pressed={allParticlePlanesActive} onClick={toggleParticleFlight}>
-                <span className={editorStyles.particleFlightGlyph} aria-hidden="true">✦</span>
-                <span><strong>Flight across loaded planes</strong><small>Toggle the stream on each available art plane.</small>
-                </span>
-                <i aria-hidden="true">{allParticlePlanesActive ? 'ON' : 'ADD'}</i>
-              </button>
-              </>}
-            </CardEditorPlaneLibrary>}
-            {activeStep === 'artwork' && selectedLayer && selectedSettings && (() => {
-              const layer = editableSceneLayers.find(candidate => candidate.id === selectedLayer)!;
-              const imageValue = layer.field ? values[layer.field] ?? '' : selectedSettings.sourcePath ?? '';
-              return <CardEditorScenePlaneSettings
-                layer={layer}
-                settings={selectedSettings}
-                imageValue={imageValue}
-                previewPath={planePath(selectedLayer, false)}
-                imageError={layer.field ? form.formState.errors[layer.field]?.message : undefined}
-                uploadId={sceneUploadId(layer)}
-                focusLayerId={focusLayerId}
-                saving={saving}
-                uploading={uploading}
-                onNameChange={name => changeLayer(selectedLayer, { custom: true, label: name })}
-                onImageChange={path => {
-                  if (layer.field) form.setValue(layer.field, path, { shouldDirty: true, shouldValidate: true });
-                  else changeLayer(selectedLayer, { custom: true, label: selectedSettings.label ?? layer.label, sourcePath: path.trim() || null });
-                  setPosterError('');
-                }}
-                onUploadingChange={active => markUpload(layer.field ?? selectedLayer, active)}
-                onSettingsChange={patch => changeLayer(selectedLayer, patch)}
-                onSetFocus={() => changeLayer('back', { focusLayer: selectedLayer })}
-                onReset={() => {
-                  updateActiveSceneSettings(current => ({ ...current, [selectedLayer]: resetSceneSettingsFor(selectedLayer, current[selectedLayer]) }));
-                  setPosterError('');
-                }}
-                onRemove={() => {
-                  updateActiveSceneSettings(current => removeCustomSceneLayer(current, selectedLayer));
-                  setPlannedPlaneCount(current => Math.max(4, current - 1));
-                  setSelectedLayer('mid');
-                  setPosterError('');
-                }}
-              />;
-            })()}
-            {activeStep === 'finish' && selectedLayer && selectedSettings && <CardEditorFinishLayerEffects
-              target={finishPlanes.find(layer => layer.id === selectedLayer) ?? { id: selectedLayer, label: selectedLayer }}
-              planes={finishPlanes}
-              scope={finishScope}
-              settings={selectedSettings}
-              focusLayerId={focusLayerId}
-              previewOnly={Boolean(finishTrial)}
-              linkedMasks={[...linkedMasks].map(([path, label]) => ({ path, label }))}
-              saving={saving}
-              uploading={uploading}
-              actions={{
-                change: patch => changeLayer(selectedLayer, patch),
-                toggleEffect: material => toggleFoilPass(selectedLayer, material),
-                applyPreset: (materials, tone) => applyFoilPreset(selectedLayer, materials, tone),
-                changeEffect: (material, intensity, patch) => changeFoilPass(selectedLayer, material, intensity, patch),
-                markUpload: (material, active) => markUpload(selectedLayer + '-' + material, active),
-                enableSceneMotion: () => { setShowScene(true); setShowSceneMotion(true); },
-                clearFinishes: () => changeLayer(selectedLayer, { foilPasses: {}, foilMaterial: null, foilMaskPath: null }),
-              }}
-            />}
-            {activeStep === 'artwork' && <div className={editorStyles.atmosphereLibrary}>
-              <div className={styles.layerLibraryHead}><strong>Atmosphere pieces</strong><small>Catalog textures can be used as a base, then replaced with author artwork.</small></div>
-              <div className={styles.maskGallery} aria-label="Atmosphere presets">
-                {cardMasks.filter(mask => mask.group === 'Atmosphere').map(mask => <button key={mask.id} type="button" className={styles.maskTile}
-                  aria-pressed={values.sceneSmokePath === mask.path} onClick={() => {
-                    form.setValue('sceneSmokePath', mask.path, { shouldDirty: true, shouldValidate: true });
-                    setPosterError('');
-                  }} disabled={saving}>
-                  <span className={styles.maskTileImage}><img src={sceneMediaUrl(mask.path) ?? undefined} alt="" loading="lazy" /></span>
-                  <span><strong>{mask.label}</strong><small>Catalog atmosphere</small></span>
-                </button>)}
-              </div>
-            </div>}
-            {(sceneLayers.some(({ field }) => values[field]) || editableSceneLayers.some(layer => layer.custom && activeSceneSettings[layer.id]?.sourcePath)) && (
-              <button className="button button-quiet" type="button" disabled={uploading} onClick={() => {
-                for (const { field } of sceneLayers) form.setValue(field, '', { shouldDirty: true });
-                updateActiveSceneSettings(current => Object.fromEntries(Object.entries(current).filter(([id]) => !isCustomSceneLayer(id))));
-                setPlannedPlaneCount(4);
-                setSelectedLayer(null);
-                setPosterError('');
-              }}>Clear all scene layers</button>
-            )}
-        </CardEditorDisclosure>
-      )}
+      {(activeStep === 'artwork' || activeStep === 'finish') && <CardEditorFullArtStudio
+        step={activeStep}
+        visible={values.type !== 'Class Mechanic' && (values.visualProfile === 'full-art-v1' || sceneLayers.some(({ field }) => values[field]))}
+        card={previewRow}
+        values={values}
+        form={form}
+        sceneControls={sceneControls}
+        visualOnly={visualOnly}
+        saving={saving}
+        uploading={uploading}
+        state={{
+          hasPartialScene, demoPreview, activeSceneSettings, finishScope, finishTrial,
+          finishPlanes, editableSceneLayers, plannedLayerIds, planeImageChecks,
+          selectedLayer, selectedSettings, focusLayerId, plannedPlaneCount,
+          activeParticlePreset, allParticlePlanesActive,
+          linkedMasks: [...linkedMasks].map(([path, label]) => ({ path, label })),
+          mageFullArt, isolateFinish, frameId: previewFrameId, canUndoFinish,
+        }}
+        actions={{
+          planePath,
+          changeLayer,
+          updateScene: updateActiveSceneSettings,
+          setPosterError,
+          markUpload,
+          showScene: () => setShowScene(true),
+          showMotion: () => setShowSceneMotion(true),
+          setSelectedLayer,
+          selectLibraryLayer: id => {
+            setSelectedLayer(activeStep === 'finish' ? id : selectedLayer === id ? null : id);
+            setShowScene(true);
+            if (!demoPreview) setShowSceneMotion(false);
+          },
+          setPlannedPlaneCount,
+          setImageCheck: (id, path, issue, available) => setPlaneImageChecks(current => {
+            if (current[id]?.path === path && current[id]?.available === available && current[id]?.issue === issue) return current;
+            return { ...current, [id]: { path, available, issue } };
+          }),
+          addLayer: () => {
+            const nextCount = Math.min(maxScenePlanes, Math.max(2, plannedPlaneCount + 1));
+            const previous = new Set(scenePlanLayerIds(plannedPlaneCount));
+            const nextLayer = scenePlanLayerIds(nextCount).find(id => !previous.has(id)) ?? sceneLayerId(nextCount);
+            setPlannedPlaneCount(nextCount);
+            setSelectedLayer(nextLayer);
+            setShowScene(true);
+            if (isCustomSceneLayer(nextLayer)) updateActiveSceneSettings(current => ({
+              ...current, [nextLayer]: defaultSceneSettingsFor(nextLayer, current[nextLayer]),
+            }));
+          },
+          resetSelectedPlane: () => {
+            if (!selectedLayer) return;
+            updateActiveSceneSettings(current => ({ ...current, [selectedLayer]: resetSceneSettingsFor(selectedLayer, current[selectedLayer]) }));
+            setPosterError('');
+          },
+          removeSelectedPlane: () => {
+            if (!selectedLayer) return;
+            updateActiveSceneSettings(current => removeCustomSceneLayer(current, selectedLayer));
+            setPlannedPlaneCount(current => Math.max(4, current - 1));
+            setSelectedLayer('mid');
+            setPosterError('');
+          },
+          applyParticlePreset,
+          toggleParticleFlight,
+          undoFinish: undoFinish,
+          cancelProof: () => closeFinishTrial(false),
+          applyProof: () => closeFinishTrial(true),
+          selectFrame: () => setFinishScope('frame'),
+          selectPlane: id => { setFinishScope('art'); setSelectedLayer(id); setShowScene(true); },
+          selectFlairs: () => { setFinishScope('flairs'); setSelectedLayer(current => current ?? 'back'); setShowScene(true); },
+          toggleIsolation: isolate => {
+            setIsolateFinish(isolate);
+            if (isolate) setShowScene(true);
+          },
+          changeFoilPass,
+          toggleFoilPass,
+          applyFoilPreset,
+        }}
+      />}
       {activeStep === 'artwork' && <CardArtworkFramingControl
         artFlipX={values.artFlipX ?? false}
         canFrameArtwork={canFrameArtwork}
