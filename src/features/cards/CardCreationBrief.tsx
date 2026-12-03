@@ -6,6 +6,7 @@ import { artBriefLimits, extraPlaneNameLimit } from '../../../shared/card-art-br
 import { buildCardArtBriefModel, scenePlans, type ArtBrief, type ClassChoiceOption } from './card-art-brief-model';
 import { CardClassPicker } from './class-picker/CardClassPicker';
 import type { CardClassChoice } from './class-picker/CardClassPicker';
+import { ArtworkDepthGlyph } from './ArtworkDepthGlyph';
 import { ForegroundDirectionField } from './ForegroundDirectionField';
 import sharedStyles from './cards.module.css';
 import styles from './CardCreationBrief.module.css';
@@ -63,6 +64,10 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       <span className="eyebrow">Art direction</span>
       <h4 id="art-brief-title">Build the artwork</h4>
       <p>Set the depth and describe the moment. The prompt and layer checklist follow your choices.</p>
+      <div className={styles.briefIntroDepth} aria-hidden="true">
+        <ArtworkDepthGlyph layers={planeCount} size="feature" />
+        <span>5 : 7</span>
+      </div>
     </header>
     <div className={styles.briefBody} onChange={() => setCopyStatus('')}>
       <section className={styles.promptDock} aria-label="Image generation prompt">
@@ -105,7 +110,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
         {scenePlans.map(({ layers, label, detail }) => <button key={layers} type="button" aria-pressed={planeCount === layers}
           className={styles.briefPlan} onClick={() => { onPlaneCountChange(layers); setCopyStatus(''); }}>
           <span className={styles.briefPlanVisual} data-count={layers} aria-hidden="true">
-            {Array.from({ length: layers }, (_, index) => <i data-layer={index + 1} key={index} />)}
+            <ArtworkDepthGlyph layers={layers} />
             <b>{layers}</b>
           </span>
           <span className={styles.briefPlanCopy}><strong>{label}</strong><small>{detail}</small></span>
@@ -114,7 +119,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
           <button type="button" className={styles.briefPlan} aria-pressed={planeCount > 4}
             onClick={() => { onPlaneCountChange(Math.max(5, planeCount)); setCopyStatus(''); }}>
             <span className={styles.briefPlanVisual} data-count={5} aria-hidden="true">
-              {Array.from({ length: 5 }, (_, index) => <i data-layer={index + 1} key={index} />)}
+              <ArtworkDepthGlyph layers={5} />
               <b>{planeCount > 4 ? planeCount : '+'}</b>
             </span>
             <span className={styles.briefPlanCopy}><strong>Expanded depth stack</strong><small>5–11 named planes for finer control</small></span>

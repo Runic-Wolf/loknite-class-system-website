@@ -1,0 +1,50 @@
+.glyph {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.glyph[data-size='feature'] { filter: drop-shadow(0 8px 12px #0008); }
+.plane { filter: drop-shadow(0 3px 3px #0007); }
+.planeEdge { fill: #091219; stroke: #b9975c; stroke-width: .9; }
+.planeArt { fill: #182c38; stroke: #d6bd83; stroke-width: .55; }
+.plane[data-kind='backdrop'] .planeArt { fill: #17364a; }
+.plane[data-kind='atmosphere'] .planeArt { fill: #283943; }
+.plane[data-kind='depth'] .planeArt { fill: #37434a; }
+.plane[data-kind='subject'] .planeArt { fill: #242d34; }
+.plane[data-kind='foreground'] .planeArt { fill: #243443; }
+.plane[data-kind='scene'] .planeArt { fill: #18364a; }
+
+.registration {
+  fill: none;
+  stroke: #e4cc91;
+  stroke-width: .6;
+  opacity: .66;
+}
+
+.backdrop { fill: #526a70; }
+.backdrop > path:first-child { fill: #6c7c78; }
+.backdrop .ridge { fill: #344a50; }
+.backdrop .horizon { fill: none; stroke: #bca06b; stroke-width: .6; opacity: .75; }
+.backdrop .star { fill: #f0d893; }
+
+.atmosphere { fill: none; stroke: #d9d0ad; stroke-width: .85; stroke-linecap: round; opacity: .72; }
+.atmosphere circle { fill: #efdca7; stroke: none; }
+.depth { fill: #708085; stroke: #c9b27b; stroke-width: .55; opacity: .86; }
+.depth > path + path { fill: none; stroke: #d8c391; stroke-width: .7; opacity: .75; }
+
+.subject { fill: #111820; stroke: #d4b875; stroke-width: .6; stroke-linejoin: round; }
+.subject .subjectLight { fill: #6b7370; stroke: #c5b27e; stroke-width: .45; }
+.subject .blade { fill: none; stroke: #eee2be; stroke-width: 1.1; stroke-linecap: round; }
+.foreground { fill: none; stroke: #e5cf91; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.foreground .foregroundGlint { stroke: #fff4d1; stroke-width: .65; opacity: .85; }
+.foreground .spark { fill: #f4dea4; stroke: #fff4d1; stroke-width: .45; }
+
+.depthAxis { fill: none; stroke: #d1b16d; stroke-width: .8; stroke-linecap: round; opacity: .68; }
+.axisPin { fill: #e8c875; stroke: #fff1c1; stroke-width: .6; }
+
+@media (prefers-reduced-motion: reduce) {
+  .glyph { transition: none; }
+}

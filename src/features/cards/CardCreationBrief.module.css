@@ -1,8 +1,8 @@
 .creationBrief {
-  --author-field-label: 13px;
-  --author-field-control: 14px;
+  --author-field-label: 14px;
+  --author-field-control: 15px;
   --author-field-height: 48px;
-  --author-field-helper: 11px;
+  --author-field-helper: 12px;
   --author-field-radius: 9px;
   position: relative;
   min-inline-size: 0;
@@ -10,7 +10,10 @@
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--metal-gold) 30%, var(--line-soft));
   border-radius: 16px;
-  background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--accent) 10%, transparent), transparent 42%), linear-gradient(155deg, color-mix(in srgb, var(--panel-raised) 92%, var(--accent)), var(--panel-inset) 54%);
+  background:
+    radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--accent) 10%, transparent), transparent 42%),
+    radial-gradient(ellipse at 100% 38%, color-mix(in srgb, var(--metal-bronze) 6%, transparent), transparent 42%),
+    linear-gradient(155deg, color-mix(in srgb, var(--panel-raised) 92%, var(--accent)), var(--panel-inset) 54%);
   box-shadow: inset 0 1px 0 #ffffff10, 0 12px 28px #0003;
 }
 
@@ -24,29 +27,46 @@
   overflow: hidden;
   padding: 23px 22px 19px;
   border-block-end: 1px solid color-mix(in srgb, var(--metal-gold) 22%, var(--line-soft));
-  background: radial-gradient(ellipse at 94% 10%, color-mix(in srgb, var(--accent) 17%, transparent), transparent 35%), linear-gradient(115deg, color-mix(in srgb, var(--gold) 7%, transparent), transparent 66%);
+  background:
+    radial-gradient(ellipse at 88% 42%, color-mix(in srgb, var(--metal-gold) 12%, transparent), transparent 34%),
+    radial-gradient(circle at 1px 1px, #fff1 0.55px, transparent 0.8px) 0 0 / 8px 8px,
+    linear-gradient(115deg, color-mix(in srgb, var(--gold) 7%, transparent), transparent 66%);
 }
 
-.briefIntro::after {
+.briefIntroDepth {
   position: absolute;
   z-index: -1;
-  inset: 25px 54px auto auto;
-  inline-size: 76px;
-  block-size: 106px;
-  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line-soft));
-  border-radius: 6px;
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--accent) 15%, transparent), transparent 64%),
-    linear-gradient(180deg, color-mix(in srgb, var(--panel-raised) 88%, var(--accent)), color-mix(in srgb, var(--panel-inset) 94%, var(--accent)));
-  box-shadow:
-    9px -7px 0 -1px var(--panel-inset),
-    9px -7px 0 0 color-mix(in srgb, var(--metal-silver) 35%, var(--line-soft)),
-    18px -14px 0 -1px var(--panel-inset),
-    18px -14px 0 0 color-mix(in srgb, var(--metal-gold) 36%, var(--line-soft));
-  content: '';
-  opacity: .44;
+  inset: 50% 18px auto auto;
+  inline-size: 126px;
+  block-size: 100px;
+  display: grid;
+  place-items: center;
+  opacity: .92;
   pointer-events: none;
-  transform: rotate(8deg);
+  transform: translateY(-50%);
+}
+
+.briefIntroDepth::before {
+  position: absolute;
+  inset: 8px 0 6px 15px;
+  border: 1px solid color-mix(in srgb, var(--metal-gold) 25%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--metal-gold) 8%, transparent), transparent 67%);
+  content: '';
+}
+
+.briefIntroDepth > svg { position: relative; inline-size: 94px; block-size: 92px; }
+
+.briefIntroDepth > span {
+  position: absolute;
+  inset: auto 3px 2px auto;
+  padding: 3px 5px;
+  border: 1px solid color-mix(in srgb, var(--metal-gold) 46%, var(--line-soft));
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--panel-inset) 88%, transparent);
+  color: var(--gold-bright);
+  font: 8px/1 var(--mono);
+  letter-spacing: .1em;
 }
 
 .briefIntro h4 {
@@ -60,7 +80,7 @@
 }
 
 .briefIntro p {
-  max-inline-size: 52ch;
+  max-inline-size: min(52ch, calc(100% - 126px));
   margin: 0;
   color: var(--muted);
   font-size: 13px;
@@ -196,7 +216,7 @@
   min-inline-size: 0;
   min-block-size: 104px;
   display: grid;
-  grid-template-columns: 54px minmax(0, 1fr);
+  grid-template-columns: 58px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   padding: 11px;
@@ -238,7 +258,7 @@
 .briefPlan strong {
   overflow: hidden;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.3;
   text-overflow: ellipsis;
@@ -257,28 +277,18 @@
 
 .briefPlanVisual {
   position: relative;
-  display: block;
-  inline-size: 50px;
-  block-size: 59px;
+  display: grid;
+  inline-size: 58px;
+  block-size: 62px;
+  place-items: center;
 }
 
-.briefPlanVisual i {
+.briefPlanVisual > svg {
   position: absolute;
-  display: block;
-  inline-size: 34px;
-  block-size: 44px;
-  border: 1px solid #c7d4df82;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #ffffff20 0 2px, transparent 2px 28%), linear-gradient(155deg, #142536, #0b1720);
-  box-shadow: 0 3px 8px #0008, inset 0 1px 0 #ffffff2b;
-  transform: rotate(-5deg);
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
 }
-
-.briefPlanVisual i[data-layer='1'] { inset-block-start: 9px; inset-inline-start: 1px; background: radial-gradient(ellipse at 42% 64%, #8ec7df88, transparent 34%), linear-gradient(145deg, #274867, #162433 72%); }
-.briefPlanVisual i[data-layer='2'] { inset-block-start: 3px; inset-inline-start: 5px; background: radial-gradient(ellipse at 45% 60%, #b7d19388, transparent 35%), linear-gradient(145deg, #427461, #203a3b 72%); }
-.briefPlanVisual i[data-layer='3'] { inset-block-start: 8px; inset-inline-start: 9px; background: radial-gradient(ellipse at 50% 58%, #f1bf7188, transparent 32%), linear-gradient(145deg, #987244, #4c3434 72%); }
-.briefPlanVisual i[data-layer='4'] { inset-block-start: 2px; inset-inline-start: 13px; background: radial-gradient(ellipse at 44% 58%, #e3c5ff88, transparent 32%), linear-gradient(145deg, #a786d0, #40314d 72%); }
-.briefPlanVisual i[data-layer='5'] { inset-block-start: 7px; inset-inline-start: 17px; background: radial-gradient(ellipse at 50% 60%, #a5f2e188, transparent 34%), linear-gradient(145deg, #56a4ac, #20394b 72%); }
 
 .briefPlanVisual b {
   position: absolute;
@@ -292,7 +302,7 @@
   border-radius: 50%;
   background: var(--panel-raised);
   color: var(--gold-bright);
-  font: 9px var(--mono);
+  font: 700 9px var(--mono);
   box-shadow: 0 2px 5px #0008;
 }
 
@@ -398,7 +408,7 @@
 .extraPlaneBrief input::placeholder { color: color-mix(in srgb, var(--muted) 82%, transparent); opacity: 1; }
 .briefDirectionFields label > span,
 .briefTreatmentFields label > span,
-.extraPlaneBrief label > span { font-size: var(--author-field-label); }
+.extraPlaneBrief label > span { color: var(--ink-soft); font-size: var(--author-field-label); font-weight: 650; }
 
 .briefFieldWide { grid-column: 1 / -1; }
 
@@ -573,7 +583,11 @@
 
 @container art-brief (max-width: 560px) {
   .briefIntro { padding: 19px 16px 16px; }
-  .briefIntro::after { inset-block-start: 21px; inset-inline-end: 34px; inline-size: 45px; block-size: 64px; opacity: .36; }
+  .briefIntroDepth { inset-inline-end: 8px; inline-size: 76px; block-size: 76px; opacity: .66; }
+  .briefIntroDepth > svg { inline-size: 72px; block-size: 72px; }
+  .briefIntroDepth > span { inset-inline-end: -2px; inset-block-end: 0; font-size: 7px; }
+  .briefIntro h4,
+  .briefIntro p { max-inline-size: calc(100% - 84px); }
   .briefBody { gap: 0; padding: 0 14px 14px; }
   .promptDock { grid-template-columns: minmax(0, 1fr); gap: 13px; padding: 14px 14px 14px 16px; }
   .promptDockAction { min-inline-size: 0; grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: center; gap: 10px; }
@@ -605,6 +619,8 @@
   .briefPlanHeading { align-items: flex-start; }
   .briefPlanHeading > span { padding: 5px 7px; font-size: 8px; }
   .briefPlan { min-block-size: 88px; }
+  .briefPlanVisual { inline-size: 58px; block-size: 62px; }
+  .briefIntroDepth { opacity: .5; }
   .promptDock { grid-template-columns: minmax(0, 1fr); gap: 13px; padding: 14px 14px 14px 16px; }
   .promptDockMeta { gap: 5px 8px; }
   .promptDockMeta > span:last-child { font-size: 11px; }
