@@ -1,5 +1,5 @@
 .familyGrid {
-  --family-metal: #bd8350;
+  --family-metal: var(--metal-bronze);
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -18,7 +18,7 @@
   padding: 8px 10px;
   border: 1px solid color-mix(in srgb, var(--family-metal) 22%, var(--line-soft));
   border-radius: 11px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 84%, #35291e), var(--panel-inset) 78%);
+  background: linear-gradient(145deg, var(--panel-raised), var(--panel-inset) 78%);
   color: var(--ink);
   text-align: start;
   cursor: pointer;
@@ -37,15 +37,15 @@
 
 .familyButton:hover {
   border-color: color-mix(in srgb, var(--family-metal) 68%, var(--gold-bright));
-  background: linear-gradient(145deg, #28251f, var(--panel-raised));
+  background: linear-gradient(145deg, var(--surface-hover), var(--panel-raised));
   box-shadow: 0 6px 16px #0004, inset 0 1px #ffffff0c;
   transform: translateY(-2px);
 }
 
 .familyButton[data-selected='true'] {
-  border-color: #e0ad68;
-  background: linear-gradient(145deg, #392b20, #171a1b 78%);
-  box-shadow: inset 0 0 0 1px #d6a05b35, inset 0 -2px #cb9256, 0 0 20px #d89f4920;
+  border-color: var(--gold-bright);
+  background: linear-gradient(145deg, var(--surface-select), var(--panel-inset) 78%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 22%, transparent), inset 0 -2px var(--gold), 0 0 20px color-mix(in srgb, var(--gold) 12%, transparent);
 }
 
 .familyButton:focus-visible, .retryButton:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -57,7 +57,7 @@
   place-items: center;
   border: 1px solid color-mix(in srgb, var(--family-metal) 42%, var(--line-soft));
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 25%, #3b3328, #11171b 74%);
+  background: radial-gradient(circle at 35% 25%, var(--surface-select), var(--panel-inset) 74%);
   box-shadow: inset 0 1px #ffffff1c, 0 2px 6px #0005;
   color: var(--gold-bright);
   font-size: 19px;
@@ -65,10 +65,10 @@
 
 .familyIcon img { width: 37px; height: 37px; object-fit: contain; filter: drop-shadow(0 2px 3px #0008); }
 .familyName { min-width: 0; display: grid; gap: 4px; }
-.familyName small { color: #d3a86a; font: 8px/1 var(--mono); letter-spacing: .09em; }
-.familyName strong { overflow: hidden; color: #f0ece3; font-size: 12px; font-weight: 730; letter-spacing: -.015em; text-overflow: ellipsis; white-space: nowrap; }
+.familyName small { color: var(--gold); font: 8px/1 var(--mono); letter-spacing: .09em; }
+.familyName strong { overflow: hidden; color: var(--ink); font-size: 12px; font-weight: 730; letter-spacing: -.015em; text-overflow: ellipsis; white-space: nowrap; }
 .familyCheck { display: grid; place-items: center; color: transparent; font-size: 14px; font-weight: 800; text-align: center; }
-.familyButton[data-selected='true'] .familyCheck { color: #f0c778; }
+.familyButton[data-selected='true'] .familyCheck { color: var(--gold-bright); }
 
 .catalogState {
   min-height: 72px;
