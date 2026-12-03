@@ -354,15 +354,10 @@
   display: block;
   font-size: min(calc(var(--preview-font-size, 6px) + 3px), 4cqi);
 }
-.fullArtCopy .printRules,
-.fullArtCopy .printFlavour {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  overflow-wrap: anywhere;
-}
-.fullArtCopy .printRules { -webkit-line-clamp: 8; font-size: min(calc(var(--preview-font-size, 10px) * 1.35), 4.2cqi); line-height: 1.25; }
+/* Keep the rules panel content-sized; each class frame follows its height. */
+.fullArtCopy .printRules { display: block; overflow: visible; overflow-wrap: anywhere; font-size: min(calc(var(--preview-font-size, 10px) * 1.35), 4.2cqi); line-height: 1.25; }
 .fullArtCopy[data-compact-rules='true'] .printRules { text-align: center; text-wrap: balance; }
-.fullArtCopy .printFlavour { -webkit-line-clamp: 2; font-size: min(calc(var(--preview-font-size, 7px) * 1.35), 3.7cqi); }
+.fullArtCopy .printFlavour { display: -webkit-box; -webkit-box-orient: vertical; overflow-wrap: anywhere; -webkit-line-clamp: 2; font-size: min(calc(var(--preview-font-size, 7px) * 1.35), 3.7cqi); }
 .fullArtEmblem { position: absolute; z-index: 5; bottom: 2.6%; right: 9%; height: 5.5cqi; max-width: 8cqi; object-fit: contain; pointer-events: none; }
 .fullArtTierSocket {
   position: absolute;
