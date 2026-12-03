@@ -108,6 +108,7 @@ export function CardEffectsStudio({
       <div className={catalogStyles.effectCategories} aria-label="Filter effects">
         {categories.map(value => <button key={value} type="button" aria-pressed={category === value}
           className={catalogStyles.effectCategory} aria-label={`${value}: ${value === 'All' ? targetEffects.length : categoryCounts.get(value) ?? 0} finishes`}
+          data-category={value.toLowerCase()}
           onClick={() => setCategory(value)}><span>{value}</span><small>{value === 'All' ? targetEffects.length : categoryCounts.get(value) ?? 0}</small></button>)}
       </div>
 
@@ -117,7 +118,7 @@ export function CardEffectsStudio({
             const active = Boolean(passes[effect.id]);
             const focused = selectedId === effect.id;
             const reviewStatus = effect.status ?? 'experimental';
-            return <div key={effect.id} className={catalogStyles.effectTile} data-active={active} data-focused={focused}>
+            return <div key={effect.id} className={catalogStyles.effectTile} data-category={effect.category.toLowerCase()} data-active={active} data-focused={focused}>
               <button type="button" className={catalogStyles.effectTileSelect} aria-pressed={active}
                 aria-label={`${effect.label}, ${effect.category}, ${catalogReviewLabel(reviewStatus)}, ${active ? 'applied' : 'add finish'}`}
                 onClick={() => selectEffect(effect.id)} disabled={disabled}>
