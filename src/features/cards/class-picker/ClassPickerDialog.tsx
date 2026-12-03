@@ -43,9 +43,9 @@ export function ClassPickerDialog({ dialogRef, dialogId, titleId, open, roots, a
     <div className={styles.dialogShell}>
       <header className={styles.dialogHeader}>
         <div>
-          <span className="eyebrow">CLASS ARCHIVE · C1 → C2 → C3</span>
-          <h2 id={titleId}>Choose a class</h2>
-          <p>Pick one family, then choose the class tier that owns this card.</p>
+          <span className="eyebrow">THE CLASS CODEX · 15 FAMILIES</span>
+          <h2 id={titleId}>Choose your lineage</h2>
+          <p>Choose a starting class, then select its C1, C2, or C3 form.</p>
         </div>
         <button className={styles.dialogClose} type="button" aria-label="Close class selector" onClick={() => {
           const dialog = typeof dialogRef === 'object' && dialogRef ? dialogRef.current : null;

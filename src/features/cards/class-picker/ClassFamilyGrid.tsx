@@ -21,7 +21,7 @@ export function ClassFamilyGrid({ roots, idPrefix, activeFamilySlot, catalogStat
   return <section className={sections.section} aria-labelledby={`${idPrefix}-families`}>
     <div className={sections.sectionHeading}>
       <h3 id={`${idPrefix}-families`}>Class families</h3>
-      <span>{roots.length} roots</span>
+      <span>{roots.length} starting classes</span>
     </div>
 
     {catalogState === 'loading' && roots.length === 0 && <p className={styles.catalogState} role="status">Loading class families…</p>}
@@ -41,15 +41,16 @@ export function ClassFamilyGrid({ roots, idPrefix, activeFamilySlot, catalogStat
           className={styles.familyButton}
           type="button"
           key={family.id}
+          data-selected={active ? 'true' : undefined}
           aria-pressed={active}
           aria-label={`${active ? 'Viewing' : 'View'} ${name} family, C1`}
           autoFocus={open && active}
           onClick={() => onSelect(family.slot)}
         >
           <span className={styles.familyIcon} aria-hidden="true">
-            {family.icon ? <img src={family.icon} alt="" width="34" height="34" /> : <span>◇</span>}
+            {family.icon ? <img src={family.icon} alt="" width="42" height="42" /> : <span>◇</span>}
           </span>
-          <span className={styles.familyName}><small>C1 · FAMILY</small><strong>{name}</strong></span>
+          <span className={styles.familyName}><small>C1 · BRONZE</small><strong>{name}</strong></span>
           <span className={styles.familyCheck} aria-hidden="true">{active ? '✓' : '·'}</span>
         </button>;
       })}
