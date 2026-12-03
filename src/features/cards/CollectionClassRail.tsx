@@ -107,39 +107,41 @@ export function CollectionClassRail({ roots, catalogLoading, catalogError, activ
               })}
             </ul>
           </section>
-          {familyPickerOpen && <section className={styles.classScopeFamilyPicker} id="class-scope-family-picker" aria-label="Choose a C1 family">
-            <header className={styles.classScopeFamilyPickerHeading}><h2>Choose a C1 family</h2><span>Each party slot needs a different family.</span></header>
-            <ClassFamilyIconRail
-              items={roots}
-              activeSlot={activeSlot}
-              selectedSlots={selectedFamilySlots}
-              sectionLabel="Choose a C1 family"
-              navLabel="Class family choices"
-              heading={`${roots.length} families`}
-              instruction="Choose a family"
-              linkLabel={root => `Open ${root.name || 'unnamed class'} progression`}
-              appearance="toolbar-static"
-              onSelectRoot={onSelectFamily}
-            />
-          </section>}
-          {loading && <ClassScopeSkeleton />}
-          {!!error && <div className={cardStyles.collectionError} role="alert"><p>Class paths could not be loaded. {apiErrorMessage(error)}</p><button className="button button-quiet" type="button" onClick={onRetry}>Retry class paths</button></div>}
-          {progression && <div className={styles.scopeTree}>
-            <div className={styles.scopeRootChoice}>
-              <ScopeOption item={progression.root} tierLabel="C1 · BRONZE" current={selectedClassIds.includes(progression.root.id)} selectionLimitReached={partyFull && !selectedFamilySlots.includes(progression.root.slot)} onToggle={toggleClassInPicker} />
-            </div>
-            <div className={styles.scopeBranches}>
-              {progression.branches.map((branch, branchIndex) => <section className={styles.scopeBranch} key={branch.item.id} aria-label={`C2 branch ${branchIndex + 1}: ${classNodeLabel(branch.item)}`}>
-                <div className={styles.scopeC2Choice}>
-                <ScopeOption item={branch.item} tierLabel="C2 · SILVER" current={selectedClassIds.includes(branch.item.id)} selectionLimitReached={partyFull && !selectedFamilySlots.includes(branch.item.slot.split('/')[0] ?? '')} onToggle={toggleClassInPicker} />
-                </div>
-                <div className={styles.scopeC3Grid}>
-                  {branch.classes.map(path => <ScopeOption key={path.item.id} item={path.item} tierLabel="C3 · GOLD" current={selectedClassIds.includes(path.item.id)} selectionLimitReached={partyFull && !selectedFamilySlots.includes(path.item.slot.split('/')[0] ?? '')} onToggle={toggleClassInPicker} />)}
-                </div>
-              </section>)}
-            </div>
-          </div>}
-          {!loading && !error && !progression && <p className={styles.scopeHint}>No progression is available for {activeRoot.name} yet.</p>}
+          <div className={styles.classScopeChoices}>
+            {familyPickerOpen && <section className={styles.classScopeFamilyPicker} id="class-scope-family-picker" aria-label="Choose a C1 family">
+              <header className={styles.classScopeFamilyPickerHeading}><h2>Choose a C1 family</h2><span>Each party slot needs a different family.</span></header>
+              <ClassFamilyIconRail
+                items={roots}
+                activeSlot={activeSlot}
+                selectedSlots={selectedFamilySlots}
+                sectionLabel="Choose a C1 family"
+                navLabel="Class family choices"
+                heading={`${roots.length} families`}
+                instruction="Choose a family"
+                linkLabel={root => `Open ${root.name || 'unnamed class'} progression`}
+                appearance="toolbar-static"
+                onSelectRoot={onSelectFamily}
+              />
+            </section>}
+            {loading && <ClassScopeSkeleton />}
+            {!!error && <div className={cardStyles.collectionError} role="alert"><p>Class paths could not be loaded. {apiErrorMessage(error)}</p><button className="button button-quiet" type="button" onClick={onRetry}>Retry class paths</button></div>}
+            {progression && <div className={styles.scopeTree}>
+              <div className={styles.scopeRootChoice}>
+                <ScopeOption item={progression.root} tierLabel="C1 · BRONZE" current={selectedClassIds.includes(progression.root.id)} selectionLimitReached={partyFull && !selectedFamilySlots.includes(progression.root.slot)} onToggle={toggleClassInPicker} />
+              </div>
+              <div className={styles.scopeBranches}>
+                {progression.branches.map((branch, branchIndex) => <section className={styles.scopeBranch} key={branch.item.id} aria-label={`C2 branch ${branchIndex + 1}: ${classNodeLabel(branch.item)}`}>
+                  <div className={styles.scopeC2Choice}>
+                    <ScopeOption item={branch.item} tierLabel="C2 · SILVER" current={selectedClassIds.includes(branch.item.id)} selectionLimitReached={partyFull && !selectedFamilySlots.includes(branch.item.slot.split('/')[0] ?? '')} onToggle={toggleClassInPicker} />
+                  </div>
+                  <div className={styles.scopeC3Grid}>
+                    {branch.classes.map(path => <ScopeOption key={path.item.id} item={path.item} tierLabel="C3 · GOLD" current={selectedClassIds.includes(path.item.id)} selectionLimitReached={partyFull && !selectedFamilySlots.includes(path.item.slot.split('/')[0] ?? '')} onToggle={toggleClassInPicker} />)}
+                  </div>
+                </section>)}
+              </div>
+            </div>}
+            {!loading && !error && !progression && <p className={styles.scopeHint}>No progression is available for {activeRoot.name} yet.</p>}
+          </div>
           <footer className={styles.classScopeDialogFooter}><span>{selectedClassIds.length}/{PARTY_CLASS_LIMIT} PARTY SLOTS</span><small>{partyFull ? 'Party full. Remove a slot above to add a different family.' : 'One class per C1 family · any tier.'}</small><button className="button button-primary" type="button" onClick={() => dialogRef.current?.close()}>Done</button></footer>
         </div>
       </dialog>

@@ -210,8 +210,9 @@
 .classScopeDialog {
   width: min(calc(100% - 28px), 920px);
   max-width: 920px;
+  height: min(90dvh, 790px);
   max-height: min(90dvh, 790px);
-  overflow: auto;
+  overflow: hidden;
   margin: auto;
   padding: 0;
   border: 1px solid var(--line-accent);
@@ -222,7 +223,8 @@
 }
 
 .classScopeDialog[open] {
-  display: block;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .classScopeDialog:modal {
@@ -237,9 +239,21 @@
 }
 
 .classScopeDialogBody {
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
   display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   gap: 11px;
   padding: clamp(15px, 2.2vw, 24px);
+}
+
+.classScopeChoices {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 
 .classScopeDialogHeader {
@@ -605,7 +619,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-top: 3px;
+  padding: 10px 0 2px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--panel);
   color: var(--subtle);
   font: 9px var(--mono);
 }
@@ -681,6 +697,7 @@
 
   .classScopeDialog {
     width: min(calc(100% - 16px), 920px);
+    height: 94dvh;
     max-height: 94dvh;
   }
 
@@ -712,6 +729,24 @@
 
   .classScopeDialogFooter small {
     text-align: start;
+  }
+}
+
+@media (max-height: 560px) {
+  .classScopeDialog {
+    height: auto;
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+  }
+
+  .classScopeDialogBody {
+    height: auto;
+    grid-template-rows: auto auto auto auto auto;
+  }
+
+  .classScopeChoices {
+    min-height: auto;
+    overflow: visible;
   }
 }
 
