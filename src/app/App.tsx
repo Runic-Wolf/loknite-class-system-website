@@ -16,7 +16,7 @@ const DatabasePage = lazy(() => import('../features/database/DatabasePage').then
 const MaintenancePage = lazy(() => import('../features/maintenance/MaintenancePage').then(module => ({ default: module.MaintenancePage })));
 
 const navigation = [
-  { view: 'overview', label: 'Dashboard', icon: 'overview' },
+  { view: 'overview', label: 'Workshop', icon: 'overview' },
   { view: 'classes', label: 'Class Matrix', icon: 'classes' },
   { view: 'database', label: 'Database', icon: 'database' },
   { view: 'cards', label: 'Card Gallery', icon: 'cards' },
@@ -211,7 +211,7 @@ function AppShell({ session }: { session: Session }) {
       <main id="main" className={styles.pageContent}>
         {content}
       </main>
-      <footer className={styles.footer}><span>LOK’NITE CLASS STUDIO</span><i aria-hidden="true">·</i><span>Private design workspace</span></footer>
+      <footer className={styles.footer}><span>LOK’NITE</span><i aria-hidden="true">·</i><span>Card Forge</span></footer>
     </div>
   </div>;
 }

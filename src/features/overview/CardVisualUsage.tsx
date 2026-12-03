@@ -59,21 +59,27 @@ function CreatorMilestones({ data }: { data: Usage }) {
     }] : []),
   ];
   const completed = milestones.filter(milestone => milestone.complete).length;
+  const suggestedIndex = milestones.findIndex(milestone => !milestone.complete);
 
   return <section className={styles.creatorMilestones} aria-labelledby="creator-milestones-title">
     <header className={styles.creatorMilestoneHeader}>
-      <div><span className="eyebrow">OPTIONAL CREATOR GOALS</span><h3 id="creator-milestones-title">Your studio path</h3>
-        <p>Every goal is optional. Progress follows your saved collection, even when you filter published cards above.</p></div>
-      <strong className={styles.creatorMilestoneScore} aria-label={`${completed} of ${milestones.length} milestones reached`}>{completed}<span> / {milestones.length} reached</span></strong>
+      <div><span className="eyebrow">WORKSHOP QUESTS</span><h3 id="creator-milestones-title">Your studio path</h3>
+        <p>Pick any goal at your own pace. Your saved cards track the progress automatically.</p></div>
+      <div className={styles.creatorMilestoneScore}>
+        <span><strong>{completed.toString().padStart(2, '0')}</strong><small> / {milestones.length} reached</small></span>
+        <progress value={completed} max={milestones.length} aria-label={`${completed} of ${milestones.length} studio goals reached`} />
+      </div>
     </header>
     <ol className={styles.creatorMilestoneGrid}>
-      {milestones.map((milestone, index) => <li key={milestone.id} data-complete={milestone.complete || undefined}>
+      {milestones.map((milestone, index) => <li key={milestone.id} data-complete={milestone.complete || undefined} data-current={index === suggestedIndex || undefined}>
         <div className={styles.creatorMilestoneTop}><span aria-hidden="true">{milestone.complete ? '✓' : String(index + 1).padStart(2, '0')}</span>
-          <small>{milestone.complete ? 'Reached' : 'Optional goal'}</small></div>
+          <small>{milestone.complete ? 'Reached' : index === suggestedIndex ? 'Suggested' : 'Open path'}</small></div>
         <strong>{milestone.title}</strong>
         <p>{milestone.detail}</p>
-        {milestone.value !== undefined && availableFamilies.length > 0 && <progress value={milestone.value} max={1} aria-label={`Active effect families explored: ${milestone.progress}`} />}
-        <span className={styles.creatorMilestoneProgress}>{milestone.progress}</span>
+        <div className={styles.creatorMilestoneProgressRow}>
+          <progress value={milestone.value ?? Number(milestone.complete)} max={1} aria-label={`${milestone.title}: ${milestone.progress}`} />
+          <span className={styles.creatorMilestoneProgress}>{milestone.progress}</span>
+        </div>
         {!milestone.complete && <Link to="/?view=cards&create=1">{milestone.action} <span aria-hidden="true">→</span></Link>}
       </li>)}
     </ol>
