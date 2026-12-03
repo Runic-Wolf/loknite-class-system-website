@@ -1,16 +1,21 @@
 .fullArtTitle {
+  /* The mana medallion owns the left side of every title rail. Center the
+     name in the remaining plate, not on the card's geometric midpoint. */
+  --title-safe-start: 20%;
+  --title-safe-end: 8%;
   position: absolute;
   z-index: 4;
-  inset: 4.7% 22% auto;
-  height: 6.1%;
+  inset: 5.2% var(--title-safe-end) auto var(--title-safe-start);
+  height: 5.8%;
 }
 
 .fullArtTitle [data-full-art-field='name'] {
   position: static;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 100%;
-  align-content: center;
   text-align: center;
   white-space: nowrap;
   font-family: Georgia, serif;
