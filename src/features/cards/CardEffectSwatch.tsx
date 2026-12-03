@@ -1,12 +1,30 @@
 import styles from './CardEffectSwatch.module.css';
 
-export function CardEffectSwatch({ effect, featured = false }: { effect: string; featured?: boolean }) {
+type CardEffectSwatchProps = {
+  effect: string;
+  featured?: boolean;
+  tone?: string | undefined;
+  recipe?: string;
+};
+
+/**
+ * A shared miniature card specimen makes the catalog compare finishes on the
+ * same planes: world, cutout, material pass and frame. All layers are decorative.
+ */
+export function CardEffectSwatch({ effect, featured = false, tone, recipe }: CardEffectSwatchProps) {
   return <span
     className={styles.swatch}
     data-effect-swatch={effect}
     data-featured={featured || undefined}
+    data-tone={tone ?? (effect === 'metallic' ? 'tier' : undefined)}
+    data-recipe={recipe}
     aria-hidden="true"
   >
-    <i /><i /><i /><i />
+    <i className={styles.swatchScene} />
+    <i className={styles.swatchShadow} />
+    <i className={styles.swatchFigure} />
+    <i className={styles.swatchFinish} />
+    <i className={styles.swatchGlints} />
+    <i className={styles.swatchFrame} />
   </span>;
 }

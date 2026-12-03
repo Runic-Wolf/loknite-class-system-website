@@ -89,7 +89,7 @@
   min-width: 0;
   min-height: 104px;
   display: grid;
-  grid-template-columns: 58px minmax(0, 1fr);
+  grid-template-columns: 62px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   padding: 11px;
@@ -136,37 +136,6 @@
 .presetCopy strong { overflow: hidden; color: var(--ink); font-size: 12px; font-weight: 740; text-overflow: ellipsis; white-space: nowrap; }
 .presetCopy small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: var(--editor-meta-size, 11px); line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .presetCopy .presetState { color: var(--finish-accent); font: 10px var(--mono); letter-spacing: .025em; }
-
-.presetGlyph {
-  position: relative;
-  width: 58px;
-  height: 72px;
-  display: block;
-  overflow: hidden;
-  border: 1px solid #d8c18b63;
-  border-radius: 8px;
-  background: #10131c;
-  box-shadow: inset 0 1px #ffffff30, 0 4px 11px #0005;
-  isolation: isolate;
-}
-
-.presetGlyph::after { position: absolute; inset: 4px; border: 1px solid #ffffff32; border-radius: 3px; box-shadow: inset 0 0 12px #090a10aa; content: ''; pointer-events: none; }
-.presetGlyph i { position: absolute; inset: 0; }
-.presetGlyph i:first-child { background: linear-gradient(140deg, #18202d, #667487 45%, #171722); }
-.presetGlyph i:nth-child(2) { inset: -40%; z-index: 1; background: linear-gradient(105deg, transparent 42%, #ffffffa8 49%, #fff2 52%, transparent 60%); opacity: .58; transform: translateX(-18%) rotate(8deg); }
-.presetGlyph i:nth-child(3) { inset: 9px 11px; z-index: 2; border-inline: 1px solid #ffffff1c; opacity: .62; }
-
-.presetGlyph[data-preset='bronze-reflection'] i:first-child { background: linear-gradient(128deg, #43251d, #a96540 38%, #ebb18a 52%, #72402c 65%, #312018); }
-.presetGlyph[data-preset='silver-reflection'] i:first-child { background: linear-gradient(128deg, #27323f, #8fa3b1 38%, #f6faff 52%, #6b7f92 65%, #24313f); }
-.presetGlyph[data-preset='gilded-portrait'] i:first-child { background: radial-gradient(ellipse at 62% 40%, #fff4aa, #c68e36 26%, #61431d 55%, #191421 82%); }
-.presetGlyph[data-preset='gallery-etch'] i:first-child { background: repeating-linear-gradient(140deg, #312b3b 0 3px, #756184 4px 5px, #bb9d88 6px, #312b3b 7px); }
-.presetGlyph[data-preset='soft-holo'] i:first-child { background: linear-gradient(138deg, #35344b, #8495ad 36%, #ccb9cf 49%, #5d687f 65%, #2b2b40); }
-.presetGlyph[data-preset='etched-gold'] i:first-child { background: linear-gradient(130deg, transparent 30%, #fce8a6, #a96936 54%, transparent 70%); }
-.presetGlyph[data-preset='golden-aura'] i:first-child { background: radial-gradient(ellipse at 50% 60%, #fff0a5, #ffbf47 24%, transparent 60%), linear-gradient(135deg, #281c16, #88501f 48%, #f6d183); }
-.presetGlyph[data-preset='phase-foil'] i:first-child { background: repeating-linear-gradient(115deg, transparent 0 4px, #8ce8df 5px, #b47be6 6px, transparent 8px); opacity: .9; }
-.presetGlyph[data-preset='hextech'] i:first-child { background: radial-gradient(circle, #e7ffff 0 1px, transparent 2px) 0 0/8px 8px, conic-gradient(#37d8ef,#c380ff,#fb9c79,#37d8ef); }
-.presetGlyph[data-preset='shimmer'] i:first-child { background: radial-gradient(ellipse at 30% 35%, #d58bff, transparent 38%), radial-gradient(ellipse at 70% 68%, #ffd178, transparent 42%), #211629; }
-.presetGlyph[data-preset='living-full-art'] i:first-child { background: radial-gradient(ellipse at 50% 35%, #fff8dc, #f7cb7180 14%, transparent 42%), repeating-linear-gradient(115deg, #8ce8df25 0 4px, #b47be640 6px, #ffd27754 9px, transparent 15px); }
 
 .effectCategories { min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .effectCategory {
@@ -229,7 +198,7 @@
 .effectTile:hover { border-color: color-mix(in srgb, var(--finish-accent) 76%, var(--line-soft)); transform: translateY(-2px); box-shadow: inset 0 1px #ffffff14, 0 8px 16px #0004; }
 .effectTile[data-active='true'] { grid-template-columns: minmax(0, 1fr) 34px; border-color: color-mix(in srgb, var(--finish-accent) 82%, var(--line-soft)); background: linear-gradient(120deg, var(--finish-accent-soft), var(--panel-raised) 72%); }
 .effectTile[data-focused='true'] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--finish-accent) 55%, transparent), 0 8px 20px #0004; }
-.effectTileSelect { min-width: 0; min-height: 76px; display: grid; grid-template-columns: 58px minmax(0, 1fr) 22px; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent; color: inherit; text-align: start; cursor: pointer; }
+.effectTileSelect { min-width: 0; min-height: 76px; display: grid; grid-template-columns: 62px minmax(0, 1fr) 22px; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent; color: inherit; text-align: start; cursor: pointer; }
 .effectTileSelect:focus-visible { outline-offset: 4px; }
 .effectTileRemove { width: 34px; height: 38px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; }
 .effectTileRemove:hover { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
@@ -284,7 +253,7 @@
 .shadowControls legend { padding: 0 5px; color: var(--ink-soft); font-size: var(--editor-label-size, 12px); font-weight: 720; }
 .metalToneGrid { min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
 .metalToneTile { min-width: 0; min-height: 60px; display: grid; align-content: center; justify-items: center; gap: 7px; padding: 8px; border: 1px solid var(--line-soft); border-radius: 8px; background: linear-gradient(145deg, var(--panel-raised), var(--panel-inset)); color: var(--muted); cursor: pointer; font-size: 11px; transition: border-color 140ms ease, transform 140ms ease, color 140ms ease, box-shadow 140ms ease; }
-.metalToneTile i { position: relative; width: 100%; height: 14px; overflow: hidden; border: 1px solid #ffffff30; border-radius: 4px; background: linear-gradient(105deg, #4b3830, #f6d69c 48%, #88533a); box-shadow: inset 0 1px #ffffff50, 0 2px 4px #0006; }
+.metalToneTile i { position: relative; width: 100%; height: 17px; overflow: hidden; border: 1px solid #ffffff54; border-radius: 4px; background: linear-gradient(180deg, #ffffff32, transparent 30% 70%, #080d1490), repeating-linear-gradient(112deg, #4b3830 0 3px, #76533a 4px, #ced3d7 6px, #e3bb5f 8px, #88533a 10px); box-shadow: inset 0 1px #ffffff70, inset 0 -1px #080b10a8, 0 2px 4px #0006; }
 .metalToneTile i::after { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 28%, #fff9 48%, transparent 64%); content: ''; }
 .metalToneTile[data-tone='tier'] i { background: linear-gradient(105deg, #76533a, #ced3d7 50%, #e3bb5f); }
 .metalToneTile[data-tone='bronze'] i { background: linear-gradient(105deg, #512f1b, #bc814c 50%, #ffe0a1); }
@@ -371,7 +340,6 @@
 @container card-finishes (max-width: 500px) {
   .presetRail, .effectGrid { grid-template-columns: minmax(0, 1fr); }
   .effectPreset { min-height: 96px; grid-template-columns: 54px minmax(0, 1fr); }
-  .presetGlyph { width: 54px; height: 68px; }
   .effectTileSelect { grid-template-columns: 54px minmax(0, 1fr) 22px; gap: 10px; }
   .stackMode { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px; }
   .stackModeLabel { grid-column: 1 / -1; padding: 1px 3px 3px; }
