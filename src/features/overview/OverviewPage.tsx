@@ -10,6 +10,7 @@ import { TagFilter } from '../tags/TagFilter';
 import { ClassQueryBuilder } from '../database/ClassQueryBuilder';
 import { SavedQueries } from '../database/SavedQueries';
 import { CardVisualUsage } from './CardVisualUsage';
+import { ClassFamilyLaunchpad } from './ClassFamilyLaunchpad';
 import { ClassTierScope } from './ClassTierScope';
 import { StudioMasthead } from './StudioMasthead';
 import styles from './overview.module.css';
@@ -66,8 +67,8 @@ function QueryControls({
   const [presetsOpen, setPresetsOpen] = useState(false);
   const selectedTags = query.rules.filter(rule => rule.field === 'tag').map(rule => rule.value);
   const activeRuleCount = query.rules.filter(rule => rule.enabled).length;
-  return <section className={styles.queryPanel} aria-label="Class index">
-    <header><div><span className="eyebrow">CLASS CODEX / INDEX</span><h2>Find a class path</h2><p>Search the tree, then narrow by tier or role.</p></div>
+  return <section className={styles.queryPanel} aria-label="Advanced class search">
+    <header><div><span className="eyebrow">CLASS CODEX / ADVANCED SEARCH</span><h2>Search every class path</h2><p>Narrow the catalog by tier, role, tags, or saved rules.</p></div>
       {query.rules.length > 0 && <button className="button button-quiet" type="button" onClick={() => onQueryChange(current => ({ ...current, rules: [] }))}>Clear filters</button>}
     </header>
     <form className={styles.querySearch} role="search" aria-label="Search classes and tags" onSubmit={onSearch}>
@@ -135,12 +136,13 @@ function TagCoverage({ data }: { data: CatalogOverview['dashboard'] }) {
 }
 
 function ClassResults({ data }: { data: CatalogOverview['dashboard'] }) {
+  const classStages = { C1: 'Starting class', C2: 'Class branch', C3: 'Advanced class', SPEC: 'Specialization' } as const;
   return <section className={styles.classResults} aria-labelledby="results-title">
     <header><div><span className="eyebrow">CLASS EXPLORER</span><h2 id="results-title">Matching class paths <span>{data.total.toLocaleString()}</span></h2></div><Link className="button button-quiet" to={databaseQueryUrl(data.query, data.search)}>Open class catalog <span aria-hidden="true">↗</span></Link></header>
     {data.classes.length === 0
       ? <div className={styles.emptyResults}><strong>No classes match this query.</strong><p>Clear a rule or adjust the search to see the class set again.</p></div>
       : <div className={styles.classGrid}>{data.classes.map(item => <Link key={item.id} className={styles.classResult} to={`/?view=classes&id=${encodeURIComponent(item.id)}`}>
-        <span className={styles.tierMark}>{item.tier}</span><span className={styles.classCopy}><strong>{item.name || '(unnamed class)'}</strong><small>{item.slot}</small></span><span className={styles.classTags}>{item.effectiveTagCount} tags</span><b aria-hidden="true">↗</b>
+        <span className={styles.tierMark}>{item.tier}</span><span className={styles.classCopy}><strong>{item.name || '(unnamed class)'}</strong><small>{item.concept || classStages[item.tier]}</small></span><span className={styles.classTags}>{item.effectiveTagCount} tags</span><b aria-hidden="true">↗</b>
       </Link>)}</div>}
     {data.resultsTruncated && <p className={styles.truncated}>Showing the first {data.classes.length} of {data.total.toLocaleString()} matching classes. Use Database for the full result set.</p>}
   </section>;
@@ -164,6 +166,7 @@ function OverviewContent({ data, query, onQueryChange, search, onSearchDraftChan
 
   return <section className={styles.overview}>
     <StudioMasthead />
+    <ClassFamilyLaunchpad lineages={data.lineages} />
     <CardVisualUsage />
     <QueryControls query={query} onQueryChange={onQueryChange} counts={dashboard.tierCounts} search={search} onSearchDraftChange={onSearchDraftChange} onSearch={onSearch} />
     <div className={styles.stats} aria-label="Class collection summary">{totals.map((total, index) => <article className={styles.statCard} data-stat={index} key={total.label}>
@@ -171,13 +174,6 @@ function OverviewContent({ data, query, onQueryChange, search, onSearchDraftChan
     </article>)}</div>
     <div className={styles.analyticsGrid}><TagCoverage data={dashboard} /><TierDistribution data={dashboard} /></div>
     <ClassResults data={dashboard} />
-    <section className={styles.lineagePanel} aria-labelledby="lineage-title">
-      <header><div><span className="eyebrow">PROGRESSION MAP</span><h2 id="lineage-title">Base lineages <span>{data.lineages.length}</span></h2></div><Link to="/?view=classes">Open Class Matrix <span aria-hidden="true">→</span></Link></header>
-      <div className={styles.lineageGrid}>{data.lineages.map((lineage, index) => <Link to={`/?view=classes&lineage=${encodeURIComponent(lineage.slot)}`} key={lineage.id} className={styles.lineageCard}>
-        <span className={styles.lineageIcon}>{lineage.icon ? <img src={lineage.icon} alt="" width="44" height="44" loading="lazy" /> : <i>{String(index + 1).padStart(2, '0')}</i>}</span>
-        <span className={styles.lineageName}><strong>{lineage.name || '?'}</strong><small>{lineage.slot}</small></span><span className={styles.lineageArrow} aria-hidden="true">↗</span>
-      </Link>)}</div>
-    </section>
     <footer className={styles.dashboardFoot}><span className={styles.online} /><span>Workspace online</span><span aria-hidden="true">·</span><span>{data.counts.cards.toLocaleString()} cards</span><span aria-hidden="true">·</span><span>{data.counts.keywords.toLocaleString()} keywords</span><span className={styles.revisionTime}>Updated {new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(data.head.updatedAt))}</span></footer>
   </section>;
 }
