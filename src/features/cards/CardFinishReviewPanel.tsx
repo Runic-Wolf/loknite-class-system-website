@@ -41,15 +41,25 @@ export function CardFinishReviewPanel({ state, actions }: Props) {
   } = actions;
 
   return <>
-    <div className={styles.finishReview} role="group" aria-label="Finish draft controls">
-      <span role="status">{proofPending
-        ? 'Proof awaiting your decision · Apply to keep these changes, or cancel to restore the draft.'
-        : 'Choose a finish to preview it'}</span>
-      {canUndo && <button className="button button-quiet" type="button" onClick={undo}>Undo last apply</button>}
-      {proofPending && <>
-        <button className="button button-quiet" type="button" disabled={uploading} onClick={cancelProof}>Cancel proof</button>
-        <button className="button button-primary" type="button" disabled={uploading} onClick={applyProof}>Apply to draft</button>
-      </>}
+    <div className={styles.finishReview} data-proof-pending={proofPending} role="group" aria-label="Finish draft controls">
+      <span className={styles.finishReviewSigil} aria-hidden="true">
+        <svg viewBox="0 0 36 38" fill="none">
+          <path d="M18 2.75 30.25 11 27 28 18 35.25 9 28 5.75 11 18 2.75Z" />
+          <path d="M5.75 11 18 19.5 30.25 11M18 19.5v15.75M18 19.5 11 10.4M18 19.5l7-9.1" />
+        </svg>
+      </span>
+      <span className={styles.finishReviewCopy} role="status">
+        <small className={styles.finishReviewEyebrow}>{proofPending ? 'TEMPORARY PROOF' : 'PREVIEW BENCH'}</small>
+        <strong>{proofPending ? 'Review this finish on the card' : 'Choose a finish to preview it'}</strong>
+        <span>{proofPending ? 'Apply it to the draft or cancel to discard.' : 'Your draft stays untouched until you apply.'}</span>
+      </span>
+      <div className={styles.finishReviewActions}>
+        {canUndo && <button className="button button-quiet" type="button" onClick={undo}>Undo last apply</button>}
+        {proofPending && <>
+          <button className="button button-quiet" type="button" disabled={uploading} onClick={cancelProof}>Cancel proof</button>
+          <button className="button button-primary" type="button" disabled={uploading} onClick={applyProof}>Apply to draft</button>
+        </>}
+      </div>
     </div>
     {planes.length > 0 && <div className={styles.finishTargetIntro}>
       <strong>Choose a card layer</strong>
