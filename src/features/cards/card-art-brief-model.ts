@@ -103,8 +103,8 @@ export function buildCardArtBriefModel({ card, rules, flavour, sceneSettings, pl
   const activeExtraPlaneNames = activeExtraPlanes.map(({ id }) => extraPlaneNames[Number(id.slice(-2)) - 5]?.trim() ?? '').filter(Boolean);
   const hasForegroundPlane = plan.ids.some(({ id }) => id === 'front');
   const foregroundBreakoutIntent = detectForegroundBreakoutIntent(gesture);
-  const foregroundBreakoutRequested = foregroundBreakoutIntent === 'cross';
-  const breakoutEnabled = Boolean(sceneSettings.front?.breakout);
+  const breakoutEnabled = hasForegroundPlane && Boolean(sceneSettings.front?.breakout);
+  const foregroundBreakoutRequested = breakoutEnabled || foregroundBreakoutIntent === 'cross';
   const foregroundBreakoutConflict = hasForegroundPlane && (foregroundBreakoutIntent === 'conflict'
     || foregroundBreakoutIntent === 'cross' && !breakoutEnabled
     || foregroundBreakoutIntent === 'inside' && breakoutEnabled);
