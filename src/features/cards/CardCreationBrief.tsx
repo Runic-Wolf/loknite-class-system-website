@@ -75,15 +75,18 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       <section className={styles.promptDock} aria-label="Image generation prompt">
         <div className={styles.promptDockCopy}>
           <div className={styles.promptDockMeta}>
-            <span>AI art brief</span>
-            <span>{plan.layers} {plan.layers === 1 ? 'plane' : 'planes'} <i aria-hidden="true">·</i> {deliveryFileCount} {deliveryFileCount === 1 ? 'file' : 'files'} <i aria-hidden="true">·</i> 1000 × 1400 px <i aria-hidden="true">·</i> 5:7</span>
+            <span className={styles.promptDockLabel}>Image brief</span>
+            <span className={styles.promptDockSpec}>{plan.layers} {plan.layers === 1 ? 'plane' : 'planes'}</span>
+            <span className={styles.promptDockSpec}>{deliveryFileCount} {deliveryFileCount === 1 ? 'file' : 'files'}</span>
+            <span className={styles.promptDockSpec}>1000 × 1400 px</span>
+            <span className={styles.promptDockSpec}>5:7</span>
           </div>
           <strong>Start with a prompt built for this card</strong>
-          <p>Copy it now or refine the choices below. It updates with your class, composition and finish, and tells the image model what is still missing.</p>
+          <p>Your class, scene and depth choices are built in. Copy now or add details below; missing essentials stay in the prompt.</p>
         </div>
         <div className={styles.promptDockAction}>
           <button type="button" className="button button-primary" onClick={() => void copyBrief()}>Copy art prompt</button>
-          <small role="status" aria-live="polite">{copyStatus || `${readyDirectionItems} of ${directionChecklist.length} art essentials ready`}</small>
+          <small role="status" aria-live="polite">{copyStatus || `${readyDirectionItems} of ${directionChecklist.length} directions ready`}</small>
         </div>
       </section>
       <CardClassPicker
@@ -154,7 +157,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
             </label>
           </div>
           <div className={styles.briefForegroundCard}>
-            <div className={styles.briefForegroundHead}><span>03 / DEPTH BREAKOUT</span><small>Separate front plane</small></div>
+            <div className={styles.briefForegroundHead}><span>03 · Foreground</span><small>Separate front plane</small></div>
             <ForegroundDirectionField fieldKey={hasForegroundPlane ? 'foreground' : 'foreground-plan'} value={gesture} hasForegroundPlane={hasForegroundPlane}
               breakoutEnabled={sceneSettings.front?.breakout ?? false}
               breakoutIntent={foregroundBreakoutIntent}
@@ -202,7 +205,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
         <div><span>{directionIsReady ? 'Art direction ready' : 'Art direction in progress'}</span><strong>{readyDirectionItems}/{directionChecklist.length} essentials</strong></div>
         <progress value={readyDirectionItems} max={directionChecklist.length} aria-label="Art direction essentials complete" />
         <ul className={styles.briefChecklist} aria-label="Art direction essentials">
-          {directionChecklist.map(item => <li key={item.id} data-ready={item.ready}>
+          {directionChecklist.map(item => <li key={item.id} data-ready={item.ready} data-actionable={!item.ready || undefined}>
             <span aria-hidden="true">{item.ready ? '✓' : '○'}</span>
             {item.ready ? item.label : <button type="button" className={styles.briefChecklistAction} onClick={() => focusDirectionField(item.id)} aria-label={`Go to ${item.label}`}>
               {item.label}<span aria-hidden="true">↗</span>
