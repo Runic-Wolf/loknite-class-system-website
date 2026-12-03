@@ -1,8 +1,8 @@
 .fullArtTitle {
   /* The mana medallion owns the left side of every title rail. Center the
      name in the remaining plate, not on the card's geometric midpoint. */
-  --title-safe-start: 20%;
-  --title-safe-end: 8%;
+  --title-safe-start: 19%;
+  --title-safe-end: 7%;
   position: absolute;
   z-index: 4;
   inset: 5.2% var(--title-safe-end) auto var(--title-safe-start);
@@ -19,6 +19,7 @@
   text-align: center;
   white-space: nowrap;
   font-family: Georgia, serif;
+  font-size: min(var(--preview-font-size, 17px), 7cqi);
 }
 
 .fullArtTitle[data-frame='arcanist'] [data-full-art-field='name'] { color: #fff0dc; }

@@ -41,7 +41,7 @@ export function CardEditorPreview({ previewRef, row, fullRule,
   demoActionDisabled, showSceneMotion, selectedLayer, showFinishComparison, showOriginal, onSceneLayerMove,
   onSelectField, onChooseArtwork, onArtworkOffsetChange, onSceneVisibilityChange, onSceneMotionChange,
   onOriginalChange, onUseDemoArtwork }: Props) {
-  const [previewWidth, setPreviewWidth] = useState<160 | 220 | 360>(360);
+  const [previewWidth, setPreviewWidth] = useState<160 | 220 | 360>(220);
   const [fanLayers, setFanLayers] = useState(false);
   const [showGuides, setShowGuides] = useState(false);
   const [mobilePreviewExpanded, setMobilePreviewExpanded] = useState(false);

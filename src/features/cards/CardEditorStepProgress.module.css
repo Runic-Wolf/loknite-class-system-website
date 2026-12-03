@@ -37,6 +37,15 @@
 .artworkProgress progress::-moz-progress-bar { border-radius: inherit; background: linear-gradient(90deg, #95703a, #d8b45e 62%, #f0d187); box-shadow: 0 0 10px #d8b45e54; }
 .artworkProgress button { grid-column: 2; min-height: 40px; text-align: start; white-space: normal; }
 
+@media (min-width: 761px) and (max-height: 820px) {
+  .editorSteps { padding-bottom: 3px; }
+  .editorSteps::before, .editorSteps::after { top: 14px; }
+  .editorStep { min-height: 62px; grid-template-rows: 29px auto auto; gap: 3px; padding-bottom: 4px; }
+  .editorStep > span { width: 27px; height: 27px; font-size: 10px; }
+  .editorStep strong { font-size: 12px; }
+  .editorStep small { font-size: 10px; }
+}
+
 @container (max-width: 430px) {
   .artworkProgress { grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 12px; }
   .artworkProgressHeading, .artworkSampleNote, .artworkProgress progress, .artworkProgress button { grid-column: 1; }

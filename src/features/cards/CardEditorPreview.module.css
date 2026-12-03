@@ -308,6 +308,11 @@
   }
 }
 
+@media (min-width: 761px) and (max-height: 820px) {
+  .previewColumn { gap: 10px; padding: 12px; }
+  .previewMat { padding: 12px; }
+}
+
 @container (max-width: 759px) {
   .previewColumn {
     position: sticky;

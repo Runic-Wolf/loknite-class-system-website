@@ -49,6 +49,12 @@
   .editor { gap: 14px; }
   .formGrid { grid-template-columns: minmax(0, 1fr); }
 }
+@media (min-width: 761px) and (max-height: 820px) {
+  .editor { gap: 11px; }
+  .editorHead { padding-bottom: 7px; }
+  .editorHead h2, .editorHead h3 { font-size: clamp(21px, 1.8vw, 24px); }
+  .editorWorkspace { gap: 14px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .allParticlePlanes { transition: none; }
   .allParticlePlanes:hover { transform: none; }
