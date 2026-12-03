@@ -1,3 +1,10 @@
+.filterBank {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
 .fortressTiles {
   position: absolute;
   z-index: -1;
@@ -7,7 +14,7 @@
     bottom 2.25cqi center / 100% calc(100% - 13.75cqi) no-repeat;
   filter: drop-shadow(0 .45cqi .45cqi #130c10b8);
 }
-.fortressTiles > img { display: block; width: 100%; height: auto; }
+.fortressTiles > img { display: block; width: 100%; height: auto; filter: var(--fortress-edge-filter); }
 .fortressTiles > .fortressCrown, .fortressTiles > .fortressPlinth {
   mask:
     linear-gradient(#000 10.9cqi, transparent 12.2cqi),
