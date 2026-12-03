@@ -98,18 +98,19 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
     const chosen = selected === row.id;
     const artworkPath = row.scenePosterPath || row.artPath;
     const repeatedArtwork = Boolean(artworkPath && repeatedArtworkPaths.has(artworkPath));
+    const hasHoverPreview = cardLayout === 'grid';
     return <Link
       className={collectionStyles.gameCardLink}
       data-selected={chosen ? 'true' : undefined}
       aria-current={chosen ? 'true' : undefined}
-      aria-describedby={tooltip?.row.id === row.id ? CARD_GALLERY_TOOLTIP_ID : undefined}
-      aria-label={`Open card focus: ${row.name || 'Untitled card'}, ${row.type || 'Free Note'}, ${row.status === 'CONFIRMADO' ? 'confirmed' : 'draft'}`}
+      aria-describedby={hasHoverPreview && tooltip?.row.id === row.id ? CARD_GALLERY_TOOLTIP_ID : undefined}
+      aria-label={`Open card focus: ${row.name || 'Untitled card'}, ${row.type || 'Free Note'}, ${row.element || 'Neutral'}, cost ${row.cost || '0'}, ${(row.ruleTextPreview || 'No rules written yet.').slice(0, 140)}, ${row.status === 'CONFIRMADO' ? 'confirmed' : 'draft'}`}
       to={href}
       ref={node => { if (node) links.current.set(row.id, node); else links.current.delete(row.id); }}
-      onMouseEnter={event => showTooltip(event, row)}
-      onMouseLeave={event => { if (document.activeElement !== event.currentTarget) hideTooltip(); }}
-      onFocus={event => showTooltip(event, row)}
-      onBlur={hideTooltip}
+      onMouseEnter={event => { if (hasHoverPreview) showTooltip(event, row); }}
+      onMouseLeave={event => { if (hasHoverPreview && document.activeElement !== event.currentTarget) hideTooltip(); }}
+      onFocus={event => { if (hasHoverPreview) showTooltip(event, row); }}
+      onBlur={() => { if (hasHoverPreview) hideTooltip(); }}
       key={row.id}
     >
       {cardLayout === 'list' ? <CardDeckListRow row={row} selected={chosen} hideRepeatedArtwork={repeatedArtwork} /> : <CardGalleryTile row={row} selected={chosen} />}
