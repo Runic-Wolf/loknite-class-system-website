@@ -4,6 +4,7 @@ import styles from './cards.module.css';
 import { ManaSlot } from './ManaSlot';
 import { FullArtFrame } from './FullArtFrame';
 import { FullArtPlate } from './FullArtPlate';
+import fullArtStyles from './full-art-plate.module.css';
 import { BushiFrame } from './BushiFrame';
 import { ArcaneArtOrbit, ArcanistFrame } from './ArcanistFrame';
 import { ArtworkMaterials } from './ArtworkMaterials';
@@ -265,8 +266,8 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
     const minSize = className === 'printTitle' || className === 'mechanicTitle' ? 8 : className === 'printRules' || className === 'mechanicRules' ? 7 : 6;
     const fit = !fullArt || field === 'name' ? 'true' : undefined;
     return canEditText
-      ? <button className={classNameWithEdit} type="button" data-fit-text={fit} data-fit-min={minSize} data-composition-guide-target={field === 'name' ? 'title' : undefined} style={styleWithSize} onClick={() => onSelectField?.(field)}>{content}</button>
-      : <span className={classNameWithEdit} data-fit-text={fit} data-fit-min={minSize} data-composition-guide-target={field === 'name' ? 'title' : undefined} style={styleWithSize}>{content}</span>;
+      ? <button className={classNameWithEdit} type="button" data-fit-text={fit} data-fit-min={minSize} data-full-art-field={fullArt ? field : undefined} data-composition-guide-target={field === 'name' ? 'title' : undefined} style={styleWithSize} onClick={() => onSelectField?.(field)}>{content}</button>
+      : <span className={classNameWithEdit} data-fit-text={fit} data-fit-min={minSize} data-full-art-field={fullArt ? field : undefined} data-composition-guide-target={field === 'name' ? 'title' : undefined} style={styleWithSize}>{content}</span>;
   }
 
   const rules = fullRule ?? row.ruleTextPreview;
@@ -317,7 +318,7 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
       {!mechanic && (fullFlavour || (editable && fullFlavour !== undefined) || (!fullArt && fullFlavour !== undefined)) && text('flavourText', 'printFlavour', fullFlavour || 'Flavour text', row.flavourFontSize ?? 7, { top: `calc(var(--flavour-top, 85%) + ${(row.flavourTextOffsetY ?? 0) / 14.84}%)` })}
       {!mechanic && text('element', 'printElement', row.element || 'Neutral', row.elementFontSize ?? 6)}
       </>}
-      {fullArt && row.ownerIcon && <img className={styles.fullArtEmblem} src={row.ownerIcon} alt="" loading="lazy" decoding="async" />}
+      {fullArt && row.ownerIcon && <img className={fullArtStyles.fullArtEmblem} src={row.ownerIcon} alt="" loading="lazy" decoding="async" />}
     </div>
     {breakoutPlanes.map(({ id, source, settings }, index) => <div key={id} className={styles.breakoutWindow}
       data-art-breakout

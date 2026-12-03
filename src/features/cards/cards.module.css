@@ -309,74 +309,6 @@
 .cardFace[data-layout='full-art']::after { content: none; }
 .fullArtFrame { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .cardFace[data-layout='full-art'] .artPickerButton { inset: 17% 5% auto auto; }
-.fullArtTitle { position: absolute; z-index: 4; inset: 4.7% 22% auto; height: 6.1%; }
-.fullArtTitle .printTitle {
-  position: static; display: block; width: 100%; height: 100%;
-  align-content: center; text-align: center; white-space: nowrap;
-  font-family: Georgia, serif;
-}
-.fullArtCopy {
-  --copy-wash: #17141d;
-  --copy-highlight: #bca77f;
-  position: absolute;
-  z-index: 4;
-  inset: auto 6% 7%;
-  display: grid;
-  align-content: start;
-  min-height: 25cqi;
-  box-sizing: border-box;
-  gap: 1.8cqi;
-  padding: 3.4cqi 10.55cqi 2.5cqi;
-  border: .45cqi solid color-mix(in srgb, var(--copy-highlight) 58%, #241d29);
-  border-radius: 2px;
-  background:
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--copy-wash) 75%, transparent),
-      color-mix(in srgb, var(--copy-wash) 86%, transparent)),
-    linear-gradient(112deg, color-mix(in srgb, var(--copy-highlight) 8%, transparent), transparent 44%);
-  box-shadow: 0 -1cqi 4cqi #05040849, inset 0 1px 0 #ffffff18, inset 0 0 0 .2cqi #08060d66;
-  -webkit-backdrop-filter: blur(1px) saturate(1.12);
-  backdrop-filter: blur(1px) saturate(1.12);
-}
-.fullArtMeta { display: flex; justify-content: space-between; align-items: center; gap: 2cqi; min-height: 5.2cqi; border-bottom: 1px solid #bf9f7870; }
-.fullArtCopy .printType,
-.fullArtCopy .printElement,
-.fullArtCopy .printRules,
-.fullArtCopy .printFlavour {
-  position: static;
-  width: auto;
-  height: auto;
-  min-width: 0;
-  padding: 0;
-  text-align: start;
-}
-.fullArtCopy .printType,
-.fullArtCopy .printElement {
-  display: block;
-  font-size: min(calc(var(--preview-font-size, 6px) + 3px), 4cqi);
-}
-/* Keep the rules panel content-sized; each class frame follows its height. */
-.fullArtCopy .printRules { display: block; overflow: visible; overflow-wrap: anywhere; font-size: min(calc(var(--preview-font-size, 10px) * 1.35), 4.2cqi); line-height: 1.25; }
-.fullArtCopy[data-compact-rules='true'] .printRules { text-align: center; text-wrap: balance; }
-.fullArtCopy .printFlavour { display: -webkit-box; -webkit-box-orient: vertical; overflow-wrap: anywhere; -webkit-line-clamp: 2; font-size: min(calc(var(--preview-font-size, 7px) * 1.35), 3.7cqi); }
-.fullArtEmblem { position: absolute; z-index: 5; bottom: 2.6%; right: 9%; height: 5.5cqi; max-width: 8cqi; object-fit: contain; pointer-events: none; }
-.fullArtTierSocket {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  bottom: -7.1cqi;
-  width: 16cqi;
-  aspect-ratio: 3 / 2;
-  transform: translateX(-50%);
-  filter: drop-shadow(0 .3cqi .45cqi #0b080bbd);
-  pointer-events: none;
-}
-.fullArtTierSocket > img { display: block; width: 100%; height: 100%; }
-.fullArtTierCrystal { position: absolute; inset: 0; }
-.cardFace[data-frame='fighter'] .fullArtCopy { --copy-wash: #231715; --copy-highlight: #d7a16c; }
-.cardFace[data-frame='bushi'] .fullArtCopy { --copy-wash: #21172b; --copy-highlight: #c6a4e2; }
-.cardFace[data-frame='arcanist'] .fullArtCopy { --copy-wash: #191827; --copy-highlight: #c1a7eb; }
-.cardFace[data-frame='arcanist'] .printTitle { color: #fff0dc; }
 .arcanistPanelSeal {
   position: absolute;
   left: 50%;
@@ -386,7 +318,6 @@
   filter: drop-shadow(0 0 .75cqi #221329);
   pointer-events: none;
 }
-.cardFace[data-frame='arcanist'] :is(.printType, .printElement) { color: #edd8f2; }
 .cardStack:is([data-breakout='true'], [data-particle-breakout='true']) { overflow: visible; z-index: 2; }
 .cardStack[data-breakout='true'] .cardFace { border-radius: inherit; }
 .breakoutWindow { position: absolute; inset: 0; z-index: 3; pointer-events: none; clip-path: inset(14% -20% var(--breakout-bottom, 24%)); }
@@ -412,53 +343,6 @@
 @keyframes arcane-runes { to { transform: rotate(360deg); } }
 @keyframes arcane-rock { from { transform: rotate(-20deg); } to { transform: rotate(14deg); } }
 @keyframes arcane-trail { to { stroke-dashoffset: -96; } }
-.cardFace[data-frame='bushi'] .printTitle { color: #f7eafa; }
-.cardFace[data-frame='bushi'] .fullArtCopy {
-  isolation: isolate;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-}
-.cardFace[data-frame='bushi'] .fullArtMeta { border-bottom-color: #a78b9a; }
-.cardFace[data-frame='bushi'] :is(.printType, .printElement) { color: #e9cdef; }
-.cardFace[data-frame='bushi'] .printRules { color: #fff3ff; }
-.cardFace[data-frame='fighter'] .printTitle { color: #fff4dc; }
-.cardFace[data-frame='fighter'] .fullArtCopy {
-  isolation: isolate;
-  color: #fff3dd;
-  border-color: transparent;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.fortressTiles {
-  position: absolute;
-  z-index: -1;
-  inset: auto -6.9% -4.1cqi;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent 15%, #2018159c 17% 83%, transparent 85%)
-    bottom 2.25cqi center / 100% calc(100% - 13.75cqi) no-repeat;
-  filter: drop-shadow(0 .45cqi .45cqi #130c10b8);
-}
-.fortressTiles > img { display: block; width: 100%; height: auto; }
-.fortressTiles > .fortressCrown, .fortressTiles > .fortressPlinth {
-  mask:
-    linear-gradient(#000 10.9cqi, transparent 12.2cqi),
-    linear-gradient(90deg, #000 16%, transparent 17.5% 82.5%, #000 84%);
-  mask-repeat: no-repeat;
-}
-.fortressTiles > .fortressPlinth {
-  mask: linear-gradient(90deg, #000 16%, transparent 17.5% 82.5%, #000 84%),
-    linear-gradient(0deg, #000 1.7cqi, transparent 2.4cqi);
-}
-.fortressTiles > .fortressPennants {
-  position: absolute;
-  inset: 10.2539cqi 0 auto;
-}
-.cardFace[data-frame='fighter'] .fullArtMeta { border-bottom-color: #c7ad7870; }
-.cardFace[data-frame='fighter'] :is(.printType, .printElement) { color: #ead7b2; }
-.cardFace[data-frame='fighter'] .printRules { color: #fff6e8; }
-.cardFace[data-frame='fighter'] .printFlavour { color: #dfcebb; }
 .mechanicTitle { left: 15%; top: 5.2%; width: 70%; height: 8.6%; display: flex; align-items: center; justify-content: center; color: #f6e8c9; font-family: Georgia, serif; font-size: min(calc(var(--preview-font-size, 17px) * 1.05), 8cqi); font-weight: 700; line-height: 1.05; text-align: center; }
 .mechanicRules { left: 13%; top: 72%; width: 74%; height: 17%; display: flex; align-items: center; justify-content: center; color: #f5e8cb; font-family: Georgia, serif; font-size: min(var(--preview-font-size, 10px), 6cqi); font-weight: 600; line-height: 1.25; text-align: center; text-shadow: 0 1px 3px #130e0d; white-space: pre-line; }
 .previewField { min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 2px; background: transparent; color: inherit; font-family: inherit; cursor: text; }

@@ -1,0 +1,98 @@
+.fullArtTitle {
+  position: absolute;
+  z-index: 4;
+  inset: 4.7% 22% auto;
+  height: 6.1%;
+}
+
+.fullArtTitle [data-full-art-field='name'] {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+  align-content: center;
+  text-align: center;
+  white-space: nowrap;
+  font-family: Georgia, serif;
+}
+
+.fullArtTitle[data-frame='arcanist'] [data-full-art-field='name'] { color: #fff0dc; }
+.fullArtTitle[data-frame='bushi'] [data-full-art-field='name'] { color: #f7eafa; }
+.fullArtTitle[data-frame='fighter'] [data-full-art-field='name'] { color: #fff4dc; }
+
+.fullArtCopy {
+  --copy-wash: #17141d;
+  --copy-highlight: #bca77f;
+  position: absolute;
+  z-index: 4;
+  inset-inline: 6%;
+  top: calc(100% - var(--full-art-copy-height, 25cqi) - 7%);
+  bottom: auto;
+  height: var(--full-art-copy-height, 25cqi);
+  display: grid;
+  align-content: start;
+  min-height: 25cqi;
+  box-sizing: border-box;
+  gap: 1.8cqi;
+  padding: 3.4cqi 10.55cqi 2.5cqi;
+  border: .45cqi solid color-mix(in srgb, var(--copy-highlight) 58%, #241d29);
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--copy-wash) 75%, transparent),
+      color-mix(in srgb, var(--copy-wash) 86%, transparent)),
+    linear-gradient(112deg, color-mix(in srgb, var(--copy-highlight) 8%, transparent), transparent 44%);
+  box-shadow: 0 -1cqi 4cqi #05040849, inset 0 1px 0 #ffffff18, inset 0 0 0 .2cqi #08060d66;
+  -webkit-backdrop-filter: blur(1px) saturate(1.12);
+  backdrop-filter: blur(1px) saturate(1.12);
+}
+
+.fullArtCopyContent { position: relative; z-index: 1; display: grid; align-content: start; gap: 1.8cqi; min-width: 0; }
+.fullArtMeta { display: flex; justify-content: space-between; align-items: center; gap: 2cqi; min-height: 5.2cqi; border-bottom: 1px solid #bf9f7870; }
+.fullArtCopy [data-full-art-field] { position: static; width: auto; height: auto; min-width: 0; padding: 0; text-align: start; }
+.fullArtCopy :is([data-full-art-field='type'], [data-full-art-field='element']) {
+  display: block;
+  font-size: min(calc(var(--preview-font-size, 6px) + 3px), 4cqi);
+}
+.fullArtCopy [data-full-art-field='ruleText'] {
+  display: block;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  font-size: min(calc(var(--preview-font-size, 10px) * 1.35), 4.2cqi);
+  line-height: 1.25;
+}
+.fullArtCopy[data-compact-rules='true'] [data-full-art-field='ruleText'] { text-align: center; text-wrap: balance; }
+.fullArtCopy [data-full-art-field='flavourText'] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  font-size: min(calc(var(--preview-font-size, 7px) * 1.35), 3.7cqi);
+}
+
+.fullArtCopy[data-frame='fighter'] { --copy-wash: #231715; --copy-highlight: #d7a16c; isolation: isolate; color: #fff3dd; border-color: transparent; border-radius: 0; background: transparent; box-shadow: none; }
+.fullArtCopy[data-frame='bushi'] { --copy-wash: #21172b; --copy-highlight: #c6a4e2; isolation: isolate; border-color: transparent; background: transparent; box-shadow: none; }
+.fullArtCopy[data-frame='arcanist'] { --copy-wash: #191827; --copy-highlight: #c1a7eb; }
+.fullArtCopy[data-frame='bushi'] .fullArtMeta { border-bottom-color: #a78b9a; }
+.fullArtCopy[data-frame='fighter'] .fullArtMeta { border-bottom-color: #c7ad7870; }
+.fullArtCopy[data-frame='arcanist'] :is([data-full-art-field='type'], [data-full-art-field='element']) { color: #edd8f2; }
+.fullArtCopy[data-frame='bushi'] :is([data-full-art-field='type'], [data-full-art-field='element']) { color: #e9cdef; }
+.fullArtCopy[data-frame='fighter'] :is([data-full-art-field='type'], [data-full-art-field='element']) { color: #ead7b2; }
+.fullArtCopy[data-frame='bushi'] [data-full-art-field='ruleText'] { color: #fff3ff; }
+.fullArtCopy[data-frame='fighter'] [data-full-art-field='ruleText'] { color: #fff6e8; }
+.fullArtCopy[data-frame='fighter'] [data-full-art-field='flavourText'] { color: #dfcebb; }
+
+.fullArtEmblem { position: absolute; z-index: 5; bottom: 2.6%; right: 9%; height: 5.5cqi; max-width: 8cqi; object-fit: contain; pointer-events: none; }
+.fullArtTierSocket {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: -7.1cqi;
+  width: 16cqi;
+  aspect-ratio: 3 / 2;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 .3cqi .45cqi #0b080bbd);
+  pointer-events: none;
+}
+.fullArtTierSocket > img { display: block; width: 100%; height: 100%; }
+.fullArtTierCrystal { position: absolute; inset: 0; }

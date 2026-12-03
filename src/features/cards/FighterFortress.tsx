@@ -5,7 +5,7 @@ import pennants from './fighter-fortress/pennants.png';
 import courseA from './fighter-fortress/course-a.png';
 import courseB from './fighter-fortress/course-b.png';
 import halfCourse from './fighter-fortress/half-course.png';
-import styles from './cards.module.css';
+import styles from './fighter-fortress.module.css';
 
 const spriteWidth = 1024;
 const crownHeight = 155;

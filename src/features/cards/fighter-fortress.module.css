@@ -1,0 +1,21 @@
+.fortressTiles {
+  position: absolute;
+  z-index: -1;
+  inset: auto -6.9% -4.1cqi;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 15%, #2018159c 17% 83%, transparent 85%)
+    bottom 2.25cqi center / 100% calc(100% - 13.75cqi) no-repeat;
+  filter: drop-shadow(0 .45cqi .45cqi #130c10b8);
+}
+.fortressTiles > img { display: block; width: 100%; height: auto; }
+.fortressTiles > .fortressCrown, .fortressTiles > .fortressPlinth {
+  mask:
+    linear-gradient(#000 10.9cqi, transparent 12.2cqi),
+    linear-gradient(90deg, #000 16%, transparent 17.5% 82.5%, #000 84%);
+  mask-repeat: no-repeat;
+}
+.fortressTiles > .fortressPlinth {
+  mask: linear-gradient(90deg, #000 16%, transparent 17.5% 82.5%, #000 84%),
+    linear-gradient(0deg, #000 1.7cqi, transparent 2.4cqi);
+}
+.fortressTiles > .fortressPennants { position: absolute; inset: 10.2539cqi 0 auto; }
