@@ -1,34 +1,30 @@
 .mobileEditorJump { display: none; }
-.previewColumn { min-width: 0; display: grid; align-content: start; gap: 14px; padding: clamp(15px, 2vw, 20px); border: 1px solid color-mix(in srgb, var(--metal-gold) 38%, var(--line-soft)); border-radius: 18px; background: radial-gradient(ellipse at 12% 0, color-mix(in srgb, var(--metal-gold) 10%, transparent), transparent 40%), linear-gradient(155deg, color-mix(in srgb, var(--accent-wash) 18%, var(--panel-raised)), #080f16 76%); box-shadow: inset 0 1px 0 var(--edge-glint), 0 20px 42px #0006; }
+.previewColumn { min-width: 0; display: grid; align-content: start; gap: 14px; padding: clamp(15px, 2vw, 20px); border: 1px solid color-mix(in srgb, var(--line) 72%, var(--metal-gold)); border-radius: 14px; background: linear-gradient(160deg, color-mix(in srgb, var(--panel-raised) 92%, var(--accent-wash)), #080f16 76%); box-shadow: inset 0 1px 0 var(--edge-glint), 0 16px 34px #0005; }
 .previewHeading { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding-inline: 2px; }
 .previewHeading strong { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
 .previewHeading strong > span { color: var(--gold-bright); font-family: var(--mono); font-size: 13px; text-shadow: 0 0 10px color-mix(in srgb, var(--gold) 50%, transparent); }
 .previewHeading > span { color: var(--muted); font-size: 10px; line-height: 1.4; text-align: end; }
 .previewMat {
-  --preview-card-size: 320px;
+  --preview-card-size: 360px;
   position: relative;
   isolation: isolate;
   display: grid;
   place-items: center;
   min-width: 0;
   overflow: hidden;
-  padding: clamp(17px, 3vw, 25px);
-  border: 1px solid color-mix(in srgb, var(--metal-gold) 28%, var(--line-soft));
-  border-radius: 15px;
+  padding: clamp(15px, 2.5vw, 24px);
+  border: 1px solid color-mix(in srgb, var(--line-muted) 84%, var(--metal-gold));
+  border-radius: 12px;
   background:
-    radial-gradient(ellipse at 50% 36%, #d9b66b1b 0, #81c2d111 22%, transparent 51%),
-    radial-gradient(ellipse at 50% 45%, transparent 28%, #d8b45e0d 28.3% 28.7%, transparent 29% 42%, #8ec8db0a 42.3% 42.7%, transparent 43%),
-    radial-gradient(ellipse at 50% 100%, #183040 0, transparent 55%),
-    linear-gradient(145deg, #172331 0%, #0e1923 55%, #090f16 100%);
-  box-shadow: inset 0 0 0 1px #ffffff08, inset 0 10px 30px #0005, 0 8px 18px #0003;
+    radial-gradient(ellipse at 50% 98%, color-mix(in srgb, var(--metal-gold) 8%, transparent), transparent 34%),
+    linear-gradient(160deg, color-mix(in srgb, var(--panel-raised) 86%, var(--surface-hover)), var(--panel-inset) 78%);
+  box-shadow: inset 0 1px 0 #ffffff08, inset 0 -2px 12px #0004;
 }
-.previewMat::before { position: absolute; inset: 8px; border: 1px solid #d8b45e35; border-radius: 9px; box-shadow: inset 0 0 0 1px #ffffff05; content: ''; pointer-events: none; }
-.previewMat::after { position: absolute; inset: auto 10% 9px; height: 1px; background: linear-gradient(90deg, transparent, #c4a86c58 25%, #4cd8ed3d 75%, transparent); box-shadow: 0 0 12px #4cd8ed16; content: ''; pointer-events: none; }
-.previewOrbit { position: absolute; z-index: 0; inset-block-start: 50%; inset-inline-start: 50%; inline-size: min(88%, 410px); aspect-ratio: 1; border-radius: 50%; background: conic-gradient(from -18deg, transparent 0 7%, #d9bd7818 7% 16%, transparent 16% 31%, #8ec8db13 31% 42%, transparent 42% 58%, #d9bd7815 58% 68%, transparent 68% 86%, #8ec8db12 86% 94%, transparent 94%); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px), #000 100%); mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px), #000 100%); filter: drop-shadow(0 0 10px #c4a86c0a); transform: translate(-50%, -50%); pointer-events: none; }
-.previewOrbit::before { position: absolute; inset: 12%; border-radius: 50%; background: conic-gradient(from 34deg, #9dc7d410 0 10%, transparent 10% 28%, #d9bd7810 28% 37%, transparent 37% 57%, #9dc7d40d 57% 72%, transparent 72% 90%, #d9bd780d 90% 96%, transparent 96%); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px), #000 100%); mask: radial-gradient(closest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px), #000 100%); content: ''; }
-.previewOrbit::after { position: absolute; inset: -7%; border: 1px dashed #93bdcb0a; border-radius: 50%; content: ''; }
+.previewMat::after { position: absolute; z-index: 0; inset: auto 27% 8px; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--metal-gold) 32%, transparent) 28% 72%, transparent); content: ''; pointer-events: none; }
+.previewStageLight { position: absolute; z-index: 0; inset: auto auto 3px 50%; width: min(68%, 380px); height: 28px; border-radius: 50%; background: radial-gradient(ellipse, color-mix(in srgb, var(--metal-gold) 14%, transparent), color-mix(in srgb, var(--accent) 5%, transparent) 38%, transparent 72%); filter: blur(7px); transform: translateX(-50%); pointer-events: none; }
 .previewMat[data-view-width='160'] { --preview-card-size: 160px; }
 .previewMat[data-view-width='220'] { --preview-card-size: 220px; }
+.previewMat[data-view-width='360'] { --preview-card-size: 360px; }
 .livePreview { position: relative; z-index: 1; width: min(100%, var(--preview-card-size, 275px)); justify-self: center; }
 .previewSizes, .previewComparison { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
 .previewSizes button, .previewComparison button {

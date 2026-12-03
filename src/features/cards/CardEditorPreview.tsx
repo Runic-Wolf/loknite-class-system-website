@@ -42,7 +42,7 @@ export function CardEditorPreview({ previewRef, row, onBackToEditing, fullRule,
   demoActionDisabled, showSceneMotion, selectedLayer, showFinishComparison, showOriginal, onSceneLayerMove,
   onSelectField, onChooseArtwork, onArtworkOffsetChange, onSceneVisibilityChange, onSceneMotionChange,
   onOriginalChange, onUseDemoArtwork }: Props) {
-  const [previewWidth, setPreviewWidth] = useState<160 | 220 | 320>(320);
+  const [previewWidth, setPreviewWidth] = useState<160 | 220 | 360>(360);
   const [fanLayers, setFanLayers] = useState(false);
   const [showGuides, setShowGuides] = useState(false);
   const showSceneControls = sceneExists || demoPreview || (singleArtwork && canPreviewFinish);
@@ -52,15 +52,15 @@ export function CardEditorPreview({ previewRef, row, onBackToEditing, fullRule,
   return <section ref={previewRef} id="card-preview" className={styles.previewColumn} aria-label="Live card preview" tabIndex={-1}>
     <div className={styles.previewHeading}><strong><span aria-hidden="true">◈</span> Card preview</strong>
       <div className={styles.previewSizes} role="group" aria-label="Card preview size">
-        {([160, 220, 320] as const).map(width => <button key={width} type="button" aria-pressed={previewWidth === width}
-          onClick={() => setPreviewWidth(width)} aria-label={width === 320 ? 'Detail view' : `${width} pixel card`}>{width === 320 ? 'Detail' : width}</button>)}
+        {([160, 220, 360] as const).map(width => <button key={width} type="button" aria-pressed={previewWidth === width}
+          onClick={() => setPreviewWidth(width)} aria-label={width === 360 ? 'Detail view' : `${width} pixel card`}>{width === 360 ? 'Detail' : width}</button>)}
       </div>
     </div>
     <button type="button" className={styles.mobileEditorJump} onClick={onBackToEditing}>
       Back to editing <span aria-hidden="true">↑</span>
     </button>
     <div className={styles.previewMat} data-view-width={previewWidth}>
-      <span className={styles.previewOrbit} aria-hidden="true" />
+      <span className={styles.previewStageLight} aria-hidden="true" />
       <div className={styles.livePreview}>
         <CardFace row={row} fullRule={fullRule} fullFlavour={fullFlavour} artPreview={artPreview}
           editable={!saving && !canPreviewFinish} fitText previewScene={showScenePreview}
