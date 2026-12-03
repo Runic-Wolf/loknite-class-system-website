@@ -202,8 +202,12 @@ label.queryField::after { grid-area: 2 / 1; place-self: center end; margin-inlin
 .visualUsageFilters button:hover { border-color: var(--line-accent); }
 .visualUsageFilters button[aria-pressed='true'] { border-color: var(--line-accent); color: var(--gold-bright); background: var(--surface-hover); }
 .visualUsageTotals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 6px; }
-.visualUsageTotals span { padding: 8px clamp(6px, 1.5vw, 14px); border: 1px solid var(--line-soft); border-radius: 7px; background: var(--panel-raised); color: var(--muted); font-size: 11px; }
-.visualUsageTotals strong { display: block; margin-bottom: 2px; color: var(--ink); font-size: 22px; font-variant-numeric: tabular-nums; }
+.visualUsageTotals span { --usage-metric-accent: var(--gold-bright); position: relative; overflow: hidden; min-height: 64px; padding: 10px clamp(8px, 1.5vw, 15px) 9px 16px; border: 1px solid color-mix(in srgb, var(--usage-metric-accent) 20%, var(--line-soft)); border-radius: 9px; background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--usage-metric-accent) 9%, transparent), transparent 54%), linear-gradient(145deg, var(--panel-raised), var(--panel-inset)); color: var(--muted); font-size: 11px; }
+.visualUsageTotals span::before { position: absolute; inset: 0 auto 0 0; width: 3px; background: linear-gradient(180deg, var(--usage-metric-accent), color-mix(in srgb, var(--usage-metric-accent) 34%, transparent)); content: ''; }
+.visualUsageTotals span:nth-child(2) { --usage-metric-accent: var(--accent-bright); }
+.visualUsageTotals span:nth-child(3) { --usage-metric-accent: var(--metal-silver); }
+.visualUsageTotals span:nth-child(4) { --usage-metric-accent: var(--metal-bronze); }
+.visualUsageTotals strong { display: block; margin-bottom: 3px; color: var(--ink); font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
 .creatorMilestones { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line-soft); border-radius: 9px; background: color-mix(in srgb, var(--panel-raised) 72%, transparent); }
 .creatorMilestoneHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; }
 .creatorMilestoneHeader h3 { margin: 3px 0 0; color: var(--ink); font-size: 15px; }
@@ -235,7 +239,12 @@ label.queryField::after { grid-area: 2 / 1; place-self: center end; margin-inlin
 .visualUsageRows summary::-webkit-details-marker { display: none; }
 .visualUsageRows summary:hover, .visualUsageRows details[open] summary { background: var(--panel-raised); }
 .visualUsageRows summary strong { font-size: 12px; }
-.visualUsageRows summary small { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; color: var(--muted); font-size: 10px; }
+.visualUsageRows summary small { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 10px; }
+.visualUsageRows details[data-group='material'] { --usage-accent: var(--metal-bronze); }
+.visualUsageRows details[data-group='frame'] { --usage-accent: var(--metal-gold); }
+.visualUsageRows details[data-group='flair'] { --usage-accent: var(--accent-bright); }
+.visualUsageGroup { display: inline-flex; align-items: center; gap: 5px; padding: 2px 6px; border: 1px solid color-mix(in srgb, var(--usage-accent, var(--gold)) 30%, transparent); border-radius: 999px; color: color-mix(in srgb, var(--usage-accent, var(--gold-bright)) 88%, white); font-size: 9px; font-weight: 700; line-height: 1.25; }
+.visualUsageGroup::before { width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: var(--usage-accent, var(--gold)); box-shadow: 0 0 6px color-mix(in srgb, var(--usage-accent, var(--gold)) 42%, transparent); content: ''; }
 .visualUsageEmpty { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 15px; padding: 17px; border: 1px solid color-mix(in srgb, var(--gold) 26%, var(--line-soft)); border-radius: 10px; background: radial-gradient(ellipse at 0 50%, color-mix(in srgb, var(--gold) 11%, transparent), transparent 43%), linear-gradient(120deg, var(--panel-raised), var(--panel)); box-shadow: inset 0 1px 0 var(--edge-glint); }
 .visualUsageEmptyMark { width: 54px; height: 54px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--gold) 48%, var(--line-soft)); border-radius: 14px; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--gold) 19%, transparent), transparent 72%), var(--panel-inset); color: var(--gold-bright); box-shadow: inset 0 1px 0 #ffffff16, 0 5px 14px #0003; }
 .visualUsageEmptyMark svg { width: 42px; height: 42px; overflow: visible; }
@@ -256,8 +265,8 @@ label.queryField::after { grid-area: 2 / 1; place-self: center end; margin-inlin
 .visualUsageStatus[data-status='standby'] { border-color: color-mix(in oklab, var(--gold) 40%, transparent); background: color-mix(in oklab, var(--gold) 9%, transparent); color: var(--gold-bright); }
 .visualUsageRows meter { width: 100%; height: 12px; }
 .visualUsageRows meter::-webkit-meter-bar { background: var(--panel-raised); border: 1px solid var(--line-soft); }
-.visualUsageRows meter::-webkit-meter-optimum-value { background: var(--gold); }
-.visualUsageRows meter::-moz-meter-bar { background: var(--gold); }
+.visualUsageRows meter::-webkit-meter-optimum-value { background: linear-gradient(90deg, color-mix(in srgb, var(--usage-accent, var(--gold)) 74%, white), var(--usage-accent, var(--gold))); }
+.visualUsageRows meter::-moz-meter-bar { background: linear-gradient(90deg, color-mix(in srgb, var(--usage-accent, var(--gold)) 74%, white), var(--usage-accent, var(--gold))); }
 .visualUsageCount { display: flex; justify-content: end; align-items: center; gap: 6px; color: var(--ink-soft); font: 10px var(--mono); white-space: nowrap; }
 .visualUsageCount::after { content: '+'; color: var(--gold); }
 .visualUsageRows details[open] .visualUsageCount::after { content: '−'; }

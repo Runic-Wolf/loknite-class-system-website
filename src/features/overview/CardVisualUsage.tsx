@@ -110,9 +110,9 @@ export function CardVisualUsage() {
 
   const effectRows = (catalogMode: boolean) => (showAll ? effects ?? [] : effects?.slice(0, 8) ?? []).map(effect => {
     const share = data?.total ? effect.count / data.total * 100 : 0;
-    return <details key={effect.id}>
+    return <details key={effect.id} data-group={effect.group.toLowerCase()}>
       <summary>
-        <span><strong>{effect.label}</strong><small>{effect.group}<span className={styles.visualUsageStatus} data-status={effect.availability}>{effect.availability === 'standby' ? 'Standby · redesign' : 'Available'}</span></small></span>
+        <span><strong>{effect.label}</strong><small><span className={styles.visualUsageGroup}>{effect.group}</span><span className={styles.visualUsageStatus} data-status={effect.availability}>{effect.availability === 'standby' ? 'Standby · redesign' : 'Available'}</span></small></span>
         {catalogMode
           ? <span className={styles.visualUsageCatalogStatus} data-status={effect.availability}>{effect.availability === 'standby' ? 'Standby' : 'Ready'}</span>
           : <><meter min={0} max={100} value={share} aria-label={effect.label + ' share'} /><span className={styles.visualUsageCount}>{effect.count} · {share.toFixed(share > 0 && share < 1 ? 1 : 0)}%</span></>}
