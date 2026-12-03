@@ -1,5 +1,7 @@
 import styles from './CardEffectSwatch.module.css';
 
+const demoArt = '/media/media_vault/official/card-demos/veyr-living-full-art/';
+
 type CardEffectSwatchProps = {
   effect: string;
   featured?: boolean;
@@ -20,7 +22,9 @@ export function CardEffectSwatch({ effect, featured = false, tone, recipe }: Car
     data-recipe={recipe}
     aria-hidden="true"
   >
-    <i className={styles.swatchScene} />
+    <span className={styles.swatchScene}>
+      <img src={`${demoArt}poster.webp`} alt="" loading="lazy" decoding="async" />
+    </span>
     <i className={styles.swatchShadow} />
     <i className={styles.swatchFigure} />
     <i className={styles.swatchFinish} />

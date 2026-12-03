@@ -69,37 +69,51 @@
   inset: 3px;
   overflow: hidden;
   border-radius: 5px;
-  background:
-    radial-gradient(ellipse at 51% 38%, #d9d5c766, transparent 46%),
-    linear-gradient(180deg, #456078 0 34%, #26394a 35% 55%, #15232f 56% 100%);
+  background: #101923;
+}
+
+.swatchScene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  filter: saturate(.8) contrast(1.08) brightness(.78);
+  transform: scale(1.025);
 }
 
 .swatchScene::before {
   position: absolute;
-  inset: 8px 8px 16px;
-  border: 1px solid #d1c59b52;
-  border-bottom: 0;
-  border-radius: 50% 50% 0 0;
-  background: repeating-linear-gradient(90deg, transparent 0 9px, #c4c6b20a 10px 11px);
+  z-index: 1;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #080e1c70 0, transparent 18% 56%, #080e1ce8 100%),
+    linear-gradient(90deg, #080e1c35, transparent 28% 70%, #080e1c55);
   content: '';
 }
 
 .swatchScene::after {
   position: absolute;
-  inset: auto 0 10px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #e4d5a76e 50%, transparent);
-  box-shadow: 0 3px 9px #d7b47728;
+  z-index: 2;
+  inset: 0;
+  border: 1px solid #fff2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 14px #08101b88;
   content: '';
 }
 
 .swatchShadow,
 .swatchFigure {
-  top: 19%;
-  left: 50%;
-  width: 48%;
-  height: 58%;
-  clip-path: polygon(36% 0, 64% 0, 72% 16%, 70% 30%, 100% 42%, 91% 82%, 73% 83%, 68% 100%, 30% 100%, 25% 83%, 8% 82%, 0 43%, 28% 30%, 27% 15%);
+  inset: 3px;
+  -webkit-mask-image: url('/media/media_vault/official/card-demos/veyr-living-full-art/contour.webp');
+  -webkit-mask-position: 50% 30%;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: cover;
+  mask-image: url('/media/media_vault/official/card-demos/veyr-living-full-art/contour.webp');
+  mask-mode: luminance;
+  mask-position: 50% 30%;
+  mask-repeat: no-repeat;
+  mask-size: cover;
 }
 
 .swatchShadow {
@@ -107,44 +121,25 @@
   background: #090d14;
   opacity: 0;
   transform: translate(4px, 4px);
-  filter: blur(1px);
-}
-
-.swatchShadow::before {
-  position: absolute;
-  top: -3%;
-  left: 36%;
-  width: 28%;
-  aspect-ratio: .82;
-  border-radius: 43% 43% 36% 36%;
-  background: #090d14;
-  content: '';
+  filter: blur(1.2px);
 }
 
 .swatchFigure {
   z-index: 2;
-  background:
-    linear-gradient(108deg, transparent 0 38%, #e6d2aa75 39% 41%, transparent 43%),
-    linear-gradient(110deg, #17212c 0 20%, #728493 46%, #283b4c 62%, #111b27 100%);
-  filter: drop-shadow(1px 2px 1px #05080c99);
+  background: linear-gradient(112deg, transparent 16%, #b5e4f326 28%, #fff1c681 41%, transparent 50% 100%);
+  opacity: .58;
 }
 
 .swatchFigure::before {
   position: absolute;
-  top: -3%;
-  left: 36%;
-  width: 28%;
-  aspect-ratio: .82;
-  border: 1px solid #e9d8ad9c;
-  border-radius: 43% 43% 36% 36%;
-  background: linear-gradient(130deg, #d8c49a, #5d534a 46%, #111821 74%);
-  box-shadow: 0 0 0 1px #141a20;
+  inset: 0;
+  background: linear-gradient(155deg, #d6f1ff24, transparent 42% 100%);
   content: '';
 }
 
 .swatchFigure::after {
   position: absolute;
-  inset: 37% -18% 34%;
+  inset: 34% -20% 38%;
   border-block: 1px solid #fff0c58c;
   background: linear-gradient(180deg, #d5d9dc, #576779 45%, #15212b 65%, #c2a66e);
   content: '';
@@ -229,7 +224,7 @@
 .swatch[data-featured='true'] .swatchGlints { inset: 4px; border-radius: 7px; }
 .swatch[data-featured='true'] .swatchFrame { inset: 3px; border-radius: 7px; }
 .swatch[data-featured='true'] .swatchShadow,
-.swatch[data-featured='true'] .swatchFigure { width: 48%; height: 58%; }
+.swatch[data-featured='true'] .swatchFigure { inset: 4px; }
 
 .swatch[data-effect-swatch='metallic'] .swatchFinish::before,
 .swatch[data-effect-swatch='frame'] .swatchFinish::before {
@@ -247,22 +242,25 @@
   opacity: .84;
 }
 
-.swatch[data-effect-swatch='aura'] .swatchScene {
+.swatch[data-effect-swatch='aura'] .swatchScene::before {
   background:
-    radial-gradient(ellipse at 50% 55%, #ffde936e 0 13%, #ffc45d54 26%, transparent 56%),
-    linear-gradient(180deg, #594d5a 0 35%, #263947 58%, #15232f 100%);
+    radial-gradient(ellipse at 50% 53%, #ffde9380 0 12%, #ffc45d62 26%, transparent 58%),
+    linear-gradient(180deg, #080e1c52 0, transparent 18% 56%, #080e1ce8 100%),
+    linear-gradient(90deg, #080e1c35, transparent 28% 70%, #080e1c55);
 }
 
-.swatch[data-recipe='gilded-portrait'] .swatchScene {
+.swatch[data-recipe='gilded-portrait'] .swatchScene::before {
   background:
-    radial-gradient(ellipse at 50% 52%, #ffe2939e 0 12%, #f4b54771 27%, transparent 56%),
-    linear-gradient(180deg, #5c5262 0 35%, #2b3948 58%, #17232e 100%);
+    radial-gradient(ellipse at 50% 52%, #ffe293b8 0 12%, #f4b54780 27%, transparent 58%),
+    linear-gradient(180deg, #080e1c52 0, transparent 18% 56%, #080e1ce8 100%),
+    linear-gradient(90deg, #080e1c35, transparent 28% 70%, #080e1c55);
 }
 
-.swatch[data-recipe='living-full-art'] .swatchScene {
+.swatch[data-recipe='living-full-art'] .swatchScene::before {
   background:
-    radial-gradient(ellipse at 50% 52%, #ffe6b64d 0 12%, transparent 48%),
-    linear-gradient(180deg, #556b75 0 34%, #2a3945 55%, #111a23 100%);
+    radial-gradient(ellipse at 50% 43%, #ffe6b655 0 12%, #81ccdd25 35%, transparent 52%),
+    linear-gradient(180deg, #080e1c3e 0, transparent 18% 56%, #080e1cd6 100%),
+    linear-gradient(90deg, #080e1c24, transparent 28% 70%, #080e1c42);
 }
 
 .swatch[data-effect-swatch='aura'] .swatchFigure,
