@@ -1,0 +1,99 @@
+.productionMap {
+  --map-edge: color-mix(in srgb, var(--metal-silver) 24%, var(--line-soft));
+  min-inline-size: 0;
+  display: grid;
+  gap: 9px;
+  margin-block-start: 15px;
+  padding: 13px;
+  border: 1px solid var(--map-edge);
+  border-radius: 13px;
+  background:
+    linear-gradient(110deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 44%),
+    color-mix(in srgb, var(--panel-inset) 86%, #000);
+  box-shadow: inset 0 1px 0 #ffffff08;
+}
+
+.mapHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding-inline: 2px;
+}
+
+.mapHeader > span,
+.stageIndex {
+  color: var(--gold-bright);
+  font: 650 9px/1.35 var(--mono);
+  letter-spacing: .095em;
+}
+
+.mapHeader > small { color: var(--muted); font-size: 10px; }
+
+.mapFlow {
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, .78fr) 27px minmax(0, 1.22fr);
+  align-items: stretch;
+  gap: 8px;
+}
+
+.mapStage {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 11px;
+  border: 1px solid var(--map-edge);
+  border-radius: 10px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 88%, var(--accent)), color-mix(in srgb, var(--panel-inset) 96%, #000));
+}
+
+.mapStage[data-stage='author'] { border-color: color-mix(in srgb, var(--metal-gold) 32%, var(--map-edge)); }
+.mapStage[data-stage='studio'] { border-color: color-mix(in srgb, var(--accent) 35%, var(--map-edge)); }
+.stageIndex { display: flex; align-items: center; gap: 7px; }
+.stageIndex i { color: var(--muted); font-size: 8px; font-style: normal; }
+.mapStage > strong { color: var(--ink); font: 600 13px/1.25 Georgia, 'Times New Roman', serif; }
+.stageTokens,
+.layerTokens { min-inline-size: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.stageTokens > span,
+.layerTokens > span {
+  min-block-size: 23px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--line-soft) 84%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--panel-inset) 84%, transparent);
+  color: var(--ink-soft);
+  font: 10px/1.25 var(--sans);
+}
+
+.stageTokens > span { border-color: color-mix(in srgb, var(--metal-gold) 21%, var(--line-soft)); }
+.layerTokens > span { border-color: color-mix(in srgb, var(--accent) 24%, var(--line-soft)); }
+.layerTokens > span > i { color: var(--accent-bright); font: 8px var(--mono); font-style: normal; }
+.mapStage > small { color: var(--muted); font-size: 10px; line-height: 1.4; }
+
+.flowArrow { display: grid; place-items: center; color: var(--gold-bright); }
+.flowArrow svg { inline-size: 24px; block-size: 14px; overflow: visible; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+
+.mapFootnote {
+  margin: 0;
+  padding: 8px 2px 0;
+  border-block-start: 1px solid color-mix(in srgb, var(--line-soft) 70%, transparent);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+@container art-brief (max-width: 520px) {
+  .mapFlow { grid-template-columns: minmax(0, 1fr); }
+  .flowArrow { min-block-size: 13px; }
+  .flowArrow svg { transform: rotate(90deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flowArrow svg { transition: none; }
+}

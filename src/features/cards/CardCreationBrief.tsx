@@ -8,6 +8,7 @@ import { CardClassPicker } from './class-picker/CardClassPicker';
 import type { CardClassChoice } from './class-picker/CardClassPicker';
 import { ArtworkDepthGlyph } from './ArtworkDepthGlyph';
 import { ArtworkDepthPlanPreview } from './ArtworkDepthPlanPreview';
+import { ArtBriefProductionMap } from './ArtBriefProductionMap';
 import { ForegroundDirectionField } from './ForegroundDirectionField';
 import sharedStyles from './cards.module.css';
 import styles from './CardCreationBrief.module.css';
@@ -135,16 +136,25 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
         </div>
       </div>
       </section>
+      <ArtBriefProductionMap layers={plan.ids} fileCount={deliveryFileCount} />
       <section className={styles.briefDirection} aria-labelledby="brief-direction-title">
         <header className={styles.briefSectionHeading}>
-          <div><span>Scene direction</span><h5 id="brief-direction-title">Describe the moment</h5><p>Give the image model enough direction to stage the card art.</p></div>
-          <small>Scene · foreground · subject</small>
+          <div><span>Written by you</span><h5 id="brief-direction-title">Describe the moment</h5><p>Set the scene and the focal read. The Studio carries your direction into the image prompt.</p></div>
+          <small>Author direction</small>
         </header>
         <div className={styles.briefDirectionFields}>
-          <label className={`${sharedStyles.field} ${styles.briefFieldWide}`}><span id={sceneLabelId}>What is happening in the scene?</span>
-            <textarea data-art-brief-field="scene" aria-labelledby={sceneLabelId} rows={3} maxLength={artBriefLimits.scene} value={scene} onChange={event => onDirectionChange({ scene: event.target.value })} placeholder="Ex.: A scout raises a lantern as fog opens across the ravine…" />
-          </label>
-          <div className={styles.briefFieldWide}>
+          <div className={styles.briefNarrativeColumn}>
+            <label className={`${sharedStyles.field} ${styles.briefAuthorField}`}><span id={sceneLabelId}><i aria-hidden="true">01</i>Scene moment</span>
+              <textarea data-art-brief-field="scene" aria-labelledby={sceneLabelId} rows={3} maxLength={artBriefLimits.scene} value={scene} onChange={event => onDirectionChange({ scene: event.target.value })} placeholder="Ex.: A scout raises a lantern as fog opens across the ravine…" />
+              <small>Describe the action, place and atmosphere you want the image to capture.</small>
+            </label>
+            <label className={`${sharedStyles.field} ${styles.briefAuthorField}`}><span><i aria-hidden="true">02</i>Focal subject and placement</span>
+              <input data-art-brief-field="subject" maxLength={artBriefLimits.subject} value={subject} onChange={event => onDirectionChange({ subject: event.target.value })} placeholder="Ex.: face and sword hand, in the upper center" />
+              <small>Anchor the composition around one readable subject and its position.</small>
+            </label>
+          </div>
+          <div className={styles.briefForegroundCard}>
+            <div className={styles.briefForegroundHead}><span>03 / DEPTH BREAKOUT</span><small>Separate front plane</small></div>
             <ForegroundDirectionField fieldKey={hasForegroundPlane ? 'foreground' : 'foreground-plan'} value={gesture} hasForegroundPlane={hasForegroundPlane}
               breakoutEnabled={sceneSettings.front?.breakout ?? false}
               breakoutIntent={foregroundBreakoutIntent}
@@ -152,9 +162,6 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
               onDescriptionChange={value => onDirectionChange({ gesture: value })}
               onBreakoutChange={onForegroundBreakoutChange} />
           </div>
-          <label className={sharedStyles.field}><span>What is the focal subject and where should it sit?</span>
-            <input data-art-brief-field="subject" maxLength={artBriefLimits.subject} value={subject} onChange={event => onDirectionChange({ subject: event.target.value })} placeholder="Ex.: face and sword hand, in the upper center" />
-          </label>
           {activeExtraPlanes.length > 0 && <fieldset className={`${styles.extraPlaneBrief} ${styles.briefFieldWide}`}>
             <legend>Name each extra depth layer</legend>
             <p>Describe one subject per layer so the image model keeps the cutouts separate and in the right depth order.</p>
@@ -177,15 +184,17 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
       </section>
       <section className={styles.briefTreatment} aria-labelledby="brief-treatment-title">
         <header className={styles.briefSectionHeading}>
-          <div><span>Art treatment</span><h5 id="brief-treatment-title">Set the finish</h5><p>Use these to steer the mood or reserve a foil highlight.</p></div>
-          <small>Optional</small>
+          <div><span>Studio finish controls</span><h5 id="brief-treatment-title">Set the finish</h5><p>Describe the painted palette and mark the detail that should receive a runtime foil highlight.</p></div>
+          <small>Applied after import</small>
         </header>
         <div className={styles.briefTreatmentFields}>
           <label className={sharedStyles.field}><span>Palette and art style</span>
             <input maxLength={artBriefLimits.palette} value={palette} onChange={event => onDirectionChange({ palette: event.target.value })} placeholder="Ex.: violet lacquer, warm lantern light and cool blue rain" />
+            <small>Guides the illustration itself; it does not set the card frame colors.</small>
           </label>
           <label className={sharedStyles.field}><span>Which detail should catch the finish?</span>
             <input maxLength={artBriefLimits.finishFocus} value={finishFocus} onChange={event => onDirectionChange({ finishFocus: event.target.value })} placeholder="Ex.: bronze reflections on the blade and guard only" />
+            <small>Target detail for the Studio’s separate foil or glow coverage.</small>
           </label>
         </div>
       </section>
