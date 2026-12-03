@@ -31,6 +31,13 @@ export function CardEffectsStudio({
   onUploadMask: (effect: SceneFoil, path: string) => void;
   onUploadingChange: (effect: SceneFoil, active: boolean) => void;
 }) {
+  const [finishMode, setFinishMode] = useState<'looks' | 'build'>(() => {
+    const activeIds = new Set(foilOptions.filter(effect => passes[effect.id]).map(effect => effect.id));
+    const matchesPreset = foilPresets.some(preset => preset.effects.length === activeIds.size
+      && preset.effects.every(effect => activeIds.has(effect))
+      && (!preset.tone || passes.metallic?.tone === preset.tone));
+    return activeIds.size === 0 || matchesPreset ? 'looks' : 'build';
+  });
   const [category, setCategory] = useState('All');
   const [combineEffects, setCombineEffects] = useState(true);
   const [focusedEffect, setFocusedEffect] = useState<SceneFoil | null>(null);
@@ -49,6 +56,10 @@ export function CardEffectsStudio({
   const selectedPass = selectedId ? passes[selectedId] : null;
   const effectControlsLocked = Boolean(selectedId && selectedPass && !availableIds.has(selectedId));
   const activeIds = new Set(activeEffects.map(effect => effect.id));
+  const activeMode = targetPresets.length > 0 ? finishMode : 'build';
+  const catalogTitleId = `finish-catalog-title-${target}`;
+  const quickLookTitleId = `quick-look-title-${target}`;
+  const individualTitleId = `individual-finishes-title-${target}`;
   const appliedPreset = foilPresets.find(preset => preset.effects.length === activeIds.size && preset.effects.every(effect => activeIds.has(effect))
     && (!preset.tone || passes.metallic?.tone === preset.tone));
   function selectEffect(effect: SceneFoil) {
@@ -64,24 +75,45 @@ export function CardEffectsStudio({
     setFocusedEffect(current => current === effect ? null : current);
   }
 
-  return <section className={catalogStyles.effectsStudio} data-target={target} aria-labelledby="finish-catalog-title">
+  return <section className={catalogStyles.effectsStudio} data-target={target} aria-labelledby={catalogTitleId}>
     <header className={catalogStyles.studioHeading}>
       <div className={catalogStyles.headingCopy}>
         <span className={catalogStyles.studioEyebrow}>CARD FINISHES</span>
-        <h4 id="finish-catalog-title">{targetLabel} finishes</h4>
-        <p className={catalogStyles.studioIntro}>Start with a coordinated look, or build the finish one layer at a time.</p>
+        <h4 id={catalogTitleId}>{targetLabel} finishes</h4>
+        <p className={catalogStyles.studioIntro}>Choose a ready-made look or shape this plane one finish at a time.</p>
       </div>
       <span className={catalogStyles.activeCount} data-active={activeEffects.length > 0}>
         <strong>{activeEffects.length}</strong><small>{activeEffects.length === 1 ? 'finish applied' : 'finishes applied'}</small>
       </span>
     </header>
 
-    <section className={catalogStyles.catalogSection} aria-labelledby="quick-look-title">
+    {targetPresets.length > 0 && <div className={catalogStyles.finishModeSwitch} role="group" aria-label={`Choose how to finish ${targetLabel}`}>
+      <button type="button" className={catalogStyles.finishModeButton} aria-pressed={activeMode === 'looks'}
+        onClick={() => setFinishMode('looks')} disabled={disabled}>
+        <span className={catalogStyles.finishModeIcon} data-mode="looks" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/><path d="m19 15 .9 3.1L23 19l-3.1.9L19 23l-.9-3.1L15 19l3.1-.9L19 15Z"/></svg>
+        </span>
+        <span className={catalogStyles.finishModeCopy}><strong>Curated looks</strong><small>Apply a coordinated recipe</small></span>
+        <span className={catalogStyles.finishModeCount}>{targetPresets.length}</span>
+        <span className={catalogStyles.finishModeCheck} aria-hidden="true">✓</span>
+      </button>
+      <button type="button" className={catalogStyles.finishModeButton} aria-pressed={activeMode === 'build'}
+        onClick={() => setFinishMode('build')} disabled={disabled}>
+        <span className={catalogStyles.finishModeIcon} data-mode="build" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>
+        </span>
+        <span className={catalogStyles.finishModeCopy}><strong>Build by hand</strong><small>Add and tune each finish</small></span>
+        <span className={catalogStyles.finishModeCount}>{activeEffects.length > 0 ? `${activeEffects.length} active` : targetEffects.length}</span>
+        <span className={catalogStyles.finishModeCheck} aria-hidden="true">✓</span>
+      </button>
+    </div>}
+
+    {activeMode === 'looks' && targetPresets.length > 0 && <section className={catalogStyles.catalogSection} aria-labelledby={quickLookTitleId}>
       <header className={catalogStyles.sectionHeading}>
-        <div><h5 id="quick-look-title">Quick looks</h5><p>Each look replaces the finish stack on {targetLabel}.</p></div>
-        {targetPresets.length > 0 && <span className={catalogStyles.sectionCount}>{targetPresets.length} recipes</span>}
+        <div><h5 id={quickLookTitleId}>Choose a coordinated look</h5><p>Applying a look replaces the current finish stack on {targetLabel}.</p></div>
+        <span className={catalogStyles.sectionCount}>{targetPresets.length} recipes</span>
       </header>
-      {targetPresets.length > 0 ? <div className={catalogStyles.presetRail} aria-label="Effect combinations">
+      <div className={catalogStyles.presetRail} aria-label="Coordinated finish recipes">
         {targetPresets.map(preset => <button key={preset.id} type="button" className={catalogStyles.effectPreset}
           aria-pressed={appliedPreset?.id === preset.id} data-applied={appliedPreset?.id === preset.id}
           onClick={() => { onApplyPreset(preset.effects as readonly SceneFoil[], preset.tone as CardEffectPass['tone']); setFocusedEffect(preset.effects[0] as SceneFoil ?? null); }} disabled={disabled}>
@@ -90,12 +122,12 @@ export function CardEffectsStudio({
             ? previewOnly ? 'In proof · not applied' : 'Applied to this plane'
             : 'Ready to apply'}</small></span>
         </button>)}
-      </div> : <p className={catalogStyles.emptyLooks}>No quick looks include this target yet. Build a finish below.</p>}
-    </section>
+      </div>
+    </section>}
 
-    <section className={catalogStyles.catalogSection} aria-labelledby="individual-finishes-title">
+    {activeMode === 'build' && <section className={catalogStyles.catalogSection} aria-labelledby={individualTitleId}>
       <header className={catalogStyles.sectionHeading}>
-        <div><h5 id="individual-finishes-title">Individual finishes</h5><p>Choose a material, light or depth pass for {targetLabel}.</p></div>
+        <div><h5 id={individualTitleId}>Build this finish</h5><p>Choose a material, light or depth pass for {targetLabel}.</p></div>
         <div className={catalogStyles.sectionMarkers}>
           <span className={catalogStyles.sectionCount}>{targetEffects.length} available</span>
           {experimentalCount > 0 && <span className={catalogStyles.experimentalShelf}>
@@ -161,7 +193,7 @@ export function CardEffectsStudio({
           onUploadingChange={onUploadingChange}
         />}
       </div>
-    </section>
+    </section>}
 
     <details className={catalogStyles.technicalNotes}>
       <summary><strong>Technical notes</strong><small>Rendering recipes and engine support</small></summary>
