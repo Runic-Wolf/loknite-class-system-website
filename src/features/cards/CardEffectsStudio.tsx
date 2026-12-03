@@ -37,6 +37,7 @@ export function CardEffectsStudio({
   const availableIds = new Set(foilOptions.filter(effect => cardEffectSupportsPlane(effect, target)).map(effect => effect.id));
   const targetEffects = foilOptions.filter(effect => availableIds.has(effect.id) || passes[effect.id]);
   const targetPresets = foilPresets.filter(preset => preset.effects.every(id => availableIds.has(id)));
+  const experimentalCount = targetEffects.filter(effect => (effect.status ?? 'experimental') === 'experimental').length;
   const categories = ['All', ...new Set(targetEffects.map(effect => effect.category))];
   const categoryCounts = new Map<string, number>();
   for (const effect of targetEffects) categoryCounts.set(effect.category, (categoryCounts.get(effect.category) ?? 0) + 1);
@@ -95,7 +96,12 @@ export function CardEffectsStudio({
     <section className={catalogStyles.catalogSection} aria-labelledby="individual-finishes-title">
       <header className={catalogStyles.sectionHeading}>
         <div><h5 id="individual-finishes-title">Individual finishes</h5><p>Choose a material, light or depth pass for {targetLabel}.</p></div>
-        <span className={catalogStyles.sectionCount}>{targetEffects.length} available</span>
+        <div className={catalogStyles.sectionMarkers}>
+          <span className={catalogStyles.sectionCount}>{targetEffects.length} available</span>
+          {experimentalCount > 0 && <span className={catalogStyles.experimentalShelf}>
+            <i aria-hidden="true" />Experimental · {experimentalCount}
+          </span>}
+        </div>
       </header>
       <div className={catalogStyles.stackMode} role="group" aria-label="How individual finishes behave">
         <span className={catalogStyles.stackModeLabel}>Build mode</span>
@@ -126,7 +132,7 @@ export function CardEffectsStudio({
                 <span className={catalogStyles.effectTileCopy}><strong>{effect.label}</strong>
                   <span className={catalogStyles.effectStatusRow}>
                     <small>{effect.category}</small>
-                    <small className={catalogStyles.effectReviewStatus} data-review={reviewStatus}>{catalogReviewLabel(reviewStatus)}</small>
+                    {reviewStatus !== 'experimental' && <small className={catalogStyles.effectReviewStatus} data-review={reviewStatus}>{catalogReviewLabel(reviewStatus)}</small>}
                   </span>
                   <small className={catalogStyles.effectSummary}>{effect.summary}</small>
                 </span>

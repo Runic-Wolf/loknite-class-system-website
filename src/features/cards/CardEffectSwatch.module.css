@@ -16,6 +16,19 @@
   transform: translateZ(0);
 }
 
+.swatch::after {
+  position: absolute;
+  z-index: 6;
+  inset: -18% auto -18% -34%;
+  width: 22%;
+  background: linear-gradient(90deg, transparent, #fff9 42%, #fff 50%, #d9f2ff9c 58%, transparent);
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-140%) skewX(-18deg);
+  transition: transform 620ms cubic-bezier(.2,.72,.24,1), opacity 160ms ease;
+}
+
 .swatch[data-tone='tier'] {
   --frame-deep: #45372c;
   --frame-mid: #b18a53;
@@ -368,4 +381,8 @@
 
 @container card-finishes (max-width: 500px) {
   .swatch:not([data-featured='true']) { width: 54px; height: 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swatch::after { display: none; transition: none; }
 }

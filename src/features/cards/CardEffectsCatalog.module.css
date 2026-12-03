@@ -71,7 +71,10 @@
 .sectionHeading > div { min-width: 0; display: grid; gap: 3px; }
 .sectionHeading h5 { margin: 0; color: var(--ink); font-size: 14px; font-weight: 740; letter-spacing: -.02em; }
 .sectionHeading p { margin: 0; color: var(--muted); font-size: var(--editor-meta-size, 11px); line-height: 1.5; }
+.sectionMarkers { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
 .sectionCount { flex: 0 0 auto; padding: 6px 9px; border: 1px solid var(--line-soft); border-radius: 999px; color: var(--ink-soft); font: 10px var(--mono); }
+.experimentalShelf { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid color-mix(in srgb, var(--gold) 48%, var(--line-soft)); border-radius: 999px; background: color-mix(in srgb, var(--gold) 7%, var(--panel-inset)); color: var(--gold-bright); font-size: 10px; line-height: 1; white-space: nowrap; }
+.experimentalShelf i { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 7px color-mix(in srgb, currentColor 60%, transparent); }
 .emptyLooks { margin: 0; padding: 11px 12px; border: 1px dashed var(--line-soft); border-radius: 8px; color: var(--muted); font-size: 11px; line-height: 1.45; }
 
 .presetRail,
@@ -215,6 +218,8 @@
 
 .effectTile::before { position: absolute; inset: 9px auto 9px 0; width: 2px; border-radius: 0 2px 2px 0; background: linear-gradient(180deg, transparent, var(--category-accent), transparent); content: ''; opacity: .62; }
 .effectTile:hover { border-color: color-mix(in srgb, var(--category-accent) 76%, var(--line-soft)); transform: translateY(-2px); box-shadow: inset 0 1px #ffffff14, 0 8px 16px #0004; }
+.effectTile:hover .effectTileSelect > :first-child::after,
+.effectTile:focus-within .effectTileSelect > :first-child::after { opacity: .78; transform: translateX(520%) skewX(-18deg); }
 .effectTile[data-active='true'] { grid-template-columns: minmax(0, 1fr) 34px; border-color: color-mix(in srgb, var(--category-accent) 82%, var(--line-soft)); background: linear-gradient(120deg, color-mix(in srgb, var(--category-accent) 10%, var(--panel-raised)), var(--panel-raised) 72%); }
 .effectTile[data-active='true']::before { opacity: 1; }
 .effectTile[data-focused='true'] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--category-accent) 55%, transparent), 0 8px 20px #0004; }
@@ -370,6 +375,7 @@
   .effectBindingSpecimen > :first-child { width: 54px; height: 66px; }
   .effectBindingSpecimen > :first-child::after { inset: 3px; }
   .sectionHeading { align-items: flex-start; }
+  .sectionMarkers { justify-content: flex-start; }
   .effectPlacement { grid-template-columns: minmax(0, 1fr); }
   .maskGalleryHead { align-items: flex-start; flex-direction: column; }
   .maskGalleryHead small { text-align: start; }
@@ -388,4 +394,6 @@
 @media (prefers-reduced-motion: reduce) {
   .effectPreset, .effectPreset::after, .effectCategory, .effectTile, .removeEffect, .metalToneTile, .stackMode button { transition: none; }
   .effectPreset:hover, .effectTile:hover { transform: none; }
+  .effectTile:hover .effectTileSelect > :first-child::after,
+  .effectTile:focus-within .effectTileSelect > :first-child::after { opacity: 0; transform: none; }
 }
