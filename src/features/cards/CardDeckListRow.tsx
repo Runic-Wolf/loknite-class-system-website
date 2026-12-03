@@ -6,14 +6,16 @@ const elementAssetNames = {
   Nature: 'nature', Spiritual: 'spiritual', Arcane: 'arcane', Profane: 'profane', Holy: 'holy',
 } as const;
 
-export function CardDeckListRow({ row, selected, hideRepeatedArtwork = false }: { row: CardRow; selected: boolean; hideRepeatedArtwork?: boolean }) {
-  const cardArtPath = !hideRepeatedArtwork && row.artPath && row.artPath !== row.ownerArtwork ? row.artPath : null;
-  const artPath = !hideRepeatedArtwork ? row.scenePosterPath || cardArtPath : null;
+export function CardDeckListRow({ row, selected, repeatedArtworkPaths }: { row: CardRow; selected: boolean; repeatedArtworkPaths: ReadonlySet<string> }) {
+  const scenePath = row.scenePosterPath && !repeatedArtworkPaths.has(row.scenePosterPath) ? row.scenePosterPath : null;
+  const cardArtPath = row.artPath && row.artPath !== row.ownerArtwork && !repeatedArtworkPaths.has(row.artPath) ? row.artPath : null;
+  const familyArtPath = !scenePath && !cardArtPath ? row.ownerArtwork : null;
+  const artPath = scenePath || cardArtPath || familyArtPath;
   const image = artPath ? `/media/${artPath.split('/').map(encodeURIComponent).join('/')}` : null;
-  const familyCrest = !image ? row.ownerIcon : null;
+  const familyCrest = row.ownerIcon;
   const element = row.element && row.element in elementAssetNames ? row.element as keyof typeof elementAssetNames : null;
   const tier = row.ownerTier === 'SPEC' ? 'C3' : row.ownerTier;
-  const artKind = row.scenePosterPath ? 'scene' : cardArtPath ? 'card' : 'empty';
+  const artKind = scenePath ? 'scene' : cardArtPath ? 'card' : familyArtPath ? 'family' : 'empty';
 
   return <article className={styles.row} data-tier={tier ?? 'none'} data-artwork={image ? 'true' : 'false'} data-selected={selected ? 'true' : undefined}>
     {image && <img className={styles.art} data-art-kind={artKind} src={image} alt="" loading="lazy" aria-hidden="true" />}

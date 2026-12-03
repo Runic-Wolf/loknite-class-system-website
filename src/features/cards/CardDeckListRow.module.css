@@ -71,6 +71,7 @@
 
 .art[data-art-kind='scene'] { width: min(44%, 420px); opacity: .72; }
 .art[data-art-kind='card'] { width: min(34%, 320px); opacity: .5; }
+.art[data-art-kind='family'] { right: 78px; width: min(48%, 360px); opacity: .34; filter: saturate(.86) contrast(1.03); }
 
 .cost {
   position: relative;
@@ -136,12 +137,14 @@
   transform: translateY(-1px) scale(1.002);
 }
 .row:hover .art { opacity: .88; filter: saturate(1.08) contrast(1.06); transform: scale(1.035); }
+.row:hover .art[data-art-kind='family'] { opacity: .4; filter: saturate(.92) contrast(1.05); }
 .row:hover .familyCrest { border-color: color-mix(in srgb, var(--tier-metal) 72%, var(--accent)); }
 .row[data-selected='true'] {
   border-color: color-mix(in srgb, var(--tier-metal) 68%, var(--accent-bright));
   box-shadow: inset 3px 0 var(--tier-metal), inset 0 1px 0 #ffffff16, 0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent), 0 4px 14px #0004;
 }
 .row[data-selected='true'] .art { opacity: .8; }
+.row[data-selected='true'] .art[data-art-kind='family'] { opacity: .42; }
 
 .row:focus-within {
   border-color: color-mix(in srgb, var(--tier-metal) 62%, var(--focus));
@@ -154,6 +157,7 @@
   .art { width: 50%; opacity: .42; }
   .art[data-art-kind='scene'] { width: 48%; opacity: .62; }
   .art[data-art-kind='card'] { width: 40%; opacity: .4; }
+  .art[data-art-kind='family'] { right: 66px; width: 42%; opacity: .28; }
   .cost { width: 34px; height: 34px; }
   .identity h3 { font-size: 13px; }
   .rulesPreview { font-size: 10px; }
@@ -173,6 +177,7 @@
 @media (hover: none) {
   .row:hover { transform: none; }
   .row:hover .art { opacity: .66; filter: saturate(.96) contrast(1.04); transform: none; }
+  .row:hover .art[data-art-kind='family'] { opacity: .28; filter: saturate(.86) contrast(1.03); }
   .row:hover .familyCrest { border-color: color-mix(in srgb, var(--tier-metal) 58%, var(--line-soft)); }
 }
 

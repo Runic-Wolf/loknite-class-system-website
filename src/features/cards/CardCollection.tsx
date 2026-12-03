@@ -62,8 +62,8 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
   const repeatedArtworkPaths = useMemo(() => {
     const counts = new Map<string, number>();
     for (const row of rows ?? []) {
-      const path = row.scenePosterPath || row.artPath;
-      if (path) counts.set(path, (counts.get(path) ?? 0) + 1);
+      const paths = new Set([row.scenePosterPath, row.artPath].filter((path): path is string => Boolean(path)));
+      for (const path of paths) counts.set(path, (counts.get(path) ?? 0) + 1);
     }
     return new Set([...counts].filter(([, count]) => count > 1).map(([path]) => path));
   }, [rows]);
@@ -96,8 +96,6 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
   function renderCardLink(row: CardRow, cardLayout: 'grid' | 'list') {
     const href = hrefWithParams(params, { view: 'cards', id: row.id, focus: '1', create: null, edit: null, saved: null, error: null });
     const chosen = selected === row.id;
-    const artworkPath = row.scenePosterPath || row.artPath;
-    const repeatedArtwork = Boolean(artworkPath && repeatedArtworkPaths.has(artworkPath));
     const hasHoverPreview = cardLayout === 'grid';
     return <Link
       className={collectionStyles.gameCardLink}
@@ -113,7 +111,7 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
       onBlur={() => { if (hasHoverPreview) hideTooltip(); }}
       key={row.id}
     >
-      {cardLayout === 'list' ? <CardDeckListRow row={row} selected={chosen} hideRepeatedArtwork={repeatedArtwork} /> : <CardGalleryTile row={row} selected={chosen} />}
+      {cardLayout === 'list' ? <CardDeckListRow row={row} selected={chosen} repeatedArtworkPaths={repeatedArtworkPaths} /> : <CardGalleryTile row={row} selected={chosen} />}
     </Link>;
   }
 
