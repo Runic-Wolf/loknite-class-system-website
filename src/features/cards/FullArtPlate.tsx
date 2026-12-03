@@ -3,26 +3,9 @@ import { ArcanistGrimoire, arcanistBookClass } from './ArcanistFrame';
 import { FighterFortress } from './FighterFortress';
 import { BushiTorii } from './BushiTorii';
 import styles from './full-art-plate.module.css';
-import bronzeCrystal from './rarity-bronze.svg';
-import silverCrystal from './rarity-silver.svg';
-import goldCrystal from './rarity-gold.svg';
-import raritySocket from './rarity-socket.svg';
+import { CardRarityCrystal, type CardRarityTier } from './CardRarityCrystal';
 
 export type FullArtFrameStyle = 'arcanist' | 'bushi' | 'fighter' | undefined;
-
-const crystals = {
-  C1: { src: bronzeCrystal, metal: 'Bronze' },
-  C2: { src: silverCrystal, metal: 'Silver' },
-  C3: { src: goldCrystal, metal: 'Gold' },
-};
-
-function CardRarityCrystal({ tier }: { tier: keyof typeof crystals }) {
-  const { src, metal } = crystals[tier];
-  return <div className={styles.fullArtTierSocket} data-rarity-socket>
-    <img src={raritySocket} alt="" width="72" height="48" draggable={false} />
-    <img className={styles.fullArtTierCrystal} data-tier={tier} src={src} alt={`${tier} ${metal}`} width="72" height="48" draggable={false} />
-  </div>;
-}
 
 export function FullArtPlate({ frame, title, metadata, rules, flavour, compact, rarity }: {
   frame: FullArtFrameStyle;
@@ -31,7 +14,7 @@ export function FullArtPlate({ frame, title, metadata, rules, flavour, compact, 
   rules: ReactNode;
   flavour: ReactNode;
   compact: boolean;
-  rarity: keyof typeof crystals | null;
+  rarity: CardRarityTier | null;
 }) {
   const copyRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);

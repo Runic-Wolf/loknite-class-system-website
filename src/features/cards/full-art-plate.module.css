@@ -89,16 +89,3 @@
 .fullArtCopy[data-frame='fighter'] [data-full-art-field='flavourText'] { color: #dfcebb; }
 
 .fullArtEmblem { position: absolute; z-index: 5; bottom: 2.6%; right: 9%; height: 5.5cqi; max-width: 8cqi; object-fit: contain; pointer-events: none; }
-.fullArtTierSocket {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  bottom: -7.1cqi;
-  width: 16cqi;
-  aspect-ratio: 3 / 2;
-  transform: translateX(-50%);
-  filter: drop-shadow(0 .3cqi .45cqi #0b080bbd);
-  pointer-events: none;
-}
-.fullArtTierSocket > img { display: block; width: 100%; height: 100%; }
-.fullArtTierCrystal { position: absolute; inset: 0; }

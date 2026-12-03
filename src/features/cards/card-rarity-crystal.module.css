@@ -1,0 +1,14 @@
+.crystal {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: -7.1cqi;
+  display: block;
+  width: 16cqi;
+  aspect-ratio: 3 / 2;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 .3cqi .45cqi #0b080bbd);
+  pointer-events: none;
+}
+
+.crystal svg { display: block; width: 100%; height: 100%; overflow: visible; }
