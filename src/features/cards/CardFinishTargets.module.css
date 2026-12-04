@@ -178,7 +178,7 @@ button.targetGroup:focus-visible,
 
 .planeTargets::before {
   position: absolute;
-  inset: 30px auto 30px 3px;
+  inset: 25px auto 25px 3px;
   width: 1px;
   background: linear-gradient(180deg, #85bce688, #92d6c888 34%, #bea5fa88 68%, #efa4b688);
   content: '';
@@ -188,12 +188,12 @@ button.targetGroup:focus-visible,
   --target-accent: var(--accent);
   position: relative;
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
-  min-height: 61px;
-  padding: 5px 9px 5px 7px;
+  min-height: 51px;
+  padding: 3px 9px 3px 7px;
   border: 1px solid transparent;
   border-block-end-color: color-mix(in srgb, var(--target-accent) 18%, var(--line-soft));
   border-inline-start: 2px solid color-mix(in srgb, var(--target-accent) 38%, var(--line-soft));
@@ -226,7 +226,7 @@ button.targetGroup:focus-visible,
 .planeTargetSpecimen {
   position: relative;
   display: block;
-  width: 36px;
+  width: 32px;
   aspect-ratio: 5 / 7;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--target-accent) 58%, var(--line-soft));
@@ -248,17 +248,17 @@ button.targetGroup:focus-visible,
 .planeTargetIndex {
   position: absolute;
   z-index: 2;
-  top: 2px;
-  left: 2px;
+  top: 1px;
+  left: 1px;
   display: grid;
-  min-width: 15px;
-  height: 14px;
+  min-width: 14px;
+  height: 12px;
   place-items: center;
   border: 1px solid color-mix(in srgb, var(--target-accent) 58%, #f3e4bf);
   border-radius: 3px;
   background: #0b111add;
   color: #f3e4bf;
-  font: 7px/1 var(--mono);
+  font: 6.5px/1 var(--mono);
   box-shadow: 0 1px 4px #0008;
 }
 
@@ -286,9 +286,9 @@ button.targetGroup:focus-visible,
   box-shadow: 0 0 0 3px var(--panel-inset), 0 0 10px color-mix(in srgb, var(--target-accent) 55%, transparent);
 }
 
-.planeCopy { display: grid; min-width: 0; gap: 3px; }
-.planeCopy strong { font-size: 12px; line-height: 1.25; }
-.planeCopy small { font-size: 10px; line-height: 1.35; }
+.planeCopy { display: grid; min-width: 0; gap: 2px; }
+.planeCopy strong { font-size: 11px; line-height: 1.25; }
+.planeCopy small { font-size: 10px; line-height: 1.25; }
 .planeCopy .targetRelationship { font-size: 9px; }
 .planeTarget .targetCount { min-width: 20px; min-height: 20px; padding-inline: 3px; font-size: 9px; }
 
