@@ -23,7 +23,6 @@ export function CardDeckListRow({ row, selected, repeatedArtworkPaths }: { row: 
       {!image && familyCrest && <span className={styles.artCrest}><img src={familyCrest} alt="" loading="lazy" decoding="async" /></span>}
       {image && <img className={styles.art} src={image} alt="" loading="lazy" decoding="async" onError={event => { event.currentTarget.style.display = 'none'; }} />}
       {!image && !familyCrest && <span className={styles.artFallbackMark}>✦</span>}
-      <span className={styles.artBloom} />
     </div>
     <span className={styles.cost} aria-label={`Cost ${row.cost || '0'}`}>{row.cost || '0'}</span>
     <div className={styles.identity}>
@@ -35,6 +34,7 @@ export function CardDeckListRow({ row, selected, repeatedArtworkPaths }: { row: 
     </div>
     <p className={styles.rulesPreview} data-card-rules-preview>{row.ruleTextPreview || 'Rules text has not been written yet.'}</p>
     <div className={styles.symbols} aria-hidden="true">
+      {tier && <span className={styles.rarityMark} data-tier={tier}>{tier}</span>}
       <span className={styles.familyCrest} data-empty={familyCrest ? undefined : 'true'}>
         {familyCrest && <img src={familyCrest} alt="" loading="lazy" />}
       </span>
