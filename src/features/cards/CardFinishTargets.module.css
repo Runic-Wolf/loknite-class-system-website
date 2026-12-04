@@ -12,8 +12,8 @@
   display: grid;
   align-content: start;
   min-width: 0;
-  min-height: 86px;
-  padding: 11px 12px;
+  min-height: 92px;
+  padding: 13px 14px;
   border: 1px solid color-mix(in srgb, var(--target-accent) 20%, var(--line-soft));
   border-block-end: 2px solid color-mix(in srgb, var(--target-accent) 48%, var(--line-soft));
   border-radius: 10px;
@@ -53,10 +53,10 @@
 
 button.targetGroup {
   position: relative;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
   align-content: center;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   text-align: start;
   cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
@@ -77,8 +77,8 @@ button.targetGroup:focus-visible,
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border: 1px solid color-mix(in srgb, var(--target-accent) 32%, var(--line-soft));
   border-radius: 9px;
   background: color-mix(in srgb, var(--target-accent) 9%, var(--panel-inset));
@@ -86,9 +86,9 @@ button.targetGroup:focus-visible,
   box-shadow: inset 0 1px #ffffff0d;
 }
 
-.targetGlyph svg { display: block; width: 20px; height: 20px; }
-.groupGlyph { width: 28px; height: 28px; border-radius: 7px; }
-.groupGlyph svg { width: 17px; height: 17px; }
+.targetGlyph svg { display: block; width: 22px; height: 22px; }
+.groupGlyph { width: 30px; height: 30px; border-radius: 8px; }
+.groupGlyph svg { width: 18px; height: 18px; }
 
 .targetCopy {
   display: grid;
@@ -107,23 +107,23 @@ button.targetGroup:focus-visible,
 .targetCopy strong,
 .planeCopy strong {
   color: inherit;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.25;
 }
 
 .targetCopy small,
 .planeCopy small {
   color: var(--muted);
-  font-size: 10px;
-  line-height: 1.35;
+  font-size: 11px;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .targetCopy .targetRelationship,
 .planeCopy .targetRelationship {
   color: var(--accent-bright);
-  font-size: 9px;
-  line-height: 1.3;
+  font-size: 10px;
+  line-height: 1.35;
 }
 
 .targetCount {
@@ -164,33 +164,33 @@ button.targetGroup:focus-visible,
 }
 
 .planesHeadingText { display: grid; min-width: 0; gap: 2px; }
-.planesHeadingText strong { color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: 15px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
-.planesHeadingText small { color: var(--muted); font-size: 10px; line-height: 1.35; }
-.planeTotal { color: var(--subtle); font: 9px var(--mono); white-space: nowrap; }
+.planesHeadingText strong { color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: 16px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+.planesHeadingText small { color: var(--muted); font-size: 11px; line-height: 1.4; }
+.planeTotal { color: var(--subtle); font: 10px var(--mono); white-space: nowrap; }
 
 .planeTargets {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  gap: 6px;
+  gap: 8px;
 }
 
 .planeTarget {
   --target-accent: var(--accent);
   position: relative;
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
-  min-height: 58px;
-  padding: 6px 8px;
+  min-height: 82px;
+  padding: 9px 11px;
   border: 1px solid color-mix(in srgb, var(--target-accent) 20%, var(--line-soft));
   border-inline-start: 3px solid color-mix(in srgb, var(--target-accent) 58%, var(--line-soft));
   border-radius: 8px;
   background:
-    radial-gradient(ellipse at 0 50%, color-mix(in srgb, var(--target-accent) 10%, transparent), transparent 56%),
-    linear-gradient(130deg, color-mix(in srgb, var(--panel-raised) 88%, var(--target-accent)), var(--panel-inset) 76%);
+    radial-gradient(ellipse at 0 50%, color-mix(in srgb, var(--target-accent) 17%, transparent), transparent 56%),
+    linear-gradient(130deg, color-mix(in srgb, var(--panel-raised) 82%, var(--target-accent) 8%), var(--panel-inset) 76%);
   color: var(--ink-soft);
   cursor: pointer;
   text-align: start;
@@ -205,13 +205,13 @@ button.targetGroup:focus-visible,
 .planeTargetSpecimen {
   position: relative;
   display: block;
-  width: 36px;
+  width: 48px;
   aspect-ratio: 5 / 7;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--target-accent) 58%, var(--line-soft));
   border-radius: 5px;
   background: var(--panel-inset);
-  box-shadow: inset 0 1px #ffffff18, 0 3px 8px #0004;
+  box-shadow: inset 0 1px #ffffff20, 0 4px 10px #0005;
 }
 
 .planeTargetSpecimen::after {
@@ -254,16 +254,18 @@ button.targetGroup:focus-visible,
 .planeTarget[aria-pressed='true'] {
   border-color: color-mix(in srgb, var(--target-accent) 48%, var(--line-soft));
   border-inline-start-color: var(--target-accent);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--target-accent) 14%, var(--panel-raised)), color-mix(in srgb, var(--target-accent) 4%, var(--panel-inset)) 82%);
-  box-shadow: inset 0 1px #ffffff10, inset 2px 0 color-mix(in srgb, var(--target-accent) 18%, transparent);
+  background:
+    radial-gradient(ellipse at 0 50%, color-mix(in srgb, var(--target-accent) 20%, transparent), transparent 60%),
+    linear-gradient(90deg, color-mix(in srgb, var(--target-accent) 14%, var(--panel-raised)), color-mix(in srgb, var(--target-accent) 4%, var(--panel-inset)) 82%);
+  box-shadow: inset 0 1px #ffffff16, inset 3px 0 color-mix(in srgb, var(--target-accent) 30%, transparent), 0 5px 14px color-mix(in srgb, var(--target-accent) 10%, transparent);
   color: var(--ink);
 }
 
 .planeCopy { display: grid; min-width: 0; gap: 2px; }
-.planeCopy strong { font-size: 11px; line-height: 1.25; }
-.planeCopy small { font-size: 10px; line-height: 1.25; }
-.planeCopy .targetRelationship { font-size: 9px; }
-.planeTarget .targetCount { min-width: 20px; min-height: 20px; padding-inline: 3px; font-size: 9px; }
+.planeCopy strong { font-size: 12px; line-height: 1.3; }
+.planeCopy small { font-size: 11px; line-height: 1.35; }
+.planeCopy .targetRelationship { font-size: 10px; }
+.planeTarget .targetCount { min-width: 22px; min-height: 22px; padding-inline: 4px; font-size: 10px; }
 
 @media (max-width: 900px) {
   .finishTargets { grid-template-columns: minmax(0, 1fr); }
@@ -288,7 +290,8 @@ button.targetGroup:focus-visible,
 
 @container finish-targets (max-width: 360px) {
   .planeTargets { gap: 4px; }
-  .planeTarget { min-height: 62px; }
+  .planeTarget { min-height: 72px; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px; padding: 7px 8px; }
+  .planeTargetSpecimen { width: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
