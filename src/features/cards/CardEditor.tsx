@@ -121,7 +121,8 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   const [showSceneMotion, setShowSceneMotion] = useState(!item);
   const [isolateFinish, setIsolateFinish] = useState(false);
   const [finishUndo, setFinishUndo] = useState<{ before: SceneSettings; after: SceneSettings } | null>(null);
-  const [planeSelection, setSelectedLayer] = useState<SceneLayer | null>(item ? null : 'mid');
+  // New cards begin with the backmost required plane; the focus anchor remains the subject.
+  const [planeSelection, setSelectedLayer] = useState<SceneLayer | null>(item ? null : 'back');
   const [sceneSettings, setSceneSettings] = useState<SceneSettings>(() => originalSceneSettings);
   const [demoSceneSettings, setDemoSceneSettings] = useState<SceneSettings>(veyrLivingFullArt.settings as SceneSettings);
   const [finishScope, setFinishScope] = useState<FinishTargetScope>('art');
