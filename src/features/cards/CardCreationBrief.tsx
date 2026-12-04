@@ -115,7 +115,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
         {scenePlans.map(({ layers, label, detail }) => <button key={layers} type="button" aria-pressed={planeCount === layers}
           className={styles.briefPlan} onClick={() => { onPlaneCountChange(layers); setCopyStatus(''); }}>
           <span className={styles.briefPlanVisual} data-count={layers} aria-hidden="true">
-            <ArtworkDepthPlanPreview layers={layers} />
+            <ArtworkDepthPlanPreview layers={layers} selected={planeCount === layers} />
             <b>{layers}</b>
           </span>
           <span className={styles.briefPlanCopy}><strong>{label}</strong><small>{detail}</small></span>
@@ -124,7 +124,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
           <button type="button" className={styles.briefPlan} aria-pressed={planeCount > 4}
             onClick={() => { onPlaneCountChange(Math.max(5, planeCount)); setCopyStatus(''); }}>
             <span className={styles.briefPlanVisual} data-count={5} aria-hidden="true">
-              <ArtworkDepthPlanPreview layers={Math.max(5, planeCount)} />
+              <ArtworkDepthPlanPreview layers={Math.max(5, planeCount)} selected={planeCount > 4} />
               <b>{planeCount > 4 ? planeCount : '+'}</b>
             </span>
             <span className={styles.briefPlanCopy}><strong>Expanded depth stack</strong><small>5–11 named planes for finer control</small></span>

@@ -173,7 +173,7 @@
 .expandedPlanePlan .briefPlan {
   inline-size: 100%;
   block-size: 100%;
-  grid-template-columns: minmax(70px, 82px) minmax(0, 1fr);
+  grid-template-columns: minmax(78px, 88px) minmax(0, 1fr);
   grid-template-rows: 1fr;
   align-items: center;
 }
@@ -212,9 +212,9 @@
 .briefPlan {
   position: relative;
   min-inline-size: 0;
-  min-block-size: 116px;
+  min-block-size: 130px;
   display: grid;
-  grid-template-columns: 70px minmax(0, 1fr);
+  grid-template-columns: 78px minmax(0, 1fr);
   grid-template-rows: 1fr;
   align-items: center;
   gap: 11px;
@@ -278,8 +278,8 @@
 .briefPlanVisual {
   position: relative;
   display: block;
-  inline-size: 70px;
-  min-inline-size: 70px;
+  inline-size: 78px;
+  min-inline-size: 78px;
   aspect-ratio: 5 / 7;
   overflow: visible;
 }
@@ -696,7 +696,8 @@
   .briefReadiness > small { grid-column: 1; }
   .briefPlanHeading { align-items: flex-start; }
   .briefPlanHeading > span { padding: 5px 7px; font-size: 8px; }
-  .briefPlan { min-block-size: 104px; }
+  .briefPlan { min-block-size: 112px; grid-template-columns: 70px minmax(0, 1fr); }
+  .briefPlanVisual { inline-size: 70px; min-inline-size: 70px; }
   .briefIntroDepth { opacity: .5; }
   .promptDock { grid-template-columns: minmax(0, 1fr); gap: 13px; padding: 14px 14px 14px 16px; }
   .promptDockMeta { gap: 5px; }
