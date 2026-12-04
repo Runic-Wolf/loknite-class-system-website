@@ -21,17 +21,19 @@ export function CardLivingPresetShelf({
   const presets = cardLivingPresets.filter(preset => !preset.frame || preset.frame === frameId);
   if (!presets.length) return null;
 
-  return <div className={styles.livingPresetShelf}>
+  const featuredLook = presets.length === 1;
+
+  return <div className={styles.livingPresetShelf} data-preset-count={presets.length}>
     <div className={styles.livingPresetHead}>
       <div className={cardStyles.layerLibraryHead}><strong>Whole-card looks</strong><small>Choose a complete mood for the frame and every artwork plane.</small></div>
-      <span className={styles.livingPresetCount}>{presets.length} looks</span>
+      <span className={styles.livingPresetCount}>{presets.length} {presets.length === 1 ? 'look' : 'looks'}</span>
     </div>
-    <div className={styles.livingPresetGrid} role="group" aria-label="Whole-card looks">
+    <div className={styles.livingPresetGrid} role="group" aria-label="Whole-card looks" data-preset-count={presets.length}>
       {presets.map(preset => {
         const particlePreset = cardParticlePresets.find(option => option.id === preset.id);
         const isActive = activePresetId === preset.id;
         return <button key={preset.id} className={styles.livingPresetCard} data-look={preset.id}
-          data-active={isActive} aria-pressed={isActive}
+          data-active={isActive} data-featured={featuredLook || undefined} aria-pressed={isActive}
           style={{ '--look-accent': preset.color } as CSSProperties} type="button" onClick={() => onApply(preset)}>
           <span className={styles.livingPresetMain}>
             <CardEffectSwatch effect="living" featured recipe={preset.id} />

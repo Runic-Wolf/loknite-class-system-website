@@ -1,19 +1,13 @@
 .livingPresetShelf {
   --look-accent: var(--metal-gold);
+  container: living-looks / inline-size;
   display: grid;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid color-mix(in srgb, var(--metal-gold) 24%, var(--line-soft));
-  border-radius: 10px;
-  background:
-    radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--metal-gold) 9%, transparent), transparent 36%),
-    linear-gradient(155deg, color-mix(in srgb, var(--panel-raised) 82%, var(--metal-gold) 2%), var(--panel));
-  box-shadow: inset 0 1px #ffffff0a, 0 8px 20px #0002;
+  gap: 12px;
 }
 
-.livingPresetHead { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.livingPresetCount { flex: 0 0 auto; padding: 4px 7px; border: 1px solid color-mix(in srgb, var(--metal-gold) 32%, var(--line-soft)); border-radius: 999px; color: var(--metal-gold); background: #0b121a99; font: 700 9px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-.livingPresetGrid { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.livingPresetHead { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 9px; border-bottom: 1px solid color-mix(in srgb, var(--line-soft) 78%, var(--metal-gold) 22%); }
+.livingPresetCount { flex: 0 0 auto; padding: 4px 7px; border-inline-start: 1px solid color-mix(in srgb, var(--metal-gold) 48%, var(--line-soft)); color: var(--muted); font: 9px var(--mono); letter-spacing: .04em; }
+.livingPresetGrid { min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; }
 
 .livingPresetCard {
   --look-accent: var(--metal-gold);
@@ -71,15 +65,43 @@
 .livingPresetAction > i { display: grid; width: 19px; height: 19px; place-items: center; border: 1px solid color-mix(in srgb, var(--look-accent) 42%, transparent); border-radius: 50%; background: color-mix(in srgb, var(--look-accent) 10%, transparent); font: normal 12px system-ui; transition: transform 160ms ease; }
 .livingPresetCard:hover .livingPresetAction > i { transform: translate(2px, -1px); }
 
-@container card-finishes (max-width: 550px) {
+/* A lone recipe earns a full-width showcase; multiple recipes return to the shelf grid. */
+.livingPresetCard[data-featured='true'] {
+  grid-template-columns: minmax(0, 1.15fr) minmax(180px, .85fr);
+  align-items: center;
+  gap: 12px 18px;
+  padding: 14px;
+  border-radius: 11px;
+  background:
+    radial-gradient(ellipse at 7% 0, color-mix(in srgb, var(--look-accent) 16%, transparent), transparent 48%),
+    linear-gradient(118deg, color-mix(in srgb, var(--panel-raised) 92%, var(--look-accent) 5%), var(--panel-inset) 78%);
+  box-shadow: inset 0 1px #ffffff12, 0 8px 18px #0003;
+}
+
+.livingPresetCard[data-featured='true'] .livingPresetMain { grid-column: 1; grid-row: 1; align-self: stretch; gap: 16px; }
+.livingPresetCard[data-featured='true'] .livingPresetMain > :global([data-effect-swatch]) { width: 94px; height: 116px; border-radius: 11px; }
+.livingPresetCard[data-featured='true'] .livingPresetIntro { gap: 7px; }
+.livingPresetCard[data-featured='true'] .livingPresetKicker { font-size: 9px; }
+.livingPresetCard[data-featured='true'] .livingPresetIntro > strong { font-size: clamp(19px, 2.2cqi, 24px); }
+.livingPresetCard[data-featured='true'] .livingPresetIntro > small { max-width: 34ch; font-size: 11px; }
+.livingPresetCard[data-featured='true'] .livingPresetSummary { gap: 6px 8px; margin-top: 3px; font-size: 10px; }
+.livingPresetCard[data-featured='true'] .presetTargets.presetTargets { grid-column: 2; grid-row: 1; align-content: center; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; min-height: 100%; padding: 2px 0 2px 16px; border-top: 0; border-inline-start: 1px solid color-mix(in srgb, var(--look-accent) 34%, var(--line-soft)); }
+.livingPresetCard[data-featured='true'] .presetTargets :global(.particlePresetTarget) { min-height: 35px; padding-inline-start: 7px; }
+.livingPresetCard[data-featured='true'] .livingPresetAction { grid-column: 1 / -1; }
+
+@container living-looks (max-width: 550px) {
   .livingPresetGrid { grid-template-columns: minmax(0, 1fr); }
-  .livingPresetCard { grid-template-columns: minmax(0, 1fr); }
+  .livingPresetCard[data-featured='true'] { grid-template-columns: minmax(0, 1fr); }
+  .livingPresetCard[data-featured='true'] .livingPresetMain { grid-column: 1; grid-row: auto; }
+  .livingPresetCard[data-featured='true'] .livingPresetMain > :global([data-effect-swatch]) { width: 76px; height: 92px; }
+  .livingPresetCard[data-featured='true'] .presetTargets.presetTargets { grid-column: 1; grid-row: auto; min-height: auto; padding: 9px 0 0; border-top: 1px solid #ffffff16; border-inline-start: 0; }
+  .livingPresetCard[data-featured='true'] .presetTargets :global(.particlePresetTarget) { min-height: 0; }
   .livingPresetMain > :global([data-effect-swatch]) { width: 66px; height: 80px; }
 }
 
 @media (max-width: 520px) {
   .livingPresetGrid { grid-template-columns: minmax(0, 1fr); }
-  .livingPresetCard { grid-template-columns: minmax(0, 1fr); }
+  .livingPresetCard:not([data-featured='true']) { grid-template-columns: minmax(0, 1fr); }
   .livingPresetMain > :global([data-effect-swatch]) { width: 66px; height: 80px; }
 }
 
