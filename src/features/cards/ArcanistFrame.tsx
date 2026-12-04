@@ -103,7 +103,10 @@ export function ArcanistFrame({ foilIntensity = 0, reactive = true, flairSpeed =
 export const arcanistBookClass = mage.book;
 
 export function ArcanistGrimoire() {
-  return <span className={mage.grimoire} aria-hidden="true" />;
+  return <>
+    <span className={mage.grimoire} aria-hidden="true" />
+    <span className={mage.bookFold} aria-hidden="true" />
+  </>;
 }
 
 export function ArcaneArtOrbit({ half, speed, animate }: {

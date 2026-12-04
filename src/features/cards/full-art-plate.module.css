@@ -29,6 +29,8 @@
 .fullArtCopy {
   --copy-wash: #17141d;
   --copy-highlight: #bca77f;
+  --rarity-socket-clearance: 8cqi;
+  --rarity-socket-span: 16cqi;
   position: absolute;
   z-index: 4;
   inset-inline: 6%;
@@ -40,7 +42,9 @@
   min-height: 25cqi;
   box-sizing: border-box;
   gap: 1.8cqi;
-  padding: 3.4cqi 10.55cqi 2.5cqi;
+  /* Reserve the same bottom-center pocket on every class plate. The rarity
+     crystal can change metal tier without colliding with rules or flavour. */
+  padding: 3.4cqi 10.55cqi var(--rarity-socket-clearance);
   border: .45cqi solid color-mix(in srgb, var(--copy-highlight) 58%, #241d29);
   border-radius: 2px;
   background:
@@ -78,7 +82,31 @@
 
 .fullArtCopy[data-frame='fighter'] { --copy-wash: #231715; --copy-highlight: #d7a16c; isolation: isolate; color: #fff3dd; border-color: transparent; border-radius: 0; background: transparent; box-shadow: none; }
 .fullArtCopy[data-frame='bushi'] { --copy-wash: #21172b; --copy-highlight: #c6a4e2; isolation: isolate; border-color: transparent; background: transparent; box-shadow: none; }
-.fullArtCopy[data-frame='arcanist'] { --copy-wash: #191827; --copy-highlight: #c1a7eb; }
+.fullArtCopy[data-frame='arcanist'] {
+  --copy-wash: #191827;
+  --copy-highlight: #c1a7eb;
+  isolation: isolate;
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.fullArtCopy[data-frame='arcanist'] .fullArtMeta {
+  position: relative;
+  isolation: isolate;
+  padding-inline: 1.2cqi;
+  border-bottom-color: #d7b98b8f;
+  background: transparent;
+  box-shadow: inset 0 1px 0 #f5eaff1f, 0 .45cqi .9cqi #07060c55;
+}
+.fullArtCopy[data-frame='arcanist'] .fullArtMeta::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: .35cqi .35cqi 0 0;
+  background: linear-gradient(90deg, #21192ff0, #171421eb 48%, #21192ff0);
+  content: '';
+}
 .fullArtCopy[data-frame='bushi'] .fullArtMeta { border-bottom-color: #a78b9a; }
 .fullArtCopy[data-frame='fighter'] .fullArtMeta { border-bottom-color: #c7ad7870; }
 .fullArtCopy[data-frame='arcanist'] :is([data-full-art-field='type'], [data-full-art-field='element']) { color: #edd8f2; }
