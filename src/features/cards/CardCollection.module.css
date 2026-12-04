@@ -11,6 +11,16 @@
   box-shadow: var(--panel-inset-glint), var(--panel-shadow);
 }
 
+.collectionPanel[data-layout='list'] {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.collectionPanel[data-layout='list']::before { content: none; }
+
 .collectionPanel::before {
   position: absolute;
   z-index: 2;
@@ -50,8 +60,8 @@
 
 .cardGrid[data-layout='list'] {
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  padding: 14px 16px;
+  gap: 9px;
+  padding: 8px 0 14px;
 }
 
 .cardGrid[data-layout='list'] .gameCardLink {

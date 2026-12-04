@@ -115,7 +115,7 @@ export function CardCollection({ rows, next, params, density, layout, busy, load
     </Link>;
   }
 
-  return <section className={collectionStyles.collectionPanel} aria-label="Card collection">
+  return <section className={collectionStyles.collectionPanel} data-layout={layout} aria-label="Card collection">
     {classListMode ? <div className={collectionStyles.collectionViewport}>
       {classListError
         ? <div className={sharedStyles.collectionError} role="alert"><p>Class columns could not be loaded. {classListError}</p><button className="button button-quiet" type="button" onClick={onRetryClassList}>Retry class comparison</button></div>
