@@ -1,27 +1,10 @@
 .effectsStudio {
   --finish-accent: var(--metal-gold);
   --finish-accent-soft: color-mix(in srgb, var(--finish-accent) 13%, transparent);
-  position: relative;
   container: card-finishes / inline-size;
   min-width: 0;
   display: grid;
-  gap: 19px;
-  padding: 20px;
-  border: 1px solid color-mix(in srgb, var(--line) 72%, var(--finish-accent) 28%);
-  border-radius: 16px;
-  background:
-    radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--finish-accent) 9%, transparent), transparent 38%),
-    linear-gradient(150deg, color-mix(in srgb, var(--accent) 4%, var(--panel-raised)), var(--panel-inset) 72%);
-  box-shadow: inset 0 1px #ffffff0a, 0 12px 32px #0002;
-}
-
-.effectsStudio::before {
-  position: absolute;
-  inset: 0 18px auto;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--finish-accent) 82%, white), color-mix(in srgb, var(--accent) 55%, var(--finish-accent)) 62%, transparent);
-  content: '';
-  pointer-events: none;
+  gap: 18px;
 }
 
 .effectsStudio[data-target='back'] { --finish-accent: #82b9e5; }
