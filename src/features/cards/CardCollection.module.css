@@ -54,7 +54,11 @@
   padding: 14px 16px;
 }
 
-.cardGrid[data-layout='list'] .gameCardLink { width: 100%; }
+.cardGrid[data-layout='list'] .gameCardLink {
+  width: 100%;
+  container-type: inline-size;
+  container-name: card-row;
+}
 
 .emptyState {
   min-height: 180px;
