@@ -272,6 +272,41 @@
   gap: 5px;
 }
 
+.classScopeDialogHeader > .classScopeIdentity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.classScopeCrest {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--gold) 58%, var(--line-accent));
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 26%, color-mix(in srgb, var(--gold) 14%, var(--panel-raised)), var(--panel-inset) 72%);
+  box-shadow: inset 0 1px 0 #ffffff1a, 0 3px 9px #0004;
+  color: var(--gold-bright);
+  font-size: 22px;
+}
+
+.classScopeCrest img {
+  display: block;
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  object-position: center;
+}
+
+.classScopeTitle {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
 .classScopeDialogHeader h1 {
   margin: 0;
   font-size: clamp(19px, 3vw, 25px);
@@ -541,9 +576,9 @@
   min-width: 0;
   min-height: 64px;
   display: grid;
-  align-content: center;
-  justify-items: start;
-  gap: 5px;
+  grid-template-columns: minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 12px;
   padding: 10px 13px;
   border: 1px solid color-mix(in srgb, var(--node-metal) 28%, var(--line-soft));
   border-radius: 8px;
@@ -551,6 +586,7 @@
   color: inherit;
   text-align: start;
   cursor: pointer;
+  transition: border-color 140ms ease-out, background-color 140ms ease-out, box-shadow 140ms ease-out;
 }
 
 .scopeRootChoice .scopeOption {
@@ -576,6 +612,50 @@
 .scopeOption:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+.scopeOptionCopy {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 4px;
+}
+
+.scopeOptionMeta {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scopeOptionCrystal {
+  width: 36px;
+  height: 24px;
+  flex: 0 0 36px;
+  display: grid;
+  place-items: center;
+}
+
+.scopeOptionAction {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--node-metal) 38%, var(--line-soft));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--node-metal) 8%, var(--panel-inset));
+  color: color-mix(in srgb, var(--node-metal) 76%, var(--ink-soft));
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.scopeOptionRow[data-current='true'] .scopeOptionAction {
+  border-color: color-mix(in srgb, var(--node-metal) 70%, white);
+  background: color-mix(in srgb, var(--node-metal) 22%, var(--panel-inset));
+  color: var(--ink);
+  box-shadow: inset 0 1px #ffffff25, 0 0 9px color-mix(in srgb, var(--node-metal) 20%, transparent);
 }
 
 .scopeOption strong {
@@ -692,7 +772,24 @@
 
 .scopeC3Grid .scopeOption {
   min-height: 78px;
+  grid-template-columns: minmax(0, 1fr) 18px;
+  gap: 6px;
   padding: 10px 8px;
+}
+
+.scopeC3Grid .scopeOptionCrystal {
+  width: 31px;
+  flex-basis: 31px;
+}
+
+.scopeC3Grid .scopeOptionAction {
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scopeOption { transition: none; }
 }
 
 .classScopeDialogFooter {

@@ -5,6 +5,7 @@ import { classNodeLabel } from '../classes/progression';
 import type { ClassProgression } from '../classes/progression';
 import type { ClassLineageRoot } from '../classes/types';
 import { PARTY_CLASS_LIMIT } from '../../../shared/party-class-limit.js';
+import { CardRarityCrystal, type CardRarityTier } from './CardRarityCrystal';
 import cardStyles from './cards.module.css';
 import galleryStyles from './CardGalleryToolbar.module.css';
 import styles from './CollectionClassRail.module.css';
@@ -85,7 +86,15 @@ export function CollectionClassRail({ roots, catalogLoading, catalogError, activ
       <dialog ref={dialogRef} className={styles.classScopeDialog} aria-labelledby="class-scope-title" aria-describedby="class-scope-description" onClose={() => setFamilyPickerOpen(false)}>
         <div className={styles.classScopeDialogBody}>
           <header className={styles.classScopeDialogHeader}>
-            <div><span className="eyebrow">{activeRoot.name} · CLASS FAMILY</span><h1 id="class-scope-title">Choose classes</h1></div>
+            <div className={styles.classScopeIdentity}>
+              <span className={styles.classScopeCrest} aria-hidden="true">
+                {activeRoot.icon ? <img src={activeRoot.icon} alt="" width="40" height="40" /> : <span>◇</span>}
+              </span>
+              <span className={styles.classScopeTitle}>
+                <span className="eyebrow">CLASS FAMILY · {activeRoot.name}</span>
+                <h1 id="class-scope-title">Choose classes</h1>
+              </span>
+            </div>
             <button className={styles.classScopeClose} type="button" aria-label="Close class picker" onClick={() => dialogRef.current?.close()}>×</button>
           </header>
           <p id="class-scope-description" className={styles.classScopeDescription}>Choose up to four classes, each from a different C1 family. Any tier can fill a slot.</p>
@@ -173,9 +182,17 @@ function ScopeOption({ item, tierLabel, current, selectionLimitReached, onToggle
   onToggle: (id: string) => void;
 }) {
   const label = classNodeLabel(item);
+  const tier = item.tier as CardRarityTier;
   return <div className={styles.scopeOptionRow} data-tier={tierLabel.slice(0, 2).toLowerCase()} data-current={String(current)}>
     <button className={styles.scopeOption} type="button" aria-pressed={current} disabled={selectionLimitReached && !current} title={selectionLimitReached && !current ? `Party full (${PARTY_CLASS_LIMIT} classes). Remove a selected slot above to add this class.` : undefined} onClick={() => onToggle(item.id)}>
-      <span className={styles.scopeTier}>{tierLabel}</span><strong>{label}</strong>
+      <span className={styles.scopeOptionCopy}>
+        <span className={styles.scopeOptionMeta}>
+          <span className={styles.scopeOptionCrystal} aria-hidden="true"><CardRarityCrystal tier={tier} size="compact" /></span>
+          <span className={styles.scopeTier}>{tierLabel}</span>
+        </span>
+        <strong>{label}</strong>
+      </span>
+      <span className={styles.scopeOptionAction} aria-hidden="true">{current ? '✓' : '+'}</span>
     </button>
   </div>;
 }
