@@ -1,5 +1,6 @@
 import { foilOptions, layerFoilPasses, type SceneLayer, type SceneSettings } from './card-scene';
 import { cardParticleTextures, defaultCardParticleTexture, resolveCardParticleTexture } from '../../../shared/card-particles.js';
+import { ArtworkPlaneSpecimen } from './ArtworkPlaneSpecimen';
 import styles from './CardFinishTargets.module.css';
 
 export type FinishTargetScope = 'art' | 'frame' | 'flairs';
@@ -86,17 +87,21 @@ export function CardFinishTargets({
         <span className={styles.planeTotal}>{planes.length} {planes.length === 1 ? 'layer' : 'layers'}</span>
       </header>
       <div className={styles.planeTargets}>
-        {planes.map(({ id, label }) => {
+        {planes.map(({ id, label }, index) => {
           const names = finishNamesFor(id);
           const count = names.length;
           const summary = summarizeNames(names, 'No finishes yet');
           const compositionLink = compositionLinkFor(id);
-          return <button key={id} className={styles.planeTarget} type="button" data-active={count > 0}
+          return <button key={id} className={styles.planeTarget} type="button" data-plane={id} data-active={count > 0}
             aria-pressed={scope === 'art' && selectedLayer === id}
             aria-label={`${label}, ${count ? `${count} active finish${count === 1 ? '' : 'es'}: ${names.join(', ')}` : summary}${compositionLink ? `, ${compositionLink}` : ''}`}
             onClick={() => onSelectPlane(id)}>
-            <TargetGlyph kind={planeGlyphKind(id)} className={`${styles.targetGlyph} ${styles.planeGlyph}`} />
+            <span className={styles.planeTargetSpecimen} data-plane={id}>
+              <ArtworkPlaneSpecimen layer={id} showAddMark={false} />
+              <span className={styles.planeTargetIndex}>{String(index + 1).padStart(2, '0')}</span>
+            </span>
             <span className={styles.planeCopy}>
+              <small className={styles.planeTargetRole}>Artwork plane {String(index + 1).padStart(2, '0')}</small>
               <strong>{label}</strong>
               <small>{summary}</small>
               {compositionLink && <small className={styles.targetRelationship}>{compositionLink}</small>}

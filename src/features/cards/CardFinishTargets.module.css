@@ -158,12 +158,12 @@ button.targetGroup:focus-visible,
 
 .planeTarget {
   display: grid;
-  grid-template-columns: 29px minmax(0, 1fr) auto;
+  grid-template-columns: 43px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  min-height: 66px;
-  padding: 8px 9px;
+  min-height: 78px;
+  padding: 8px 10px;
   border: 1px solid var(--line-soft);
   border-radius: 9px;
   background: color-mix(in srgb, var(--panel-inset) 66%, transparent);
@@ -171,6 +171,50 @@ button.targetGroup:focus-visible,
   cursor: pointer;
   text-align: start;
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.planeTarget[data-plane='back'] { --target-accent: #85bce6; }
+.planeTarget[data-plane='smoke'] { --target-accent: #92d6c8; }
+.planeTarget[data-plane='mid'] { --target-accent: #bea5fa; }
+.planeTarget[data-plane='front'] { --target-accent: #efa4b6; }
+
+.planeTargetSpecimen {
+  position: relative;
+  display: block;
+  width: 42px;
+  aspect-ratio: 5 / 7;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--target-accent) 52%, var(--line-soft));
+  border-radius: 6px;
+  background: var(--panel-inset);
+  box-shadow: inset 0 1px #ffffff18, 0 3px 8px #0004;
+}
+
+.planeTargetSpecimen::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #ffffff19;
+  background: linear-gradient(145deg, #fff1, transparent 36% 70%, #08111a40);
+  content: '';
+  pointer-events: none;
+}
+
+.planeTargetSpecimen > span:first-child { position: absolute; inset: 0; }
+.planeTargetIndex {
+  position: absolute;
+  z-index: 2;
+  top: 3px;
+  left: 3px;
+  display: grid;
+  min-width: 17px;
+  height: 15px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--target-accent) 58%, #f3e4bf);
+  border-radius: 4px;
+  background: #0b111add;
+  color: #f3e4bf;
+  font: 8px/1 var(--mono);
+  box-shadow: 0 1px 4px #0008;
 }
 
 .planeTarget:hover {
@@ -185,12 +229,11 @@ button.targetGroup:focus-visible,
   color: var(--ink);
 }
 
-.planeGlyph { width: 28px; height: 28px; border-radius: 8px; }
-.planeGlyph svg { width: 17px; height: 17px; }
 .planeCopy { display: grid; min-width: 0; gap: 2px; }
-.planeCopy strong { font-size: 10px; }
-.planeCopy small { font-size: 9px; line-height: 1.3; }
+.planeCopy strong { font-size: 11px; line-height: 1.25; }
+.planeCopy small { font-size: 9px; line-height: 1.32; }
 .planeCopy .targetRelationship { font-size: 9px; }
+.planeCopy .planeTargetRole { color: var(--target-accent); font: 8px/1.2 var(--mono); letter-spacing: .07em; text-transform: uppercase; }
 .planeTarget .targetCount { min-width: 20px; min-height: 20px; padding-inline: 3px; font-size: 9px; }
 
 @media (max-width: 900px) {
@@ -210,7 +253,7 @@ button.targetGroup:focus-visible,
   button.targetGroup { min-height: 92px; }
   .planesGroup { padding: 9px; }
   .planeTargets { grid-template-columns: minmax(0, 1fr); }
-  .planeTarget { min-height: 58px; }
+  .planeTarget { min-height: 70px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

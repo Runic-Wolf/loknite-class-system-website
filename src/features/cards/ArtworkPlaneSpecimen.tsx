@@ -3,10 +3,11 @@ import type { SceneLayer } from './card-scene';
 import styles from './ArtworkPlaneSpecimen.module.css';
 
 /** A small, layer-specific preview that makes an empty depth slot legible. */
-export function ArtworkPlaneSpecimen({ layer }: { layer: SceneLayer }) {
+export function ArtworkPlaneSpecimen({ layer, showAddMark = true }: { layer: SceneLayer; showAddMark?: boolean }) {
   const id = useId().replace(/:/g, '');
 
-  return <span className={styles.specimen} data-plane-specimen data-plane={layer} aria-hidden="true">
+  return <span className={styles.specimen} data-plane-specimen data-plane={layer}
+    data-add-mark={showAddMark || undefined} aria-hidden="true">
     <svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice">
       <defs>
         <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0.8" y2="1">
@@ -75,6 +76,6 @@ export function ArtworkPlaneSpecimen({ layer }: { layer: SceneLayer }) {
         <circle cx="50" cy="52" r="4" fill="#e9ce8b" />
       </>}
     </svg>
-    <span className={styles.addMark} data-plane-add-mark>＋</span>
+    {showAddMark && <span className={styles.addMark} data-plane-add-mark>＋</span>}
   </span>;
 }
