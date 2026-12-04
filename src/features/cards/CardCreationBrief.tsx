@@ -37,6 +37,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
 }) {
   const { scene, gesture, subject, palette, finishFocus, extraPlaneNames } = direction;
   const [copyStatus, setCopyStatus] = useState('');
+  const [treatmentExpanded, setTreatmentExpanded] = useState(() => Boolean(palette.trim() || finishFocus.trim()));
   const promptDisclosureRef = useRef<HTMLDetailsElement>(null);
   const promptFieldRef = useRef<HTMLTextAreaElement>(null);
   const sceneLabelId = useId();
@@ -185,22 +186,29 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
           </fieldset>}
         </div>
       </section>
-      <section className={styles.briefTreatment} aria-labelledby="brief-treatment-title">
-        <header className={styles.briefSectionHeading}>
-          <div><span>Studio finish controls</span><h5 id="brief-treatment-title">Set the finish</h5><p>Describe the painted palette and mark the detail that should receive a runtime foil highlight.</p></div>
-          <small>Applied after import</small>
-        </header>
-        <div className={styles.briefTreatmentFields}>
-          <label className={sharedStyles.field}><span>Palette and art style</span>
-            <input maxLength={artBriefLimits.palette} value={palette} onChange={event => onDirectionChange({ palette: event.target.value })} placeholder="Ex.: violet lacquer, warm lantern light and cool blue rain" />
-            <small>Guides the illustration itself; it does not set the card frame colors.</small>
-          </label>
-          <label className={sharedStyles.field}><span>Which detail should catch the finish?</span>
-            <input maxLength={artBriefLimits.finishFocus} value={finishFocus} onChange={event => onDirectionChange({ finishFocus: event.target.value })} placeholder="Ex.: bronze reflections on the blade and guard only" />
-            <small>Target detail for the Studio’s separate foil or glow coverage.</small>
-          </label>
+      <details className={styles.briefTreatmentDisclosure} open={treatmentExpanded} onToggle={event => setTreatmentExpanded(event.currentTarget.open)} aria-label="Optional palette and foil direction">
+        <summary className={styles.briefTreatmentSummary}>
+          <span className={styles.briefTreatmentSummaryCopy}>
+            <span>Optional art direction</span>
+            <strong>Palette &amp; foil focus</strong>
+            <small>{[palette.trim() && 'Palette added', finishFocus.trim() && 'Foil target added'].filter(Boolean).join(' · ') || 'Set the color mood or mark a detail for foil.'}</small>
+          </span>
+          <span className={styles.briefTreatmentChevron} aria-hidden="true" />
+        </summary>
+        <div className={styles.briefTreatment}>
+          <p className={styles.briefTreatmentNote}>Palette guides the painting. Foil coverage stays a separate in-game effect.</p>
+          <div className={styles.briefTreatmentFields}>
+            <label className={sharedStyles.field}><span>Palette and art style</span>
+              <input maxLength={artBriefLimits.palette} value={palette} onChange={event => onDirectionChange({ palette: event.target.value })} placeholder="Ex.: violet lacquer, warm lantern light and cool blue rain" />
+              <small>Guides the illustration itself; it does not set the card frame colors.</small>
+            </label>
+            <label className={sharedStyles.field}><span>Which detail should catch the finish?</span>
+              <input maxLength={artBriefLimits.finishFocus} value={finishFocus} onChange={event => onDirectionChange({ finishFocus: event.target.value })} placeholder="Ex.: bronze reflections on the blade and guard only" />
+              <small>Target detail for the Studio’s separate foil or glow coverage.</small>
+            </label>
+          </div>
         </div>
-      </section>
+      </details>
       <section className={styles.briefReadiness} aria-label="Art direction readiness">
         <div><span>{directionIsReady ? 'Art direction ready' : 'Art direction in progress'}</span><strong>{readyDirectionItems}/{directionChecklist.length} essentials</strong></div>
         <progress value={readyDirectionItems} max={directionChecklist.length} aria-label="Art direction essentials complete" />

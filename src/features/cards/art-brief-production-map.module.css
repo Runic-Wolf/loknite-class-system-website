@@ -44,14 +44,12 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 7px;
-  padding: 11px;
-  border: 1px solid var(--map-edge);
-  border-radius: 10px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 88%, var(--accent)), color-mix(in srgb, var(--panel-inset) 96%, #000));
+  padding: 8px 10px;
+  border-inline-start: 2px solid var(--map-edge);
 }
 
-.mapStage[data-stage='author'] { border-color: color-mix(in srgb, var(--metal-gold) 32%, var(--map-edge)); }
-.mapStage[data-stage='studio'] { border-color: color-mix(in srgb, var(--accent) 35%, var(--map-edge)); }
+.mapStage[data-stage='author'] { border-inline-start-color: color-mix(in srgb, var(--metal-gold) 58%, var(--map-edge)); }
+.mapStage[data-stage='studio'] { border-inline-start-color: color-mix(in srgb, var(--accent) 62%, var(--map-edge)); }
 .stageIndex { display: flex; align-items: center; gap: 7px; }
 .stageIndex i { color: var(--muted); font-size: 8px; font-style: normal; }
 .mapStage > strong { color: var(--ink); font: 600 13px/1.25 Georgia, 'Times New Roman', serif; }
@@ -90,7 +88,9 @@
 
 @container art-brief (max-width: 520px) {
   .mapFlow { grid-template-columns: minmax(0, 1fr); }
-  .flowArrow { min-block-size: 13px; }
+  .mapStage { gap: 6px; padding: 7px 9px; }
+  .mapStage[data-stage='studio'] { margin-block-start: 2px; }
+  .flowArrow { min-block-size: 14px; }
   .flowArrow svg { transform: rotate(90deg); }
 }
 

@@ -479,13 +479,42 @@
   .briefDirectionFields { grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr); align-items: stretch; }
 }
 
+.briefTreatmentDisclosure { margin-block-start: 18px; }
+.briefTreatmentDisclosure > summary {
+  min-block-size: 68px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--panel-raised) 88%, transparent), color-mix(in srgb, var(--panel-inset) 94%, transparent));
+  cursor: pointer;
+  list-style: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.briefTreatmentDisclosure > summary::-webkit-details-marker { display: none; }
+.briefTreatmentDisclosure > summary:hover,
+.briefTreatmentDisclosure[open] > summary { border-color: color-mix(in srgb, var(--accent) 46%, var(--line-soft)); background: linear-gradient(110deg, color-mix(in srgb, var(--accent-wash) 18%, var(--panel-raised)), var(--panel-inset)); }
+.briefTreatmentDisclosure > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.briefTreatmentSummaryCopy { min-inline-size: 0; display: grid; gap: 3px; }
+.briefTreatmentSummaryCopy > span { color: var(--accent-bright); font: 650 10px/1.2 var(--sans); letter-spacing: .045em; }
+.briefTreatmentSummaryCopy > strong { overflow: hidden; color: var(--ink); font: 650 14px/1.25 var(--sans); text-overflow: ellipsis; }
+.briefTreatmentSummaryCopy > small { overflow: hidden; color: var(--muted); font: 11px/1.35 var(--sans); text-overflow: ellipsis; white-space: nowrap; }
+.briefTreatmentChevron { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line-soft); border-radius: 8px; color: var(--ink-soft); }
+.briefTreatmentChevron::before { content: '⌄'; font: 600 18px/1 var(--sans); transform: translateY(-2px); }
+.briefTreatmentDisclosure[open] .briefTreatmentChevron::before { transform: rotate(180deg) translateY(-2px); }
 .briefTreatment {
   display: grid;
-  gap: 13px;
-  margin-block: 20px 0;
-  padding: 20px 0 0;
-  border-block-start: 1px solid color-mix(in srgb, var(--line-soft) 92%, var(--metal-silver));
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line-soft));
+  border-block-start: 0;
+  border-radius: 0 0 10px 10px;
+  background: color-mix(in srgb, var(--panel-inset) 68%, transparent);
 }
+.briefTreatmentNote { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
 
 .briefReadiness {
   display: grid;
@@ -668,8 +697,8 @@
   .promptDockAction { min-inline-size: 0; grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: center; gap: 10px; }
   .promptDockAction > small { justify-self: start; text-align: start; }
   .briefPlanPicker { padding-block: 17px; }
-  .briefDirection,
-  .briefTreatment { margin-block-start: 17px; padding-block-start: 17px; }
+  .briefDirection { margin-block-start: 17px; padding-block-start: 17px; }
+  .briefTreatmentDisclosure { margin-block-start: 15px; }
   .briefReadiness { padding: 14px 0 6px; }
   .assetPackHead { min-block-size: 76px; grid-template-columns: 38px minmax(0, 1fr) 12px; gap: 10px; padding: 11px 12px; }
   .assetPackGlyph { inline-size: 38px; block-size: 38px; border-radius: 11px; }
@@ -681,6 +710,8 @@
   .briefSectionHeading > small { padding-block-start: 2px; }
   .briefDirectionFields { grid-template-columns: minmax(0, 1fr); }
   .briefTreatmentFields { grid-template-columns: minmax(0, 1fr); }
+  .briefPlan { min-block-size: 96px; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; padding: 9px; }
+  .briefPlanVisual { inline-size: 58px; min-inline-size: 58px; }
   .assetPackList > li { grid-template-columns: 24px minmax(0, 1fr); }
   .assetFormat { grid-column: 2; justify-self: start; }
 }
@@ -696,8 +727,8 @@
   .briefReadiness > small { grid-column: 1; }
   .briefPlanHeading { align-items: flex-start; }
   .briefPlanHeading > span { padding: 5px 7px; font-size: 8px; }
-  .briefPlan { min-block-size: 112px; grid-template-columns: 70px minmax(0, 1fr); }
-  .briefPlanVisual { inline-size: 70px; min-inline-size: 70px; }
+  .briefPlan { min-block-size: 88px; grid-template-columns: 52px minmax(0, 1fr); gap: 9px; padding: 8px; }
+  .briefPlanVisual { inline-size: 52px; min-inline-size: 52px; }
   .briefIntroDepth { opacity: .5; }
   .promptDock { grid-template-columns: minmax(0, 1fr); gap: 13px; padding: 14px 14px 14px 16px; }
   .promptDockMeta { gap: 5px; }
