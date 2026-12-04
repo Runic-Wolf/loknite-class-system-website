@@ -87,7 +87,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
         </div>
         <div className={styles.promptDockAction}>
           <button type="button" className="button button-primary" onClick={() => void copyBrief()}>Copy art prompt</button>
-          <small role="status" aria-live="polite">{copyStatus || `${readyDirectionItems} of ${directionChecklist.length} directions ready`}</small>
+          <small role="status" aria-live="polite">{copyStatus || 'The prompt updates with your choices'}</small>
         </div>
       </section>
       <CardClassPicker
@@ -139,6 +139,25 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
           </div>}
         </div>
       </div>
+      </section>
+      <section className={styles.briefReadiness} data-ready={directionIsReady} aria-label="Art direction readiness">
+        <div className={styles.briefReadinessHeading}>
+          <div><span>{directionIsReady ? 'Brief complete' : 'Brief checklist'}</span><strong>{directionIsReady ? 'Ready to generate' : 'Four choices shape the prompt'}</strong></div>
+          <span className={styles.briefReadinessCount}>{readyDirectionItems}<i>/</i>{directionChecklist.length}</span>
+        </div>
+        <progress value={readyDirectionItems} max={directionChecklist.length} aria-label="Art direction essentials complete" />
+        <ul className={styles.briefChecklist} aria-label="Art direction essentials">
+          {directionChecklist.map((item, index) => <li key={item.id} data-ready={item.ready} data-actionable={!item.ready || undefined}>
+            <span aria-hidden="true">{item.ready ? '✓' : String(index + 1).padStart(2, '0')}</span>
+            {item.ready ? <span className={styles.briefChecklistLabel}>{item.label}</span> : <button type="button" className={styles.briefChecklistAction} onClick={() => focusDirectionField(item.id)} aria-label={`Go to ${item.label}`}>
+              {item.label}<span aria-hidden="true">↗</span>
+            </button>}
+            <span className={styles.briefChecklistState}>{item.ready ? 'Complete' : 'Needs input'}</span>
+          </li>)}
+        </ul>
+        <small>{directionIsReady
+          ? 'Your class, scene, subject and foreground are ready. You can still refine the prompt.'
+          : 'Choose a pending item to jump straight to its field. The copied prompt will ask about anything left open.'}</small>
       </section>
       <ArtBriefProductionMap layers={plan.ids} fileCount={deliveryFileCount} />
       <section className={styles.briefDirection} aria-labelledby="brief-direction-title">
@@ -209,22 +228,6 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
           </div>
         </div>
       </details>
-      <section className={styles.briefReadiness} aria-label="Art direction readiness">
-        <div><span>{directionIsReady ? 'Art direction ready' : 'Art direction in progress'}</span><strong>{readyDirectionItems}/{directionChecklist.length} essentials</strong></div>
-        <progress value={readyDirectionItems} max={directionChecklist.length} aria-label="Art direction essentials complete" />
-        <ul className={styles.briefChecklist} aria-label="Art direction essentials">
-          {directionChecklist.map(item => <li key={item.id} data-ready={item.ready} data-actionable={!item.ready || undefined}>
-            <span aria-hidden="true">{item.ready ? '✓' : '○'}</span>
-            {item.ready ? item.label : <button type="button" className={styles.briefChecklistAction} onClick={() => focusDirectionField(item.id)} aria-label={`Go to ${item.label}`}>
-              {item.label}<span aria-hidden="true">↗</span>
-            </button>}
-            <span className={styles.briefChecklistState}>{item.ready ? 'Complete' : 'Needs input'}</span>
-          </li>)}
-        </ul>
-        <small>{directionIsReady
-          ? 'The art direction is complete. Any missing card details will still be called out in the prompt.'
-          : 'You can keep going with open art direction. The copied prompt will list what the image generator still needs to ask.'}</small>
-      </section>
       <details className={styles.assetPack} aria-label="Art asset delivery kit">
         <summary className={styles.assetPackHead}>
           <span className={styles.assetPackGlyph} aria-hidden="true">
