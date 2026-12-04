@@ -3,7 +3,7 @@
   isolation: isolate;
   min-width: 0;
   overflow: clip;
-  border: 1px solid color-mix(in srgb, var(--line) 78%, var(--gold) 22%);
+  border: 1px solid color-mix(in srgb, var(--line) 90%, var(--gold) 10%);
   border-radius: 16px;
   background:
     radial-gradient(ellipse at 8% 0, color-mix(in srgb, var(--accent-wash) 48%, transparent), transparent 36%),
@@ -16,7 +16,7 @@
   z-index: 2;
   inset: 0 18px auto;
   height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold-bright) 54%, transparent), color-mix(in srgb, var(--accent) 42%, transparent), transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold-bright) 32%, transparent), color-mix(in srgb, var(--accent) 26%, transparent), transparent);
   content: '';
   pointer-events: none;
 }
