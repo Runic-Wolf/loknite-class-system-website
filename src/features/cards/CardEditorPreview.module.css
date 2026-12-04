@@ -419,6 +419,22 @@
   .previewDockButton > span { font-size: 15px; line-height: 1; }
 }
 
+@container (max-width: 430px) {
+  .previewColumn {
+    top: 4px;
+    border-color: var(--line-soft);
+    background: color-mix(in srgb, var(--panel-raised) 97%, #000);
+  }
+
+  .previewDock {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 5px 8px;
+  }
+
+  .previewThumbnail { width: 40px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .previewSizes button,
   .previewComparison button { transition: none; }
