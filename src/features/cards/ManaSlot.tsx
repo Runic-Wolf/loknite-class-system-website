@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import fragmentShader from './mana-orb-toroidal.frag.glsl?raw';
 import styles from './ManaSlot.module.css';
 import { manaOrbConfig } from './mana-orb-config';
+import { manaOrbSlotStyle } from './frame-kit/geometry';
 
 const vertexShader = `
 attribute vec2 aPosition;
@@ -230,12 +231,7 @@ export function ManaSlot({ cost, animated = false, editable = false, frameSrc = 
     }
   }, [animated, backgroundSrc, frameSrc]);
 
-  const slotStyle = {
-    '--mana-slot-offset-x': `${manaOrbConfig.slotOffsetXPercentOfCard}%`,
-    '--mana-slot-offset-y': `${manaOrbConfig.slotOffsetYPercentOfCard}%`,
-    '--mana-orb-diameter': `${aboveArt ? 55 : manaOrbConfig.diameterPercentOfSlot}%`,
-    '--mana-cost-font': `${manaOrbConfig.costFontCqi}cqi`,
-  } as CSSProperties;
+  const slotStyle = manaOrbSlotStyle(aboveArt);
 
   return <div ref={slotRef} className={styles.slot} data-charge={String(manaOrbConfig.chargePercent)} data-orb-layer={aboveArt ? 'above-frame' : manaOrbConfig.renderLayer} style={slotStyle}>
     <img className={styles.orbSnapshot} src={SNAPSHOT} alt="" aria-hidden="true" />

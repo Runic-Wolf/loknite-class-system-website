@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useFrameFoil } from './useFrameFoil';
 import { cardFrameMetalStops, cardFrameMetals, cardFrameTrimStops, type CardFrameMetalTier } from './card-rarity-metal';
+import { CARD_FRAME_GEOMETRY } from './frame-kit/geometry';
 import styles from './cards.module.css';
 
 /** Shared neutral frame used until a card selects a class-specific identity. */
@@ -9,8 +10,9 @@ export function NeutralFullArtFrame({ reactive, tier, foilIntensity = 0 }: { rea
   const foil = useFrameFoil(reactive && foilIntensity > 0);
   const paint = (name: string) => `url(#${id}-${name})`;
   const metal = cardFrameMetals[tier];
+  const mana = CARD_FRAME_GEOMETRY.mana;
 
-  return <svg ref={foil.svg} className={styles.fullArtFrame} viewBox="0 0 500 700" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  return <svg ref={foil.svg} className={styles.fullArtFrame} viewBox={CARD_FRAME_GEOMETRY.canvas.viewBox} preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id={`${id}-steel`} x1="0" y1="0" x2="1" y2="1">
         {cardFrameMetalStops(metal).map(stop => <stop key={stop.offset} offset={stop.offset} stopColor={stop.color} />)}
@@ -44,13 +46,15 @@ export function NeutralFullArtFrame({ reactive, tier, foilIntensity = 0 }: { rea
     <circle cx="458" cy="50" r="2.2" fill={paint('brass')} stroke="#1a1c20" strokeWidth=".8"/>
 
     {/* Layered medallion: the mana orb sits inside this shared metal seat. */}
-    <path d="M53.5 5L100 25V57Q100 82 53.5 108Q7 82 7 57V25Z" fill="#080c12" stroke="#090d12" strokeWidth="4"/>
-    <path d="M53.5 9L96 28V57Q96 79 53.5 101Q11 79 11 57V28Z" fill={paint('steel')} stroke="#181d22" strokeWidth="1.6"/>
-    <path d="M53.5 14L90 30V56Q90 76 53.5 95Q17 76 17 56V30Z" fill={paint('enamel')} stroke={paint('brass')} strokeWidth="1.5"/>
-    <circle cx="53.5" cy="53.9" r="32.8" fill="#0b131b" stroke={metal.glint} strokeOpacity=".78" strokeWidth="1.2"/>
-    <circle cx="53.5" cy="53.9" r="36.2" fill="none" stroke="#0a1118" strokeWidth="1.2"/>
+    <g transform={`translate(${mana.x - 53.5} ${mana.y - 53.9})`}>
+      <path d="M53.5 5L100 25V57Q100 82 53.5 108Q7 82 7 57V25Z" fill="#080c12" stroke="#090d12" strokeWidth="4"/>
+      <path d="M53.5 9L96 28V57Q96 79 53.5 101Q11 79 11 57V28Z" fill={paint('steel')} stroke="#181d22" strokeWidth="1.6"/>
+      <path d="M53.5 14L90 30V56Q90 76 53.5 95Q17 76 17 56V30Z" fill={paint('enamel')} stroke={paint('brass')} strokeWidth="1.5"/>
+    </g>
+    <circle cx={mana.x} cy={mana.y} r="32.8" fill="#0b131b" stroke={metal.glint} strokeOpacity=".78" strokeWidth="1.2"/>
+    <circle cx={mana.x} cy={mana.y} r="36.2" fill="none" stroke="#0a1118" strokeWidth="1.2"/>
     {[0, 45, 90, 135, 180, 225, 270, 315].map(angle => <path key={angle}
-      d="M-1.8 -43L0 -46L1.8 -43L0 -41Z" transform={`translate(53.5 53.9) rotate(${angle})`}
+      d="M-1.8 -43L0 -46L1.8 -43L0 -41Z" transform={`translate(${mana.x} ${mana.y}) rotate(${angle})`}
       fill={paint('brass')} stroke="#17191d" strokeWidth=".6"/>)}
 
     {/* Four paired corner guards and the lower rail echo the socket's bevel. */}

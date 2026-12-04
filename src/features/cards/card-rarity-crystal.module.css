@@ -2,7 +2,7 @@
   position: absolute;
   z-index: 1;
   left: 50%;
-  bottom: -7.1cqi;
+  bottom: var(--card-rarity-crystal-bottom, -7.1cqi);
   display: block;
   width: var(--rarity-socket-span, 16cqi);
   aspect-ratio: 3 / 2;

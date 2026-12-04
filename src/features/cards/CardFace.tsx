@@ -14,6 +14,7 @@ import { CardBreakoutPlane, CardParallax } from './CardParallax';
 import { CardParticleField } from './CardParticleField';
 import { useCardMotion } from './useCardMotion';
 import { defaultCardParticleColor, defaultCardParticleTexture, resolveCardParticleTexture } from '../../../shared/card-particles.js';
+import { cardFrameGeometryStyle } from './frame-kit/geometry';
 
 const classNames = ['FIGHTER', 'BARBARIAN', 'NATURALIST', 'ROGUE', 'ARCANIST', 'CLERIC', 'INNOVATOR', 'SORCERER', 'ACOLYTE', 'DISCIPLE', 'BUSHI', 'SPIRITUALIST', 'ARTIST', 'OUTLAW', 'SWORDSMAN'];
 const tierFolders: Record<string, string> = { C1: '01_C1_BRONZE', C2: '02_C2_PRATA', C3: '03_C3_OURO' };
@@ -280,7 +281,8 @@ export function CardFace({ row, fullRule, fullFlavour, artPreview, editable = fa
     data-particle-breakout={hasParticleScene && particlePlanes.length ? 'true' : undefined}
     data-scene-motion={previewSceneMotion && motionActive ? 'true' : undefined} data-card-motion={motionActive ? 'active' : 'idle'}
     data-art-mirrored={mirrored || undefined}>
-    <div ref={faceRef} className={styles.cardFace} data-generic={!frame ? 'true' : undefined} data-layout={fullArt ? 'full-art' : mechanic ? 'mechanic' : 'standard'} data-frame={fullArt ? fullArtFrame : undefined}>
+    <div ref={faceRef} className={styles.cardFace} style={fullArt ? cardFrameGeometryStyle : undefined}
+      data-generic={!frame ? 'true' : undefined} data-layout={fullArt ? 'full-art' : mechanic ? 'mechanic' : 'standard'} data-frame={fullArt ? fullArtFrame : undefined}>
       {background && <img className={styles.cardBackground} src={background} alt="" loading="lazy" decoding="async" />}
       <div
         className={`${styles.cardArt}${mechanic ? ` ${styles.mechanicArt}` : ''}${hasArtwork ? ` ${styles.hasArtwork}` : art ? ` ${styles.hasClassIcon}` : ` ${styles.noArtwork}`}${editable && hasArtwork ? ` ${styles.artAdjustable}` : ''}`}

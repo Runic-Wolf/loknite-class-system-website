@@ -1,12 +1,12 @@
 .fullArtTitle {
   /* The mana medallion owns the left side of every title rail. Center the
-     name in the remaining plate, not on the card's geometric midpoint. */
-  --title-safe-start: 19%;
-  --title-safe-end: 7%;
+     name in one shared safe area that fits every class-specific rail. */
+  --title-safe-start: var(--card-title-inset-left, 19%);
+  --title-safe-end: var(--card-title-inset-right, 11%);
   position: absolute;
   z-index: 4;
-  inset: 5.2% var(--title-safe-end) auto var(--title-safe-start);
-  height: 5.8%;
+  inset: var(--card-title-offset-top, 5.2%) var(--title-safe-end) auto var(--title-safe-start);
+  height: var(--card-title-height, 5.8%);
 }
 
 .fullArtTitle [data-full-art-field='name'] {
@@ -29,8 +29,8 @@
 .fullArtCopy {
   --copy-wash: #17141d;
   --copy-highlight: #bca77f;
-  --rarity-socket-clearance: 8cqi;
-  --rarity-socket-span: 16cqi;
+  --rarity-socket-clearance: var(--card-rarity-socket-clearance, 8cqi);
+  --rarity-socket-span: var(--card-rarity-socket-span, 16cqi);
   position: absolute;
   z-index: 4;
   inset-inline: 6%;

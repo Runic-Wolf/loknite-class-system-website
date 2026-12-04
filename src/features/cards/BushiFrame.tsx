@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { useFrameFoil } from './useFrameFoil';
 import { cardFrameFadeStops, cardFrameMetalStops, cardFrameMetals, cardFrameTrimStops, type CardFrameMetalTier } from './card-rarity-metal';
 import styles from './cards.module.css';
+import { CARD_FRAME_GEOMETRY } from './frame-kit/geometry';
 
 const roof = 'M115 9Q172 24 251 23Q327 24 391 9L384 22Q336 38 252 36Q169 38 122 22Z';
 const plaque = 'M62 34H455Q467 35 479 53Q474 69 458 80H325Q316 80 307 91H193Q184 80 174 80H62Z';
@@ -10,12 +11,13 @@ const stamp = 'M-4 -34C-10 -39 -8 -44 -2 -48L0 -45L2 -48C8 -44 10 -39 4 -34Q0 -3
 
 export function BushiFrame({ foilIntensity = 0, reactive = true, tier }: { foilIntensity?: number; reactive?: boolean; tier: CardFrameMetalTier }) {
   const id = useId();
+  const mana = CARD_FRAME_GEOMETRY.mana;
   const foil = useFrameFoil(reactive && foilIntensity > 0);
   const metal = cardFrameMetals[tier];
   const paint = (name: string) => `url(#${id}-${name})`;
   const ref = (name: string) => `#${id}-${name}`;
 
-  return <svg ref={foil.svg} className={styles.fullArtFrame} viewBox="0 0 500 700" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  return <svg ref={foil.svg} className={styles.fullArtFrame} viewBox={CARD_FRAME_GEOMETRY.canvas.viewBox} preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id={id + '-brass'} x1="0%" y1="0%" x2="95%" y2="32%">
         {cardFrameMetalStops(metal).map(stop => <stop key={stop.offset} offset={stop.offset} stopColor={stop.color} />)}
@@ -80,7 +82,7 @@ export function BushiFrame({ foilIntensity = 0, reactive = true, tier }: { foilI
     <path d={nameplate} fill="none" stroke={paint('brass')} strokeWidth="1"/>
     <path d="M186 78Q191 79 195 85H305Q309 79 314 78M200 88H300" fill="none" stroke="#b5967f" strokeWidth="1"/>
     <path d="M238 85l12-2.6 12 2.6-12 2.6z" fill={paint('brass')}/>
-    <g transform="translate(52.5 52.5)">
+    <g transform={`translate(${mana.x} ${mana.y})`}>
       <circle cy="2" r="42" fill="#160e18" stroke="#100c13" strokeWidth="3"/>
       <circle r="42" fill={paint('roof')} stroke={paint('brass')} strokeWidth="3"/>
       <circle r="38.1" fill="#382635" stroke="#211923" strokeWidth="1.5"/>
@@ -98,7 +100,7 @@ export function BushiFrame({ foilIntensity = 0, reactive = true, tier }: { foilI
       <use href={ref('accent-petal')} transform="translate(460 34) rotate(47) scale(.52)"/>
     </g>
     <g fill="none" stroke={paint('foil')} strokeWidth="3" opacity={foilIntensity / 100}>
-      <path d={plaque}/><path d={roof}/><circle cx="52.5" cy="52.5" r="41.8"/>
+      <path d={plaque}/><path d={roof}/><circle cx={mana.x} cy={mana.y} r={mana.seatRadius}/>
     </g>
   </svg>;
 }

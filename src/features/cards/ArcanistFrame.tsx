@@ -3,6 +3,7 @@ import { useFrameFoil } from './useFrameFoil';
 import { cardFrameMetalStops, cardFrameMetals, type CardFrameMetalTier } from './card-rarity-metal';
 import styles from './cards.module.css';
 import mage from './arcanist-frame.module.css';
+import { CARD_FRAME_GEOMETRY } from './frame-kit/geometry';
 
 // Engraved coordinates share the card's 500 × 700 registration grid and the live mana socket.
 const plaque = 'M69 31H462L479 53L462 75H69Z';
@@ -20,7 +21,7 @@ const glyphs = [
 
 function RuneRing({ flairSpeed, animate }: { flairSpeed: number; animate: boolean }) {
   const style = { '--arcane-duration': `${28 - flairSpeed * .21}s` } as CSSProperties;
-  return <g transform="translate(52.5 52.5)" fill="none">
+  return <g transform={`translate(${CARD_FRAME_GEOMETRY.mana.x} ${CARD_FRAME_GEOMETRY.mana.y})`} fill="none">
     <path d={sigil} stroke="#d7afd8" opacity=".62" strokeWidth=".8" />
     <circle r="42" stroke="#c294c5" strokeWidth=".8" />
     <circle r="39.6" stroke="#f1c69f" strokeWidth="1.15" />
@@ -35,10 +36,11 @@ function RuneRing({ flairSpeed, animate }: { flairSpeed: number; animate: boolea
 
 export function ArcanistFrame({ foilIntensity = 0, reactive = true, flairSpeed = 0, tier }: { foilIntensity?: number; reactive?: boolean; flairSpeed?: number; tier: CardFrameMetalTier }) {
   const id = useId();
+  const mana = CARD_FRAME_GEOMETRY.mana;
   const foil = useFrameFoil(reactive && foilIntensity > 0);
   const metal = cardFrameMetals[tier];
   const paint = (name: string) => `url(#${id}-${name})`;
-  return <svg ref={foil.svg} className={styles.fullArtFrame} viewBox="0 0 500 700" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  return <svg ref={foil.svg} className={styles.fullArtFrame} viewBox={CARD_FRAME_GEOMETRY.canvas.viewBox} preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id={id + '-brass'} x1="0" y1="0" x2=".92" y2=".78">
         {cardFrameMetalStops(metal).map(stop => <stop key={stop.offset} offset={stop.offset} stopColor={stop.color} />)}
@@ -85,17 +87,17 @@ export function ArcanistFrame({ foilIntensity = 0, reactive = true, flairSpeed =
     <use href={'#' + id + '-bookHalf'} />
     <use href={'#' + id + '-bookHalf'} transform="translate(500) scale(-1 1)" />
     <path d="M246 32Q250 38 254 32" fill="none" stroke={metal.glint} strokeWidth="1.4"/>
-    <g transform="translate(52.5 52.5)">
+    <g transform={`translate(${mana.x} ${mana.y})`}>
       <circle r="44.3" fill={paint('brass')} stroke="#241d2c" strokeWidth="2.3"/>
       <circle r="41.3" fill={paint('enamel')} />
       {[0, 90, 180, 270].map(angle => <path key={angle} transform={`rotate(${angle})`} d="M-4 -42L0 -51L4 -42L0 -39Z" fill={paint('brass')} stroke="#37273d" strokeWidth="1.1"/>)}
     </g>
     <RuneRing flairSpeed={flairSpeed} animate={reactive} />
-    <circle cx="52.5" cy="52.5" r="30" fill="#101724" stroke={paint('brass')} strokeWidth="2" />
+    <circle cx={mana.x} cy={mana.y} r="30" fill="#101724" stroke={paint('brass')} strokeWidth="2" />
     <g fill="none" stroke={paint('foil')} opacity={foilIntensity / 100}>
       <path d={rim} strokeWidth="2" /><path d={plaque} strokeWidth="3.5" />
       <path d={bookLeaf} strokeWidth="2" /><path d={bookLeaf} transform="translate(500) scale(-1 1)" strokeWidth="2"/>
-      <circle cx="52.5" cy="52.5" r="42" strokeWidth="3" />
+      <circle cx={mana.x} cy={mana.y} r={mana.seatRadius} strokeWidth="3" />
     </g>
   </svg>;
 }

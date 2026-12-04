@@ -1,4 +1,4 @@
-.slot { position: absolute; top: var(--mana-slot-offset-y, 0%); left: var(--mana-slot-offset-x, 0%); width: 21%; height: 15%; display: grid; place-items: center; }
+.slot { position: absolute; top: var(--mana-slot-offset-y, 0%); left: var(--mana-slot-offset-x, 0%); width: var(--mana-slot-width, 21%); height: var(--mana-slot-height, 15%); display: grid; place-items: center; }
 .orbSnapshot { position: absolute; z-index: 2; inset: 0; width: var(--mana-orb-diameter, 69%); height: var(--mana-orb-diameter, 69%); margin: auto; object-fit: contain; pointer-events: none; }
 .ribbonCanvas { position: absolute; z-index: 2; inset: 0; width: var(--mana-orb-diameter, 69%); height: var(--mana-orb-diameter, 69%); margin: auto; border-radius: 50%; clip-path: circle(49%); opacity: 0; pointer-events: none; transition: opacity 130ms ease-out; }
 .slot[data-orb-layer='above-frame'] .orbSnapshot, .slot[data-orb-layer='above-frame'] .ribbonCanvas { z-index: 4; }

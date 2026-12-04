@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import { cardFrameMetalStops, cardFrameMetals, type CardFrameMetalTier } from './card-rarity-metal';
+import { CARD_FRAME_GEOMETRY } from './frame-kit/geometry';
 import styles from './cards.module.css';
 
 const fighterBanner = 'M78 24L446 24L480 51L447 82L81 82L65 66V39Z';
@@ -7,6 +8,8 @@ const fighterCloth = 'M84 32H443L467 52L442 74H83Z';
 const fighterCrest = 'M8 21Q30 22 53.5 9Q77 22 99 21L95 61Q88 88 53.5 106Q19 88 12 61Z';
 
 export function FighterFullArtFrame({ reactive, tier, foilIntensity = 0 }: { reactive: boolean; tier: CardFrameMetalTier; foilIntensity?: number }) {
+  const mana = CARD_FRAME_GEOMETRY.mana;
+  const crestOffset = `translate(${mana.x - 53.5} ${mana.y - 53.9})`;
   const id = useId();
   const metal = cardFrameMetals[tier];
   const svg = useRef<SVGSVGElement>(null);
@@ -53,7 +56,7 @@ export function FighterFullArtFrame({ reactive, tier, foilIntensity = 0 }: { rea
     };
   }, [reactive]);
 
-  return <svg ref={svg} className={styles.fullArtFrame} data-reactive={reactive || undefined} viewBox="0 0 500 700" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  return <svg ref={svg} className={styles.fullArtFrame} data-reactive={reactive || undefined} viewBox={CARD_FRAME_GEOMETRY.canvas.viewBox} preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id={id + '-iron'} x1=".12" y1="0" x2=".63" y2="1">
         {cardFrameMetalStops(metal).map(stop => <stop key={stop.offset} offset={stop.offset} stopColor={stop.color} />)}
@@ -87,14 +90,19 @@ export function FighterFullArtFrame({ reactive, tier, foilIntensity = 0 }: { rea
     <path d="M97 24H446L479 51M99 80H447" fill="none" stroke={metal.glint} opacity=".8"/>
     <path d="M429 27L453 51L429 79H439L466 51L440 27Z" fill={`url(#${id}-iron)`} stroke="#342a30" strokeWidth="1.2"/>
     <use href={`#${id}-rivet`} x="471" y="51"/>
-    <path d={fighterCrest} fill={`url(#${id}-iron)`} stroke="#2b2227" strokeWidth="3.5"/>
-    <path d="M16 28Q38 28 53.5 18Q70 28 91 28L87 60Q81 80 53.5 97Q26 80 20 60Z" fill={`url(#${id}-silk)`} stroke={metal.glint} strokeWidth="1.25"/>
-    <path d="M19 31L27 61L30 36ZM88 31L80 61L77 36ZM37 78L53.5 93L70 78L53.5 86Z" fill={`url(#${id}-iron)`}/>
-    <circle cx="53.5" cy="53.9" r="33" fill="#252028" stroke={`url(#${id}-iron)`} strokeWidth="4"/>
-    <use href={`#${id}-rivet`} x="17" y="26"/><use href={`#${id}-rivet`} x="90" y="26"/>
-    <g fill="none" stroke={`url(#${id}-light)`} strokeWidth="2"><path d={fighterBanner}/><path d={fighterCrest}/></g>
+    <g transform={crestOffset}>
+      <path d={fighterCrest} fill={`url(#${id}-iron)`} stroke="#2b2227" strokeWidth="3.5"/>
+      <path d="M16 28Q38 28 53.5 18Q70 28 91 28L87 60Q81 80 53.5 97Q26 80 20 60Z" fill={`url(#${id}-silk)`} stroke={metal.glint} strokeWidth="1.25"/>
+      <path d="M19 31L27 61L30 36ZM88 31L80 61L77 36ZM37 78L53.5 93L70 78L53.5 86Z" fill={`url(#${id}-iron)`}/>
+    </g>
+    <circle cx={mana.x} cy={mana.y} r="33" fill="#252028" stroke={`url(#${id}-iron)`} strokeWidth="4"/>
+    <g transform={crestOffset}>
+      <use href={`#${id}-rivet`} x="17" y="26"/><use href={`#${id}-rivet`} x="90" y="26"/>
+      <path d={fighterCrest} fill="none" stroke={`url(#${id}-light)`} strokeWidth="2"/>
+    </g>
+    <path d={fighterBanner} fill="none" stroke={`url(#${id}-light)`} strokeWidth="2"/>
     <g fill="none" stroke={`url(#${id}-foil)`} strokeWidth="4" opacity={foilIntensity / 100}>
-      <path d={fighterBanner}/><path d={fighterCrest}/><circle cx="53.5" cy="53.9" r="33"/>
+      <path d={fighterBanner}/><path d={fighterCrest} transform={crestOffset}/><circle cx={mana.x} cy={mana.y} r="33"/>
     </g>
   </svg>;
 }
