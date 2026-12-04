@@ -3,22 +3,19 @@
   --element-light: #9db9be;
   position: relative;
   min-width: 0;
-  min-height: 92px;
-  overflow: clip;
+  min-height: 82px;
+  overflow: hidden;
   isolation: isolate;
   display: grid;
-  grid-template-columns: 40px 132px minmax(150px, .78fr) minmax(230px, 1.18fr) 36px 40px;
+  grid-template-columns: 40px minmax(160px, .78fr) minmax(220px, 1.2fr) 88px;
   align-items: center;
   gap: 14px;
-  padding: 9px 16px 9px 13px;
-  border: 1px solid color-mix(in srgb, var(--tier-metal) 64%, var(--line-soft));
+  padding: 8px 14px 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--tier-metal) 68%, var(--line-soft));
   border-radius: 11px;
-  background:
-    radial-gradient(ellipse at 0% 50%, color-mix(in srgb, var(--tier-metal) 19%, transparent), transparent 34%),
-    linear-gradient(112deg, color-mix(in srgb, var(--panel-raised) 78%, var(--tier-metal) 22%), color-mix(in srgb, var(--panel) 91%, var(--accent) 9%) 55%, var(--panel-inset)),
-    linear-gradient(180deg, #ffffff08, transparent 38%);
-  box-shadow: inset 4px 0 color-mix(in srgb, var(--tier-metal) 92%, white 8%), inset 0 1px 0 #ffffff19, inset 0 -1px 0 #0008, 0 5px 15px #0005;
-  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease, transform 180ms ease;
+  background: linear-gradient(115deg, var(--panel-raised), var(--panel-inset));
+  box-shadow: inset 3px 0 color-mix(in srgb, var(--tier-metal) 92%, white 8%), inset 0 1px 0 #ffffff16, 0 4px 13px #0004;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
 .row[data-tier='C1'] { --tier-metal: var(--metal-bronze); }
@@ -35,29 +32,17 @@
 .row[data-element='Profane'] { --element-light: #ed72cf; }
 .row[data-element='Holy'] { --element-light: #f4d46f; }
 
+/* The illustration spans the deck row and fades under the content. */
 .artwork {
-  position: relative;
-  grid-column: 2;
-  grid-row: 1;
-  width: 100%;
-  height: 70px;
+  position: absolute;
+  z-index: 0;
+  inset: 0;
   overflow: hidden;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--tier-metal) 54%, var(--line-soft));
-  border-radius: 7px;
+  border-radius: inherit;
   background:
-    radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--element-light) 30%, transparent), transparent 58%),
-    linear-gradient(135deg, color-mix(in srgb, var(--tier-metal) 18%, var(--panel-raised)), var(--panel-inset) 78%);
-  box-shadow: inset 0 1px 0 #ffffff2a, inset 0 -11px 17px #02080d75, 0 2px 6px #0007;
-}
-
-.artwork[data-art-kind='crest'] {
-  background:
-    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--element-light) 24%, transparent), transparent 28%),
-    radial-gradient(circle at 50% 45%, transparent 0 34%, color-mix(in srgb, var(--element-light) 8%, transparent) 35% 36%, transparent 37% 57%, color-mix(in srgb, var(--tier-metal) 10%, transparent) 58% 59%, transparent 60%),
-    linear-gradient(130deg, color-mix(in srgb, var(--tier-metal) 18%, var(--panel-raised)), var(--panel-inset) 78%);
+    radial-gradient(ellipse at 20% 50%, color-mix(in srgb, var(--element-light) 20%, transparent), transparent 34%),
+    linear-gradient(115deg, color-mix(in srgb, var(--tier-metal) 18%, var(--panel-raised)), var(--panel-inset) 78%);
+  pointer-events: none;
 }
 
 .artwork::before,
@@ -69,20 +54,15 @@
   pointer-events: none;
 }
 
-.artwork[data-art-kind='crest']::after {
-  background: linear-gradient(90deg, transparent 48%, color-mix(in srgb, var(--panel-raised) 62%, transparent) 100%);
-  opacity: .8;
-}
-
 .artwork::before {
-  border: 1px solid #ffffff15;
-  border-radius: inherit;
-  background: linear-gradient(115deg, #ffffff12, transparent 32%, transparent 78%, #0004);
+  background:
+    linear-gradient(90deg, #07131a33 0%, #07131a66 20%, #07131ab8 43%, #07131ae8 72%, #07131af5 100%),
+    linear-gradient(180deg, #ffffff0c, transparent 42%, #0005);
 }
 
 .artwork::after {
-  background: linear-gradient(90deg, transparent 38%, color-mix(in srgb, var(--panel-raised) 18%, transparent) 66%, color-mix(in srgb, var(--panel-raised) 88%, transparent) 100%);
-  opacity: .72;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--element-light) 18%, transparent), transparent 34%);
+  opacity: .52;
   transition: opacity 180ms ease;
 }
 
@@ -94,14 +74,14 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 42%;
-  opacity: .94;
-  filter: saturate(1.12) contrast(1.06);
-  transform: scale(1.015);
-  transition: opacity 180ms ease, filter 180ms ease, transform 320ms cubic-bezier(.2,.75,.25,1);
+  object-position: center 43%;
+  opacity: .5;
+  filter: saturate(1.08) contrast(1.06);
+  transform: scale(1.025);
+  transition: opacity 220ms ease, filter 220ms ease, transform 320ms cubic-bezier(.2,.75,.25,1);
 }
 
-.artwork[data-art-kind='family'] .art { opacity: .84; filter: saturate(1.08) contrast(1.06); }
+.artwork[data-art-kind='family'] .art { opacity: .42; }
 .row[data-art-variant='0'] .artwork[data-art-kind='family'] .art { object-position: 11% 34%; }
 .row[data-art-variant='1'] .artwork[data-art-kind='family'] .art { object-position: 31% 48%; }
 .row[data-art-variant='2'] .artwork[data-art-kind='family'] .art { object-position: 51% 38%; }
@@ -109,66 +89,59 @@
 .row[data-art-variant='4'] .artwork[data-art-kind='family'] .art { object-position: 91% 42%; }
 
 .artCrest {
-  position: relative;
-  z-index: 0;
-  width: 46px;
-  height: 46px;
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  left: 76px;
+  width: 64px;
   display: grid;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--element-light) 38%, var(--tier-metal));
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 25%, color-mix(in srgb, var(--element-light) 30%, var(--panel-raised)), var(--panel-inset) 75%);
-  box-shadow: inset 0 1px 0 #ffffff2b, 0 0 0 4px #07101866, 0 4px 12px #0008, 0 0 19px color-mix(in srgb, var(--element-light) 18%, transparent);
-  transition: transform 220ms ease, box-shadow 220ms ease;
-}
-
-.artwork[data-art-kind='crest'] .artCrest {
-  z-index: 1;
-  width: 50px;
-  height: 50px;
-  border-color: color-mix(in srgb, var(--element-light) 58%, var(--tier-metal));
-  background: radial-gradient(circle at 34% 25%, color-mix(in srgb, var(--element-light) 30%, var(--panel-raised)), var(--panel-inset) 76%);
-  box-shadow: inset 0 1px 0 #ffffff38, 0 0 0 3px #07101880, 0 3px 9px #0009, 0 0 22px color-mix(in srgb, var(--element-light) 22%, transparent);
+  opacity: .22;
 }
 
 .artCrest img {
   display: block;
-  width: 37px;
-  height: 37px;
+  width: 56px;
+  height: 56px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 3px #000c);
+  filter: drop-shadow(0 2px 4px #000c);
 }
 
 .artFallbackMark {
-  position: relative;
+  position: absolute;
   z-index: 1;
-  color: color-mix(in srgb, var(--element-light) 72%, white);
-  font-size: 28px;
+  inset-block: 0;
+  left: 82px;
+  display: grid;
+  align-items: center;
+  color: color-mix(in srgb, var(--element-light) 78%, white);
+  font-size: 36px;
   line-height: 1;
+  opacity: .55;
   text-shadow: 0 0 16px color-mix(in srgb, var(--element-light) 58%, transparent), 0 2px 5px #0009;
 }
 
 .artBloom {
   position: absolute;
-  z-index: 0;
-  width: 62px;
+  z-index: 1;
+  top: 50%;
+  left: 108px;
+  width: 70px;
   aspect-ratio: 1;
   border: 1px solid color-mix(in srgb, var(--element-light) 22%, transparent);
   border-radius: 50%;
-  box-shadow: 0 0 0 9px color-mix(in srgb, var(--element-light) 5%, transparent), 0 0 0 20px color-mix(in srgb, var(--element-light) 3%, transparent);
-  transform: translateX(-18px);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--element-light) 5%, transparent), 0 0 0 22px color-mix(in srgb, var(--element-light) 3%, transparent);
+  opacity: .5;
+  transform: translateY(-50%);
   transition: transform 260ms ease, opacity 180ms ease;
-  pointer-events: none;
 }
 
-.row:hover .artwork::after { opacity: .48; }
-.row:hover .art { opacity: 1; filter: saturate(1.2) contrast(1.09); transform: scale(1.06); }
-.row:hover .artCrest { transform: scale(1.06); box-shadow: inset 0 1px 0 #ffffff36, 0 0 0 4px #07101866, 0 5px 14px #0009, 0 0 25px color-mix(in srgb, var(--element-light) 32%, transparent); }
-.row:hover .artBloom { transform: translateX(-8px) scale(1.12); }
+.cost,
+.identity,
+.rulesPreview,
+.symbols { position: relative; z-index: 3; }
 
 .cost {
-  position: relative;
-  z-index: 2;
   grid-column: 1;
   grid-row: 1;
   width: 36px;
@@ -186,9 +159,7 @@
 }
 
 .identity {
-  position: relative;
-  z-index: 2;
-  grid-column: 3;
+  grid-column: 2;
   grid-row: 1;
   min-width: 0;
   display: grid;
@@ -200,8 +171,8 @@
   margin: 0;
   color: var(--ink);
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 19px;
-  font-weight: 650;
+  font-size: 17px;
+  font-weight: 680;
   letter-spacing: -.018em;
   line-height: 1.16;
   text-shadow: 0 1px 5px #00111f;
@@ -210,14 +181,12 @@
 }
 
 .meta { min-width: 0; display: flex; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; }
-.type { flex: 0 1 auto; overflow: hidden; padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--tier-metal) 45%, var(--line-soft)); border-radius: 99px; background: color-mix(in srgb, var(--tier-metal) 12%, var(--panel-inset)); color: color-mix(in srgb, var(--tier-metal) 82%, white); font: 650 10px/1.1 var(--sans); letter-spacing: .065em; text-overflow: ellipsis; text-transform: uppercase; }
-.meta i { width: 3px; height: 3px; flex: 0 0 3px; border-radius: 50%; background: color-mix(in srgb, var(--tier-metal) 78%, var(--line-accent)); box-shadow: 0 0 5px color-mix(in srgb, var(--tier-metal) 35%, transparent); }
-.owner { min-width: 0; overflow: hidden; color: var(--ink-soft); font-size: 12px; letter-spacing: .01em; text-overflow: ellipsis; }
+.type { flex: 0 1 auto; overflow: hidden; padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--tier-metal) 50%, var(--line-soft)); border-radius: 99px; background: color-mix(in srgb, var(--tier-metal) 13%, #07131acc); color: color-mix(in srgb, var(--tier-metal) 86%, white); font: 650 9px/1.1 var(--sans); letter-spacing: .065em; text-overflow: ellipsis; text-transform: uppercase; }
+.meta i { width: 3px; height: 3px; flex: 0 0 3px; border-radius: 50%; background: color-mix(in srgb, var(--tier-metal) 78%, var(--line-accent)); }
+.owner { min-width: 0; overflow: hidden; color: var(--ink-soft); font-size: 11px; letter-spacing: .01em; text-overflow: ellipsis; }
 
 .rulesPreview {
-  position: relative;
-  z-index: 2;
-  grid-column: 4;
+  grid-column: 3;
   grid-row: 1;
   min-width: 0;
   max-block-size: 2.9em;
@@ -226,7 +195,7 @@
   padding-inline-start: 14px;
   border-inline-start: 1px solid color-mix(in srgb, var(--tier-metal) 38%, var(--line-soft));
   color: color-mix(in srgb, var(--ink-soft) 94%, white);
-  font: 13px/1.45 var(--sans);
+  font: 12px/1.45 var(--sans);
   text-wrap: pretty;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -234,100 +203,103 @@
   line-clamp: 2;
 }
 
-.familyCrest {
-  position: relative;
-  z-index: 2;
-  grid-column: 5;
+.symbols {
+  grid-column: 4;
   grid-row: 1;
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  overflow: clip;
-  border: 1px solid color-mix(in srgb, var(--tier-metal) 58%, var(--line-soft));
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--tier-metal) 24%, var(--panel-raised)), var(--panel-inset) 76%);
-  box-shadow: inset 0 1px 0 #ffffff24, 0 2px 6px #0006;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
 }
 
-.familyCrest[data-empty='true'] { visibility: hidden; }
-.familyCrest img { display: block; width: 27px; height: 27px; object-fit: contain; filter: drop-shadow(0 1px 3px #000b); }
-
+.familyCrest,
 .element {
   position: relative;
-  z-index: 2;
-  grid-column: 6;
-  grid-row: 1;
-  width: 38px;
-  height: 38px;
+  flex: 0 0 auto;
   display: grid;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--element-light) 56%, var(--line-soft));
+  border: 1px solid color-mix(in srgb, var(--tier-metal) 54%, var(--line-soft));
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 25%, color-mix(in srgb, var(--element-light) 27%, var(--surface-hover)), var(--panel-inset) 72%);
-  box-shadow: inset 0 1px 0 #ffffff25, 0 2px 6px #0007, 0 0 12px color-mix(in srgb, var(--element-light) 10%, transparent);
+  background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--tier-metal) 20%, var(--panel-raised)), #09131be8 76%);
+  box-shadow: inset 0 1px 0 #ffffff20, 0 2px 6px #0006;
 }
 
-.element[data-empty='true'] { visibility: hidden; }
-.element img { display: block; width: 27px; height: 27px; object-fit: contain; filter: drop-shadow(0 1px 3px #000d); }
+.familyCrest { width: 32px; height: 32px; }
+.familyCrest[data-empty='true'] { display: none; }
+.familyCrest img { display: block; width: 25px; height: 25px; object-fit: contain; filter: drop-shadow(0 1px 3px #000b); }
 
-.row::before {
+.symbolDivider {
+  color: color-mix(in srgb, var(--tier-metal) 62%, var(--line-muted));
+  font: 11px var(--mono);
+  opacity: .78;
+}
+
+.symbolDivider[data-empty='true'] { display: none; }
+
+.element {
+  width: 36px;
+  height: 36px;
+  border-color: color-mix(in srgb, var(--element-light) 56%, var(--line-soft));
+  background: radial-gradient(circle at 32% 25%, color-mix(in srgb, var(--element-light) 25%, var(--surface-hover)), #09131be8 76%);
+  box-shadow: inset 0 1px 0 #ffffff20, 0 2px 6px #0007, 0 0 12px color-mix(in srgb, var(--element-light) 10%, transparent);
+}
+
+.element[data-empty='true'] { display: none; }
+.element img { display: block; width: 26px; height: 26px; object-fit: contain; filter: drop-shadow(0 1px 3px #000d); }
+
+.row::after {
   position: absolute;
-  z-index: 3;
-  inset: 0 15px auto 18px;
+  z-index: 2;
+  inset: 0 12px auto 16px;
   height: 1px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--tier-metal) 62%, transparent), color-mix(in srgb, var(--tier-metal) 25%, transparent) 58%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tier-metal) 58%, transparent), color-mix(in srgb, var(--tier-metal) 18%, transparent) 62%, transparent);
   content: '';
-  opacity: .62;
+  opacity: .68;
   pointer-events: none;
 }
 
 .row:hover {
   border-color: color-mix(in srgb, var(--tier-metal) 74%, var(--accent));
-  background-color: var(--surface-hover);
-  box-shadow: inset 3px 0 var(--tier-metal), inset 0 1px 0 #ffffff20, 0 9px 20px #0006, 0 0 0 1px color-mix(in srgb, var(--tier-metal) 22%, transparent);
+  box-shadow: inset 3px 0 var(--tier-metal), inset 0 1px 0 #ffffff20, 0 8px 18px #0006, 0 0 0 1px color-mix(in srgb, var(--tier-metal) 20%, transparent);
   transform: translateY(-1px);
 }
 
+.row:hover .art { opacity: .66; filter: saturate(1.18) contrast(1.08); transform: scale(1.055); }
+.row:hover .artwork::after { opacity: .8; }
+.row:hover .artBloom { opacity: .78; transform: translateY(-50%) scale(1.08); }
 .row:hover .rulesPreview { border-inline-start-color: color-mix(in srgb, var(--tier-metal) 66%, var(--accent)); }
-.row:hover .familyCrest { border-color: color-mix(in srgb, var(--tier-metal) 72%, var(--accent)); }
 .row[data-selected='true'] { border-color: color-mix(in srgb, var(--tier-metal) 68%, var(--accent-bright)); box-shadow: inset 3px 0 var(--tier-metal), inset 0 1px 0 #ffffff1b, 0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent), 0 7px 18px #0006; }
 .row:focus-within { border-color: color-mix(in srgb, var(--tier-metal) 62%, var(--focus)); box-shadow: inset 3px 0 var(--tier-metal), 0 0 0 2px color-mix(in srgb, var(--focus) 34%, transparent), 0 5px 14px #0005; }
 
 @media (max-width: 900px) {
-  .row { min-height: 76px; gap: 9px; grid-template-columns: 36px 84px minmax(0, 1.15fr) minmax(0, 1fr) 30px 34px; padding: 6px 10px; }
-  .artwork { height: 58px; }
+  .row { min-height: 74px; grid-template-columns: 36px minmax(0, 1fr) 82px; gap: 10px; padding: 6px 10px; }
   .rulesPreview { display: none; }
-  .familyCrest { grid-column: 4; width: 30px; height: 30px; }
-  .element { grid-column: 5; width: 34px; height: 34px; }
+  .symbols { grid-column: 3; }
   .identity h3 { font-size: 15px; }
   .owner { font-size: 10px; }
-  .familyCrest img, .element img { width: 24px; height: 24px; }
 }
 
-@media (max-width: 680px) {
-  .row { min-height: 70px; gap: 7px; grid-template-columns: 34px 62px minmax(0, 1fr) 27px 32px; padding: 5px 8px; }
-  .artwork { height: 54px; }
-  .artCrest { width: 39px; height: 39px; }
-  .artCrest img { width: 31px; height: 31px; }
-  .cost { width: 32px; height: 32px; }
+@media (max-width: 560px) {
+  .row { min-height: 68px; grid-template-columns: 34px minmax(0, 1fr) 72px; gap: 8px; padding: 5px 8px; }
+  .cost { width: 32px; height: 32px; font-size: 11px; }
+  .identity { gap: 5px; }
   .identity h3 { font-size: 14px; }
-  .familyCrest { grid-column: 4; width: 27px; height: 27px; }
-  .familyCrest img { width: 22px; height: 22px; }
-  .element { grid-column: 5; width: 32px; height: 32px; }
+  .type { padding: 3px 6px; font-size: 8px; }
+  .owner { font-size: 9px; }
+  .symbols { gap: 5px; }
+  .familyCrest { width: 27px; height: 27px; }
+  .familyCrest img { width: 21px; height: 21px; }
+  .element { width: 31px; height: 31px; }
   .element img { width: 23px; height: 23px; }
 }
 
-@media (max-width: 420px) {
-  .row { min-height: 64px; gap: 5px; grid-template-columns: 30px 50px minmax(0, 1fr) 24px 28px; padding-inline: 6px; }
-  .artwork { height: 48px; }
-  .artCrest { width: 33px; height: 33px; }
-  .artCrest img { width: 27px; height: 27px; }
-  .identity { gap: 5px; }
+@media (max-width: 360px) {
+  .row { min-height: 64px; grid-template-columns: 30px minmax(0, 1fr) 63px; gap: 6px; padding-inline: 6px; }
   .identity h3 { font-size: 12px; }
-  .type, .owner { font-size: 8px; }
-  .type { padding: 2px 5px; }
-  .familyCrest { width: 23px; height: 23px; }
+  .type { padding: 2px 5px; font-size: 7px; }
+  .owner { font-size: 8px; }
+  .familyCrest { width: 24px; height: 24px; }
   .familyCrest img { width: 19px; height: 19px; }
   .element { width: 28px; height: 28px; }
   .element img { width: 20px; height: 20px; }
@@ -335,9 +307,9 @@
 
 @media (hover: none) {
   .row:hover { transform: none; }
-  .row:hover .art { filter: saturate(1.12) contrast(1.06); transform: scale(1.015); }
+  .row:hover .art { opacity: .5; filter: saturate(1.08) contrast(1.06); transform: scale(1.025); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .row, .art, .artCrest, .artBloom { transition: none; }
+  .row, .art, .artBloom { transition: none; }
 }

@@ -20,7 +20,7 @@ export function CardDeckListRow({ row, selected, repeatedArtworkPaths }: { row: 
 
   return <article className={styles.row} data-tier={tier ?? 'none'} data-element={element ?? 'Neutral'} data-art-variant={artworkVariant} data-selected={selected ? 'true' : undefined}>
     <div className={styles.artwork} data-art-kind={artKind} aria-hidden="true">
-      {familyCrest && <span className={styles.artCrest}><img src={familyCrest} alt="" loading="lazy" decoding="async" /></span>}
+      {!image && familyCrest && <span className={styles.artCrest}><img src={familyCrest} alt="" loading="lazy" decoding="async" /></span>}
       {image && <img className={styles.art} src={image} alt="" loading="lazy" decoding="async" onError={event => { event.currentTarget.style.display = 'none'; }} />}
       {!image && !familyCrest && <span className={styles.artFallbackMark}>✦</span>}
       <span className={styles.artBloom} />
@@ -34,11 +34,14 @@ export function CardDeckListRow({ row, selected, repeatedArtworkPaths }: { row: 
       </span>
     </div>
     <p className={styles.rulesPreview} data-card-rules-preview>{row.ruleTextPreview || 'Rules text has not been written yet.'}</p>
-    <span className={styles.familyCrest} data-empty={familyCrest ? undefined : 'true'} aria-hidden="true">
-      {familyCrest && <img src={familyCrest} alt="" loading="lazy" />}
-    </span>
-    <div className={styles.element} data-empty={element ? undefined : 'true'}>
-      {element && <img src={`/media/media_vault/official/final/element/${elementAssetNames[element]}/transparent.png`} alt={row.element} title={row.element} loading="lazy" />}
+    <div className={styles.symbols} aria-hidden="true">
+      <span className={styles.familyCrest} data-empty={familyCrest ? undefined : 'true'}>
+        {familyCrest && <img src={familyCrest} alt="" loading="lazy" />}
+      </span>
+      <span className={styles.symbolDivider} data-empty={!familyCrest || !element ? 'true' : undefined}>|</span>
+      <span className={styles.element} data-empty={element ? undefined : 'true'}>
+        {element && <img src={`/media/media_vault/official/final/element/${elementAssetNames[element]}/transparent.png`} alt="" title={row.element} loading="lazy" />}
+      </span>
     </div>
   </article>;
 }
