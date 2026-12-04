@@ -173,7 +173,7 @@ function ScopeOption({ item, tierLabel, current, selectionLimitReached, onToggle
   onToggle: (id: string) => void;
 }) {
   const label = classNodeLabel(item);
-  return <div className={styles.scopeOptionRow} data-current={String(current)}>
+  return <div className={styles.scopeOptionRow} data-tier={tierLabel.slice(0, 2).toLowerCase()} data-current={String(current)}>
     <button className={styles.scopeOption} type="button" aria-pressed={current} disabled={selectionLimitReached && !current} title={selectionLimitReached && !current ? `Party full (${PARTY_CLASS_LIMIT} classes). Remove a selected slot above to add this class.` : undefined} onClick={() => onToggle(item.id)}>
       <span className={styles.scopeTier}>{tierLabel}</span><strong>{label}</strong>
     </button>

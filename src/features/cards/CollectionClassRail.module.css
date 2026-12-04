@@ -251,6 +251,8 @@
 .classScopeChoices {
   min-width: 0;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
@@ -499,51 +501,71 @@
 }
 
 .scopeTree {
+  --tier-c1-metal: #c78b53;
+  --tier-c2-metal: #c2cbd3;
+  --tier-c3-metal: #e4c06d;
   min-width: 0;
   display: grid;
-  gap: 9px;
+  inline-size: 100%;
+  margin-block: auto;
 }
 
 .scopeRootChoice {
+  position: relative;
   min-width: 0;
+  padding-block-end: 16px;
+}
+
+.scopeRootChoice::after {
+  position: absolute;
+  inset-block-start: calc(100% - 16px);
+  inset-inline-start: 50%;
+  inline-size: 1px;
+  block-size: 16px;
+  background: linear-gradient(var(--tier-c1-metal), color-mix(in srgb, var(--tier-c1-metal) 25%, transparent));
+  content: '';
 }
 
 .scopeOptionRow {
+  --node-metal: var(--tier-c1-metal);
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
 }
 
+.scopeOptionRow[data-tier='c2'] { --node-metal: var(--tier-c2-metal); }
+.scopeOptionRow[data-tier='c3'] { --node-metal: var(--tier-c3-metal); }
+
 .scopeOption {
   min-width: 0;
-  min-height: 58px;
+  min-height: 64px;
   display: grid;
   align-content: center;
   justify-items: start;
-  gap: 4px;
-  padding: 9px 11px;
-  border: 1px solid var(--line-soft);
-  border-radius: 9px;
-  background: var(--panel-raised);
+  gap: 5px;
+  padding: 10px 13px;
+  border: 1px solid color-mix(in srgb, var(--node-metal) 28%, var(--line-soft));
+  border-radius: 8px;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--node-metal) 8%, var(--panel-raised)), var(--panel-raised) 45%);
   color: inherit;
   text-align: start;
   cursor: pointer;
 }
 
 .scopeRootChoice .scopeOption {
-  min-height: 64px;
+  min-height: 70px;
 }
 
 .scopeOption:hover {
-  border-color: var(--line-accent);
+  border-color: color-mix(in srgb, var(--node-metal) 78%, var(--line-accent));
   background: var(--surface-hover);
 }
 
 .scopeOptionRow[data-current='true'] .scopeOption {
-  border-color: var(--accent);
-  background: var(--surface-select);
-  box-shadow: inset 3px 0 var(--accent);
+  border-color: color-mix(in srgb, var(--node-metal) 86%, white);
+  background: linear-gradient(105deg, color-mix(in srgb, var(--node-metal) 20%, var(--surface-select)), var(--surface-select) 54%);
+  box-shadow: inset 3px 0 var(--node-metal), 0 0 0 1px color-mix(in srgb, var(--node-metal) 20%, transparent);
 }
 
 .scopeOption:disabled {
@@ -560,58 +582,117 @@
   max-width: 100%;
   overflow-wrap: anywhere;
   color: var(--ink);
-  font-size: 11px;
-  line-height: 1.3;
+  font-size: 12px;
+  line-height: 1.35;
 }
 
 .scopeOptionRow[data-current='true'] .scopeOption strong {
-  color: var(--accent-bright);
+  color: color-mix(in srgb, var(--node-metal) 58%, var(--ink));
 }
 
 .scopeTier {
-  color: var(--subtle);
-  font: 8px var(--mono);
+  color: var(--node-metal);
+  font: 9px var(--mono);
   letter-spacing: .035em;
 }
 
 .scopeBranches {
+  position: relative;
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: 9px;
+  padding-block-start: 16px;
+}
+
+.scopeBranches::before {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 25%;
+  block-size: 1px;
+  background: color-mix(in srgb, var(--tier-c1-metal) 56%, var(--tier-c2-metal));
+  content: '';
 }
 
 .scopeBranch {
+  position: relative;
   min-width: 0;
   display: grid;
   align-content: start;
-  gap: 7px;
-  padding: 8px;
-  border: 1px solid var(--line-soft);
-  border-radius: 10px;
-  background: var(--panel-inset);
+  gap: 0;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--tier-c2-metal) 28%, var(--line-soft));
+  border-radius: 9px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--tier-c2-metal) 6%, var(--panel-inset)), var(--panel-inset) 40%);
+}
+
+.scopeBranch::before {
+  position: absolute;
+  inset-block-start: -16px;
+  inset-inline-start: 50%;
+  inline-size: 1px;
+  block-size: 16px;
+  background: color-mix(in srgb, var(--tier-c1-metal) 50%, var(--tier-c2-metal));
+  content: '';
 }
 
 .scopeC2Choice {
+  position: relative;
   min-width: 0;
+  margin-block-end: 13px;
 }
 
 .scopeC2Choice .scopeOption {
-  background: color-mix(in srgb, var(--panel-raised) 84%, var(--accent));
+  background: linear-gradient(110deg, color-mix(in srgb, var(--tier-c2-metal) 12%, var(--panel-raised)), var(--panel-raised) 52%);
+}
+
+.scopeC2Choice::after {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 50%;
+  inline-size: 1px;
+  block-size: 13px;
+  background: color-mix(in srgb, var(--tier-c2-metal) 74%, transparent);
+  content: '';
 }
 
 .scopeC3Grid {
+  position: relative;
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
   gap: 6px;
+  padding-block-start: 13px;
+}
+
+.scopeC3Grid::before {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 16.667%;
+  block-size: 1px;
+  background: color-mix(in srgb, var(--tier-c2-metal) 60%, var(--tier-c3-metal));
+  content: '';
+}
+
+.scopeC3Grid .scopeOptionRow {
+  position: relative;
+}
+
+.scopeC3Grid .scopeOptionRow::before {
+  position: absolute;
+  inset-block-start: -13px;
+  inset-inline-start: 50%;
+  inline-size: 1px;
+  block-size: 13px;
+  background: color-mix(in srgb, var(--tier-c2-metal) 60%, var(--tier-c3-metal));
+  content: '';
 }
 
 .scopeC3Grid .scopeOption {
-  min-height: 72px;
-  padding: 8px 7px;
+  min-height: 78px;
+  padding: 10px 8px;
 }
 
 .classScopeDialogFooter {
@@ -680,10 +761,32 @@
 @media (max-width: 760px) {
   .scopeBranches {
     grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding-block-start: 0;
+  }
+
+  .scopeRootChoice { padding-block-end: 0; }
+  .scopeRootChoice::after,
+  .scopeBranches::before,
+  .scopeBranch::before,
+  .scopeC2Choice::after,
+  .scopeC3Grid::before,
+  .scopeC3Grid .scopeOptionRow::before { display: none; }
+
+  .scopeBranch {
+    padding: 10px;
+    border-inline-start-width: 2px;
+    border-inline-start-color: color-mix(in srgb, var(--tier-c2-metal) 55%, var(--line-soft));
+  }
+
+  .scopeC2Choice {
+    margin-block-end: 0;
   }
 
   .scopeC3Grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    padding-block-start: 8px;
   }
 }
 
@@ -762,6 +865,8 @@
     min-height: auto;
     overflow: visible;
   }
+
+  .scopeTree { margin-block: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
