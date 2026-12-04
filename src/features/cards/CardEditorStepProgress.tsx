@@ -27,7 +27,7 @@ export function CardEditorStepNavigation({ steps, activeStep, progress, visualOn
       data-state={progress[step.id].state}
       aria-label={`${step.label}: ${progress[step.id].label}`}
       disabled={finishTrial && step.id !== 'finish'} aria-current={activeStep === step.id ? 'step' : undefined} onClick={() => onNavigate(step.id)}>
-      <span>{String(index + 1).padStart(2, '0')}</span><strong>{step.short}</strong><small data-state={progress[step.id].state}>{progress[step.id].label}</small>
+      <span aria-hidden="true">{progress[step.id].state === 'ready' ? '✓' : String(index + 1).padStart(2, '0')}</span><strong>{step.short}</strong><small data-state={progress[step.id].state}>{progress[step.id].label}</small>
     </button>)}
   </nav>;
 }

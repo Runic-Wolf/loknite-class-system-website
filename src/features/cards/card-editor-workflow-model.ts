@@ -3,7 +3,7 @@ import type { CardItem } from './types';
 import type { SceneLayer } from './card-scene';
 
 export const cardEditorSteps = [
-  { id: 'brief', label: 'Art direction', short: 'Brief', heading: 'Write the art brief' },
+  { id: 'brief', label: 'Art direction', short: 'Brief', heading: 'Art direction' },
   { id: 'card', label: 'Card details', short: 'Card', heading: 'Set the card details' },
   { id: 'artwork', label: 'Artwork planes', short: 'Artwork', heading: 'Arrange the artwork' },
   { id: 'finish', label: 'Materials and motion', short: 'Finish', heading: 'Shape the finish' },

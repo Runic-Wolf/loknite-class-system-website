@@ -64,9 +64,8 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
 
   return <section className={styles.creationBrief} aria-labelledby="art-brief-title">
     <header className={styles.briefIntro}>
-      <span className="eyebrow">Art direction</span>
-      <h4 id="art-brief-title">Build the artwork</h4>
-      <p>Set the depth and describe the moment. The prompt and layer checklist follow your choices.</p>
+      <h4 id="art-brief-title">Set the scene</h4>
+      <p>Choose how many planes to build, then describe the moment. Your prompt keeps the class, framing and image specs together.</p>
       <div className={styles.briefIntroDepth} aria-hidden="true">
         <ArtworkDepthGlyph layers={planeCount} size="feature" />
         <span>5 : 7</span>
