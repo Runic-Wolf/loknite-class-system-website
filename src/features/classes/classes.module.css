@@ -310,36 +310,42 @@
 .selectionEmpty h3 { color: var(--ink); font-size: 13px; }
 .selectionEmpty p { font-size: 11px; line-height: 1.5; }
 
-.progressionCanvas { min-width: 0; display: grid; gap: 14px; padding: clamp(12px, 1.3vw, 20px); border: 1px solid var(--line); border-radius: var(--radius-lg); background: radial-gradient(ellipse at 50% 0%, var(--accent-wash), transparent 58%), var(--panel); }
+.progressionCanvas { min-width: 0; display: grid; gap: 14px; padding: clamp(12px, 1.3vw, 20px); border: 1px solid var(--line); border-radius: var(--radius-lg); background: radial-gradient(ellipse at 50% 0%, var(--accent-wash), transparent 52%), radial-gradient(ellipse at 12% 100%, color-mix(in srgb, var(--metal-bronze) 7%, transparent), transparent 38%), linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 42%, var(--panel)), var(--panel) 64%); box-shadow: inset 0 1px 0 #ffffff0b, 0 14px 34px #0002; }
 .progressionHeading { min-width: 0; display: flex; align-items: end; justify-content: space-between; gap: 18px; }
 .progressionHeading h2 { margin: 5px 0 0; font-size: clamp(15px, 1.2vw, 19px); font-weight: 750; letter-spacing: -.025em; }
 .progressionHeading p { max-width: 46ch; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; text-align: end; }
 .progressionTree { min-width: 0; display: grid; gap: 28px; }
 .rootClassNode, .progressionNode, .specializationNode { color: var(--ink); font: inherit; text-align: start; text-decoration: none; cursor: pointer; appearance: none; }
-.rootClassNode { position: relative; min-width: 0; min-height: 110px; display: grid; grid-template-columns: 68px minmax(0, 1fr); align-items: center; gap: 12px; overflow: clip; isolation: isolate; padding: 16px 18px; border: 1px solid var(--line-accent); border-radius: 12px; background: linear-gradient(110deg, var(--panel-raised), var(--panel-inset)); box-shadow: inset 0 1px color-mix(in srgb, var(--accent) 18%, transparent); transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease; }
-.rootClassNode:hover { transform: translateY(-1px); border-color: var(--accent); }
+.rootClassNode { position: relative; z-index: 1; min-width: 0; min-height: 110px; display: grid; grid-template-columns: 68px minmax(0, 1fr); align-items: center; gap: 12px; overflow: visible; isolation: isolate; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--metal-bronze) 54%, var(--line-accent)); border-radius: 12px; background: linear-gradient(110deg, color-mix(in srgb, var(--metal-bronze) 10%, var(--panel-raised)), var(--panel-inset)); box-shadow: inset 0 1px color-mix(in srgb, var(--metal-bronze) 22%, transparent); transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease; }
+.rootClassNode:hover { transform: translateY(-1px); border-color: var(--metal-bronze); }
 .rootClassNode[data-selected='true'], .rootClassNode[data-selection-checked='true'] { border-color: var(--focus); box-shadow: inset 0 0 0 1px var(--focus), 0 0 0 1px color-mix(in srgb, var(--focus) 26%, transparent); }
 .rootClassNode[data-selection-mode='true'] { padding-inline-end: 48px; }
-.rootArtwork { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 38%; opacity: .3; }
-.rootScrim { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, var(--panel) 0%, color-mix(in srgb, var(--panel) 92%, transparent) 45%, color-mix(in srgb, var(--panel) 60%, transparent) 100%); }
+.rootArtwork { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; border-radius: 11px; clip-path: inset(0 round 11px); object-fit: cover; object-position: center 38%; opacity: .3; }
+.rootScrim { position: absolute; z-index: -1; inset: 0; border-radius: 11px; background: linear-gradient(90deg, var(--panel) 0%, color-mix(in srgb, var(--panel) 92%, transparent) 45%, color-mix(in srgb, var(--panel) 60%, transparent) 100%); }
+.progressionRootSpine { position: absolute; z-index: -1; inset-block-start: calc(100% - 1px); inset-inline-start: calc(50% - 1px); width: 2px; height: 15px; background: linear-gradient(180deg, var(--metal-silver), color-mix(in srgb, var(--metal-silver) 18%, transparent)); box-shadow: 0 0 9px color-mix(in srgb, var(--metal-silver) 38%, transparent); pointer-events: none; }
 .rootPortrait { width: 62px; height: 62px; display: grid; place-items: center; border: 1px solid var(--line-muted); border-radius: 10px; background: var(--panel-inset); }
 .rootPortrait img { width: 100%; height: 100%; object-fit: contain; }
 .nodeCopy { min-width: 0; display: grid; gap: 5px; }
 .nodeKicker { color: var(--gold); font: 0.625rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .nodeCopy strong { overflow: hidden; font-size: 0.875rem; font-weight: 740; line-height: 1.3; text-overflow: ellipsis; }
+.rootClassNode .nodeCopy strong { font-family: Georgia, 'Times New Roman', serif; font-size: 0.98rem; font-weight: 650; letter-spacing: -.018em; }
 .nodeMeta { color: var(--muted); font: 0.6875rem/1.35 var(--mono); }
 .progressionBranches { position: relative; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
-.progressionBranches::before { position: absolute; inset-block-start: -14px; inset-inline: 25%; border-block-start: 1px solid var(--line-muted); content: ''; }
-.progressionBranch { position: relative; min-width: 0; display: grid; gap: 9px; padding: 12px; border: 1px solid var(--line-soft); border-radius: 12px; background: color-mix(in srgb, var(--panel-inset) 72%, transparent); }
-.progressionBranch::before { position: absolute; inset-block-start: -14px; inset-inline-start: 50%; block-size: 14px; border-inline-start: 1px solid var(--line-muted); content: ''; }
+.progressionBranches::before { position: absolute; inset-block-start: -14px; inset-inline: 25%; border-block-start: 1px solid color-mix(in srgb, var(--metal-silver) 66%, var(--line-muted)); box-shadow: 0 0 8px color-mix(in srgb, var(--metal-silver) 20%, transparent); content: ''; }
+.progressionBranch { position: relative; min-width: 0; display: grid; gap: 9px; padding: 12px; border: 1px solid color-mix(in srgb, var(--metal-silver) 20%, var(--line-soft)); border-radius: 12px; background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--metal-silver) 7%, transparent), transparent 68%), linear-gradient(155deg, color-mix(in srgb, var(--panel-raised) 72%, var(--panel-inset)), var(--panel-inset)); box-shadow: inset 0 1px 0 #ffffff08, 0 7px 18px #0002; transition: border-color 140ms ease, box-shadow 140ms ease; }
+.progressionBranch::before { position: absolute; inset-block-start: -14px; inset-inline-start: 50%; block-size: 14px; border-inline-start: 1px solid color-mix(in srgb, var(--metal-silver) 66%, var(--line-muted)); content: ''; }
 .branchHeading, .c3Heading { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--subtle); font: 0.625rem var(--mono); letter-spacing: .05em; }
+.branchHeading span:first-child { padding: 4px 7px; border: 1px solid color-mix(in srgb, var(--metal-silver) 28%, var(--line-soft)); border-radius: 999px; background: color-mix(in srgb, var(--metal-silver) 6%, var(--panel-inset)); color: var(--metal-silver); }
+.branchHeading span:last-child, .c3Heading span:last-child { color: var(--muted); letter-spacing: 0; }
 .progressionC3Grid { position: relative; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 8px; margin-block-start: 9px; }
-.progressionC3Grid::before { position: absolute; inset-block-start: -10px; inset-inline: 16.666%; border-block-start: 1px solid var(--line-soft); content: ''; }
-.progressionC3 { position: relative; min-width: 0; display: grid; align-content: start; gap: 7px; padding: 9px; border: 1px solid var(--line-soft); border-radius: 9px; background: var(--panel); }
-.progressionC3::before { position: absolute; inset-block-start: -10px; inset-inline-start: 50%; block-size: 10px; border-inline-start: 1px solid var(--line-soft); content: ''; }
+.progressionC3Grid::before { position: absolute; inset-block-start: -10px; inset-inline: 16.666%; border-block-start: 1px solid color-mix(in srgb, var(--metal-gold) 58%, var(--line-soft)); box-shadow: 0 0 7px color-mix(in srgb, var(--metal-gold) 18%, transparent); content: ''; }
+.progressionC3Grid::after { position: absolute; inset-block-start: -18px; inset-inline-start: calc(50% - .5px); width: 1px; height: 8px; background: color-mix(in srgb, var(--metal-gold) 64%, var(--line-soft)); content: ''; }
+.progressionC3 { position: relative; min-width: 0; display: grid; align-content: start; gap: 7px; padding: 9px; border: 1px solid color-mix(in srgb, var(--metal-gold) 22%, var(--line-soft)); border-radius: 9px; background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--metal-gold) 7%, transparent), transparent 70%), linear-gradient(165deg, color-mix(in srgb, var(--panel-raised) 64%, var(--panel)), var(--panel)); box-shadow: inset 0 1px 0 #ffffff08; transition: border-color 140ms ease, box-shadow 140ms ease; }
+.progressionC3::before { position: absolute; inset-block-start: -10px; inset-inline-start: 50%; block-size: 10px; border-inline-start: 1px solid color-mix(in srgb, var(--metal-gold) 58%, var(--line-soft)); content: ''; }
 .c3Heading { min-block-size: 1.25rem; }
-.progressionNode { position: relative; min-width: 0; min-height: 65px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding: 9px 10px; border: 1px solid var(--line-muted); border-inline-start: 3px solid var(--tier-c2, #aebdca); border-radius: 8px; background: var(--panel-raised); transition: transform 130ms ease, border-color 130ms ease, background-color 130ms ease; }
-.progressionC3 > .progressionNode { min-height: 62px; border-inline-start-color: var(--tier-c3, var(--gold)); }
+.progressionNode { --progression-metal: var(--metal-silver); position: relative; min-width: 0; min-height: 65px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding: 9px 10px; border: 1px solid color-mix(in srgb, var(--progression-metal) 34%, var(--line-muted)); border-inline-start: 3px solid var(--progression-metal); border-radius: 8px; background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--progression-metal) 9%, transparent), transparent 72%), linear-gradient(135deg, color-mix(in srgb, var(--panel-raised) 82%, var(--progression-metal)), var(--panel-inset)); box-shadow: inset 0 1px 0 #ffffff0b, 0 3px 9px #0002; transition: transform 130ms ease, border-color 130ms ease, background-color 130ms ease, box-shadow 130ms ease; }
+.progressionNode[data-node-tier='C3'] { --progression-metal: var(--metal-gold); }
+.progressionC3 > .progressionNode { min-height: 62px; border-inline-start-color: var(--progression-metal); }
 .progressionNode:hover, .specializationNode:hover { transform: translateY(-1px); border-color: var(--line-accent); background: var(--surface-hover); }
 .progressionNode[data-selected='true'], .specializationNode[data-selected='true'], .progressionNode[data-selection-checked='true'], .specializationNode[data-selection-checked='true'] { border-color: var(--focus); background: var(--surface-select); box-shadow: inset 0 0 0 1px var(--focus); }
 .progressionNode[data-selection-mode='true'], .specializationNode[data-selection-mode='true'] { padding-inline-end: 36px; }
@@ -347,6 +353,13 @@
 .rootClassNode[data-selection-checked='true']::after, .progressionNode[data-selection-checked='true']::after, .specializationNode[data-selection-checked='true']::after { border-color: var(--line-accent); background: var(--surface-select); content: '✓'; }
 .progressionNode .nodeCopy strong, .specializationNode .nodeCopy strong { font-size: 0.8125rem; }
 .progressionNode .nodeKicker { color: var(--ink-soft); font-size: 0.625rem; }
+.progressionNode[data-node-tier='C2'] .nodeKicker { color: var(--metal-silver); }
+.progressionNode[data-node-tier='C3'] .nodeKicker { color: var(--metal-gold); }
+.progressionBranch:has([data-selected='true']) { border-color: color-mix(in srgb, var(--metal-silver) 42%, var(--line-soft)); box-shadow: inset 0 1px 0 #ffffff0b, 0 0 0 1px color-mix(in srgb, var(--metal-silver) 10%, transparent), 0 9px 20px #0003; }
+.progressionBranch:has([data-selected='true'])::before { border-inline-start-color: var(--metal-silver); box-shadow: 0 0 8px color-mix(in srgb, var(--metal-silver) 48%, transparent); }
+.progressionC3:has([data-selected='true']) { border-color: color-mix(in srgb, var(--metal-gold) 55%, var(--line-soft)); box-shadow: inset 0 1px 0 #ffffff0c, 0 0 0 1px color-mix(in srgb, var(--metal-gold) 13%, transparent), 0 8px 18px #0003; }
+.progressionC3:has([data-selected='true'])::before { border-inline-start-color: var(--metal-gold); box-shadow: 0 0 7px color-mix(in srgb, var(--metal-gold) 42%, transparent); }
+.progressionC3Grid:has(.progressionC3 [data-selected='true'])::before, .progressionC3Grid:has(.progressionC3 [data-selected='true'])::after { border-color: var(--metal-gold); background-color: var(--metal-gold); box-shadow: 0 0 8px color-mix(in srgb, var(--metal-gold) 42%, transparent); }
 .freeNotes { min-width: 0; overflow: clip; border: 1px solid var(--line-soft); border-radius: 7px; background: var(--panel-inset); }
 .freeNotes > summary { min-width: 0; min-height: 43px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; cursor: pointer; list-style: none; }
 .freeNotes > summary::-webkit-details-marker { display: none; }
@@ -486,7 +499,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lineageRailSkeleton i, .rootNodeSkeleton b, .rootNodeSkeleton small, .skeletonBranchTitle, .skeletonC2, .skeletonC3 > i, .skeletonC3 b, .provenanceSkeleton i { animation: none; }
-  .rootClassNode, .progressionNode, .specializationNode, .freeNoteCandidate, .classSearch > summary::after, .tagProvenance > summary::after { transition: none; }
+  .rootClassNode, .progressionNode, .specializationNode, .progressionBranch, .progressionC3, .freeNoteCandidate, .classSearch > summary::after, .tagProvenance > summary::after { transition: none; }
 }
 
 @media (pointer: coarse) {

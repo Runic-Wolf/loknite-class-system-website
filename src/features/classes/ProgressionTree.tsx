@@ -40,6 +40,7 @@ function ClassNode({ item, rootSlot, params, selectedId, positionLabel, selectio
   const content = <>
     {root && item.artwork && <img className={styles.rootArtwork} src={'/media/' + item.artwork.split('/').map(encodeURIComponent).join('/')} alt="" width="600" height="260" fetchPriority="high" />}
     {root && <span className={styles.rootScrim} aria-hidden="true" />}
+    {root && <span className={styles.progressionRootSpine} aria-hidden="true" />}
     {root && item.icon && <span className={styles.rootPortrait}><img src={item.icon} alt="" width="68" height="68" fetchPriority="high" /></span>}
     <span className={styles.nodeCopy}>
       <span className={styles.nodeKicker}>{tierNames[item.tier]}</span>
