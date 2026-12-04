@@ -56,8 +56,8 @@
 .sectionHeading p { margin: 0; color: var(--muted); font-size: var(--editor-meta-size, 11px); line-height: 1.5; }
 .sectionMarkers { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
 .sectionCount { flex: 0 0 auto; padding: 6px 9px; border: 1px solid var(--line-soft); border-radius: 999px; color: var(--ink-soft); font: 10px var(--mono); }
-.experimentalShelf { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid color-mix(in srgb, var(--gold) 48%, var(--line-soft)); border-radius: 999px; background: color-mix(in srgb, var(--gold) 7%, var(--panel-inset)); color: var(--gold-bright); font-size: 10px; line-height: 1; white-space: nowrap; }
-.experimentalShelf i { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 7px color-mix(in srgb, currentColor 60%, transparent); }
+.experimentalShelf { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0 4px 8px; border-inline-start: 1px solid color-mix(in srgb, var(--gold) 38%, var(--line-soft)); color: var(--muted); font: 9px var(--mono); line-height: 1.2; white-space: nowrap; }
+.experimentalShelf i { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: var(--gold-bright); box-shadow: 0 0 5px color-mix(in srgb, var(--gold-bright) 40%, transparent); }
 .emptyLooks { margin: 0; padding: 11px 12px; border: 1px dashed var(--line-soft); border-radius: 8px; color: var(--muted); font-size: 11px; line-height: 1.45; }
 
 .presetRail,
@@ -183,21 +183,22 @@
 .finishModeCheck { width: 14px; height: 14px; display: grid; place-items: center; border: 1px solid var(--line-soft); border-radius: 50%; color: transparent; font-size: 9px; line-height: 1; }
 .finishModeButton[aria-pressed='true'] .finishModeCheck { border-color: var(--finish-accent); background: var(--finish-accent); color: var(--panel-inset); }
 
-.effectCategories { min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.effectCategories { min-width: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .effectCategory {
   --category-accent: var(--finish-accent);
-  min-width: 80px;
-  min-height: 38px;
+  min-width: 0;
+  min-height: 36px;
+  width: 100%;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 0 12px;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 0 8px;
   border: 1px solid var(--line-soft);
-  border-radius: 999px;
+  border-radius: 8px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--panel-raised) 75%, var(--accent) 4%), var(--panel-inset));
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10px;
   cursor: pointer;
   transition: border-color 130ms ease, background 130ms ease, color 130ms ease;
 }
@@ -215,11 +216,11 @@
 .effectCategory[data-category='motion'],
 .effectTile[data-category='motion'] { --category-accent: #79cdd7; }
 
-.effectCategory span { display: inline-flex; align-items: center; gap: 7px; }
-.effectCategory span::before { width: 6px; height: 6px; flex: 0 0 6px; border: 1px solid color-mix(in srgb, var(--category-accent) 65%, transparent); border-radius: 50%; background: color-mix(in srgb, var(--category-accent) 18%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--category-accent) 7%, transparent); content: ''; }
+.effectCategory span { min-width: 0; display: inline-flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.effectCategory span::before { width: 6px; height: 6px; flex: 0 0 6px; border: 1px solid color-mix(in srgb, var(--category-accent) 72%, transparent); border-radius: 1px; background: color-mix(in srgb, var(--category-accent) 34%, var(--panel-inset)); box-shadow: 0 0 7px color-mix(in srgb, var(--category-accent) 22%, transparent); content: ''; transform: rotate(45deg); }
 .effectCategory:hover { border-color: color-mix(in srgb, var(--category-accent) 55%, var(--line-accent)); color: var(--ink); }
 .effectCategory[aria-pressed='true'] { border-color: color-mix(in srgb, var(--category-accent) 70%, var(--line-accent)); background: linear-gradient(180deg, color-mix(in srgb, var(--category-accent) 14%, var(--panel-raised)), color-mix(in srgb, var(--category-accent) 5%, var(--panel-inset))); color: var(--category-accent); box-shadow: inset 0 1px #fff2; }
-.effectCategory small { min-width: 21px; padding: 3px 5px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 999px; color: inherit; font: 10px var(--mono); text-align: center; }
+.effectCategory small { min-width: 18px; padding: 2px 4px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 5px; color: inherit; font: 9px var(--mono); text-align: center; }
 
 .stackMode {
   min-width: 0;
@@ -410,6 +411,7 @@
   .finishModeSwitch { grid-template-columns: minmax(0, 1fr); }
   .finishModeButton { min-height: 64px; }
   .presetRail, .effectGrid { grid-template-columns: minmax(0, 1fr); }
+  .effectCategories { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .effectPreset { min-height: 96px; grid-template-columns: 54px minmax(0, 1fr); }
   .effectTileSelect { grid-template-columns: 54px minmax(0, 1fr) 22px; gap: 10px; }
   .stackMode { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px; }
@@ -425,6 +427,10 @@
   .maskGalleryHead { align-items: flex-start; flex-direction: column; }
   .maskGalleryHead small { text-align: start; }
   .metalToneGrid, .engineTechniqueGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container card-finishes (max-width: 340px) {
+  .effectCategories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (any-pointer: coarse) {
