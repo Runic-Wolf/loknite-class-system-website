@@ -15,11 +15,16 @@ export function CardDeckListRow({ row, selected, repeatedArtworkPaths }: { row: 
   const familyCrest = row.ownerIcon;
   const element = row.element && row.element in elementAssetNames ? row.element as keyof typeof elementAssetNames : null;
   const tier = row.ownerTier === 'SPEC' ? 'C3' : row.ownerTier;
-  const artKind = scenePath ? 'scene' : cardArtPath ? 'card' : familyArtPath ? 'family' : 'empty';
+  const artKind = scenePath ? 'scene' : cardArtPath ? 'card' : familyArtPath ? 'family' : 'crest';
   const artworkVariant = [...row.id].reduce((sum, character) => sum + character.charCodeAt(0), 0) % 5;
 
-  return <article className={styles.row} data-tier={tier ?? 'none'} data-artwork={image ? 'true' : 'false'} data-art-variant={artworkVariant} data-selected={selected ? 'true' : undefined}>
-    {image && <img className={styles.art} data-art-kind={artKind} src={image} alt="" loading="lazy" decoding="async" aria-hidden="true" />}
+  return <article className={styles.row} data-tier={tier ?? 'none'} data-element={element ?? 'Neutral'} data-art-variant={artworkVariant} data-selected={selected ? 'true' : undefined}>
+    <div className={styles.artwork} data-art-kind={artKind} aria-hidden="true">
+      {familyCrest && <span className={styles.artCrest}><img src={familyCrest} alt="" loading="lazy" decoding="async" /></span>}
+      {image && <img className={styles.art} src={image} alt="" loading="lazy" decoding="async" onError={event => { event.currentTarget.style.display = 'none'; }} />}
+      {!image && !familyCrest && <span className={styles.artFallbackMark}>✦</span>}
+      <span className={styles.artBloom} />
+    </div>
     <span className={styles.cost} aria-label={`Cost ${row.cost || '0'}`}>{row.cost || '0'}</span>
     <div className={styles.identity}>
       <h3>{row.name || 'Untitled card'}</h3>
