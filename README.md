@@ -59,11 +59,13 @@ npm run team:access -- add administrador@equipe.example --admin
 npm run team:access -- add pessoa@equipe.example
 ```
 
-O comando envia os hashes das chaves ao Worker como secrets e informa o caminho de um arquivo local com a chave individual. Entregue cada chave em particular à pessoa cadastrada. O registro de administração fica em `%LOCALAPPDATA%/Loknite Class System/team-access` no Windows e `~/.config/loknite-team-access` em outros sistemas. O registro é necessário para administrar a lista e deve ficar fora do checkout. A sessão dura até 12 horas.
+O comando envia os hashes das chaves ao Worker como secrets e informa o caminho de um arquivo local com a chave individual. Entregue cada chave em particular à pessoa cadastrada. O registro de administração fica em `%LOCALAPPDATA%/Loknite Class System/team-access` no Windows e `~/.config/loknite-team-access` em outros sistemas. O registro é necessário para administrar a lista e deve ficar fora do checkout. A sessão dura até 12 horas. O login limita tentativas por endereço IP e por conta, com 8 tentativas por minuto em cada chave; a resposta é negada se qualquer limite for atingido. O rate limiter do Workers é aproximado e separado por localidade da Cloudflare, não é um bloqueio global estrito. Para incidentes de credenciais, revogue ou rode a chave da conta.
 
 Use `npm run team:access -- rotate <email>` para trocar uma chave ou `npm run team:access -- revoke <email>` para cancelar o acesso. As duas operações também invalidam as sessões daquela conta.
 
 Cloudflare Access continua disponível como opção. Para usá-lo, configure uma aplicação Access para o Worker e defina `ACCESS_TEAM`, `ACCESS_AUDIENCE`, `LCS_TEAM_EMAILS` e `VAULT_ADMIN_EMAILS` nas variáveis do Worker. [Configuração do Cloudflare Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/)
+
+O shell reconhece qual provedor autenticou a sessão: o login da equipe encerra a sessão do site; no Cloudflare Access, o Studio limpa também qualquer cookie de equipe e direciona para a rota de logout do próprio Cloudflare. O acesso local de desenvolvimento só é aceito em HTTP no loopback e não tem ação de logout.
 
 ### Importação inicial em produção
 
@@ -84,5 +86,18 @@ A importação valida o par, as referências e os arquivos antes de aceitar o wo
 - `server/repository.js` grava as linhas alteradas e a revisão na mesma transação SQLite. As escritas verificam a revisão de origem e retornam HTTP 409 em caso de conflito.
 - `migrations/` contém as tabelas de classes, skills, cartas, keywords, tags, vínculos, consultas, preferências, revisões e mídia. Campos extensíveis ficam junto ao registro correspondente. Imagens importadas são guardadas como binários em blocos SQLite.
 - `GET /api/v1/exports` baixa o par JSON da mesma revisão. `/exports/vault` e `/exports/cardvault` servem os formatos do desktop separadamente. Backups administráveis pelo app guardam o par e referenciam a mídia persistida no banco.
+
+O banco guarda o catálogo editável da equipe e os binários importados. Os arquivos em `seed/` são uma revisão de demonstração local; não são a fonte do workspace publicado. Regras do sistema, identidade visual, navegação, opções fixas do editor e catálogo de assets oficiais continuam versionados como código/arquivos do produto. Segredos de acesso ficam na configuração do Worker, fora do banco de conteúdo e do Git.
+
+### Verificações antes de publicar
+
+Com dependências instaladas e um ambiente local isolado:
+
+```sh
+npm run qa
+npx wrangler deploy --dry-run
+```
+
+O `qa` roda o typecheck, a suíte Vitest e o build em sequência. O `dry-run` valida o pacote Cloudflare sem fazer deploy. Depois, confira os arquivos staged e os commits que serão enviados; não inclua Vaults locais, `.dev.vars`, chaves ou notas privadas.
 
 A migração de cada tela é gradual e ainda está em andamento. Durante o refactor, os módulos clássicos continuam acessíveis em `/classic/`. Produção só será substituída após preview e validação separados. O desktop e a web mantêm Vaults distintos; a sincronização contínua fica para um roadmap futuro.

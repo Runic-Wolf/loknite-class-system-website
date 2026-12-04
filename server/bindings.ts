@@ -2,7 +2,7 @@ export type Identity = {
   email: string;
   admin: boolean;
   local: boolean;
-  provider?: string | undefined;
+  provider?: 'team' | 'access' | undefined;
 };
 
 export interface LcsBindings {

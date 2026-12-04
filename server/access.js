@@ -2,6 +2,7 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 const issuers = new Map();
 
+/** @returns {Promise<import('./bindings').Identity | null>} */
 export async function authenticate(request, env) {
   const url = new URL(request.url);
   if (env.LCS_LOCAL_DEV === 'true' && url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) {
@@ -28,7 +29,7 @@ export async function authenticate(request, env) {
     const teamEmails = new Set(env.LCS_TEAM_EMAILS?.toLowerCase().split(',').map(value => value.trim()).filter(Boolean));
     if (!email || !teamEmails.has(email)) return null;
     const admins = new Set(env.VAULT_ADMIN_EMAILS?.toLowerCase().split(',').map(value => value.trim()).filter(Boolean));
-    return { email, admin: admins.has(email), local: false };
+    return { email, admin: admins.has(email), local: false, provider: 'access' };
   } catch {
     return null;
   }

@@ -81,7 +81,7 @@
     const email = document.createElement('span');
     email.textContent = session.email;
     items.append(email);
-    for (const [label, href] of [['Baixar Vault', api + 'exports'], ...(!session.local && session.provider !== 'team' ? [['Sair', '/cdn-cgi/access/logout']] : [])]) {
+    for (const [label, href] of [['Baixar Vault', api + 'exports']]) {
       const link = document.createElement('a');
       link.textContent = label;
       link.href = href;
@@ -94,10 +94,10 @@
       backups.onclick = openBackups;
       items.append(backups);
     }
-    if (session.provider === 'team') {
+    if (!session.local) {
       const signout = document.createElement('form');
       signout.method = 'post';
-      signout.action = '/auth/logout';
+      signout.action = session.provider === 'team' ? '/auth/logout' : '/auth/logout?provider=access';
       const submit = document.createElement('button');
       submit.type = 'submit';
       submit.textContent = 'Sair';

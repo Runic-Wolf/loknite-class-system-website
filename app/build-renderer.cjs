@@ -151,7 +151,7 @@ async function buildRenderer() {
     "media-src 'self' blob: lcs-media:",
     "object-src 'none'",
     "base-uri 'none'",
-    "form-action 'none'",
+    "form-action 'self'",
     "frame-src 'none'"
   ].join('; ');
   if (!/^<!doctype html><html/i.test(html)) throw new Error('Unexpected baseline document prefix.');

@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { apiRequest } from './api';
 import { WorkspaceIcon as Icon } from './WorkspaceIcon';
+import { WorkspaceSignOut } from './WorkspaceSignOut';
 import type { Session } from '../features/classes/types';
 import styles from './app.module.css';
 
@@ -172,7 +173,7 @@ function AppShell({ session }: { session: Session }) {
         <div className={styles.account}>
           <span className={styles.avatar} aria-hidden="true">{initial}</span>
           <span className={styles.accountCopy}><strong>{displayName}</strong><small>{session.admin ? 'Administrator' : 'Team member'}</small></span>
-          {!session.local && <form action="/auth/logout" method="post"><button className={styles.logout} aria-label="Sign out" title="Sign out" type="submit">↗</button></form>}
+          <WorkspaceSignOut session={session} className={styles.logout}>↗</WorkspaceSignOut>
         </div>
         <button className={styles.sidebarToggle} type="button" aria-controls="workspace-primary-navigation" aria-expanded={navigationExpanded} aria-label={navigationExpanded ? 'Collapse navigation' : 'Expand navigation'} title={navigationExpanded ? 'Collapse navigation' : 'Expand navigation'} onClick={() => setNavigationPinned(value => !value)}>
           <span className={styles.sidebarToggleMark}><Icon name="menu" /></span>
@@ -204,7 +205,7 @@ function AppShell({ session }: { session: Session }) {
           </select>
         </label>
         <a className={styles.classicLink} href="/classic/">Current workspace <span aria-hidden="true">↗</span></a>
-        {!session.local && <form action="/auth/logout" method="post"><button className={styles.mobileLogout} type="submit">Sign out <span aria-hidden="true">↗</span></button></form>}
+        <WorkspaceSignOut session={session} className={styles.mobileLogout}>Sign out <span aria-hidden="true">↗</span></WorkspaceSignOut>
         <p className={styles.mobileMember}>{accountEmail || 'Team member'} · {session.admin ? 'Administrator' : 'Team member'}</p>
       </dialog>
 

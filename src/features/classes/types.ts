@@ -61,7 +61,7 @@ export type CatalogOverview = {
   };
 };
 
-export type Session = { email: string; admin: boolean; local?: boolean };
+export type Session = { email: string; admin: boolean; local?: boolean; provider?: 'team' | 'access' };
 
 export type ClassUpdate = {
   name: string;

@@ -33,10 +33,15 @@ function hashKey(value) {
   return createHash('sha256').update(value, 'utf8').digest();
 }
 
+function rateLimitKey(secret, scope, value) {
+  return createHmac('sha256', secret).update(`${scope}\0${value}`).digest('hex');
+}
+
 function keyVersion(account) {
   return createHash('sha256').update(account.digest, 'utf8').digest('base64url');
 }
 
+/** @returns {Promise<import('./bindings').Identity | null>} */
 export async function authenticateTeam(request, env) {
   const token = request.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-lcs-session=([^;]+)/)?.[1];
   if (!token || token.length > 1536) return null;
@@ -107,11 +112,17 @@ export function authRedirect(location, cookie) {
 export async function teamAuthRoute(request, env, identity) {
   const url = new URL(request.url);
   const settings = keys(env);
-  if (!settings) return new Response('Acesso reservado à equipe.', { status: 403 });
-  if (request.method === 'GET' && url.pathname === '/auth') return identity ? authRedirect('/') : page();
+  if (request.method === 'GET' && url.pathname === '/auth') {
+    if (!settings) return new Response('Acesso reservado à equipe.', { status: 403 });
+    return identity ? authRedirect('/') : page();
+  }
   if (request.method !== 'POST') return new Response(null, { status: 405 });
   if (request.headers.get('Origin') !== url.origin) return new Response(null, { status: 403 });
-  if (url.pathname === '/auth/logout') return authRedirect('/auth', cookieName + '=; Max-Age=0; ' + cookieOptions);
+  if (url.pathname === '/auth/logout') {
+    const destination = url.searchParams.get('provider') === 'access' ? '/cdn-cgi/access/logout' : '/auth';
+    return authRedirect(destination, cookieName + '=; Max-Age=0; ' + cookieOptions);
+  }
+  if (!settings) return new Response('Acesso reservado à equipe.', { status: 403 });
   if (url.pathname !== '/auth/login') return new Response(null, { status: 404 });
   if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/x-www-form-urlencoded') return new Response(null, { status: 415 });
   let form;
@@ -124,16 +135,19 @@ export async function teamAuthRoute(request, env, identity) {
   const email = form.get('email')?.trim().toLowerCase() ?? '';
   const accessKey = form.get('key')?.trim() ?? '';
   if (!env.LCS_LOGIN_LIMITER) return new Response('Login temporariamente indisponível.', { status: 503 });
-  const remoteAddress = request.headers.get('CF-Connecting-IP')?.trim() || '<unknown-ip>';
-  const attemptBucket = createHmac('sha256', settings.secret)
-    .update(`${email || '<empty>'}\0${remoteAddress}`).digest('hex');
-  let allowed = false;
+  const remoteAddress = request.headers.get('CF-Connecting-IP')?.trim();
+  if (!remoteAddress) return new Response('Login temporariamente indisponível.', { status: 503 });
+  let ipAllowed = false;
+  let accountAllowed = false;
   try {
-    ({ success: allowed } = await env.LCS_LOGIN_LIMITER.limit({ key: attemptBucket }));
+    [{ success: ipAllowed }, { success: accountAllowed }] = await Promise.all([
+      env.LCS_LOGIN_LIMITER.limit({ key: rateLimitKey(settings.secret, 'ip', remoteAddress) }),
+      env.LCS_LOGIN_LIMITER.limit({ key: rateLimitKey(settings.secret, 'account', email || '<empty>') }),
+    ]);
   } catch {
     return new Response('Login temporariamente indisponível.', { status: 503 });
   }
-  if (!allowed) {
+  if (!ipAllowed || !accountAllowed) {
     const response = page({ error: 'Muitas tentativas. Aguarde um minuto antes de tentar de novo.', status: 429 });
     response.headers.set('Retry-After', '60');
     return response;

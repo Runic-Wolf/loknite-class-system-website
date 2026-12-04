@@ -19,7 +19,7 @@ const identitySchema = z.object({
   email: z.string().email(),
   admin: z.boolean(),
   local: z.boolean(),
-  provider: z.literal('team').optional(),
+  provider: z.enum(['team', 'access']).optional(),
 });
 
 function createVaultRouter(services: VaultServices) {
