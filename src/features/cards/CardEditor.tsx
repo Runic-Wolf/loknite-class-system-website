@@ -21,7 +21,7 @@ import {
   buildCardEditorStepProgress,
   buildReviewArtworkChecklist,
   cardEditorSteps,
-  resolveCardIntentSummary,
+  resolveCardClassIdentity,
   type ArtworkChecklistEntry,
   type CardEditorStepId,
 } from './card-editor-workflow-model';
@@ -74,6 +74,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   const editorFieldsRef = useRef<HTMLDivElement>(null);
   const previewColumnRef = useRef<HTMLElement>(null);
   const stepContentRef = useRef<HTMLDivElement>(null);
+  const pendingStepFocus = useRef<'name' | 'class' | null>(null);
   function scrollToSection(section: HTMLElement | null) {
     if (!section) return;
     section.scrollIntoView({
@@ -81,8 +82,14 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
     });
   }
-  function navigateToStep(nextStep: EditorStep, focusName = false) {
+  function navigateToStep(nextStep: EditorStep, focus?: 'name' | 'class') {
     if (finishTrial) return;
+    if (focus) {
+      pendingStepFocus.current = focus;
+      setActiveStep(nextStep);
+      requestAnimationFrame(() => editorFieldsRef.current?.scrollIntoView({ block: 'start' }));
+      return;
+    }
     setActiveStep(nextStep);
     requestAnimationFrame(() => {
       editorFieldsRef.current?.scrollIntoView({ block: 'start' });
@@ -91,8 +98,7 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
           'button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)',
         );
         const firstControl = Array.from(controls ?? []).find(control => control.getClientRects().length > 0 && !control.closest('[hidden], [inert]'));
-        if (focusName && nameInput.current) nameInput.current.focus({ preventScroll: true });
-        else if (firstControl) firstControl.focus({ preventScroll: true });
+        if (firstControl) firstControl.focus({ preventScroll: true });
         else stepContentRef.current?.focus({ preventScroll: true });
       });
     });
@@ -186,6 +192,17 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   const [artPreview, setArtPreview] = useState<string | null>(null);
   const submitNext = useRef<'close' | 'another'>('close');
   const nameInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const focus = pendingStepFocus.current;
+    if (!focus) return;
+    pendingStepFocus.current = null;
+    requestAnimationFrame(() => {
+      const target = focus === 'name'
+        ? nameInput.current
+        : stepContentRef.current?.querySelector<HTMLElement>('[data-art-brief-field="class"] button');
+      target?.focus({ preventScroll: true });
+    });
+  }, [activeStep]);
   const filePicker = useRef<(() => void) | null>(null);
   const registerFilePicker = useCallback((open: (() => void) | null) => { filePicker.current = open; }, []);
   const updateArtPreview = useCallback((url: string | null) => setArtPreview(url), []);
@@ -293,7 +310,11 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
   const briefClassChoice = values.ownerId || item?.layoutClassId || item?.ownerId || artBrief.artClassChoice
     || (classCatalogState === 'empty' && !item ? 'independent' : '');
   const artClassChoice = briefClassChoice;
-  const explicitClassIntent = Boolean(briefClassChoice);
+  const classIdentity = resolveCardClassIdentity({ choice: artClassChoice, ownerOptions, lineages, item });
+  const hasClassIdentity = classIdentity.state !== 'missing';
+  const reviewClassIdentity = visualOnly && !hasClassIdentity
+    ? { ...classIdentity, state: 'preview' as const, label: 'Visual preview only' }
+    : classIdentity;
   const hasCardTitle = Boolean(values.name?.trim());
   const hasBriefNotes = Boolean(artBrief.scene.trim() || artBrief.subject.trim());
   const reviewArtworkChecklist = buildReviewArtworkChecklist({
@@ -305,14 +326,14 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
     + Number((reviewSceneSettings.back?.frameFoil ?? 0) > 0);
   const activeFlairPlaneCount = finishPlanes.filter(({ id }) => reviewSceneSettings[id]?.particles).length;
   const reviewProgress = buildCardEditorStepProgress({
-    activeStep, hasCardTitle, hasBriefNotes, hasClassIntent: explicitClassIntent,
+    activeStep, hasCardTitle, hasBriefNotes, hasClassIntent: hasClassIdentity,
+    hasClassIdentity: hasClassIdentity || visualOnly,
     artworkChecklist: reviewArtworkChecklist, activeFinishCount, activeFlairPlaneCount,
   });
   const reviewLinkedArtworkCount = reviewProgress.linkedArtworkCount;
   const allArtworkPathsLinked = reviewProgress.allArtworkPathsLinked;
   const briefHasDirection = reviewProgress.briefHasDirection;
   const stepProgress = reviewProgress.stepProgress;
-  const classIntentSummary = resolveCardIntentSummary({ choice: artClassChoice, ownerOptions, item });
   const { previewRow, livePreviewRow, mageFullArt, previewFrameId } = buildCardEditorPreview({
     item, values, ownerOptions, lineages, initialSlot, demoPreview, previewSettings, isolating,
   });
@@ -482,13 +503,14 @@ export function CardEditor({ item, lineages, classOptions = [], classCatalogStat
         }}
         hasCardTitle={hasCardTitle}
         visualOnly={visualOnly}
-        classSummary={classIntentSummary}
+        hasClassIdentity={hasClassIdentity || visualOnly}
+        classIdentity={reviewClassIdentity}
         artworkChecklist={reviewArtworkChecklist}
         linkedArtworkCount={reviewLinkedArtworkCount}
         materialPassCount={activeFinishCount}
         particlePlaneCount={activeFlairPlaneCount}
         arcaneCirclesActive={mageFullArt && (reviewSceneSettings.back?.arcaneFlairSpeed ?? 0) > 0}
-        onEditStep={(step, focusName) => navigateToStep(step, focusName)}
+        onEditStep={(step, focus) => navigateToStep(step, focus)}
       />}
       {activeStep === 'card' && <CardEditorDetailsStep
         form={form}

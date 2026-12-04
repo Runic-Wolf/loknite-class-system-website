@@ -1,4 +1,6 @@
 import type { CardRow } from './types';
+import type { CardClassIdentity } from './card-editor-workflow-model';
+import { CardClassIdentityPlate } from './CardClassIdentityPlate';
 import styles from './CardEditorReviewStep.module.css';
 
 type ReviewCard = {
@@ -18,43 +20,56 @@ type Props = {
   card: ReviewCard;
   hasCardTitle: boolean;
   visualOnly: boolean;
-  classSummary: string;
+  hasClassIdentity: boolean;
+  classIdentity: Omit<CardClassIdentity, 'state'> & { state: CardClassIdentity['state'] | 'preview' };
   artworkChecklist: ReviewArtwork[];
   linkedArtworkCount: number;
   materialPassCount: number;
   particlePlaneCount: number;
   arcaneCirclesActive: boolean;
-  onEditStep: (step: ReviewStep, focusName?: boolean) => void;
+  onEditStep: (step: ReviewStep, focus?: 'name' | 'class') => void;
 };
 
-export function CardEditorReviewStep({ card, hasCardTitle, visualOnly, classSummary, artworkChecklist,
+export function CardEditorReviewStep({ card, hasCardTitle, visualOnly, hasClassIdentity, classIdentity, artworkChecklist,
   linkedArtworkCount, materialPassCount, particlePlaneCount, arcaneCirclesActive, onEditStep }: Props) {
   const artworkPathTotal = artworkChecklist.length;
   const artworkProgressMax = Math.max(artworkPathTotal, 1);
   const artworkProgress = Math.min(linkedArtworkCount, artworkProgressMax);
+  const reviewReady = hasCardTitle && (visualOnly || hasClassIdentity);
+  const categoryLabel: Record<ReviewCard['category'], string> = {
+    class: 'Class card', enemy: 'Enemy card', neutral: 'Neutral card',
+    equipment: 'Equipment', species: 'Species', status: 'Status',
+  };
 
   return <section className={styles.cardReview} aria-labelledby="card-review-heading">
     <header className={styles.cardReviewHead}>
-      <span className={styles.reviewSeal} data-state={hasCardTitle ? 'ready' : 'required'} aria-hidden="true">
-        {hasCardTitle ? '✓' : '!'}
+      <span className={styles.reviewSeal} data-state={visualOnly ? 'preview' : reviewReady ? 'ready' : 'required'} aria-hidden="true">
+        {visualOnly ? '◈' : reviewReady ? '✓' : '!'}
       </span>
       <div className={styles.reviewHeadingCopy}>
         <span className="eyebrow">FINAL CHECK · DRAFT</span>
-        <h4 id="card-review-heading">{hasCardTitle ? 'Ready for the collection' : 'One detail before saving'}</h4>
-        <p>This saves as a draft. You can return to finish artwork and optional effects later.</p>
+        <h4 id="card-review-heading">{visualOnly ? 'Visual preview' : reviewReady ? 'Ready for the collection' : !hasCardTitle ? 'Name this card' : 'Choose a class direction'}</h4>
+        <p>{visualOnly ? 'Explore the live card preview. This view does not create a card.' : 'Save a draft whenever you need. Artwork layers and finishes can stay open.'}</p>
       </div>
-      <span className={styles.reviewSaveState} data-state={hasCardTitle ? 'ready' : 'required'} role="status">
-        {hasCardTitle ? 'Ready to save' : 'Name required'}
+      <span className={styles.reviewSaveState} data-state={visualOnly ? 'preview' : reviewReady ? 'ready' : 'required'} role="status">
+        {visualOnly ? 'Preview only' : reviewReady ? 'Ready to save' : !hasCardTitle ? 'Name required' : 'Class direction needed'}
       </span>
     </header>
-    {!hasCardTitle && <div className={styles.reviewNotice}>
-      <span className={styles.noticeMark} aria-hidden="true">01</span>
-      <div><strong>Name this card</strong><p>Card details is the only required step. Art layers and finishes can stay unfinished.</p></div>
-      {!visualOnly && <button type="button" onClick={() => onEditStep('card', true)}>Add name</button>}
+    {!visualOnly && (!hasCardTitle || !hasClassIdentity) && <div className={styles.reviewNotices} aria-label="Card identity checklist">
+      {!hasCardTitle && <article className={styles.reviewNotice}>
+        <span className={styles.noticeMark} aria-hidden="true">01</span>
+        <div><strong>Add a card name</strong><p>A clear title is needed before this draft enters the collection.</p></div>
+        <button type="button" onClick={() => onEditStep('card', 'name')}>Add name</button>
+      </article>}
+      {!hasClassIdentity && <article className={styles.reviewNotice}>
+        <span className={styles.noticeMark} aria-hidden="true">02</span>
+        <div><strong>Set its class identity</strong><p>Choose a class tier or mark the card independent. This defines its frame direction.</p></div>
+        <button type="button" onClick={() => onEditStep('card', 'class')}>Choose class</button>
+      </article>}
     </div>}
     <div className={styles.reviewGrid}>
       <article className={`${styles.reviewTile} ${styles.reviewIdentity}`}>
-        <div className={styles.reviewTileHead}><span><i>01</i> CARD DETAILS</span>{!visualOnly && <button type="button" aria-label="Edit card details" onClick={() => onEditStep('card', true)}>Edit</button>}</div>
+        <div className={styles.reviewTileHead}><span><i>01</i> CARD DETAILS</span>{!visualOnly && <button type="button" aria-label="Edit card details" onClick={() => onEditStep('card', 'name')}>Edit</button>}</div>
         <strong className={styles.reviewCardName}>{card.name?.trim() || 'Untitled draft'}</strong>
         <p className={styles.reviewMeta}>{[card.type || 'Type unassigned', card.element || 'Element unassigned', card.cost ? `${card.cost} mana` : 'Cost unassigned'].join(' · ')}</p>
         <span className={styles.reviewTextState} data-added={card.rulesTextAdded}>
@@ -62,9 +77,9 @@ export function CardEditorReviewStep({ card, hasCardTitle, visualOnly, classSumm
         </span>
       </article>
       <article className={styles.reviewTile}>
-        <div className={styles.reviewTileHead}><span><i>02</i> CLASS &amp; FRAME</span>{!visualOnly && <button type="button" aria-label="Edit art direction" onClick={() => onEditStep('brief')}>Edit</button>}</div>
-        <strong>{classSummary}</strong>
-        <p className={styles.reviewMeta}>{card.visualProfile === 'full-art-v1' ? 'Full art layout' : 'Classic frame layout'} · {card.category === 'class' ? 'Class card' : 'Independent card'}</p>
+        <div className={styles.reviewTileHead}><span><i>02</i> CLASS &amp; FRAME</span>{!visualOnly && <button type="button" aria-label="Edit class identity" onClick={() => onEditStep('card')}>Edit</button>}</div>
+        <CardClassIdentityPlate {...classIdentity} />
+        <p className={styles.reviewMeta}>{card.visualProfile === 'full-art-v1' ? 'Full art layout' : 'Classic frame layout'} · {categoryLabel[card.category]}</p>
       </article>
       <article className={`${styles.reviewTile} ${styles.reviewArtwork}`}>
         <div className={styles.reviewTileHead}><span><i>03</i> ARTWORK PLANES</span><button type="button" aria-label="Edit artwork planes" onClick={() => onEditStep('artwork')}>Edit</button></div>

@@ -34,7 +34,7 @@ export function CardEditorDetailsStep({
   const currentCost = form.watch('cost');
 
   return <>
-    <CardEditorDetailsGroup number="01" title="Identity" description="Give the card a name and attach it to a collection or class family.">
+    <CardEditorDetailsGroup number="01" title="Identity" description="Name the card and choose the class lineage that defines its frame. Independent cards are valid too.">
       <div className={styles.groupFields}>
         {!item && <input type="hidden" {...form.register('ownerId')} />}
         <CardEditorField label="Name" error={form.formState.errors.name?.message} className={styles.nameField}>
@@ -45,8 +45,10 @@ export function CardEditorDetailsStep({
         </CardEditorField>}
         {!item && <div className={styles.fullWidth}>
           <CardClassPicker
+            fieldKey="class"
             label="Class lineage"
-            hint="Optional. Links the card to a class so its frame and art direction follow that family."
+            emptyChoiceHint="Choose a class tier or mark this card independent"
+            hint="Choose a class tier or mark the card independent. This sets its frame and art direction."
             roots={lineages}
             value={briefClassChoice}
             selectedClass={ownerOptions.find(option => option.id === briefClassChoice) ?? null}

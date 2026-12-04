@@ -60,11 +60,46 @@ export function resolveCardIntentSummary({
   return 'Choose a class or mark this card independent';
 }
 
+export type CardClassIdentityState = 'linked' | 'independent' | 'unavailable' | 'missing';
+
+export type CardClassIdentity = {
+  state: CardClassIdentityState;
+  label: string;
+  familyName: string | null;
+  icon: string | null;
+  tier: ClassRow['tier'] | null;
+};
+
+export function resolveCardClassIdentity({ choice, ownerOptions, lineages, item }: {
+  choice: string;
+  ownerOptions: Array<ClassRow | ClassLineageRoot>;
+  lineages: ClassLineageRoot[];
+  item?: Pick<CardItem, 'ownerId' | 'layoutClassId'> | undefined;
+}): CardClassIdentity {
+  const selectedClass = ownerOptions.find(option => option.id === choice) ?? null;
+  const selectedRoot = selectedClass
+    ? lineages.find(root => selectedClass.slot === root.slot || selectedClass.slot.startsWith(`${root.slot}/`)) ?? null
+    : null;
+  const legacyIndependent = Boolean(item && !item.ownerId && !item.layoutClassId);
+  const state: CardClassIdentityState = choice === 'independent' || legacyIndependent
+    ? 'independent'
+    : selectedClass ? 'linked' : choice ? 'unavailable' : 'missing';
+
+  return {
+    state,
+    label: resolveCardIntentSummary({ choice, ownerOptions, item }),
+    familyName: selectedRoot?.name ?? (selectedClass?.tier === 'C1' ? selectedClass.name : null),
+    icon: selectedRoot?.icon ?? selectedClass?.icon ?? null,
+    tier: selectedClass?.tier ?? null,
+  };
+}
+
 export function buildCardEditorStepProgress({
   activeStep,
   hasCardTitle,
   hasBriefNotes,
   hasClassIntent,
+  hasClassIdentity,
   artworkChecklist,
   activeFinishCount,
   activeFlairPlaneCount,
@@ -73,6 +108,7 @@ export function buildCardEditorStepProgress({
   hasCardTitle: boolean;
   hasBriefNotes: boolean;
   hasClassIntent: boolean;
+  hasClassIdentity: boolean;
   artworkChecklist: ArtworkChecklistEntry[];
   activeFinishCount: number;
   activeFlairPlaneCount: number;
@@ -83,6 +119,7 @@ export function buildCardEditorStepProgress({
   const briefHasStarted = hasBriefNotes || hasClassIntent || activeStep === 'brief';
   const artworkHasStarted = linkedArtworkCount > 0 || activeStep === 'artwork';
   const hasFinish = activeFinishCount > 0 || activeFlairPlaneCount > 0;
+  const reviewReady = hasCardTitle && hasClassIdentity;
 
   const stepProgress: CardEditorStepProgress = {
     brief: {
@@ -99,8 +136,8 @@ export function buildCardEditorStepProgress({
       label: hasFinish ? 'Finish applied' : activeStep === 'finish' ? 'Explore effects' : 'Optional',
     },
     review: {
-      state: activeStep === 'review' ? 'current' : hasCardTitle ? 'ready' : 'required',
-      label: activeStep === 'review' ? 'Current step' : hasCardTitle ? 'Ready to save' : 'Name needed',
+      state: activeStep === 'review' ? 'current' : reviewReady ? 'ready' : 'required',
+      label: activeStep === 'review' ? 'Current step' : !hasCardTitle ? 'Name needed' : !hasClassIntent ? 'Class direction needed' : 'Ready to save',
     },
   };
 
