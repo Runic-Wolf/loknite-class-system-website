@@ -372,6 +372,12 @@
   visibility: hidden;
   transform: translate(-50%, 4px);
 }
+.rail[data-appearance='gallery-static']:has(.choice:hover) .choice:not(:hover) .copy {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: none;
+}
 .rail[data-appearance='gallery-static'] .copy strong {
   max-width: min(170px, calc(100vw - 48px));
   overflow: hidden;
