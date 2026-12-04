@@ -101,7 +101,6 @@ export function CardFinishTargets({
               <span className={styles.planeTargetIndex}>{String(index + 1).padStart(2, '0')}</span>
             </span>
             <span className={styles.planeCopy}>
-              <small className={styles.planeTargetRole}>Artwork plane {String(index + 1).padStart(2, '0')}</small>
               <strong>{label}</strong>
               <small>{summary}</small>
               {compositionLink && <small className={styles.targetRelationship}>{compositionLink}</small>}

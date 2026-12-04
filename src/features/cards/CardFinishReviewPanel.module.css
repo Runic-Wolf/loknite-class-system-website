@@ -1,65 +1,70 @@
 .finishReview {
   --proof-accent: var(--metal-gold);
   min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px 12px;
-  padding: 11px 12px;
-  border: 1px solid color-mix(in srgb, var(--proof-accent) 28%, var(--line-soft));
-  border-radius: 12px;
-  background:
-    radial-gradient(ellipse at 0 50%, color-mix(in srgb, var(--proof-accent) 10%, transparent), transparent 46%),
-    linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 90%, var(--proof-accent) 4%), var(--panel-inset));
-  box-shadow: inset 0 1px #ffffff0c, 0 4px 12px #0002;
+  gap: 8px 10px;
+  padding: 4px 1px 10px;
+  border-bottom: 1px solid var(--line-soft);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--proof-accent) 5%, transparent), transparent 72%);
   transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 
 .finishReview[data-proof-pending='true'] {
-  border-color: color-mix(in srgb, var(--proof-accent) 68%, var(--line-soft));
+  padding: 9px 11px;
+  border: 1px solid color-mix(in srgb, var(--proof-accent) 54%, var(--line-soft));
+  border-inline-start: 3px solid var(--proof-accent);
+  border-radius: 8px;
   background:
-    radial-gradient(ellipse at 0 50%, color-mix(in srgb, var(--proof-accent) 18%, transparent), transparent 52%),
-    linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 86%, var(--proof-accent) 9%), var(--panel-inset));
-  box-shadow: inset 0 1px #ffffff16, 0 6px 16px #0003;
+    radial-gradient(ellipse at 0 50%, color-mix(in srgb, var(--proof-accent) 12%, transparent), transparent 45%),
+    linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 88%, var(--proof-accent) 6%), var(--panel-inset));
+  box-shadow: inset 0 1px #ffffff0e, 0 4px 12px #0002;
 }
 
 .finishReviewSigil {
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--proof-accent) 42%, var(--line-soft));
-  border-radius: 10px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--proof-accent) 12%, var(--panel-raised)), var(--panel-inset));
-  color: color-mix(in srgb, var(--proof-accent) 82%, white);
-  box-shadow: inset 0 1px #ffffff14, 0 2px 7px #0003;
+  color: color-mix(in srgb, var(--proof-accent) 86%, white);
 }
 
-.finishReviewSigil svg { width: 25px; height: 27px; display: block; }
-.finishReviewSigil path { stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
-.finishReview[data-proof-pending='true'] .finishReviewSigil { background: linear-gradient(145deg, color-mix(in srgb, var(--proof-accent) 22%, var(--panel-raised)), var(--panel-inset)); }
+.finishReviewSigil svg { width: 21px; height: 22px; display: block; }
+.finishReviewSigil path { stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
 
-.finishReviewCopy { min-width: 0; flex: 1 1 220px; display: grid; gap: 2px; }
-.finishReviewEyebrow { color: var(--proof-accent); font: 700 9px var(--mono); letter-spacing: .13em; line-height: 1.3; }
-.finishReviewCopy > strong { color: var(--ink); font-size: 12px; font-weight: 760; line-height: 1.35; text-wrap: balance; }
-.finishReviewCopy > span { color: var(--muted); font-size: 11px; line-height: 1.4; text-wrap: pretty; }
+.finishReviewCopy { min-width: 0; display: grid; gap: 2px; }
+.finishReviewEyebrow { color: var(--proof-accent); font: 700 8px var(--mono); letter-spacing: .12em; line-height: 1.25; }
+.finishReviewCopy > strong { color: var(--ink); font-size: 11px; font-weight: 740; line-height: 1.3; text-wrap: balance; }
+.finishReviewCopy > span { color: var(--muted); font-size: 10px; line-height: 1.35; text-wrap: pretty; }
 
-.finishReviewActions { min-width: 0; display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 7px; margin-inline-start: auto; }
-.finishReviewActions :global(.button) { min-height: 36px; }
+.finishReviewActions { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin-inline-start: 8px; }
+.finishReviewActions :global(.button) { min-height: 34px; padding-inline: 10px; font-size: 11px; }
+
+.finishTargetIntro {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 12px 1px 8px;
+}
+
+.finishTargetIntro > strong { color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: 15px; font-weight: 600; letter-spacing: -.015em; line-height: 1.2; }
+.finishTargetIntro > small { max-width: 48ch; color: var(--muted); font-size: 10px; line-height: 1.4; text-align: end; }
+.finishIsolation { display: flex; align-items: center; gap: 8px; min-height: 32px; margin-block-start: 8px; padding-block-start: 8px; border-top: 1px solid var(--line-soft); color: var(--ink-soft); font-size: 11px; }
+
+@media (max-width: 540px) {
+  .finishReview { grid-template-columns: 22px minmax(0, 1fr); }
+  .finishReviewActions { grid-column: 2; justify-content: flex-start; margin: 0; }
+  .finishTargetIntro { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .finishTargetIntro > small { text-align: start; }
+}
 
 @media (any-pointer: coarse) {
   .finishReviewActions :global(.button) { min-height: 44px; }
+  .finishIsolation { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .finishReview { transition: none; }
-}
-.finishTargetIntro { display: grid; justify-items: start; gap: 4px; padding: 10px 1px 1px; border-top: 1px solid color-mix(in srgb, var(--metal-gold) 25%, var(--line-soft)); }
-.finishTargetIntro > strong { color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: 16px; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; }
-.finishTargetIntro > small { max-width: 68ch; color: var(--ink-soft); font-size: 11px; line-height: 1.5; }
-.finishIsolation { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 12px; }
-
-@media (any-pointer: coarse) {
-  .finishIsolation { min-height: 44px; }
 }

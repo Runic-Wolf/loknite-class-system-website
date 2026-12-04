@@ -2,44 +2,58 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  gap: 12px;
+  gap: 10px;
 }
 
 .targetGroup {
   --target-accent: var(--accent);
-  --target-wash: color-mix(in srgb, var(--target-accent) 7%, var(--panel-raised));
+  --target-wash: color-mix(in srgb, var(--target-accent) 9%, var(--panel-raised));
   display: grid;
   align-content: start;
   min-width: 0;
-  min-height: 136px;
-  padding: 13px;
-  border: 1px solid var(--line-soft);
-  border-radius: 14px;
+  min-height: 86px;
+  padding: 11px 12px;
+  border: 1px solid color-mix(in srgb, var(--target-accent) 20%, var(--line-soft));
+  border-block-end: 2px solid color-mix(in srgb, var(--target-accent) 48%, var(--line-soft));
+  border-radius: 10px;
   background:
-    linear-gradient(145deg, color-mix(in srgb, var(--target-accent) 5%, transparent), transparent 58%),
-    var(--panel-raised);
+    radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--target-accent) 12%, transparent), transparent 54%),
+    linear-gradient(150deg, color-mix(in srgb, var(--target-accent) 4%, var(--panel-raised)), var(--panel-inset));
   color: var(--ink-soft);
 }
 
-.frameGroup { --target-accent: var(--gold); grid-column: 1; grid-row: 1; }
-.planesGroup { --target-accent: var(--accent); grid-column: 1 / -1; grid-row: 2; gap: 9px; }
+.frameGroup { --target-accent: var(--metal-gold); grid-column: 1; grid-row: 1; }
+.planesGroup {
+  --target-accent: var(--accent);
+  container: planes / inline-size;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  gap: 10px;
+  min-height: 0;
+  margin-block-start: 3px;
+  padding: 13px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: transparent;
+}
 .flairsGroup { --target-accent: #c49aed; grid-column: 2; grid-row: 1; }
 
 .finishTargets[data-has-flairs='false'] .frameGroup { grid-column: 1 / -1; }
 
 .targetGroup[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--target-accent) 72%, var(--line-soft));
+  border-color: color-mix(in srgb, var(--target-accent) 66%, var(--line-soft));
+  border-block-end-color: var(--target-accent);
   background:
-    linear-gradient(145deg, color-mix(in srgb, var(--target-accent) 12%, transparent), transparent 64%),
-    var(--target-wash);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--target-accent) 20%, transparent),
-    0 5px 18px color-mix(in srgb, var(--target-accent) 7%, transparent);
+    radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--target-accent) 17%, transparent), transparent 56%),
+    linear-gradient(150deg, color-mix(in srgb, var(--target-accent) 8%, var(--panel-raised)), var(--target-wash));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--target-accent) 14%, transparent), 0 4px 14px color-mix(in srgb, var(--target-accent) 7%, transparent);
   color: var(--ink);
 }
 
 button.targetGroup {
   position: relative;
-  grid-template-columns: 38px minmax(0, 1fr) auto;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
   align-content: center;
   align-items: center;
   gap: 10px;
@@ -49,7 +63,7 @@ button.targetGroup {
 }
 
 button.targetGroup:hover {
-  border-color: color-mix(in srgb, var(--target-accent) 55%, var(--line-soft));
+  border-color: color-mix(in srgb, var(--target-accent) 56%, var(--line-soft));
   transform: translateY(-1px);
 }
 
@@ -63,29 +77,31 @@ button.targetGroup:focus-visible,
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid color-mix(in srgb, var(--target-accent) 28%, var(--line-soft));
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--target-accent) 8%, var(--panel-inset));
+  width: 34px;
+  height: 34px;
+  border: 1px solid color-mix(in srgb, var(--target-accent) 32%, var(--line-soft));
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--target-accent) 9%, var(--panel-inset));
   color: var(--target-accent);
+  box-shadow: inset 0 1px #ffffff0d;
 }
 
-.targetGlyph svg { display: block; width: 21px; height: 21px; }
-.groupGlyph { width: 30px; height: 30px; border-radius: 8px; }
-.groupGlyph svg { width: 18px; height: 18px; }
+.targetGlyph svg { display: block; width: 20px; height: 20px; }
+.groupGlyph { width: 28px; height: 28px; border-radius: 7px; }
+.groupGlyph svg { width: 17px; height: 17px; }
 
 .targetCopy {
   display: grid;
   min-width: 0;
-  gap: 4px;
+  gap: 3px;
 }
 
 .targetEyebrow {
   color: color-mix(in srgb, var(--target-accent) 82%, var(--muted));
-  font: 600 10px var(--sans);
-  letter-spacing: 0;
-  line-height: 1.35;
+  font: 650 9px var(--mono);
+  letter-spacing: .075em;
+  line-height: 1.3;
+  text-transform: uppercase;
 }
 
 .targetCopy strong,
@@ -99,7 +115,7 @@ button.targetGroup:focus-visible,
 .planeCopy small {
   color: var(--muted);
   font-size: 10px;
-  line-height: 1.4;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
@@ -107,25 +123,27 @@ button.targetGroup:focus-visible,
 .planeCopy .targetRelationship {
   color: var(--accent-bright);
   font-size: 9px;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
 .targetCount {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  min-width: 23px;
-  min-height: 23px;
+  min-width: 22px;
+  min-height: 22px;
   padding-inline: 5px;
-  border: 1px solid var(--line-soft);
+  border: 1px solid color-mix(in srgb, var(--target-accent) 30%, var(--line-soft));
   border-radius: 999px;
-  color: var(--subtle);
+  background: color-mix(in srgb, var(--panel-inset) 88%, transparent);
+  color: color-mix(in srgb, var(--target-accent) 80%, var(--subtle));
   font: 10px var(--mono);
 }
 
 .targetGroup[data-active='true'] .targetCount,
 .planeTarget[data-active='true'] .targetCount {
-  border-color: color-mix(in srgb, var(--target-accent) 55%, var(--line-soft));
+  border-color: color-mix(in srgb, var(--target-accent) 56%, var(--line-soft));
+  background: color-mix(in srgb, var(--target-accent) 10%, var(--panel-inset));
   color: var(--target-accent);
 }
 
@@ -141,11 +159,11 @@ button.targetGroup:focus-visible,
 .planesHeadingCopy {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
 }
 
-.planesHeadingText { display: grid; min-width: 0; gap: 3px; }
+.planesHeadingText { display: grid; min-width: 0; gap: 2px; }
 .planesHeadingText strong { color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: 15px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
 .planesHeadingText small { color: var(--muted); font-size: 10px; line-height: 1.35; }
 .planeTotal { color: var(--subtle); font: 9px var(--mono); white-space: nowrap; }
@@ -153,20 +171,24 @@ button.targetGroup:focus-visible,
 .planeTargets {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   gap: 7px;
 }
 
 .planeTarget {
+  --target-accent: var(--accent);
   display: grid;
-  grid-template-columns: 43px minmax(0, 1fr) auto;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   min-width: 0;
-  min-height: 78px;
+  min-height: 82px;
   padding: 8px 10px;
-  border: 1px solid var(--line-soft);
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--panel-inset) 66%, transparent);
+  border: 1px solid color-mix(in srgb, var(--target-accent) 22%, var(--line-soft));
+  border-block-end: 2px solid color-mix(in srgb, var(--target-accent) 50%, var(--line-soft));
+  border-radius: 8px;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--target-accent) 5%, var(--panel-raised)), var(--panel-inset));
   color: var(--ink-soft);
   cursor: pointer;
   text-align: start;
@@ -184,8 +206,8 @@ button.targetGroup:focus-visible,
   width: 42px;
   aspect-ratio: 5 / 7;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--target-accent) 52%, var(--line-soft));
-  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--target-accent) 58%, var(--line-soft));
+  border-radius: 5px;
   background: var(--panel-inset);
   box-shadow: inset 0 1px #ffffff18, 0 3px 8px #0004;
 }
@@ -203,38 +225,50 @@ button.targetGroup:focus-visible,
 .planeTargetIndex {
   position: absolute;
   z-index: 2;
-  top: 3px;
-  left: 3px;
+  top: 2px;
+  left: 2px;
   display: grid;
-  min-width: 17px;
-  height: 15px;
+  min-width: 15px;
+  height: 14px;
   place-items: center;
   border: 1px solid color-mix(in srgb, var(--target-accent) 58%, #f3e4bf);
-  border-radius: 4px;
+  border-radius: 3px;
   background: #0b111add;
   color: #f3e4bf;
-  font: 8px/1 var(--mono);
+  font: 7px/1 var(--mono);
   box-shadow: 0 1px 4px #0008;
 }
 
 .planeTarget:hover {
-  border-color: color-mix(in srgb, var(--target-accent) 54%, var(--line-soft));
-  background: color-mix(in srgb, var(--target-accent) 5%, var(--panel-inset));
+  border-color: color-mix(in srgb, var(--target-accent) 62%, var(--line-soft));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--target-accent) 9%, var(--panel-raised)), var(--panel-inset));
+}
+
+.planeTarget[data-active='true'] {
+  border-block-end-color: var(--target-accent);
 }
 
 .planeTarget[aria-pressed='true'] {
   border-color: color-mix(in srgb, var(--target-accent) 76%, var(--line-soft));
-  background: color-mix(in srgb, var(--target-accent) 11%, var(--panel-inset));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--target-accent) 17%, transparent);
+  border-block-end-color: var(--target-accent);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--target-accent) 12%, var(--panel-raised)), color-mix(in srgb, var(--target-accent) 7%, var(--panel-inset)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--target-accent) 17%, transparent), 0 3px 10px color-mix(in srgb, var(--target-accent) 7%, transparent);
   color: var(--ink);
 }
 
-.planeCopy { display: grid; min-width: 0; gap: 2px; }
-.planeCopy strong { font-size: 11px; line-height: 1.25; }
-.planeCopy small { font-size: 9px; line-height: 1.32; }
+.planeCopy { display: grid; min-width: 0; gap: 3px; }
+.planeCopy strong { font-size: 12px; line-height: 1.25; }
+.planeCopy small { font-size: 10px; line-height: 1.35; }
 .planeCopy .targetRelationship { font-size: 9px; }
-.planeCopy .planeTargetRole { color: var(--target-accent); font: 8px/1.2 var(--mono); letter-spacing: .07em; text-transform: uppercase; }
 .planeTarget .targetCount { min-width: 20px; min-height: 20px; padding-inline: 3px; font-size: 9px; }
+
+@container planes (min-width: 800px) {
+  .planeTargets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@container planes (max-width: 360px) {
+  .planeTargets { grid-template-columns: minmax(0, 1fr); }
+}
 
 @media (max-width: 900px) {
   .finishTargets { grid-template-columns: minmax(0, 1fr); }
@@ -242,7 +276,7 @@ button.targetGroup:focus-visible,
   .planesGroup,
   .flairsGroup,
   .finishTargets[data-has-flairs='false'] .frameGroup { grid-column: 1; grid-row: auto; }
-  button.targetGroup { min-height: 104px; }
+  button.targetGroup { min-height: 78px; }
 }
 
 @media (max-width: 540px) {
@@ -250,10 +284,8 @@ button.targetGroup:focus-visible,
   .targetGroup,
   .planesGroup,
   .finishTargets[data-has-flairs='false'] .frameGroup { grid-column: 1; grid-row: auto; min-height: 0; }
-  button.targetGroup { min-height: 92px; }
-  .planesGroup { padding: 9px; }
-  .planeTargets { grid-template-columns: minmax(0, 1fr); }
-  .planeTarget { min-height: 70px; }
+  button.targetGroup { min-height: 76px; }
+  .planeTarget { min-height: 78px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
