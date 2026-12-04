@@ -1,4 +1,5 @@
 .finishTargets {
+  container: finish-targets / inline-size;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
@@ -168,20 +169,10 @@ button.targetGroup:focus-visible,
 .planeTotal { color: var(--subtle); font: 9px var(--mono); white-space: nowrap; }
 
 .planeTargets {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  gap: 3px;
-  padding-inline-start: 13px;
-}
-
-.planeTargets::before {
-  position: absolute;
-  inset: 25px auto 25px 3px;
-  width: 1px;
-  background: linear-gradient(180deg, #85bce688, #92d6c888 34%, #bea5fa88 68%, #efa4b688);
-  content: '';
+  gap: 6px;
 }
 
 .planeTarget {
@@ -192,30 +183,18 @@ button.targetGroup:focus-visible,
   align-items: center;
   gap: 8px;
   min-width: 0;
-  min-height: 51px;
-  padding: 3px 9px 3px 7px;
-  border: 1px solid transparent;
-  border-block-end-color: color-mix(in srgb, var(--target-accent) 18%, var(--line-soft));
-  border-inline-start: 2px solid color-mix(in srgb, var(--target-accent) 38%, var(--line-soft));
-  border-radius: 5px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--target-accent) 4%, var(--panel-inset)), var(--panel-inset) 78%);
+  min-height: 58px;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--target-accent) 20%, var(--line-soft));
+  border-inline-start: 3px solid color-mix(in srgb, var(--target-accent) 58%, var(--line-soft));
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 0 50%, color-mix(in srgb, var(--target-accent) 10%, transparent), transparent 56%),
+    linear-gradient(130deg, color-mix(in srgb, var(--panel-raised) 88%, var(--target-accent)), var(--panel-inset) 76%);
   color: var(--ink-soft);
   cursor: pointer;
   text-align: start;
   transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
-}
-
-.planeTarget::before {
-  position: absolute;
-  inset: 50% auto auto -12px;
-  width: 7px;
-  height: 7px;
-  border: 1px solid color-mix(in srgb, var(--target-accent) 72%, white);
-  border-radius: 50%;
-  background: var(--panel-inset);
-  box-shadow: 0 0 0 3px var(--panel-inset);
-  content: '';
-  transform: translateY(-50%);
 }
 
 .planeTarget[data-plane='back'] { --target-accent: #85bce6; }
@@ -226,7 +205,7 @@ button.targetGroup:focus-visible,
 .planeTargetSpecimen {
   position: relative;
   display: block;
-  width: 32px;
+  width: 36px;
   aspect-ratio: 5 / 7;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--target-accent) 58%, var(--line-soft));
@@ -280,12 +259,6 @@ button.targetGroup:focus-visible,
   color: var(--ink);
 }
 
-.planeTarget[aria-pressed='true']::before {
-  border-color: var(--target-accent);
-  background: var(--target-accent);
-  box-shadow: 0 0 0 3px var(--panel-inset), 0 0 10px color-mix(in srgb, var(--target-accent) 55%, transparent);
-}
-
 .planeCopy { display: grid; min-width: 0; gap: 2px; }
 .planeCopy strong { font-size: 11px; line-height: 1.25; }
 .planeCopy small { font-size: 10px; line-height: 1.25; }
@@ -307,7 +280,15 @@ button.targetGroup:focus-visible,
   .planesGroup,
   .finishTargets[data-has-flairs='false'] .frameGroup { grid-column: 1; grid-row: auto; min-height: 0; }
   button.targetGroup { min-height: 76px; }
-  .planeTarget { min-height: 78px; }
+}
+
+@container finish-targets (max-width: 560px) {
+  .planeTargets { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container finish-targets (max-width: 360px) {
+  .planeTargets { gap: 4px; }
+  .planeTarget { min-height: 62px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

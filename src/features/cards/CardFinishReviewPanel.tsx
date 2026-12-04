@@ -39,6 +39,11 @@ export function CardFinishReviewPanel({ state, actions }: Props) {
     undo, cancelProof, applyProof, selectFrame, selectPlane,
     selectFlairs, applyLivingPreset, toggleIsolation,
   } = actions;
+  const previewTarget = scope === 'frame'
+    ? 'Frame'
+    : scope === 'flairs'
+      ? 'Living Flairs'
+      : planes.find(plane => plane.id === selectedLayer)?.label ?? 'card layer';
 
   return <>
     <div className={styles.finishReview} data-proof-pending={proofPending} role="group" aria-label="Finish draft controls">
@@ -49,9 +54,9 @@ export function CardFinishReviewPanel({ state, actions }: Props) {
         </svg>
       </span>
       <span className={styles.finishReviewCopy} role="status">
-        <small className={styles.finishReviewEyebrow}>{proofPending ? 'TEMPORARY PROOF' : 'PREVIEW BENCH'}</small>
+        <small className={styles.finishReviewEyebrow}>{proofPending ? 'TEMPORARY PROOF' : `PREVIEW BENCH · ${previewTarget.toUpperCase()}`}</small>
         <strong>{proofPending ? 'Review this finish on the card' : 'Choose a finish to preview it'}</strong>
-        <span>{proofPending ? 'Apply it to the draft or cancel to discard.' : 'Your draft stays untouched until you apply.'}</span>
+        <span>{proofPending ? 'Apply it to the draft or cancel to discard.' : `Choose a finish for ${previewTarget}. Your draft changes only when you apply.`}</span>
       </span>
       <div className={styles.finishReviewActions}>
         {canUndo && <button className="button button-quiet" type="button" onClick={undo}>Undo last apply</button>}
@@ -62,8 +67,8 @@ export function CardFinishReviewPanel({ state, actions }: Props) {
       </div>
     </div>
     {planes.length > 0 && <div className={styles.finishTargetIntro}>
-      <strong>Choose a card layer</strong>
-      <small>The effect shelf follows your selection. A look can finish several layers at once.</small>
+      <strong>Choose what to finish</strong>
+      <small>Pick a surface; its finish controls appear below.</small>
     </div>}
     <CardFinishTargets planes={planes} settings={settings} mageFullArt={mageFullArt}
       scope={scope} selectedLayer={selectedLayer}
