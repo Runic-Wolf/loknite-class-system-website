@@ -25,7 +25,6 @@
 .frameGroup { --target-accent: var(--metal-gold); grid-column: 1; grid-row: 1; }
 .planesGroup {
   --target-accent: var(--accent);
-  container: planes / inline-size;
   grid-column: 1 / -1;
   grid-row: 2;
   gap: 10px;
@@ -169,30 +168,54 @@ button.targetGroup:focus-visible,
 .planeTotal { color: var(--subtle); font: 9px var(--mono); white-space: nowrap; }
 
 .planeTargets {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
-  gap: 7px;
+  gap: 3px;
+  padding-inline-start: 13px;
+}
+
+.planeTargets::before {
+  position: absolute;
+  inset: 30px auto 30px 3px;
+  width: 1px;
+  background: linear-gradient(180deg, #85bce688, #92d6c888 34%, #bea5fa88 68%, #efa4b688);
+  content: '';
 }
 
 .planeTarget {
   --target-accent: var(--accent);
+  position: relative;
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) auto;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
-  min-height: 82px;
-  padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, var(--target-accent) 22%, var(--line-soft));
-  border-block-end: 2px solid color-mix(in srgb, var(--target-accent) 50%, var(--line-soft));
-  border-radius: 8px;
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--target-accent) 5%, var(--panel-raised)), var(--panel-inset));
+  min-height: 61px;
+  padding: 5px 9px 5px 7px;
+  border: 1px solid transparent;
+  border-block-end-color: color-mix(in srgb, var(--target-accent) 18%, var(--line-soft));
+  border-inline-start: 2px solid color-mix(in srgb, var(--target-accent) 38%, var(--line-soft));
+  border-radius: 5px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--target-accent) 4%, var(--panel-inset)), var(--panel-inset) 78%);
   color: var(--ink-soft);
   cursor: pointer;
   text-align: start;
-  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.planeTarget::before {
+  position: absolute;
+  inset: 50% auto auto -12px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid color-mix(in srgb, var(--target-accent) 72%, white);
+  border-radius: 50%;
+  background: var(--panel-inset);
+  box-shadow: 0 0 0 3px var(--panel-inset);
+  content: '';
+  transform: translateY(-50%);
 }
 
 .planeTarget[data-plane='back'] { --target-accent: #85bce6; }
@@ -203,7 +226,7 @@ button.targetGroup:focus-visible,
 .planeTargetSpecimen {
   position: relative;
   display: block;
-  width: 42px;
+  width: 36px;
   aspect-ratio: 5 / 7;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--target-accent) 58%, var(--line-soft));
@@ -240,8 +263,9 @@ button.targetGroup:focus-visible,
 }
 
 .planeTarget:hover {
-  border-color: color-mix(in srgb, var(--target-accent) 62%, var(--line-soft));
-  background: linear-gradient(145deg, color-mix(in srgb, var(--target-accent) 9%, var(--panel-raised)), var(--panel-inset));
+  border-color: color-mix(in srgb, var(--target-accent) 45%, var(--line-soft));
+  border-inline-start-color: var(--target-accent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--target-accent) 11%, var(--panel-raised)), var(--panel-inset) 82%);
 }
 
 .planeTarget[data-active='true'] {
@@ -249,11 +273,17 @@ button.targetGroup:focus-visible,
 }
 
 .planeTarget[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--target-accent) 76%, var(--line-soft));
-  border-block-end-color: var(--target-accent);
-  background: linear-gradient(145deg, color-mix(in srgb, var(--target-accent) 12%, var(--panel-raised)), color-mix(in srgb, var(--target-accent) 7%, var(--panel-inset)));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--target-accent) 17%, transparent), 0 3px 10px color-mix(in srgb, var(--target-accent) 7%, transparent);
+  border-color: color-mix(in srgb, var(--target-accent) 48%, var(--line-soft));
+  border-inline-start-color: var(--target-accent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--target-accent) 14%, var(--panel-raised)), color-mix(in srgb, var(--target-accent) 4%, var(--panel-inset)) 82%);
+  box-shadow: inset 0 1px #ffffff10, inset 2px 0 color-mix(in srgb, var(--target-accent) 18%, transparent);
   color: var(--ink);
+}
+
+.planeTarget[aria-pressed='true']::before {
+  border-color: var(--target-accent);
+  background: var(--target-accent);
+  box-shadow: 0 0 0 3px var(--panel-inset), 0 0 10px color-mix(in srgb, var(--target-accent) 55%, transparent);
 }
 
 .planeCopy { display: grid; min-width: 0; gap: 3px; }
@@ -261,14 +291,6 @@ button.targetGroup:focus-visible,
 .planeCopy small { font-size: 10px; line-height: 1.35; }
 .planeCopy .targetRelationship { font-size: 9px; }
 .planeTarget .targetCount { min-width: 20px; min-height: 20px; padding-inline: 3px; font-size: 9px; }
-
-@container planes (min-width: 800px) {
-  .planeTargets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
-@container planes (max-width: 360px) {
-  .planeTargets { grid-template-columns: minmax(0, 1fr); }
-}
 
 @media (max-width: 900px) {
   .finishTargets { grid-template-columns: minmax(0, 1fr); }

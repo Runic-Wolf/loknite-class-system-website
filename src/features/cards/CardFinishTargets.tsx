@@ -75,13 +75,13 @@ export function CardFinishTargets({
       <span className={styles.targetCount} aria-hidden="true">{frameFinishCount}</span>
     </button>
 
-    <section className={`${styles.targetGroup} ${styles.planesGroup}`} role="group" aria-label="Artwork layers">
+    <section className={`${styles.targetGroup} ${styles.planesGroup}`} role="group" aria-label="Artwork layers, ordered back to front">
       <header className={styles.planesHeading}>
         <span className={styles.planesHeadingCopy}>
           <TargetGlyph kind="planes" className={`${styles.targetGlyph} ${styles.groupGlyph}`} />
           <span className={styles.planesHeadingText}>
             <strong>Artwork layers</strong>
-            <small>Each plane keeps its own finishes</small>
+            <small>Back to front · finishes stay on their own plane</small>
           </span>
         </span>
         <span className={styles.planeTotal}>{planes.length} {planes.length === 1 ? 'layer' : 'layers'}</span>
