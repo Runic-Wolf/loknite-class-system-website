@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getClassLineage } from '../../classes/api';
 import { ClassPickerDialog } from './ClassPickerDialog';
+import { ClassLineageGlyph } from './ClassLineageGlyph';
 import { classLabel, classTierLabel, type CardClassPickerProps } from './types';
 import styles from './CardClassPicker.module.css';
 
@@ -69,17 +70,18 @@ export function CardClassPicker({ fieldKey, label, hint, emptyChoiceHint, roots,
       disabled={disabled}
       onClick={openPicker}
       data-choice={selectedIsKnown ? 'class' : isIndependent ? 'independent' : 'empty'}
+      data-tier={selectedIsKnown ? selectedClass?.tier : undefined}
     >
       <span className={styles.pickerIcon} aria-hidden="true">
         {selectedRoot?.icon
           ? <img src={selectedRoot.icon} alt="" width="38" height="38" />
-          : <span>{isIndependent ? '◇' : '✦'}</span>}
+          : isIndependent ? <span className={styles.independentMark}>◇</span> : <ClassLineageGlyph className={styles.lineageGlyph} />}
       </span>
       <span className={styles.pickerCopy} id={buttonTextId}>
         <strong>{selectedLabel || (isIndependent ? 'Independent card' : 'Choose a class')}</strong>
         <small>{selectedDetail}</small>
       </span>
-      <span className={styles.pickerAction} aria-hidden="true">{selectedIsKnown || isIndependent ? 'Change' : 'Browse'} <b>↗</b></span>
+      <span className={styles.pickerAction} aria-hidden="true">{selectedIsKnown || isIndependent ? 'Change' : 'Choose'} <b>⌄</b></span>
     </button>
     <small className={styles.pickerHint} id={hintId}>{hint}</small>
     {error && <small className={styles.pickerError} id={errorId} role="alert">{error}</small>}

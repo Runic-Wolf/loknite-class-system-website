@@ -8,7 +8,7 @@
 
 .fullWidth { min-width: 0; grid-column: 1 / -1; }
 
-.gameplayFields { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); }
+.gameplayFields { grid-template-columns: minmax(0, 1fr); }
 
 .nameField input {
   min-height: 48px;

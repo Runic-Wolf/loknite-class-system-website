@@ -47,8 +47,8 @@ export function CardEditorDetailsStep({
           <CardClassPicker
             fieldKey="class"
             label="Class lineage"
-            emptyChoiceHint="Choose a class tier or mark this card independent"
-            hint="Choose a class tier or mark the card independent. This sets its frame and art direction."
+            emptyChoiceHint="Choose a family and tier · C1 → C3"
+            hint="Sets the frame, art direction and class progression."
             roots={lineages}
             value={briefClassChoice}
             selectedClass={ownerOptions.find(option => option.id === briefClassChoice) ?? null}
