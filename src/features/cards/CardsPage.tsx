@@ -460,7 +460,6 @@ export function CardsPage() {
         catalogError={overview.isError ? overview.error : undefined}
         activeSlot={familySlot}
         selectedClassIds={selectedClassIds}
-        selectedClassLabels={selectedClassLabels}
         selectedParty={selectedParty}
         selectedFamilySlots={selectedFamilySlots}
         progression={progression}

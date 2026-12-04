@@ -18,13 +18,12 @@ type SelectedPartyClass = {
   familyIcon: string | null;
 };
 
-export function CollectionClassRail({ roots, catalogLoading, catalogError, activeSlot, selectedClassIds, selectedClassLabels, selectedParty, selectedFamilySlots, progression, loading, error, onRetry, onRetryCatalog, onToggleClass, onSelectFamily, onClearClassScope }: {
+export function CollectionClassRail({ roots, catalogLoading, catalogError, activeSlot, selectedClassIds, selectedParty, selectedFamilySlots, progression, loading, error, onRetry, onRetryCatalog, onToggleClass, onSelectFamily, onClearClassScope }: {
   roots: ClassLineageRoot[];
   catalogLoading: boolean;
   catalogError?: unknown;
   activeSlot: string | null;
   selectedClassIds: string[];
-  selectedClassLabels: string[];
   selectedParty: SelectedPartyClass[];
   selectedFamilySlots: string[];
   progression: ClassProgression | null;
@@ -39,9 +38,28 @@ export function CollectionClassRail({ roots, catalogLoading, catalogError, activ
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [pendingOpenSlot, setPendingOpenSlot] = useState<string | null>(null);
   const [familyPickerOpen, setFamilyPickerOpen] = useState(false);
+  const [scopeDialogOpen, setScopeDialogOpen] = useState(false);
   const activeRoot = roots.find(root => root.slot === activeSlot);
   const partyFull = selectedFamilySlots.length >= PARTY_CLASS_LIMIT;
   const isPartyComparison = selectedParty.length > 1;
+  const selectedClass = selectedParty.length === 1 ? selectedParty[0] : null;
+  const filterFamilyIcon = selectedClass ? selectedClass.familyIcon : activeRoot?.icon ?? null;
+  const filterTitle = isPartyComparison
+    ? `${selectedParty.length} classes`
+    : selectedClass?.name ?? activeRoot?.name ?? 'Choose classes';
+  const filterTier = isPartyComparison
+    ? `${selectedParty.length}/${PARTY_CLASS_LIMIT}`
+    : selectedClass?.tier ?? activeRoot?.tier ?? '—';
+  const filterDescription = isPartyComparison
+    ? `${selectedParty.length} classes selected`
+    : selectedClass ? `${selectedClass.tier} ${selectedClass.name}` : activeRoot?.name ?? 'no classes selected';
+
+  function openClassScope() {
+    const dialog = dialogRef.current;
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    setScopeDialogOpen(true);
+  }
 
   useEffect(() => {
     if (!pendingOpenSlot || pendingOpenSlot !== activeSlot || loading) return;
@@ -65,25 +83,26 @@ export function CollectionClassRail({ roots, catalogLoading, catalogError, activ
     {activeRoot && <>
       <div className={`${styles.classFilterDock} ${isPartyComparison ? styles.classFilterDockParty : ''}`}>
         <button className={styles.classFilterTrigger} type="button" aria-haspopup="dialog"
-          aria-label={`${isPartyComparison ? 'Change party comparison' : 'Change class filter'}, ${selectedClassLabels.length ? selectedClassLabels.join(', ') : 'no classes selected'}`}
-          onClick={() => dialogRef.current?.showModal()}>
+          aria-label={`${isPartyComparison ? 'Change party comparison' : 'Change class filter'}, ${filterDescription}`}
+          aria-expanded={scopeDialogOpen} aria-controls="gallery-class-scope-dialog"
+          onClick={openClassScope}>
           <span className={`${styles.classFilterIcon} ${isPartyComparison ? styles.classFilterIconParty : ''}`} aria-hidden="true">
             {isPartyComparison
               ? selectedParty.slice(0, PARTY_CLASS_LIMIT).map(item => <span className={styles.classFilterPartyIcon} key={item.id}>
                   {item.familyIcon ? <img src={item.familyIcon} alt="" width="12" height="12" /> : <span>◇</span>}
                 </span>)
-              : activeRoot.icon ? <img src={activeRoot.icon} alt="" width="32" height="32" /> : <span>◇</span>}
+              : filterFamilyIcon ? <img src={filterFamilyIcon} alt="" width="32" height="32" /> : <span>◇</span>}
           </span>
           <span className={styles.classFilterCopy}>
-            <small>{isPartyComparison ? 'PARTY COMPARISON' : `CLASS SCOPE · ${activeRoot.name}`}</small>
-            <strong>{isPartyComparison ? `${selectedParty.length} classes` : selectedClassLabels.length === 1 ? selectedClassLabels[0] : selectedClassLabels.length ? `${selectedClassLabels.length} classes selected` : 'Choose classes'}</strong>
+            <small>{isPartyComparison ? 'PARTY FILTER' : selectedClass ? 'CLASS FILTER' : 'CLASS FAMILY'}</small>
+            <strong>{filterTitle}</strong>
           </span>
-          <span className={styles.classFilterTier}>{selectedClassLabels.length || '—'} <i aria-hidden="true">⌃</i></span>
+          <span className={styles.classFilterTier}>{filterTier} <i aria-hidden="true">{scopeDialogOpen ? '⌃' : '⌄'}</i></span>
         </button>
         <button className={styles.classFilterClear} type="button" aria-label="Clear class filters" title="Clear class filters" onClick={onClearClassScope}>×</button>
       </div>
 
-      <dialog ref={dialogRef} className={styles.classScopeDialog} aria-labelledby="class-scope-title" aria-describedby="class-scope-description" onClose={() => setFamilyPickerOpen(false)}>
+      <dialog id="gallery-class-scope-dialog" ref={dialogRef} className={styles.classScopeDialog} aria-labelledby="class-scope-title" aria-describedby="class-scope-description" onClose={() => { setScopeDialogOpen(false); setFamilyPickerOpen(false); }}>
         <div className={styles.classScopeDialogBody}>
           <header className={styles.classScopeDialogHeader}>
             <div className={styles.classScopeIdentity}>

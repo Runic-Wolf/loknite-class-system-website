@@ -65,7 +65,7 @@
 }
 
 .classFilterDockParty .classFilterCopy small {
-  font-size: 7px;
+  font-size: 8px;
   letter-spacing: .045em;
   white-space: nowrap;
 }
@@ -156,8 +156,8 @@
 
 .classFilterCopy small {
   color: var(--gold-bright);
-  font: 8px var(--mono);
-  letter-spacing: .09em;
+  font: 9px var(--mono);
+  letter-spacing: .07em;
 }
 
 .classFilterCopy strong {
@@ -173,11 +173,11 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 6px;
+  padding: 5px 7px;
   border: 1px solid var(--line-soft);
   border-radius: 7px;
   color: var(--ink-soft);
-  font: 9px var(--mono);
+  font: 10px var(--mono);
 }
 
 .classFilterTier i {
