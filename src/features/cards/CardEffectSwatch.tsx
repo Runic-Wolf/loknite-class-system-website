@@ -28,6 +28,7 @@ export function CardEffectSwatch({ effect, featured = false, tone, recipe }: Car
     <i className={styles.swatchShadow} />
     <i className={styles.swatchFigure} />
     <i className={styles.swatchFinish} />
+    <i className={styles.swatchMotes} />
     <i className={styles.swatchGlints} />
     <i className={styles.swatchFrame} />
   </span>;

@@ -18,7 +18,7 @@
 
 .swatch::after {
   position: absolute;
-  z-index: 6;
+  z-index: 7;
   inset: -18% auto -18% -34%;
   width: 22%;
   background: linear-gradient(90deg, transparent, #fff9 42%, #fff 50%, #d9f2ff9c 58%, transparent);
@@ -57,6 +57,7 @@
 .swatchShadow,
 .swatchFigure,
 .swatchFinish,
+.swatchMotes,
 .swatchGlints,
 .swatchFrame {
   position: absolute;
@@ -165,7 +166,7 @@
 }
 
 .swatchGlints {
-  z-index: 4;
+  z-index: 5;
   inset: 3px;
   border-radius: 5px;
   background:
@@ -177,7 +178,7 @@
 }
 
 .swatchFrame {
-  z-index: 5;
+  z-index: 6;
   inset: 2px;
   border: 1px solid color-mix(in srgb, var(--frame-bright) 72%, transparent);
   border-radius: 5px;
@@ -221,10 +222,121 @@
 
 .swatch[data-featured='true'] .swatchScene,
 .swatch[data-featured='true'] .swatchFinish,
+.swatch[data-featured='true'] .swatchMotes,
 .swatch[data-featured='true'] .swatchGlints { inset: 4px; border-radius: 7px; }
 .swatch[data-featured='true'] .swatchFrame { inset: 3px; border-radius: 7px; }
 .swatch[data-featured='true'] .swatchShadow,
 .swatch[data-featured='true'] .swatchFigure { inset: 4px; }
+
+.swatchMotes {
+  z-index: 4;
+  inset: 3px;
+  overflow: hidden;
+  border-radius: 5px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.swatchMotes::before,
+.swatchMotes::after {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  content: '';
+}
+
+.swatchMotes::before {
+  background:
+    radial-gradient(ellipse 1.5px 2px at 16% 57%, #fff 0 18%, var(--mote-color, #e6acd8) 42%, transparent 100%),
+    radial-gradient(ellipse 1.4px 1.9px at 28% 35%, #fff 0 16%, var(--mote-color, #e6acd8) 44%, transparent 100%),
+    radial-gradient(ellipse 1.7px 2.2px at 39% 69%, #fff 0 18%, var(--mote-color, #e6acd8) 45%, transparent 100%),
+    radial-gradient(ellipse 1.4px 1.8px at 57% 44%, #fff 0 17%, var(--mote-color, #e6acd8) 46%, transparent 100%),
+    radial-gradient(ellipse 1.7px 2.2px at 71% 31%, #fff 0 16%, var(--mote-color, #e6acd8) 43%, transparent 100%),
+    radial-gradient(ellipse 1.6px 2px at 82% 61%, #fff 0 15%, var(--mote-color, #e6acd8) 44%, transparent 100%);
+  filter: drop-shadow(0 0 3px var(--mote-color, #e6acd8));
+  animation: motes-drift 5.5s ease-in-out infinite alternate;
+}
+
+.swatchMotes::after {
+  background:
+    radial-gradient(circle at 22% 76%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 49% 22%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 76% 49%, #fff 0 1px, transparent 2px);
+  filter: drop-shadow(0 0 4px var(--mote-color, #e6acd8));
+  opacity: .68;
+  animation: motes-twinkle 2.8s ease-in-out infinite alternate;
+}
+
+.swatch[data-recipe='sakura-crosswind'] { --mote-color: #dba9f4; }
+.swatch[data-recipe='ash-and-embers'] { --mote-color: #f49a5c; }
+.swatch[data-recipe='crystal-snowfall'] { --mote-color: #9fe8ff; }
+.swatch[data-recipe='gilded-aura'] { --mote-color: #ffd574; }
+.swatch[data-recipe='sakura-crosswind'] { --frame-deep: #302139; --frame-mid: #966fac; --frame-bright: #e8c7ff; }
+.swatch[data-recipe='ash-and-embers'] { --frame-deep: #3f261e; --frame-mid: #b6744d; --frame-bright: #f0b177; }
+.swatch[data-recipe='crystal-snowfall'] { --frame-deep: #1b2f3a; --frame-mid: #71b3c9; --frame-bright: #b9f2ff; }
+.swatch[data-recipe='gilded-aura'] { --frame-deep: #493315; --frame-mid: #d39d41; --frame-bright: #ffecaa; }
+
+.swatch[data-recipe='sakura-crosswind'] .swatchScene::before {
+  background:
+    radial-gradient(ellipse at 49% 44%, #bd8ce866 0 13%, #674e9b57 34%, transparent 60%),
+    linear-gradient(180deg, #080e1c52 0, transparent 18% 56%, #080e1ce8 100%),
+    linear-gradient(90deg, #080e1c35, transparent 28% 70%, #080e1c55);
+}
+
+.swatch[data-recipe='ash-and-embers'] .swatchScene::before {
+  background:
+    radial-gradient(ellipse at 50% 48%, #f19a594c 0 14%, #8d3c2c50 34%, transparent 61%),
+    linear-gradient(180deg, #080e1c52 0, transparent 18% 56%, #080e1ce8 100%),
+    linear-gradient(90deg, #080e1c35, transparent 28% 70%, #080e1c55);
+}
+
+.swatch[data-recipe='crystal-snowfall'] .swatchScene::before {
+  background:
+    radial-gradient(ellipse at 50% 43%, #a1edff69 0 12%, #548bb74d 34%, transparent 60%),
+    linear-gradient(180deg, #080e1c52 0, transparent 18% 56%, #080e1ce8 100%),
+    linear-gradient(90deg, #080e1c35, transparent 28% 70%, #080e1c55);
+}
+
+.swatch[data-recipe='gilded-aura'] .swatchScene::before {
+  background:
+    radial-gradient(ellipse at 50% 45%, #ffe18c8c 0 13%, #d3943e69 31%, transparent 59%),
+    linear-gradient(180deg, #080e1c52 0, transparent 18% 56%, #080e1ce8 100%),
+    linear-gradient(90deg, #080e1c35, transparent 28% 70%, #080e1c55);
+}
+
+.swatch[data-recipe='sakura-crosswind'] .swatchFigure,
+.swatch[data-recipe='ash-and-embers'] .swatchFigure,
+.swatch[data-recipe='crystal-snowfall'] .swatchFigure,
+.swatch[data-recipe='gilded-aura'] .swatchFigure {
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--mote-color) 80%, transparent)) drop-shadow(1px 2px 1px #05080c99);
+}
+
+.swatch[data-recipe='sakura-crosswind'] .swatchFigure { background: linear-gradient(112deg, transparent 16%, #e2b7ff24 28%, #e9bdff8c 41%, transparent 50% 100%); }
+.swatch[data-recipe='ash-and-embers'] .swatchFigure { background: linear-gradient(112deg, transparent 16%, #bd5b382e 28%, #ff9c568c 41%, transparent 50% 100%); }
+.swatch[data-recipe='crystal-snowfall'] .swatchFigure { background: linear-gradient(112deg, transparent 16%, #84d8ff2e 28%, #b9f2ff99 41%, transparent 50% 100%); }
+.swatch[data-recipe='gilded-aura'] .swatchFigure { background: linear-gradient(112deg, transparent 16%, #ffd97430 28%, #fff0a899 41%, transparent 50% 100%); }
+
+.swatch[data-recipe='sakura-crosswind'] .swatchMotes,
+.swatch[data-recipe='ash-and-embers'] .swatchMotes,
+.swatch[data-recipe='crystal-snowfall'] .swatchMotes,
+.swatch[data-recipe='gilded-aura'] .swatchMotes { opacity: .95; }
+
+.swatch[data-recipe='sakura-crosswind'] .swatchShadow,
+.swatch[data-recipe='ash-and-embers'] .swatchShadow,
+.swatch[data-recipe='crystal-snowfall'] .swatchShadow,
+.swatch[data-recipe='gilded-aura'] .swatchShadow { opacity: .82; }
+
+.swatch[data-recipe='sakura-crosswind'] .swatchGlints,
+.swatch[data-recipe='ash-and-embers'] .swatchGlints,
+.swatch[data-recipe='crystal-snowfall'] .swatchGlints,
+.swatch[data-recipe='gilded-aura'] .swatchGlints { filter: drop-shadow(0 0 4px var(--mote-color)); }
+
+.swatch[data-recipe='sakura-crosswind'] .swatchFinish::before,
+.swatch[data-recipe='ash-and-embers'] .swatchFinish::before,
+.swatch[data-recipe='crystal-snowfall'] .swatchFinish::before,
+.swatch[data-recipe='gilded-aura'] .swatchFinish::before {
+  background: linear-gradient(112deg, transparent 21%, color-mix(in srgb, var(--mote-color) 15%, transparent) 37%, #fff8 43%, transparent 56%);
+}
 
 .swatch[data-effect-swatch='metallic'] .swatchFinish::before,
 .swatch[data-effect-swatch='frame'] .swatchFinish::before {
@@ -377,6 +489,16 @@
   background: radial-gradient(ellipse at 50% 50%, #ffdc8a28, transparent 58%);
 }
 
+@keyframes motes-drift {
+  from { transform: translate3d(-1px, 2px, 0); background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to { transform: translate3d(1px, -2px, 0); background-position: 1px -3px, -2px 2px, 2px -2px, -1px 3px, 2px -3px, -2px 1px; }
+}
+
+@keyframes motes-twinkle {
+  from { opacity: .34; }
+  to { opacity: .88; }
+}
+
 @container card-finishes (max-width: 500px) {
   .swatch:not([data-featured='true']) { width: 54px; height: 64px; }
   .swatch[data-featured='true'] { width: 54px; height: 64px; border-radius: 8px; }
@@ -384,4 +506,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .swatch::after { display: none; transition: none; }
+  .swatchMotes::before, .swatchMotes::after { animation: none; }
 }

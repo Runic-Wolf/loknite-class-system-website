@@ -32,6 +32,7 @@ export function CardEditorFinishStage({ card, values, saving, uploading, state, 
         canUndo: canUndoFinish,
         uploading,
         frameId,
+        activePresetId: activeParticlePreset,
         showWholeCardLooks: finishPlanes.length > 1 && card.visualProfile === 'full-art-v1',
         isolateFinish,
       }}

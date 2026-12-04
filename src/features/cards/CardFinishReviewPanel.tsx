@@ -15,6 +15,7 @@ type Props = {
     canUndo: boolean;
     uploading: boolean;
     frameId: string;
+    activePresetId: string | null;
     showWholeCardLooks: boolean;
     isolateFinish: boolean;
   };
@@ -33,7 +34,7 @@ type Props = {
 export function CardFinishReviewPanel({ state, actions }: Props) {
   const {
     planes, settings, mageFullArt, scope, selectedLayer, proofPending,
-    canUndo, uploading, frameId, showWholeCardLooks, isolateFinish,
+    canUndo, uploading, frameId, activePresetId, showWholeCardLooks, isolateFinish,
   } = state;
   const {
     undo, cancelProof, applyProof, selectFrame, selectPlane,
@@ -78,6 +79,7 @@ export function CardFinishReviewPanel({ state, actions }: Props) {
     {showWholeCardLooks && <CardLivingPresetShelf
       frameId={frameId}
       targets={planes}
+      activePresetId={activePresetId}
       onApply={applyLivingPreset}
     />}
     {planes.length > 0 && <label className={styles.finishIsolation}>

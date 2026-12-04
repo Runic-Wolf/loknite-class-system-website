@@ -1,13 +1,89 @@
-.livingPresetShelf { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel); }
-.livingPresetGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 6px; }
-.livingPresetGrid button { min-width: 0; display: grid; align-content: start; gap: 7px; padding: 8px; text-align: start; color: var(--ink); background: var(--panel-raised); border: 1px solid var(--line-soft); border-radius: 6px; cursor: pointer; }
-.livingPresetGrid button:hover { border-color: var(--gold); }
-.livingPresetIntro { min-width: 0; display: flex; align-items: center; gap: 9px; }
-.livingPresetIcon { flex: 0 0 26px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #211829; font-style: normal; }
-.livingPresetIntro > span { min-width: 0; display: grid; gap: 2px; }
-.livingPresetIntro strong { overflow: hidden; color: var(--ink); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.livingPresetIntro small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: var(--editor-meta-size, 11px); line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
-.livingPresetEffects { display: flex; flex-wrap: wrap; gap: 4px; }
-.livingPresetEffects > span { padding: 3px 5px; border: 1px solid var(--line-soft); border-radius: 4px; color: var(--ink-soft); background: var(--panel-inset); font-size: 10px; line-height: 1.3; }
-.livingPresetGrid small { display: block; margin-top: 3px; color: var(--muted); font-size: var(--editor-meta-size, 11px); line-height: 1.5; }
-.presetTargets.presetTargets { padding-top: 6px; }
+.livingPresetShelf {
+  --look-accent: var(--metal-gold);
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--metal-gold) 24%, var(--line-soft));
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--metal-gold) 9%, transparent), transparent 36%),
+    linear-gradient(155deg, color-mix(in srgb, var(--panel-raised) 82%, var(--metal-gold) 2%), var(--panel));
+  box-shadow: inset 0 1px #ffffff0a, 0 8px 20px #0002;
+}
+
+.livingPresetHead { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.livingPresetCount { flex: 0 0 auto; padding: 4px 7px; border: 1px solid color-mix(in srgb, var(--metal-gold) 32%, var(--line-soft)); border-radius: 999px; color: var(--metal-gold); background: #0b121a99; font: 700 9px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.livingPresetGrid { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+.livingPresetCard {
+  --look-accent: var(--metal-gold);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 8px 10px;
+  padding: 10px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--look-accent) 30%, var(--line-soft));
+  border-radius: 9px;
+  color: var(--ink);
+  text-align: start;
+  background:
+    radial-gradient(ellipse at 6% 4%, color-mix(in srgb, var(--look-accent) 11%, transparent), transparent 44%),
+    linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 92%, var(--look-accent) 3%), var(--panel-inset));
+  box-shadow: inset 0 1px #ffffff0c, 0 3px 9px #0002;
+  cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, background-color 160ms ease;
+}
+
+.livingPresetCard:hover {
+  border-color: color-mix(in srgb, var(--look-accent) 74%, white 8%);
+  box-shadow: inset 0 1px #ffffff17, 0 8px 18px #0004, 0 0 16px color-mix(in srgb, var(--look-accent) 12%, transparent);
+  transform: translateY(-2px);
+}
+
+.livingPresetCard[data-active='true'] {
+  border-color: color-mix(in srgb, var(--look-accent) 82%, white 10%);
+  background:
+    radial-gradient(ellipse at 6% 4%, color-mix(in srgb, var(--look-accent) 15%, transparent), transparent 44%),
+    linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 88%, var(--look-accent) 8%), var(--panel-inset));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--look-accent) 25%, transparent), 0 0 14px color-mix(in srgb, var(--look-accent) 12%, transparent);
+}
+
+.livingPresetCard:focus-visible { outline: 2px solid var(--look-accent); outline-offset: 2px; }
+.livingPresetMain { min-width: 0; grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.livingPresetMain > :global([data-effect-swatch]) { width: 72px; height: 88px; border-radius: 9px; }
+.livingPresetMain > :global([data-effect-swatch='living']) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--look-accent) 48%, transparent), 0 6px 15px #0008; }
+.livingPresetIntro { min-width: 0; display: grid; align-content: center; justify-items: start; gap: 4px; }
+.livingPresetKicker { color: var(--look-accent); font: 700 8px var(--mono); letter-spacing: .12em; line-height: 1.2; }
+.livingPresetIntro > strong { max-width: 100%; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; font-size: 16px; font-weight: 650; letter-spacing: -.025em; line-height: 1.08; text-wrap: balance; }
+.livingPresetIntro > small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 10px; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.livingPresetSummary { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 2px; color: var(--ink-soft); font-size: 9px; line-height: 1.3; }
+.livingPresetSummary > i { flex: 0 0 8px; width: 8px; height: 8px; border: 1px solid #ffffff66; border-radius: 50%; box-shadow: 0 0 7px color-mix(in srgb, var(--look-accent) 58%, transparent); }
+.livingPresetSummary > span { flex-basis: 100%; color: var(--muted); }
+
+.presetTargets.presetTargets { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; padding-top: 7px; border-top-color: #ffffff16; }
+.presetTargets :global(.particlePresetTarget) { grid-template-columns: minmax(0, 1fr); gap: 3px; padding-inline-start: 6px; border-inline-start: 1px solid color-mix(in srgb, var(--look-accent) 38%, transparent); }
+.presetTargets :global(.particlePresetTarget > small) { color: var(--subtle); font-size: 9px; }
+.presetTargets :global(.particlePresetColor strong) { font-size: 10px; }
+.presetTargets :global(.particlePresetTarget em) { font-size: 8px; }
+.livingPresetAction { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 7px; border-top: 1px solid #ffffff10; color: var(--look-accent); font: 700 9px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.livingPresetAction > i { display: grid; width: 19px; height: 19px; place-items: center; border: 1px solid color-mix(in srgb, var(--look-accent) 42%, transparent); border-radius: 50%; background: color-mix(in srgb, var(--look-accent) 10%, transparent); font: normal 12px system-ui; transition: transform 160ms ease; }
+.livingPresetCard:hover .livingPresetAction > i { transform: translate(2px, -1px); }
+
+@container card-finishes (max-width: 550px) {
+  .livingPresetGrid { grid-template-columns: minmax(0, 1fr); }
+  .livingPresetCard { grid-template-columns: minmax(0, 1fr); }
+  .livingPresetMain > :global([data-effect-swatch]) { width: 66px; height: 80px; }
+}
+
+@media (max-width: 520px) {
+  .livingPresetGrid { grid-template-columns: minmax(0, 1fr); }
+  .livingPresetCard { grid-template-columns: minmax(0, 1fr); }
+  .livingPresetMain > :global([data-effect-swatch]) { width: 66px; height: 80px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .livingPresetCard, .livingPresetAction > i { transition: none; }
+  .livingPresetCard:hover { transform: none; }
+}
