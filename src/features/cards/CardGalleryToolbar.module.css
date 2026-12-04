@@ -62,9 +62,9 @@
 .galleryToolbar > .galleryActions { grid-column: 2; }
 
 .galleryActions > :global(.button) {
-  min-height: 40px;
-  padding-inline: 13px;
-  font-size: 11px;
+  min-height: 42px;
+  padding-inline: 14px;
+  font-size: 12px;
 }
 
 .galleryActions > :global(.button-primary)::before {
@@ -89,7 +89,7 @@
   background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 10%, var(--panel-raised)), var(--panel-inset));
   box-shadow: inset 0 1px 0 #ffffff0c;
   color: var(--ink-soft);
-  font: 10px var(--mono);
+  font: 11px var(--mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

@@ -3,20 +3,21 @@
   --element-light: #9db9be;
   position: relative;
   min-width: 0;
-  min-height: 86px;
+  min-height: 92px;
   overflow: clip;
   isolation: isolate;
   display: grid;
-  grid-template-columns: 40px 118px minmax(150px, .78fr) minmax(230px, 1.18fr) 34px 38px;
+  grid-template-columns: 40px 132px minmax(150px, .78fr) minmax(230px, 1.18fr) 36px 40px;
   align-items: center;
-  gap: 13px;
-  padding: 8px 15px 8px 12px;
-  border: 1px solid color-mix(in srgb, var(--tier-metal) 55%, var(--line-soft));
-  border-radius: 13px;
+  gap: 14px;
+  padding: 9px 16px 9px 13px;
+  border: 1px solid color-mix(in srgb, var(--tier-metal) 64%, var(--line-soft));
+  border-radius: 11px;
   background:
-    radial-gradient(ellipse at 2% 50%, color-mix(in srgb, var(--tier-metal) 12%, transparent), transparent 28%),
-    linear-gradient(112deg, color-mix(in srgb, var(--panel-raised) 88%, var(--tier-metal) 12%), color-mix(in srgb, var(--panel) 93%, var(--tier-metal) 7%) 54%, var(--panel-inset));
-  box-shadow: inset 3px 0 color-mix(in srgb, var(--tier-metal) 92%, white 8%), inset 0 1px 0 #ffffff12, 0 5px 13px #0004;
+    radial-gradient(ellipse at 0% 50%, color-mix(in srgb, var(--tier-metal) 19%, transparent), transparent 34%),
+    linear-gradient(112deg, color-mix(in srgb, var(--panel-raised) 78%, var(--tier-metal) 22%), color-mix(in srgb, var(--panel) 91%, var(--accent) 9%) 55%, var(--panel-inset)),
+    linear-gradient(180deg, #ffffff08, transparent 38%);
+  box-shadow: inset 4px 0 color-mix(in srgb, var(--tier-metal) 92%, white 8%), inset 0 1px 0 #ffffff19, inset 0 -1px 0 #0008, 0 5px 15px #0005;
   transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease, transform 180ms ease;
 }
 
@@ -39,17 +40,24 @@
   grid-column: 2;
   grid-row: 1;
   width: 100%;
-  height: 66px;
+  height: 70px;
   overflow: hidden;
   isolation: isolate;
   display: grid;
   place-items: center;
   border: 1px solid color-mix(in srgb, var(--tier-metal) 54%, var(--line-soft));
-  border-radius: 9px;
+  border-radius: 7px;
   background:
     radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--element-light) 30%, transparent), transparent 58%),
     linear-gradient(135deg, color-mix(in srgb, var(--tier-metal) 18%, var(--panel-raised)), var(--panel-inset) 78%);
-  box-shadow: inset 0 1px 0 #ffffff1c, inset 0 -11px 17px #02080d75, 0 2px 6px #0005;
+  box-shadow: inset 0 1px 0 #ffffff2a, inset 0 -11px 17px #02080d75, 0 2px 6px #0007;
+}
+
+.artwork[data-art-kind='crest'] {
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--element-light) 24%, transparent), transparent 28%),
+    radial-gradient(circle at 50% 45%, transparent 0 34%, color-mix(in srgb, var(--element-light) 8%, transparent) 35% 36%, transparent 37% 57%, color-mix(in srgb, var(--tier-metal) 10%, transparent) 58% 59%, transparent 60%),
+    linear-gradient(130deg, color-mix(in srgb, var(--tier-metal) 18%, var(--panel-raised)), var(--panel-inset) 78%);
 }
 
 .artwork::before,
@@ -59,6 +67,11 @@
   inset: 0;
   content: '';
   pointer-events: none;
+}
+
+.artwork[data-art-kind='crest']::after {
+  background: linear-gradient(90deg, transparent 48%, color-mix(in srgb, var(--panel-raised) 62%, transparent) 100%);
+  opacity: .8;
 }
 
 .artwork::before {
@@ -107,6 +120,15 @@
   background: radial-gradient(circle at 34% 25%, color-mix(in srgb, var(--element-light) 30%, var(--panel-raised)), var(--panel-inset) 75%);
   box-shadow: inset 0 1px 0 #ffffff2b, 0 0 0 4px #07101866, 0 4px 12px #0008, 0 0 19px color-mix(in srgb, var(--element-light) 18%, transparent);
   transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.artwork[data-art-kind='crest'] .artCrest {
+  z-index: 1;
+  width: 50px;
+  height: 50px;
+  border-color: color-mix(in srgb, var(--element-light) 58%, var(--tier-metal));
+  background: radial-gradient(circle at 34% 25%, color-mix(in srgb, var(--element-light) 30%, var(--panel-raised)), var(--panel-inset) 76%);
+  box-shadow: inset 0 1px 0 #ffffff38, 0 0 0 3px #07101880, 0 3px 9px #0009, 0 0 22px color-mix(in srgb, var(--element-light) 22%, transparent);
 }
 
 .artCrest img {
@@ -178,7 +200,7 @@
   margin: 0;
   color: var(--ink);
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 650;
   letter-spacing: -.018em;
   line-height: 1.16;
@@ -188,9 +210,9 @@
 }
 
 .meta { min-width: 0; display: flex; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; }
-.type { flex: 0 1 auto; overflow: hidden; padding: 3px 7px; border: 1px solid color-mix(in srgb, var(--tier-metal) 38%, var(--line-soft)); border-radius: 99px; background: color-mix(in srgb, var(--tier-metal) 9%, var(--panel-inset)); color: color-mix(in srgb, var(--tier-metal) 82%, white); font: 650 9px/1.1 var(--sans); letter-spacing: .075em; text-overflow: ellipsis; text-transform: uppercase; }
+.type { flex: 0 1 auto; overflow: hidden; padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--tier-metal) 45%, var(--line-soft)); border-radius: 99px; background: color-mix(in srgb, var(--tier-metal) 12%, var(--panel-inset)); color: color-mix(in srgb, var(--tier-metal) 82%, white); font: 650 10px/1.1 var(--sans); letter-spacing: .065em; text-overflow: ellipsis; text-transform: uppercase; }
 .meta i { width: 3px; height: 3px; flex: 0 0 3px; border-radius: 50%; background: color-mix(in srgb, var(--tier-metal) 78%, var(--line-accent)); box-shadow: 0 0 5px color-mix(in srgb, var(--tier-metal) 35%, transparent); }
-.owner { min-width: 0; overflow: hidden; color: var(--muted); font-size: 11px; letter-spacing: .01em; text-overflow: ellipsis; }
+.owner { min-width: 0; overflow: hidden; color: var(--ink-soft); font-size: 12px; letter-spacing: .01em; text-overflow: ellipsis; }
 
 .rulesPreview {
   position: relative;
@@ -204,7 +226,7 @@
   padding-inline-start: 14px;
   border-inline-start: 1px solid color-mix(in srgb, var(--tier-metal) 38%, var(--line-soft));
   color: color-mix(in srgb, var(--ink-soft) 94%, white);
-  font: 12px/1.45 var(--sans);
+  font: 13px/1.45 var(--sans);
   text-wrap: pretty;
   display: -webkit-box;
   -webkit-box-orient: vertical;
