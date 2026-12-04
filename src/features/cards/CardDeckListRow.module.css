@@ -3,7 +3,7 @@
   --element-light: #9db9be;
   position: relative;
   min-width: 0;
-  min-height: 82px;
+  min-height: 86px;
   overflow: hidden;
   isolation: isolate;
   display: grid;
@@ -11,10 +11,10 @@
   align-items: center;
   gap: 14px;
   padding: 8px 14px 8px 12px;
-  border: 1px solid color-mix(in srgb, var(--tier-metal) 68%, var(--line-soft));
-  border-radius: 11px;
-  background: linear-gradient(115deg, var(--panel-raised), var(--panel-inset));
-  box-shadow: inset 3px 0 color-mix(in srgb, var(--tier-metal) 92%, white 8%), inset 0 1px 0 #ffffff16, 0 4px 13px #0004;
+  border: 1px solid color-mix(in srgb, var(--tier-metal) 38%, var(--line-soft));
+  border-radius: 10px;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--tier-metal) 5%, var(--panel-raised)), var(--panel-inset) 76%);
+  box-shadow: inset 2px 0 color-mix(in srgb, var(--tier-metal) 82%, white 8%), inset 0 1px 0 #ffffff12, 0 3px 10px #0004;
   transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
@@ -56,8 +56,8 @@
 
 .artwork::before {
   background:
-    linear-gradient(90deg, #07131a33 0%, #07131a66 20%, #07131ab8 43%, #07131ae8 72%, #07131af5 100%),
-    linear-gradient(180deg, #ffffff0c, transparent 42%, #0005);
+    linear-gradient(90deg, #07131a12 0%, #07131a2d 18%, #07131a75 39%, #07131adb 71%, #07131af5 100%),
+    linear-gradient(180deg, #ffffff08, transparent 46%, #0006);
 }
 
 .artwork::after {
@@ -75,13 +75,13 @@
   height: 100%;
   object-fit: cover;
   object-position: center 43%;
-  opacity: .5;
+  opacity: .68;
   filter: saturate(1.08) contrast(1.06);
   transform: scale(1.025);
   transition: opacity 220ms ease, filter 220ms ease, transform 320ms cubic-bezier(.2,.75,.25,1);
 }
 
-.artwork[data-art-kind='family'] .art { opacity: .42; }
+.artwork[data-art-kind='family'] .art { opacity: .54; }
 .row[data-art-variant='0'] .artwork[data-art-kind='family'] .art { object-position: 11% 34%; }
 .row[data-art-variant='1'] .artwork[data-art-kind='family'] .art { object-position: 31% 48%; }
 .row[data-art-variant='2'] .artwork[data-art-kind='family'] .art { object-position: 51% 38%; }
@@ -131,7 +131,7 @@
   border: 1px solid color-mix(in srgb, var(--element-light) 22%, transparent);
   border-radius: 50%;
   box-shadow: 0 0 0 10px color-mix(in srgb, var(--element-light) 5%, transparent), 0 0 0 22px color-mix(in srgb, var(--element-light) 3%, transparent);
-  opacity: .5;
+  opacity: .34;
   transform: translateY(-50%);
   transition: transform 260ms ease, opacity 180ms ease;
 }
@@ -265,7 +265,7 @@
   transform: translateY(-1px);
 }
 
-.row:hover .art { opacity: .66; filter: saturate(1.18) contrast(1.08); transform: scale(1.055); }
+.row:hover .art { opacity: .82; filter: saturate(1.2) contrast(1.08); transform: scale(1.055); }
 .row:hover .artwork::after { opacity: .8; }
 .row:hover .artBloom { opacity: .78; transform: translateY(-50%) scale(1.08); }
 .row:hover .rulesPreview { border-inline-start-color: color-mix(in srgb, var(--tier-metal) 66%, var(--accent)); }
@@ -322,7 +322,7 @@
 
 @media (hover: none) {
   .row:hover { transform: none; }
-  .row:hover .art { opacity: .5; filter: saturate(1.08) contrast(1.06); transform: scale(1.025); }
+  .row:hover .art { opacity: .68; filter: saturate(1.08) contrast(1.06); transform: scale(1.025); }
 }
 
 @media (prefers-reduced-motion: reduce) {

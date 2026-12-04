@@ -55,9 +55,10 @@
   .editorHead h2, .editorHead h3 { font-size: clamp(21px, 1.8vw, 24px); }
   .editorWorkspace { gap: 14px; }
   .editorWorkspace > :global(section[aria-label='Live card preview']) {
-    top: 72px;
-    max-height: calc(100dvh - 150px);
-    overflow-y: auto;
+    position: static;
+    top: auto;
+    max-height: none;
+    overflow: visible;
   }
 }
 @media (prefers-reduced-motion: reduce) {
