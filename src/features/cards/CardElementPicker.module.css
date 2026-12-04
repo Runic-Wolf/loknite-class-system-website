@@ -1,17 +1,32 @@
 .fieldset { min-width: 0; display: grid; gap: 7px; margin: 0; padding: 0; border: 0; }
 .fieldset legend { margin-bottom: 2px; padding: 0; color: var(--ink-soft); font-size: var(--editor-label-size, 12px); font-weight: 720; }
-.options { min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 7px; }
-.option { position: relative; min-width: 0; min-height: 62px; display: grid; align-content: center; justify-items: center; gap: 4px; padding: 5px 4px; border: 1px solid var(--line-soft); border-radius: 9px; background: linear-gradient(145deg, var(--panel-raised), var(--panel-inset)); color: var(--muted); cursor: pointer; transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease, transform 120ms ease, box-shadow 120ms ease; }
+.options { min-width: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.option { --element-metal: #aebdc5; --element-glow: #d5e9f1; position: relative; flex: 0 0 calc((100% - 40px) / 6); min-width: 0; min-height: 72px; display: grid; align-content: center; justify-items: center; gap: 5px; padding: 7px 5px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--line-muted) 72%, var(--element-metal)); border-radius: 11px; background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--element-metal) 8%, transparent), transparent 76%), linear-gradient(145deg, color-mix(in srgb, var(--panel-raised) 86%, var(--element-metal)), var(--panel-inset) 84%); box-shadow: inset 0 1px 0 #ffffff0c, 0 2px 5px #0002; color: var(--muted); cursor: pointer; transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, transform 140ms ease, box-shadow 140ms ease; }
+.option::before { position: absolute; inset: 4px; border: 1px solid color-mix(in srgb, var(--element-metal) 14%, transparent); border-radius: 7px; content: ''; pointer-events: none; }
 .option input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-.elementIcon { width: 27px; height: 27px; display: block; object-fit: contain; }
+.elementIcon { width: 30px; height: 30px; display: block; object-fit: contain; filter: drop-shadow(0 2px 3px #0007); transition: filter 140ms ease, transform 140ms ease; }
 .unassignedIcon { width: 27px; height: 27px; display: grid; place-items: center; border: 1px dashed var(--line-muted); border-radius: 50%; color: var(--muted); font-size: 14px; }
 .elementName { max-width: 100%; overflow: hidden; font-size: 11px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
-.option:hover { transform: translateY(-1px); border-color: var(--line-accent); background-color: var(--surface-hover); color: var(--ink); }
-.option[data-selected='true'] { border-color: color-mix(in srgb, var(--gold-bright) 75%, var(--line)); background: linear-gradient(145deg, color-mix(in srgb, var(--gold) 11%, var(--panel-raised)), var(--panel-inset)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 20%, transparent), 0 0 12px color-mix(in srgb, var(--gold) 10%, transparent); color: var(--gold-bright); }
+.option[data-element='Fire'] { --element-metal: #cf704d; --element-glow: #ffc28b; }
+.option[data-element='Earth'] { --element-metal: #bd9456; --element-glow: #e9cb86; }
+.option[data-element='Water'] { --element-metal: #5fa8d0; --element-glow: #a8e1ff; }
+.option[data-element='Wind'] { --element-metal: #7abdb4; --element-glow: #b6f5e9; }
+.option[data-element='Nature'] { --element-metal: #77ae68; --element-glow: #c5efa0; }
+.option[data-element='Spiritual'] { --element-metal: #a67bc7; --element-glow: #e3bdff; }
+.option[data-element='Arcane'] { --element-metal: #8874cc; --element-glow: #c8b8ff; }
+.option[data-element='Profane'] { --element-metal: #ad668e; --element-glow: #f1a8d0; }
+.option[data-element='Holy'] { --element-metal: #c8aa60; --element-glow: #ffedaf; }
+.option:hover { transform: translateY(-1px); border-color: var(--element-metal); background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--element-glow) 14%, transparent), transparent 76%), linear-gradient(145deg, var(--surface-hover), var(--panel-inset)); color: var(--ink); }
+.option[data-selected='true'] { border-color: var(--element-glow); background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--element-glow) 20%, transparent), transparent 78%), linear-gradient(145deg, color-mix(in srgb, var(--element-metal) 15%, var(--panel-raised)), var(--panel-inset)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--element-glow) 35%, transparent), inset 0 1px 0 #ffffff19, 0 0 14px color-mix(in srgb, var(--element-metal) 18%, transparent); color: var(--element-glow); }
+.option[data-selected='true'] .elementIcon { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--element-glow) 54%, transparent)); transform: translateY(-1px) scale(1.06); }
 .option:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 .fieldFoot { min-height: 16px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 10px; color: var(--muted); font-size: var(--editor-meta-size, 11px); }
 .fieldFoot strong { color: var(--ink-soft); font-weight: 650; }
 .fieldFoot small { color: var(--red); }
 
+@container (max-width: 430px) {
+  .option { flex-basis: calc((100% - 24px) / 4); }
+}
+
 @media (prefers-reduced-motion: reduce) { .option { transition: none; } }
-@media (any-pointer: coarse) { .option { min-height: 62px; } }
+@media (any-pointer: coarse) { .option { min-height: 72px; } }

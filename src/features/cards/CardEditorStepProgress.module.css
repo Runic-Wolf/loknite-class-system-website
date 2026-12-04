@@ -38,12 +38,12 @@
 .artworkProgress button { grid-column: 2; min-height: 40px; text-align: start; white-space: normal; }
 
 @media (min-width: 761px) and (max-height: 820px) {
-  .editorSteps { padding-block: 5px; }
+  .editorSteps { padding-block: 6px; }
   .editorSteps::before, .editorSteps::after { top: 32px; }
-  .editorStep { min-height: 48px; gap: 1px 7px; padding-inline: 5px; }
-  .editorStep > span { width: 25px; height: 25px; font-size: 9px; }
-  .editorStep strong { font-size: 11px; }
-  .editorStep small { font-size: 9px; }
+  .editorStep { min-height: 50px; gap: 1px 7px; padding-inline: 6px; }
+  .editorStep > span { width: 25px; height: 25px; font-size: 10px; }
+  .editorStep strong { font-size: 12px; }
+  .editorStep small { font-size: 10px; }
 }
 @container (max-width: 430px) {
   .artworkProgress { grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 12px; }

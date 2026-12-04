@@ -18,12 +18,11 @@ type Props = {
 
 export function CardElementPicker({ value, registration, error }: Props) {
   const errorId = useId();
-  const selectedLabel = elements.find(element => element.value === value)?.label ?? 'Unassigned';
 
   return <fieldset className={styles.fieldset} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined}>
     <legend>Element</legend>
     <div className={styles.options}>
-      {elements.map(element => <label className={styles.option} data-selected={value === element.value} key={element.value || 'unassigned'} title={element.label}>
+      {elements.map(element => <label className={styles.option} data-element={element.value || 'Unassigned'} data-selected={value === element.value} key={element.value || 'unassigned'} title={element.label}>
         <input {...registration} type="radio" value={element.value} checked={value === element.value} aria-label={element.label} />
         {element.value
           ? <img className={styles.elementIcon} src={cardElementAsset(element.value)} alt="" width="28" height="28" />
@@ -31,9 +30,6 @@ export function CardElementPicker({ value, registration, error }: Props) {
         <span className={styles.elementName}>{element.label}</span>
       </label>)}
     </div>
-    <div className={styles.fieldFoot}>
-      <span>Selected: <strong>{selectedLabel}</strong></span>
-      {error && <small id={errorId} role="alert">{error}</small>}
-    </div>
+    {error && <div className={styles.fieldFoot}><small id={errorId} role="alert">{error}</small></div>}
   </fieldset>;
 }
