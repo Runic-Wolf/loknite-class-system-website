@@ -2,7 +2,7 @@
   position: relative;
   isolation: isolate;
   min-width: 0;
-  min-height: 154px;
+  min-height: 202px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -63,26 +63,51 @@
 .mapLink:hover span { transform: translate(2px, -2px); }
 .mapLink:focus-visible { border-radius: 2px; outline: 2px solid var(--focus); outline-offset: 4px; }
 
-.mark { position: relative; width: 118px; height: 118px; flex: 0 0 118px; display: grid; place-items: center; margin-right: 9px; border: 1px solid #e3cb8a75; border-radius: 50%; background: radial-gradient(circle, #20333d 0 39%, #101d26 40% 66%, #0d1920 67%); box-shadow: 0 0 0 5px #d6bd7410, inset 0 1px 8px #fff1, 0 0 27px #c6a85e13; }
-.mark img { position: relative; z-index: 2; width: 52px; height: 52px; object-fit: contain; opacity: .9; filter: drop-shadow(0 2px 5px #0008); }
-.orbit, .orbitInner { position: absolute; border: 1px solid #dec77a48; border-radius: 50%; pointer-events: none; }
-.orbit { inset: -8px; transform: rotate(-31deg) scaleY(.68); }
-.orbitInner { inset: 9px; border-color: #8bb9c147; transform: rotate(36deg) scaleY(.73); }
-.star { position: absolute; z-index: 3; top: 4px; right: 14px; color: #f0d486; font-size: 11px; text-shadow: 0 0 10px #f5d881; }
-.markLabel { position: absolute; bottom: -19px; color: #c8b579; font: 7px var(--mono); letter-spacing: .15em; white-space: nowrap; }
+.mark {
+  position: relative;
+  isolation: isolate;
+  width: clamp(122px, 10vw, 142px);
+  aspect-ratio: 5 / 7;
+  flex: 0 0 auto;
+  margin-inline-end: 10px;
+  overflow: hidden;
+  border: 1px solid #e2c578;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #f1d692, #755830 27%, #d6b76f 52%, #594426 78%, #e4c475);
+  box-shadow: 0 16px 30px #0008, 0 0 0 1px #fff2, inset 0 1px 0 #fff9;
+  transform: perspective(850px) rotateY(-9deg) rotateZ(1.4deg);
+  transition: transform 300ms cubic-bezier(.2,.75,.25,1), box-shadow 300ms ease;
+}
+.mark::before {
+  position: absolute;
+  z-index: 1;
+  inset: 4px;
+  border: 1px solid #f4d895a6;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px #08141d8a, inset 0 1px 0 #fff5;
+  content: '';
+  pointer-events: none;
+}
+.mark img { position: absolute; inset: 5px; z-index: -1; display: block; width: calc(100% - 10px); height: calc(100% - 10px); border-radius: 7px; object-fit: cover; object-position: 48% 30%; filter: saturate(.88) contrast(1.04); }
+.markSheen { position: absolute; z-index: 0; inset: 5px; border-radius: 7px; background: linear-gradient(120deg, #f9e6bc26 0 12%, transparent 34% 71%, #08121c47), linear-gradient(0deg, #07111de8, transparent 48%); pointer-events: none; }
+.markCaption { position: absolute; z-index: 2; inset: auto 12px 12px; display: grid; gap: 3px; color: #fff4d8; text-shadow: 0 2px 5px #000; }
+.markCaption strong { font: 600 19px/1 Georgia, 'Times New Roman', serif; letter-spacing: -.025em; }
+.markCaption small { color: #e7cc83; font: 700 7px/1.25 var(--mono); letter-spacing: .11em; }
+.mark:hover { box-shadow: 0 20px 34px #0009, 0 0 28px #dbbc6b29, 0 0 0 1px #fff3, inset 0 1px 0 #fff9; transform: perspective(850px) rotateY(-3deg) rotateZ(0deg) translateY(-3px); }
 
 @media (max-width: 560px) {
   .masthead { min-height: 0; padding: 23px 18px 22px; }
   .copy { padding-right: 14px; }
   .copy h1 { max-width: 13ch; font-size: clamp(27px, 8vw, 34px); }
   .description { max-width: 35ch; font-size: 11px; }
-  .mark { position: absolute; top: 19px; right: 21px; width: 56px; height: 56px; margin: 0; opacity: .38; }
-  .mark img { width: 28px; height: 28px; }
-  .orbit { inset: -4px; }
-  .orbitInner { inset: 5px; }
-  .markLabel, .star { display: none; }
+  .masthead { align-items: flex-start; }
+  .copy { padding-right: 12px; }
+  .mark { position: absolute; top: 17px; right: 17px; width: 58px; margin: 0; border-radius: 7px; opacity: .56; }
+  .mark::before { inset: 2px; border-radius: 5px; }
+  .mark img, .markSheen { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 4px; }
+  .markCaption { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mapLink span, .actions b { transition: none; }
+  .mapLink span, .actions b, .mark { transition: none; }
 }

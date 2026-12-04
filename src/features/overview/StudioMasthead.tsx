@@ -6,7 +6,7 @@ export function StudioMasthead() {
     <div className={styles.copy}>
       <p className={styles.kicker}><span aria-hidden="true">✦</span> LOK’NITE <i aria-hidden="true">/</i> CARD FORGE</p>
       <h1 id="studio-masthead-title">Forge your next <em>legend.</em></h1>
-      <p className={styles.description}>Create cards, explore class paths, and shape living Full Art from one workshop.</p>
+      <p className={styles.description}>Design a card, grow its class path, then bring its art to life with layered scenes.</p>
       <nav className={styles.actions} aria-label="Workshop shortcuts">
         <Link className={`button button-primary ${styles.createAction}`} to="/?view=cards&create=1">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.2 2.7h7.1l3 3v11.6H5.2V2.7Z" /><path d="M12.1 2.9v3.3h3.1M7.8 9.4h4.8M7.8 12h4.8M7.8 14.6h2.5" /></svg>
@@ -20,11 +20,9 @@ export function StudioMasthead() {
       </nav>
     </div>
     <div className={styles.mark} aria-hidden="true">
-      <span className={styles.orbit} />
-      <span className={styles.orbitInner} />
-      <span className={styles.star}>✦</span>
-      <img src="/branding/runic-wolf-emblema-branco.svg" alt="" width="64" height="64" />
-      <span className={styles.markLabel}>THE WORKSHOP</span>
+      <img src="/media/media_vault/official/card-demos/veyr-living-full-art/poster.webp" alt="" width="1000" height="1400" fetchPriority="high" decoding="async" />
+      <span className={styles.markSheen} />
+      <span className={styles.markCaption}><strong>Veyr</strong><small>FOUR-PLANE STUDY</small></span>
     </div>
   </header>;
 }
