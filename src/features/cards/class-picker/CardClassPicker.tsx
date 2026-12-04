@@ -33,6 +33,10 @@ export function CardClassPicker({ fieldKey, label, hint, emptyChoiceHint, roots,
   const selectedLabel = selectedIsKnown && selectedClass
     ? classLabel(selectedClass)
     : value && !isIndependent ? 'Linked class' : '';
+  const selectedDetail = selectedIsKnown && selectedClass
+    ? `${classTierLabel[selectedClass.tier]} · ${selectedRoot?.name ?? 'class family'}`
+    : isIndependent ? 'No class frame or class-specific art direction'
+      : value ? 'Class details are not in the current catalog view' : emptyChoiceHint ?? 'Optional · choose a family, then C1, C2 or C3';
 
   function openPicker() {
     const rememberedSlot = roots.some(root => root.slot === activeFamilySlot) ? activeFamilySlot : null;
@@ -73,9 +77,7 @@ export function CardClassPicker({ fieldKey, label, hint, emptyChoiceHint, roots,
       </span>
       <span className={styles.pickerCopy} id={buttonTextId}>
         <strong>{selectedLabel || (isIndependent ? 'Independent card' : 'Choose a class')}</strong>
-        <small>{selectedIsKnown && selectedClass
-          ? `${classTierLabel[selectedClass.tier]} · ${selectedClass.slot}`
-          : isIndependent ? 'No class frame or class-specific art direction' : value ? 'Class details are not in the current catalog view' : emptyChoiceHint ?? 'Optional · choose a family, then C1, C2 or C3'}</small>
+        <small>{selectedDetail}</small>
       </span>
       <span className={styles.pickerAction} aria-hidden="true">{selectedIsKnown || isIndependent ? 'Change' : 'Browse'} <b>↗</b></span>
     </button>

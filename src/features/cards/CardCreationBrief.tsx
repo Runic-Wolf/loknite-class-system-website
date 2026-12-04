@@ -93,7 +93,7 @@ export function CardCreationBrief({ card, rules, flavour, sceneSettings, planeCo
         fieldKey="class"
         label="Which class and frame should guide the artwork?"
         emptyChoiceHint="Choose a class tier or mark this card independent"
-        hint="Your choice feeds the card link and copied art prompt. The Veyr preview never selects a class for you."
+        hint="Choose the family and tier for this card. Veyr is only a visual example."
         roots={classRoots}
         value={classChoice}
         selectedClass={selectedClass ?? classOptions.find(option => option.id === classChoice) ?? null}
