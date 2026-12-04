@@ -31,7 +31,18 @@ export function ClassFamilyLaunchpad({ lineages }: { lineages: ClassLineageRoot[
           key={lineage.id}
           className={styles.classTile}
           data-tier={lineage.tier.toLowerCase()}
+          data-artwork={lineage.artwork ? 'true' : undefined}
         >
+          <span className={styles.artwork} aria-hidden="true">
+            {lineage.artwork && <img
+              src={`/media/${lineage.artwork.split('/').map(encodeURIComponent).join('/')}`}
+              alt=""
+              width="600"
+              height="260"
+              loading={index > 7 ? 'lazy' : 'eager'}
+              decoding="async"
+            />}
+          </span>
           <span className={styles.iconWell} aria-hidden="true">
             {lineage.icon
               ? <img src={lineage.icon} alt="" width="52" height="52" loading={index > 7 ? 'lazy' : 'eager'} />

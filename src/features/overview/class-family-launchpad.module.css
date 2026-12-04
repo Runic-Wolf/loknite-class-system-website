@@ -37,9 +37,9 @@
   --class-metal: var(--metal-bronze);
   position: relative;
   min-width: 0;
-  min-height: 88px;
+  min-height: 96px;
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 12px;
+  grid-template-columns: 48px minmax(0, 1fr) 22px;
   align-items: center;
   gap: 9px;
   overflow: hidden;
@@ -52,22 +52,28 @@
   box-shadow: inset 0 1px 0 #ffffff09, 0 3px 8px #0002;
   color: var(--ink);
   text-decoration: none;
-  transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
 }
-.classTile::before { position: absolute; inset: 0 auto 0 0; width: 2px; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--class-metal) 78%, white), transparent); content: ''; opacity: .72; }
+.artwork { position: absolute; z-index: 0; inset: 0; overflow: hidden; border-radius: inherit; background: linear-gradient(130deg, color-mix(in srgb, var(--class-metal) 24%, var(--panel-raised)), var(--panel-inset)); pointer-events: none; }
+.artwork img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; opacity: .66; filter: saturate(.92) brightness(.9); transform: scale(1.015); transition: opacity 220ms ease, filter 220ms ease, transform 360ms cubic-bezier(.2,.75,.25,1); }
+.artwork::after { position: absolute; inset: 0; background: linear-gradient(90deg, #07131adb 0%, #07131ab8 34%, #07131a70 67%, #07131a90 100%), linear-gradient(180deg, #ffffff08, transparent 42%, #0005); content: ''; }
+.classTile::before { position: absolute; z-index: 2; inset: 0 auto 0 0; width: 2px; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--class-metal) 78%, white), transparent); content: ''; opacity: .82; }
 .classTile[data-tier='c2'] { --class-metal: #a8bcc6; }
 .classTile[data-tier='c3'] { --class-metal: var(--metal-gold); }
 .classTile[data-tier='spec'] { --class-metal: #65bba4; }
-.classTile:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--class-metal) 76%, white 24%); background-color: var(--surface-hover); box-shadow: inset 0 1px 0 #ffffff12, 0 8px 16px #0003; }
+.classTile > :not(.artwork) { position: relative; z-index: 1; }
+.classTile:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--class-metal) 76%, white 24%); background-color: var(--surface-hover); box-shadow: inset 0 1px 0 #ffffff12, 0 10px 20px #0005, 0 0 18px color-mix(in srgb, var(--class-metal) 12%, transparent); }
+.classTile:hover .artwork img { opacity: .8; filter: saturate(1.02) brightness(1); transform: scale(1.055); }
 .classTile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.iconWell { width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--class-metal) 30%, var(--line-soft)); border-radius: 9px; background: radial-gradient(circle, color-mix(in srgb, var(--class-metal) 15%, var(--panel-raised)), var(--panel-inset) 74%); }
-.iconWell img { display: block; width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 2px 3px #0007); }
+.iconWell { width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--class-metal) 60%, var(--line-soft)); border-radius: 50%; background: radial-gradient(circle at 32% 25%, color-mix(in srgb, var(--class-metal) 23%, #1b2930), #08131beF 74%); box-shadow: inset 0 1px 0 #ffffff24, 0 2px 9px #0008, 0 0 0 3px #08131a8c; }
+.iconWell img { display: block; width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 2px 4px #000b); }
 .iconWell i { color: color-mix(in srgb, var(--class-metal) 78%, white); font: 700 13px/1 var(--mono); font-style: normal; }
 .classCopy { min-width: 0; display: grid; align-content: center; gap: 5px; }
 .tier { overflow: hidden; color: color-mix(in srgb, var(--class-metal) 76%, var(--ink-soft)); font: 8px/1.2 var(--mono); letter-spacing: .07em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
 .tier i { color: var(--subtle); font-style: normal; }
-.classCopy strong { overflow-wrap: anywhere; font-size: 12px; font-weight: 750; line-height: 1.22; }
-.arrow { align-self: start; justify-self: end; margin-top: 1px; color: color-mix(in srgb, var(--class-metal) 58%, var(--subtle)); font-size: 11px; }
+.classCopy strong { overflow-wrap: anywhere; color: #f3eee1; font: 700 14px/1.18 Georgia, 'Times New Roman', serif; letter-spacing: -.012em; text-shadow: 0 1px 5px #000b; }
+.arrow { width: 22px; height: 22px; display: grid; place-items: center; justify-self: end; border: 1px solid color-mix(in srgb, var(--class-metal) 32%, transparent); border-radius: 50%; background: #07131a73; color: color-mix(in srgb, var(--class-metal) 80%, white); font-size: 11px; opacity: .76; transition: transform 180ms ease, opacity 180ms ease, border-color 180ms ease; }
+.classTile:hover .arrow { transform: translate(1px, -1px); border-color: color-mix(in srgb, var(--class-metal) 70%, white 20%); opacity: 1; }
 .footer { display: flex; align-items: center; gap: 5px; margin: 13px 2px 0; color: var(--muted); font: 9px/1.4 var(--mono); letter-spacing: .035em; }
 .footer > span:first-child { color: var(--gold-bright); font-weight: 700; }
 .footer > span:last-child { color: var(--ink-soft); }
@@ -81,12 +87,12 @@
   .heading { align-items: start; flex-direction: column; gap: 10px; margin-bottom: 12px; }
   .matrixLink { min-height: 36px; }
   .classGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .classTile { min-height: 76px; grid-template-columns: 38px minmax(0, 1fr) 9px; gap: 6px; padding: 7px 6px; }
-  .iconWell { width: 37px; height: 37px; border-radius: 8px; }
+  .classTile { min-height: 78px; grid-template-columns: 38px minmax(0, 1fr) 18px; gap: 6px; padding: 7px 6px; }
+  .iconWell { width: 37px; height: 37px; }
   .iconWell img { width: 34px; height: 34px; }
   .tier { font-size: 7px; letter-spacing: .025em; }
   .classCopy strong { font-size: 10px; }
-  .arrow { font-size: 9px; }
+  .arrow { width: 18px; height: 18px; font-size: 9px; }
   .footer { flex-wrap: wrap; }
 }
 @media (max-width: 350px) {
@@ -95,4 +101,4 @@
   .iconWell img { width: 29px; height: 29px; }
   .arrow { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .classTile, .matrixLink { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .classTile, .classTile .artwork img, .classTile .arrow, .matrixLink { transition: none; } .classTile:hover { transform: none; } .classTile:hover .artwork img, .classTile:hover .arrow { transform: none; } }
