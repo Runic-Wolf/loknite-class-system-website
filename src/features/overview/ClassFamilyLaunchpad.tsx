@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import type { ClassLineageRoot } from '../classes/types';
+import { ClassEmblem } from '../classes/ClassEmblem';
 import styles from './class-family-launchpad.module.css';
 
 const tierNames: Record<ClassLineageRoot['tier'], string> = {
@@ -8,10 +9,6 @@ const tierNames: Record<ClassLineageRoot['tier'], string> = {
   C3: 'Gold',
   SPEC: 'Specialization',
 };
-
-function initials(name: string): string {
-  return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || '✦';
-}
 
 export function ClassFamilyLaunchpad({ lineages }: { lineages: ClassLineageRoot[] }) {
   return <section className={styles.launchpad} aria-labelledby="class-launchpad-title">
@@ -43,11 +40,8 @@ export function ClassFamilyLaunchpad({ lineages }: { lineages: ClassLineageRoot[
               decoding="async"
             />}
           </span>
-          <span className={styles.iconWell} aria-hidden="true">
-            {lineage.icon
-              ? <img src={lineage.icon} alt="" width="52" height="52" loading={index > 7 ? 'lazy' : 'eager'} />
-              : <i>{initials(lineage.name)}</i>}
-          </span>
+          <ClassEmblem src={lineage.icon} name={lineage.name} size={52} loading={index > 7 ? 'lazy' : 'eager'}
+            className={styles.iconWell} fallbackClassName={styles.iconFallback} />
           <span className={styles.classCopy}>
             <span className={styles.tier}>{lineage.tier} <i aria-hidden="true">·</i> {tierNames[lineage.tier]}</span>
             <strong>{lineage.name || 'Unnamed class'}</strong>

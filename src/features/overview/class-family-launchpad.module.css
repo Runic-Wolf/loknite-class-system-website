@@ -68,6 +68,7 @@
 .iconWell { width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--class-metal) 60%, var(--line-soft)); border-radius: 50%; background: radial-gradient(circle at 32% 25%, color-mix(in srgb, var(--class-metal) 23%, #1b2930), #08131beF 74%); box-shadow: inset 0 1px 0 #ffffff24, 0 2px 9px #0008, 0 0 0 3px #08131a8c; }
 .iconWell img { display: block; width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 2px 4px #000b); }
 .iconWell i { color: color-mix(in srgb, var(--class-metal) 78%, white); font: 700 13px/1 var(--mono); font-style: normal; }
+.iconFallback { position: relative; z-index: 0; }
 .classCopy { min-width: 0; display: grid; align-content: center; gap: 5px; }
 .tier { overflow: hidden; color: color-mix(in srgb, var(--class-metal) 76%, var(--ink-soft)); font: 8px/1.2 var(--mono); letter-spacing: .07em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
 .tier i { color: var(--subtle); font-style: normal; }
