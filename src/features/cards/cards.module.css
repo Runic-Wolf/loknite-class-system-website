@@ -177,7 +177,14 @@
 .collectionColumn, .inspectorColumn { min-width: 0; }
 
 .inspectorColumn { position: relative; min-width: 0; scroll-margin-block-start: 16px; }
-.createPage { width: min(100%, 1480px); margin-inline: auto; gap: 18px; }
+.createPage {
+  --studio-cyan: #78c7d2;
+  --studio-cyan-bright: #b1e7e6;
+  --studio-metal-line: color-mix(in srgb, var(--line) 74%, var(--studio-cyan));
+  width: min(100%, 1480px);
+  margin-inline: auto;
+  gap: 18px;
+}
 .createInspector { width: 100%; scroll-margin-block-start: 16px; }
 .createInspector > .detailPanel { overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .inspectorHeading { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 13px; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; background: var(--panel); }
