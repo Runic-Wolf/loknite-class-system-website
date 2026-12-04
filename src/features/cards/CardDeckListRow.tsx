@@ -1,5 +1,6 @@
 import type { CardRow } from './types';
 import styles from './CardDeckListRow.module.css';
+import { CardRarityCrystal } from './CardRarityCrystal';
 
 const elementAssetNames = {
   Neutral: 'neutral', Fire: 'fire', Earth: 'earth', Water: 'water', Wind: 'wind',
@@ -33,7 +34,10 @@ export function CardDeckListRow({ row, selected, repeatedArtworkPaths }: { row: 
     </div>
     <p className={styles.rulesPreview} data-card-rules-preview>{row.ruleTextPreview || 'Rules text has not been written yet.'}</p>
     <div className={styles.symbols} aria-hidden="true">
-      {tier && <span className={styles.rarityMark} data-tier={tier}>{tier}</span>}
+      {tier && <span className={styles.rarityMark} data-tier={tier}>
+        <CardRarityCrystal tier={tier} size="compact" />
+        <small>{tier}</small>
+      </span>}
       <span className={styles.familyCrest} data-empty={familyCrest ? undefined : 'true'}>
         {familyCrest && <img src={familyCrest} alt="" loading="lazy" />}
       </span>

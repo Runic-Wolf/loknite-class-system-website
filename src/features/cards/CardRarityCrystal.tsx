@@ -5,13 +5,13 @@ import { cardRarityMetals, type CardRarityTier } from './card-rarity-metal';
 export type { CardRarityTier } from './card-rarity-metal';
 
 /** Shared rarity mount. Tier changes the metal finish, never the crystal's footprint or socket. */
-export function CardRarityCrystal({ tier }: { tier: CardRarityTier }) {
+export function CardRarityCrystal({ tier, size = 'card' }: { tier: CardRarityTier; size?: 'card' | 'compact' }) {
   const id = useId().replaceAll(':', '');
   const detail = cardRarityMetals[tier];
   const mountGradient = `rarity-mount-${id}`;
   const gemGradient = `rarity-gem-${id}`;
 
-  return <span className={styles.crystal} data-rarity-crystal data-tier={tier} role="img" aria-label={`${tier} ${detail.label}`}>
+  return <span className={`${styles.crystal} ${size === 'compact' ? styles.compact : ''}`} data-rarity-crystal data-tier={tier} role="img" aria-label={`${tier} ${detail.label}`}>
     <svg viewBox="0 0 72 48" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id={mountGradient} x1=".2" y1=".05" x2=".78" y2="1">

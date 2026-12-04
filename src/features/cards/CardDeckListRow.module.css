@@ -202,33 +202,25 @@
 }
 
 .rarityMark {
-  width: 32px;
-  height: 34px;
+  width: 34px;
+  height: 26px;
   position: relative;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--tier-metal) 88%, #fff 9%);
-  clip-path: polygon(50% 0, 91% 18%, 91% 73%, 50% 100%, 9% 73%, 9% 18%);
-  background:
-    linear-gradient(36deg, transparent 44%, #ffffff54 45% 47%, transparent 48%),
-    linear-gradient(148deg, #ffffffc2 0%, transparent 31%),
-    linear-gradient(155deg, color-mix(in srgb, var(--tier-metal) 98%, white 2%), color-mix(in srgb, var(--tier-metal) 48%, #111820) 82%);
-  box-shadow: inset 0 1px 1px #fff, inset 0 -3px 5px #0007, 0 2px 6px #0009;
-  color: color-mix(in srgb, var(--tier-metal) 18%, #111820);
-  filter: drop-shadow(0 1px 2px #000a);
-  font: 800 7px/1 var(--mono);
-  letter-spacing: -.04em;
-  text-shadow: 0 1px #ffffff70;
+  overflow: visible;
 }
 
-.rarityMark::before {
+.rarityMark > small {
   position: absolute;
-  inset: 4px;
-  border: 1px solid #ffffff62;
-  clip-path: polygon(50% 0, 91% 18%, 91% 73%, 50% 100%, 9% 73%, 9% 18%);
-  content: '';
-  pointer-events: none;
+  z-index: 2;
+  inset-block-start: 46%;
+  left: 50%;
+  color: color-mix(in srgb, var(--tier-metal) 12%, #15131a);
+  font: 800 6px/1 var(--mono);
+  letter-spacing: -.08em;
+  text-shadow: 0 0 .8px #fff8;
+  transform: translate(-50%, -50%);
 }
 
 .familyCrest,
@@ -305,7 +297,8 @@
   .symbols { grid-column: 3; grid-row: 1; gap: 5px; padding-inline-start: 5px; }
   .identity h3 { font-size: 16px; }
   .owner { font-size: 10px; }
-  .rarityMark { width: 26px; height: 26px; font-size: 7px; }
+  .rarityMark { width: 26px; height: 21px; }
+  .rarityMark > small { font-size: 5px; }
 }
 
 @container card-row (max-width: 370px) {
@@ -318,7 +311,8 @@
   .owner { font-size: 9px; }
   .rulesPreview { padding-inline-start: 8px; font-size: 9px; }
   .symbols { gap: 4px; }
-  .rarityMark { width: 23px; height: 24px; font-size: 6px; }
+  .rarityMark { width: 23px; height: 18px; }
+  .rarityMark > small { font-size: 4.5px; }
   .familyCrest { width: 25px; height: 25px; }
   .familyCrest img { width: 20px; height: 20px; }
   .element { width: 30px; height: 30px; }
@@ -332,7 +326,8 @@
   .type { padding: 2px 5px; font-size: 7px; }
   .owner { font-size: 8px; }
   .rulesPreview { font-size: 8.5px; }
-  .rarityMark { width: 20px; height: 22px; font-size: 6px; }
+  .rarityMark { width: 20px; height: 16px; }
+  .rarityMark > small { font-size: 4px; }
   .familyCrest { width: 22px; height: 22px; }
   .familyCrest img { width: 18px; height: 18px; }
   .element { width: 26px; height: 26px; }
