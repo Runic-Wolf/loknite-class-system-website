@@ -117,7 +117,7 @@ export function CardEffectsStudio({
         {targetPresets.map(preset => <button key={preset.id} type="button" className={catalogStyles.effectPreset}
           aria-pressed={appliedPreset?.id === preset.id} data-applied={appliedPreset?.id === preset.id}
           onClick={() => { onApplyPreset(preset.effects as readonly SceneFoil[], preset.tone as CardEffectPass['tone']); setFocusedEffect(preset.effects[0] as SceneFoil ?? null); }} disabled={disabled}>
-          <CardEffectSwatch effect={preset.effects[0] ?? 'metallic'} tone={preset.tone} recipe={preset.id} />
+          <CardEffectSwatch effect={preset.effects[0] ?? 'metallic'} tone={preset.tone} recipe={preset.id} featured />
           <span className={catalogStyles.presetCopy}><strong>{preset.label}</strong><small>{preset.summary}</small><small className={catalogStyles.presetState}>{appliedPreset?.id === preset.id
             ? previewOnly ? 'In proof · not applied' : 'Applied to this plane'
             : 'Ready to apply'}</small></span>

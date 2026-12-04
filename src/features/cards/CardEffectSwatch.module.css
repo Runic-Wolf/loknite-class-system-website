@@ -379,6 +379,7 @@
 
 @container card-finishes (max-width: 500px) {
   .swatch:not([data-featured='true']) { width: 54px; height: 64px; }
+  .swatch[data-featured='true'] { width: 54px; height: 64px; border-radius: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
