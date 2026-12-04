@@ -55,7 +55,7 @@ function CreatorMilestones({ data }: { data: StudioUsage }) {
         <progress value={completed} max={milestones.length} aria-label={`${completed} of ${milestones.length} studio goals reached`} />
       </div>
     </header>
-    <ol className={styles.creatorMilestoneGrid}>
+    <ol className={styles.creatorMilestoneGrid} data-count={milestones.length}>
       {milestones.map((milestone, index) => <li key={milestone.id} data-complete={milestone.complete || undefined} data-current={index === suggestedIndex || undefined}>
         <div className={styles.creatorMilestoneTop}><span aria-hidden="true">{milestone.complete ? '✓' : String(index + 1).padStart(2, '0')}</span>
           <small>{milestone.complete ? 'Reached' : index === suggestedIndex ? 'Suggested' : 'Open path'}</small></div>
