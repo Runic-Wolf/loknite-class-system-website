@@ -46,11 +46,13 @@ function databaseQueryUrl(query: ClassQuery, search: string): string {
 function OverviewSkeleton() {
   return <section className={styles.overview} aria-busy="true">
     <p className="sr-only" role="status">Loading workspace overview</p>
-    <div className={styles.heading}><span className="skeleton-bar" /><span className="skeleton-bar" /><span className="skeleton-bar" /></div>
-    <div className={styles.querySkeleton}><i /><b /><div><i /><i /><i /></div></div>
-    <div className={styles.stats} aria-hidden="true">{Array.from({ length: 4 }, (_, index) => <div className={styles.statSkeleton} key={index}><i /><b /><i /></div>)}</div>
-    <div className={styles.analyticsSkeleton}><div /><div /></div>
-    <div className={styles.resultSkeleton} aria-hidden="true">{Array.from({ length: 8 }, (_, index) => <i key={index} />)}</div>
+    <div className={styles.mastheadSkeleton} aria-hidden="true"><i /><b /><span /><div><i /><i /></div><em /></div>
+    <div className={styles.launchpadSkeleton} aria-hidden="true">
+      <header><i /><b /><span /></header>
+      <div>{Array.from({ length: 15 }, (_, index) => <i key={index} />)}</div>
+    </div>
+    <div className={styles.featureSkeleton} aria-hidden="true"><i /><b /><span /></div>
+    <div className={styles.archiveSkeleton} aria-hidden="true"><i /><div><b /><span /></div><em /></div>
   </section>;
 }
 
@@ -148,7 +150,7 @@ function ClassResults({ data }: { data: CatalogOverview['dashboard'] }) {
   </section>;
 }
 
-function OverviewContent({ data, query, onQueryChange, search, onSearchDraftChange, onSearch }: {
+function ClassArchive({ data, query, onQueryChange, search, onSearchDraftChange, onSearch }: {
   data: CatalogOverview;
   query: ClassQuery;
   onQueryChange: (update: ClassQuery | ((current: ClassQuery) => ClassQuery)) => void;
@@ -157,6 +159,14 @@ function OverviewContent({ data, query, onQueryChange, search, onSearchDraftChan
   onSearch: (event: FormEvent<HTMLFormElement>) => void;
 }) {
   const dashboard = data.dashboard;
+  const activeConditionCount = query.rules.filter(rule => rule.enabled).length + Number(Boolean(query.scope)) + Number(Boolean(dashboard.search));
+  const hasActiveQuery = activeConditionCount > 0;
+  const [open, setOpen] = useState(hasActiveQuery);
+
+  useEffect(() => {
+    if (hasActiveQuery) setOpen(true);
+  }, [hasActiveQuery]);
+
   const totals = [
     { label: 'Classes', value: dashboard.counts.classes, note: 'class paths in this view' },
     { label: 'C3 paths', value: dashboard.counts.c3, note: 'advanced class paths' },
@@ -164,16 +174,45 @@ function OverviewContent({ data, query, onQueryChange, search, onSearchDraftChan
     { label: 'Specializations', value: dashboard.counts.specializations, note: 'specialized class paths' },
   ];
 
+  return <details className={styles.archive} open={open} data-active-query={hasActiveQuery || undefined}
+    onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary className={styles.archiveSummary} aria-controls="class-archive-content">
+      <span className={styles.archiveMark} aria-hidden="true"><svg viewBox="0 0 32 32" fill="none">
+        <path d="M16 5v7m0 0H8v6m8-6h8v6M8 18v8m8-8v8m8-8v8" />
+        <circle cx="16" cy="5" r="2" /><circle cx="8" cy="18" r="2" /><circle cx="16" cy="18" r="2" /><circle cx="24" cy="18" r="2" />
+      </svg></span>
+      <span className={styles.archiveCopy}>
+        <span className={styles.archiveEyebrow}>CLASS ARCHIVE <i aria-hidden="true" /> {dashboard.total.toLocaleString()} PATHS</span>
+        <strong>{hasActiveQuery ? 'Refine the class search' : 'Explore class paths'}</strong>
+        <small>Search by tier, role, tags or saved rules.</small>
+      </span>
+      <span className={styles.archiveStatus}>{hasActiveQuery ? `${activeConditionCount} active` : 'Optional'}</span>
+      <svg className={styles.archiveChevron} aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="m3.5 6 4.5 4 4.5-4" /></svg>
+    </summary>
+    <div className={styles.archiveContent} id="class-archive-content">
+      <QueryControls query={query} onQueryChange={onQueryChange} counts={dashboard.tierCounts} search={search} onSearchDraftChange={onSearchDraftChange} onSearch={onSearch} />
+      <div className={styles.stats} aria-label="Class collection summary">{totals.map((total, index) => <article className={styles.statCard} data-stat={index} key={total.label}>
+        <span>{total.label}</span><strong>{total.value.toLocaleString()}</strong><small>{total.note}</small><i aria-hidden="true">{['◇', '⌂', '✦', '↗'][index]}</i>
+      </article>)}</div>
+      <div className={styles.analyticsGrid}><TagCoverage data={dashboard} /><TierDistribution data={dashboard} /></div>
+      <ClassResults data={dashboard} />
+    </div>
+  </details>;
+}
+
+function OverviewContent({ data, query, onQueryChange, search, onSearchDraftChange, onSearch }: {
+  data: CatalogOverview;
+  query: ClassQuery;
+  onQueryChange: (update: ClassQuery | ((current: ClassQuery) => ClassQuery)) => void;
+  search: string;
+  onSearchDraftChange: (value: string) => void;
+  onSearch: (event: FormEvent<HTMLFormElement>) => void;
+}) {
   return <section className={styles.overview}>
     <StudioMasthead />
     <ClassFamilyLaunchpad lineages={data.lineages} />
     <CardVisualUsage />
-    <QueryControls query={query} onQueryChange={onQueryChange} counts={dashboard.tierCounts} search={search} onSearchDraftChange={onSearchDraftChange} onSearch={onSearch} />
-    <div className={styles.stats} aria-label="Class collection summary">{totals.map((total, index) => <article className={styles.statCard} data-stat={index} key={total.label}>
-      <span>{total.label}</span><strong>{total.value.toLocaleString()}</strong><small>{total.note}</small><i aria-hidden="true">{['◇', '⌂', '✦', '↗'][index]}</i>
-    </article>)}</div>
-    <div className={styles.analyticsGrid}><TagCoverage data={dashboard} /><TierDistribution data={dashboard} /></div>
-    <ClassResults data={dashboard} />
+    <ClassArchive data={data} query={query} onQueryChange={onQueryChange} search={search} onSearchDraftChange={onSearchDraftChange} onSearch={onSearch} />
     <footer className={styles.dashboardFoot}><span className={styles.online} /><span>Workspace online</span><span aria-hidden="true">·</span><span>{data.counts.cards.toLocaleString()} cards</span><span aria-hidden="true">·</span><span>{data.counts.keywords.toLocaleString()} keywords</span><span className={styles.revisionTime}>Updated {new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(data.head.updatedAt))}</span></footer>
   </section>;
 }
